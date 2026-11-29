@@ -61,6 +61,25 @@ def freeze_pos_embed(vit):
     vit.interpolate_pos_encoding = fixed
 
 
+def chunk_attention(chunk):
+    """Exported attention must not build the full (tokens x tokens) table: with 8 frames that is 16 x 8328 x 8328
+    floats = 4.4 GB per layer, too much for the phone. Split the queries into chunks; same result exactly (each
+    query row's softmax only needs its own row)."""
+    import torch
+    import torch.nn.functional as F
+
+    def sdpa(q, k, v, dropout_p=0.0, **kw):
+        scale = q.shape[-1] ** -0.5
+        n = q.shape[-2]
+        outs = []
+        for s in range(0, n, chunk):
+            a = (q[..., s:s + chunk, :] * scale) @ k.transpose(-2, -1)
+            outs.append(a.softmax(dim=-1) @ v)
+        return outs[0] if len(outs) == 1 else torch.cat(outs, dim=-2)
+
+    F.scaled_dot_product_attention = sdpa
+
+
 def make_wrapper(model):
     import torch
 
@@ -94,6 +113,7 @@ def main():
     ap.add_argument("--width", type=int, default=392)
     ap.add_argument("--opset", type=int, default=18)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--attn-chunk", type=int, default=1024, help="query rows per attention chunk in the export")
     ap.add_argument("--skip-export", action="store_true", help="only re-run the check on an existing file")
     a = ap.parse_args()
     assert a.height % 14 == 0 and a.width % 14 == 0, "height and width must be multiples of 14"
@@ -131,6 +151,8 @@ def main():
         dpt.position_grid_to_embed = _cached_pe
         # ONNX has no cartesian_prod (used for RoPE grid positions); meshgrid gives the same pairs in the same order
         torch.cartesian_prod = lambda a, b: torch.stack(torch.meshgrid(a, b, indexing="ij"), -1).reshape(-1, 2)
+        if not a.skip_export:
+            chunk_attention(a.attn_chunk)
         net = make_wrapper(model)
         with torch.no_grad():
             ref = [t.numpy() for t in net(images)]
@@ -151,7 +173,11 @@ def main():
     import onnxruntime as ort
     so = ort.SessionOptions()
     so.intra_op_num_threads = os.cpu_count() or 4
-    so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_BASIC
+    # memory on a 15 GB machine: no graph rewrites (they copy weights), no arena, no weight pre-packing
+    so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
+    so.enable_cpu_mem_arena = False
+    so.enable_mem_pattern = False
+    so.add_session_config_entry("session.disable_prepacking", "1")
     sess = ort.InferenceSession(a.out, so, providers=["CPUExecutionProvider"])
     t1 = time.time()
     got = sess.run(None, {"images": images.numpy()})
