@@ -111,38 +111,47 @@ def main():
     paths = [files[int(i * step)] for i in range(a.frames)]
     images = load_fixed(paths, a.height, a.width)
 
-    model = VGGT.from_pretrained(a.weights).eval()
-    freeze_pos_embed(model.aggregator.patch_embed)
-    # DPT head position table depends only on the fixed image size: compute once (float64 inside, as the original)
-    import vggt.heads.dpt_head as dpt
-    _orig_pe, _pe_cache = dpt.position_grid_to_embed, {}
+    ref_path = a.out + ".reference.npz"
+    if a.skip_export and os.path.exists(ref_path):
+        z = np.load(ref_path); ref = [z["pose_enc"], z["depth"], z["depth_conf"]]
+        log("loaded PyTorch reference", ref_path)
+    else:
+        model = VGGT.from_pretrained(a.weights).eval()
+        freeze_pos_embed(model.aggregator.patch_embed)
+        # DPT head position table depends only on the fixed image size: compute once (float64 inside, as the original)
+        import vggt.heads.dpt_head as dpt
+        _orig_pe, _pe_cache = dpt.position_grid_to_embed, {}
 
-    def _cached_pe(pos_grid, embed_dim, omega_0=100):
-        key = (tuple(int(d) for d in pos_grid.shape), int(embed_dim), float(omega_0))
-        if key not in _pe_cache:
-            _pe_cache[key] = _orig_pe(pos_grid, embed_dim, omega_0).detach().clone()
-        return _pe_cache[key]
+        def _cached_pe(pos_grid, embed_dim, omega_0=100):
+            key = (tuple(int(d) for d in pos_grid.shape), int(embed_dim), float(omega_0))
+            if key not in _pe_cache:
+                _pe_cache[key] = _orig_pe(pos_grid, embed_dim, omega_0).detach().clone()
+            return _pe_cache[key]
 
-    dpt.position_grid_to_embed = _cached_pe
-    # ONNX has no cartesian_prod (used for RoPE grid positions); meshgrid gives the same pairs in the same order
-    torch.cartesian_prod = lambda a, b: torch.stack(torch.meshgrid(a, b, indexing="ij"), -1).reshape(-1, 2)
-    net = make_wrapper(model)
-    with torch.no_grad():
-        ref = [t.numpy() for t in net(images)]
-    log("PyTorch reference done")
-
-    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
-    if not a.skip_export:
+        dpt.position_grid_to_embed = _cached_pe
+        # ONNX has no cartesian_prod (used for RoPE grid positions); meshgrid gives the same pairs in the same order
+        torch.cartesian_prod = lambda a, b: torch.stack(torch.meshgrid(a, b, indexing="ij"), -1).reshape(-1, 2)
+        net = make_wrapper(model)
         with torch.no_grad():
-            torch.onnx.export(net, (images,), a.out, input_names=["images"],
-                              output_names=["pose_enc", "depth", "depth_conf"], opset_version=a.opset,
-                              dynamo=False, external_data=True, do_constant_folding=True)
-        log("exported", a.out)
-    del model, net
+            ref = [t.numpy() for t in net(images)]
+        log("PyTorch reference done")
+
+        os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+        if not a.skip_export:
+            with torch.no_grad():
+                torch.onnx.export(net, (images,), a.out, input_names=["images"],
+                                  output_names=["pose_enc", "depth", "depth_conf"], opset_version=a.opset,
+                                  dynamo=False, external_data=True, do_constant_folding=True)
+            log("exported", a.out)
+        del model, net
+        np.savez(ref_path, pose_enc=ref[0], depth=ref[1], depth_conf=ref[2])
+        log("reference saved; run again with --skip-export to check (two big models do not fit in 15 GB)")
+        return
 
     import onnxruntime as ort
     so = ort.SessionOptions()
     so.intra_op_num_threads = os.cpu_count() or 4
+    so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_BASIC
     sess = ort.InferenceSession(a.out, so, providers=["CPUExecutionProvider"])
     t1 = time.time()
     got = sess.run(None, {"images": images.numpy()})
