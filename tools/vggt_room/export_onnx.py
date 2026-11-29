@@ -113,6 +113,17 @@ def main():
 
     model = VGGT.from_pretrained(a.weights).eval()
     freeze_pos_embed(model.aggregator.patch_embed)
+    # DPT head position table depends only on the fixed image size: compute once (float64 inside, as the original)
+    import vggt.heads.dpt_head as dpt
+    _orig_pe, _pe_cache = dpt.position_grid_to_embed, {}
+
+    def _cached_pe(pos_grid, embed_dim, omega_0=100):
+        key = (tuple(int(d) for d in pos_grid.shape), int(embed_dim), float(omega_0))
+        if key not in _pe_cache:
+            _pe_cache[key] = _orig_pe(pos_grid, embed_dim, omega_0).detach().clone()
+        return _pe_cache[key]
+
+    dpt.position_grid_to_embed = _cached_pe
     # ONNX has no cartesian_prod (used for RoPE grid positions); meshgrid gives the same pairs in the same order
     torch.cartesian_prod = lambda a, b: torch.stack(torch.meshgrid(a, b, indexing="ij"), -1).reshape(-1, 2)
     net = make_wrapper(model)
