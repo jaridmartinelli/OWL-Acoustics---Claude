@@ -1,0 +1,23 @@
+# VGGT scan on the phone (U-11, U-12)
+
+Goal: the phone takes a few photos of the room, runs 8-bit VGGT on the device, finds floor, ceiling and
+walls, and sets real size from the ceiling height the user types (8' 0" pre-filled). Lab method "9 · VGGT scan"
+first; the main app later through the shared room model.
+
+| # | Step | Where | Check (pass/fail) | Status |
+|---|---|---|---|---|
+| 1 | Typed ceiling height sets scale in the desktop tool (`vggt_room.py --ceiling`) | here | unit check of the scale formula | done |
+| 2 | Export full-precision VGGT to ONNX: fixed 8 frames, 518 × 392 portrait | here | ONNX Runtime vs PyTorch on the same photos: depth ≤ 0.1 %, camera ≤ 0.05° | in progress |
+| 3 | 8-bit ONNX file: rotation/smoothing folded where possible, INT8 weights | here | vs full precision: points ≤ 0.5 % of room size | to do |
+| 4 | Room finder in Kotlin (floor/ceiling planes, right-angle walls, typed-ceiling scale) | `domain` | same answers as the Python tool on saved outputs; unit tests | to do |
+| 5 | Lab "9 · VGGT scan": guided capture of 8 photos, on-device run, plan + measurements, ceiling entry | `lab` | builds; runs on the owner's OnePlus | to do |
+| 6 | Speed, memory and heat on the OnePlus Open | owner's phone | owner reports numbers | waiting on 5 |
+| 7 | Accuracy: owner's room photos + tape (longest wall, ceiling height) | owner | walls within ±6 in | waiting on owner |
+
+Known limits and open items
+
+- Model file about 1.9 GB (8-bit middle, full-precision image encoder and heads). Too large to ship inside the
+  APK; the lab loads it from phone storage. How users get it later is an owner decision (download, server).
+- Ceiling not found in the photos → the app asks for one wall length; it never guesses silently.
+- Rotation (more exact) vs smoothing only (faster on phones): chosen after step 6.
+- Calibration so far uses VGGT's example photos, not the owner's rooms.
