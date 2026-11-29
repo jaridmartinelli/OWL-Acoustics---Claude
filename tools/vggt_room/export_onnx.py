@@ -189,13 +189,14 @@ def main():
     mask = c_r > np.quantile(c_r, 0.45)
     drel = (np.abs(d_o - d_r)[..., 0] / np.maximum(d_r[..., 0], 1e-6))[mask]
     rot = quat_angle_deg(pe_r[0, :, 3:7], pe_o[0, :, 3:7])
-    size = sum(os.path.getsize(os.path.join(os.path.dirname(a.out), f)) for f in os.listdir(os.path.dirname(a.out))
-               if f.startswith(os.path.basename(a.out).split(".")[0]))
+    d = os.path.dirname(os.path.abspath(a.out))  # the export folder holds the graph and its weight files only
+    size = sum(os.path.getsize(os.path.join(d, f)) for f in os.listdir(d)
+               if not f.endswith((".json", ".npz")))
     rep = {
         "file": a.out, "bytes_total": size, "input": [1, a.frames, 3, a.height, a.width], "opset": a.opset,
         "ort_cpu_seconds": round(run_s, 1), "threads": so.intra_op_num_threads,
         "depth_rel_diff_median": float(np.median(drel)), "depth_rel_diff_max": float(drel.max()),
-        "camera_rotation_diff_deg_max": float(rot.max()),
+        "camera_rotation_diff_deg_max": float(rot.max()),  # float32 arccos near 1 resolves only ~0.03 deg
         "pose_enc_abs_diff_max": float(np.abs(pe_o - pe_r).max()),
     }
     rep["pass"] = rep["depth_rel_diff_median"] <= 1e-3 and rep["camera_rotation_diff_deg_max"] <= 0.05
