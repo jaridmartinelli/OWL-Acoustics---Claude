@@ -51,6 +51,9 @@ def main():
     ap.add_argument("--height", type=int, default=518)
     ap.add_argument("--width", type=int, default=392)
     ap.add_argument("--check-only", action="store_true")
+    ap.add_argument("--act", choices=["per-tensor", "per-token"], default="per-tensor",
+                    help="activation scale: one per tensor (ONNX DynamicQuantizeLinear) or one per token (QuantVGGT)")
+    ap.add_argument("--calib", help="npz from quant_w8a8.py --save-calib: smoothing scales and Hadamard matrices")
     a = ap.parse_args()
     t0 = time.time()
     log = lambda *x: print(f"[{time.time() - t0:6.0f}s]", *x, flush=True)
@@ -85,11 +88,29 @@ def main():
             return np.frombuffer(raw, dtype=np.float32).reshape(tuple(t.dims))
 
         new_nodes, tag = [], os.path.splitext(os.path.basename(a.out))[0]
+        cal = np.load(a.calib) if a.calib else None
+        had_done = set()
+        if a.act == "per-token":
+            g.initializer.extend([numpy_helper.from_array(np.array([-1], np.int64), "owl_axis_last"),
+                                  numpy_helper.from_array(np.array(127.0, np.float32), "owl_127"),
+                                  numpy_helper.from_array(np.array(-127.0, np.float32), "owl_m127"),
+                                  numpy_helper.from_array(np.array(1e-8, np.float32), "owl_eps")])
         for n in g.node:
             if n not in targets:
                 new_nodes.append(n); continue
             wname = n.input[1]
             W = read_weight(inits[wname]).astype(np.float32)        # [in, out]
+            torch_name = n.name.strip("/").replace("/MatMul", "").replace("/", ".")   # aggregator.frame_blocks.0.attn.qkv
+            Hn = sv = None
+            if cal is not None:
+                sv = cal["s:" + torch_name].astype(np.float32)
+                if bool(cal["rotation"]):
+                    Hn = f"had_{W.shape[0]}"
+                    Hm = cal[f"H:{W.shape[0]}"].astype(np.float32)
+                    if Hn not in had_done:
+                        g.initializer.append(numpy_helper.from_array(Hm, Hn)); had_done.add(Hn)
+                    W = Hm.T @ W                                       # (x H)(H^T W) = x W
+                W = sv[:, None] * W                                    # (x / s)(s W) = x W
             ws = np.maximum(np.abs(W).max(axis=0), 1e-12) / 127.0    # per output column
             Wq = np.clip(np.round(W / ws), -127, 127).astype(np.int8)
             base = n.name.strip("/").replace("/", "_")
@@ -103,6 +124,29 @@ def main():
             g.initializer.extend([tq, numpy_helper.from_array(ws.astype(np.float32), sn),
                                   numpy_helper.from_array(np.zeros(Wq.shape[1], np.int8), zn)])
             x, y = n.input[0], n.output[0]
+            if a.act == "per-token":
+                pre = x
+                if Hn is not None:
+                    new_nodes.append(helper.make_node("MatMul", [pre, Hn], [base + "_xr"], name=base + "_rot")); pre = base + "_xr"
+                if sv is not None:
+                    g.initializer.append(numpy_helper.from_array((1.0 / sv).astype(np.float32), base + "_inv_s"))
+                    new_nodes.append(helper.make_node("Mul", [pre, base + "_inv_s"], [base + "_xsm"], name=base + "_smooth")); pre = base + "_xsm"
+                new_nodes += [
+                    helper.make_node("Abs", [pre], [base + "_abs"], name=base + "_abs"),
+                    helper.make_node("ReduceMax", [base + "_abs", "owl_axis_last"], [base + "_amax"], keepdims=1, name=base + "_amax"),
+                    helper.make_node("Div", [base + "_amax", "owl_127"], [base + "_sc0"], name=base + "_sc0"),
+                    helper.make_node("Max", [base + "_sc0", "owl_eps"], [base + "_xs"], name=base + "_xs"),
+                    helper.make_node("Div", [pre, base + "_xs"], [base + "_xn"], name=base + "_xn"),
+                    helper.make_node("Round", [base + "_xn"], [base + "_xr8"], name=base + "_round"),
+                    helper.make_node("Clip", [base + "_xr8", "owl_m127", "owl_127"], [base + "_xc"], name=base + "_clip"),
+                    helper.make_node("Cast", [base + "_xc"], [base + "_xq"], to=TensorProto.INT8, name=base + "_toint8"),
+                    helper.make_node("MatMulInteger", [base + "_xq", qn], [base + "_acc"], name=base + "_mmi"),
+                    helper.make_node("Cast", [base + "_acc"], [base + "_accf"], to=TensorProto.FLOAT, name=base + "_cast"),
+                    helper.make_node("Mul", [base + "_accf", base + "_xs"], [base + "_y0"], name=base + "_rowscale"),
+                    helper.make_node("Mul", [base + "_y0", sn], [y], name=base + "_out"),
+                ]
+                g.initializer.remove(inits[wname])
+                continue
             new_nodes += [
                 helper.make_node("DynamicQuantizeLinear", [x], [base + "_xq", base + "_xs", base + "_xz"], name=base + "_dql"),
                 helper.make_node("MatMulInteger", [base + "_xq", qn, base + "_xz", zn], [base + "_acc"], name=base + "_mmi"),
@@ -146,7 +190,8 @@ def main():
     d = os.path.dirname(os.path.abspath(a.out))
     size = sum(os.path.getsize(os.path.join(d, f)) for f in os.listdir(d) if not f.endswith((".json", ".npz")))
     rep = {
-        "file": a.out, "bytes_total": size, "method": "ORT dynamic, INT8 per-channel weights, per-tensor activations",
+        "file": a.out, "bytes_total": size, "method": f"INT8 per-channel weights, {a.act} dynamic activations"
+                  + (f", calibration {os.path.basename(a.calib)}" if a.calib else ", no smoothing"),
         "quantised": "aggregator frame + global blocks: qkv, proj, fc1, fc2 (192 MatMul)",
         "ort_cpu_seconds": round(run_s, 1),
         "depth_rel_diff_median": float(np.median(drel)), "depth_rel_diff_p90": float(np.quantile(drel, 0.9)),
