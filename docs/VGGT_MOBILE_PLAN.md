@@ -7,8 +7,8 @@ first; the main app later through the shared room model.
 | # | Step | Where | Check (pass/fail) | Status |
 |---|---|---|---|---|
 | 1 | Typed ceiling height sets scale in the desktop tool (`vggt_room.py --ceiling`) | here | unit check of the scale formula | done |
-| 2 | Export full-precision VGGT to ONNX: fixed 8 frames, 518 × 392 portrait | here | ONNX Runtime vs PyTorch on the same photos: depth ≤ 0.1 %, camera ≤ 0.05° | in progress |
-| 3 | 8-bit ONNX file: rotation/smoothing folded where possible, INT8 weights | here | vs full precision: points ≤ 0.5 % of room size | to do |
+| 2 | Export full-precision VGGT to ONNX: fixed 8 frames, 518 × 392 portrait | here | ONNX Runtime vs PyTorch on the same photos: depth ≤ 0.1 %, camera ≤ 0.05° | done: depth 6e-8, pose 5e-7 (4.7 GB) |
+| 3 | 8-bit ONNX file: per-token INT8 activations, INT8 weights, QuantVGGT rotation or smoothing | here | vs full precision on held-out photos | done: rotation 0.06 % depth / 0.06°; smoothing-only 0.31 % / 0.17°; ~3.0 GB, half-precision rest to do |
 | 4 | Room finder in Kotlin (floor/ceiling planes, right-angle walls, typed-ceiling scale) | `domain` | same answers as the Python tool on saved outputs; unit tests | to do |
 | 5 | Lab "9 · VGGT scan": guided capture of 8 photos, on-device run, plan + measurements, ceiling entry | `lab` | builds; runs on the owner's OnePlus | to do |
 | 6 | Speed, memory and heat on the OnePlus Open | owner's phone | owner reports numbers | waiting on 5 |

@@ -1,0 +1,13 @@
+{
+  "file": "/home/user/vggt-work/onnx3/vggt_w8_tok_smooth.onnx",
+  "bytes_total": 7269910477,
+  "method": "INT8 per-channel weights, per-token dynamic activations, calibration calib_smooth.npz",
+  "quantised": "aggregator frame + global blocks: qkv, proj, fc1, fc2 (192 MatMul)",
+  "ort_cpu_seconds": 188.4,
+  "depth_rel_diff_median": 0.003086142474785447,
+  "depth_rel_diff_p90": 0.005992290563881397,
+  "camera_rotation_diff_deg_median": 0.1724584549665451,
+  "camera_rotation_diff_deg_max": 0.2797646224498749,
+  "camera_translation_diff_rel_median": 0.006847726181149483,
+  "compared_with": "PyTorch float32 on the same 8 photos (not a tape measure)"
+}
