@@ -1,6 +1,6 @@
 {
-  "file": "/home/user/vggt-work/onnx2/vggt_fp32.onnx",
-  "bytes_total": 18713792,
+  "file": "/home/user/vggt-work/onnx3/vggt_fp32.onnx",
+  "bytes_total": 4745359522,
   "input": [
     1,
     8,
@@ -9,10 +9,10 @@
     392
   ],
   "opset": 18,
-  "ort_cpu_seconds": 118.8,
+  "ort_cpu_seconds": 120.4,
   "threads": 4,
-  "depth_rel_diff_median": 6.80801832686484e-08,
-  "depth_rel_diff_max": 3.2502857720828615e-06,
+  "depth_rel_diff_median": 6.480857450696931e-08,
+  "depth_rel_diff_max": 2.918623067671433e-06,
   "camera_rotation_diff_deg_max": 0.03956468030810356,
   "pose_enc_abs_diff_max": 4.76837158203125e-07,
   "pass": true

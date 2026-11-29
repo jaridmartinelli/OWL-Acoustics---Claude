@@ -1,0 +1,15 @@
+{
+  "file": "/home/user/vggt-work/onnx3/vggt_w8.onnx",
+  "bytes_total": 2930000000.0,
+  "method": "ORT dynamic, INT8 per-channel weights, per-tensor activations",
+  "quantised": "aggregator frame + global blocks: qkv, proj, fc1, fc2 (192 MatMul)",
+  "ort_cpu_seconds": 100.0,
+  "depth_rel_diff_median": 0.008506843820214272,
+  "depth_rel_diff_p90": 0.015211625024676323,
+  "camera_rotation_diff_deg_median": 0.5308163166046143,
+  "camera_rotation_diff_deg_max": 0.7486002445220947,
+  "camera_translation_diff_rel_median": 0.007919339463114738,
+  "compared_with": "PyTorch float32 on the same 8 photos (not a tape measure)",
+  "size_note": "files referenced by the model: 0.6 GB INT8 + 2.3 GB float32 (image encoder, heads, constants)",
+  "verdict": "not good enough: per-tensor activations without smoothing lose ~10x more than QuantVGGT per-token (simulated)"
+}
