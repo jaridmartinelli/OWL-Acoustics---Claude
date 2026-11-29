@@ -46,6 +46,21 @@ def load_fixed(paths, H, W):
     return torch.stack(imgs)[None]
 
 
+def freeze_pos_embed(vit):
+    """Input size is fixed on the phone, so DINOv2's resized position table is a constant. Computing it once in
+    PyTorch avoids antialiased bicubic resize, which ONNX does not support. Same numbers as the original."""
+    orig = vit.interpolate_pos_encoding
+    cache = {}
+
+    def fixed(x, w, h):
+        key = (int(x.shape[1]), int(w), int(h))
+        if key not in cache:
+            cache[key] = orig(x, w, h).detach().clone()
+        return cache[key]
+
+    vit.interpolate_pos_encoding = fixed
+
+
 def make_wrapper(model):
     import torch
 
@@ -97,6 +112,9 @@ def main():
     images = load_fixed(paths, a.height, a.width)
 
     model = VGGT.from_pretrained(a.weights).eval()
+    freeze_pos_embed(model.aggregator.patch_embed)
+    # ONNX has no cartesian_prod (used for RoPE grid positions); meshgrid gives the same pairs in the same order
+    torch.cartesian_prod = lambda a, b: torch.stack(torch.meshgrid(a, b, indexing="ij"), -1).reshape(-1, 2)
     net = make_wrapper(model)
     with torch.no_grad():
         ref = [t.numpy() for t in net(images)]

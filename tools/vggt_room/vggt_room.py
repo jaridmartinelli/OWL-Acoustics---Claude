@@ -289,7 +289,12 @@ def room_from_points(pts, conf, cols, extr, keep_frac=0.55, seed=0):
         Rr = max(right, key=lambda i: hist[i]) if right else None
         top = max([hist[i] for i in pk] or [1])
         others = [float(mids[i]) for i in pk if hist[i] > 0.2 * top and i not in (L, Rr)]
-        return (float(mids[L]) if L is not None else None), (float(mids[Rr]) if Rr is not None else None), others
+        def refine(i):  # median of wall points near the peak: a tiny point shift cannot jump a whole bin
+            if i is None:
+                return None
+            near = vals[np.abs(vals - mids[i]) <= 1.5 * b]
+            return float(np.median(near)) if len(near) else float(mids[i])
+        return refine(L), refine(Rr), others
 
     xl, xr, xo = peaks(x, np.abs(nx) > 0.85, cx)
     yb, yt, yo = peaks(y, np.abs(ny) > 0.85, cy)
