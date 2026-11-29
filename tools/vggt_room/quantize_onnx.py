@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Step 3 (docs/VGGT_MOBILE_PLAN.md): real 8-bit ONNX file from the checked full-precision export.
 
-First version: ONNX Runtime dynamic quantisation of the aggregator's frame and global blocks only (the same layers
+First version: dynamic quantisation (same graph ONNX Runtime's quantize_dynamic builds, written layer by layer
+to fit in memory) of the aggregator's frame and global blocks only (the same layers
 QuantVGGT quantises): INT8 weights per output channel, activations quantised on the fly per tensor. DINOv2 image
 encoder, attention products and heads stay float32. No rotation or smoothing yet; if accuracy is not good enough,
 the next version exports the smoothed model first.
@@ -24,6 +25,23 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 
+def load_fixed_np(paths, H, W):
+    """Same as export_onnx.load_fixed without importing torch (saves ~1 GB; memory is the limit here)."""
+    from PIL import Image
+    out = []
+    for p in paths:
+        im = Image.open(p).convert("RGB")
+        w0, h0 = im.size
+        r = W / H
+        if w0 / h0 > r:
+            nw = int(h0 * r); im = im.crop(((w0 - nw) // 2, 0, (w0 - nw) // 2 + nw, h0))
+        else:
+            nh = int(w0 / r); im = im.crop((0, (h0 - nh) // 2, w0, (h0 - nh) // 2 + nh))
+        im = im.resize((W, H), Image.BICUBIC)
+        out.append(np.asarray(im, dtype=np.float32).transpose(2, 0, 1) / 255.0)
+    return np.stack(out)[None]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fp32", required=True)
@@ -39,27 +57,71 @@ def main():
 
     import onnx
     import onnxruntime as ort
-    from onnxruntime.quantization import QuantType, quantize_dynamic
+    from onnx import helper, numpy_helper, TensorProto
 
-    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     if not a.check_only:
-        g = onnx.load(a.fp32, load_external_data=False).graph
-        nodes = [n.name for n in g.node if n.op_type == "MatMul"
-                 and ("/aggregator/frame_blocks." in n.name or "/aggregator/global_blocks." in n.name)
-                 and ("/attn/qkv/" in n.name or "/attn/proj/" in n.name or "/mlp/fc1/" in n.name or "/mlp/fc2/" in n.name)]
-        log(f"{len(nodes)} MatMul nodes to quantise (expect 192 = 48 blocks x 4)")
-        if len(nodes) != 192:
+        # Low-memory: the graph is loaded without weights; each quantised weight is read from its own file.
+        # Output goes next to the float32 file (ONNX Runtime only reads weight files inside the model's folder).
+        src_dir = os.path.dirname(os.path.abspath(a.fp32))
+        if os.path.dirname(os.path.abspath(a.out)) != src_dir:
+            sys.exit("--out must be in the same folder as --fp32 (weight files are shared)")
+        m = onnx.load(a.fp32, load_external_data=False)
+        g = m.graph
+        inits = {t.name: t for t in g.initializer}
+        targets = [n for n in g.node if n.op_type == "MatMul"
+                   and ("/aggregator/frame_blocks." in n.name or "/aggregator/global_blocks." in n.name)
+                   and any(k in n.name for k in ("/attn/qkv/", "/attn/proj/", "/mlp/fc1/", "/mlp/fc2/"))]
+        log(f"{len(targets)} MatMul nodes to quantise (expect 192 = 48 blocks x 4)")
+        if len(targets) != 192:
             sys.exit("unexpected node count; stopping instead of quantising the wrong layers")
-        del g
-        quantize_dynamic(a.fp32, a.out, weight_type=QuantType.QInt8, per_channel=True, nodes_to_quantize=nodes,
-                         use_external_data_format=True, extra_options={"MatMulConstBOnly": True})
-        log("quantised", a.out)
 
-    from export_onnx import load_fixed, quat_angle_deg
+        def read_weight(t):
+            info = {e.key: e.value for e in t.external_data}
+            if not info:
+                return numpy_helper.to_array(t)
+            off = int(info.get("offset", 0)); ln = int(info["length"]) if "length" in info else -1
+            with open(os.path.join(src_dir, info["location"]), "rb") as f:
+                f.seek(off); raw = f.read(ln)
+            return np.frombuffer(raw, dtype=np.float32).reshape(tuple(t.dims))
+
+        new_nodes, tag = [], os.path.splitext(os.path.basename(a.out))[0]
+        for n in g.node:
+            if n not in targets:
+                new_nodes.append(n); continue
+            wname = n.input[1]
+            W = read_weight(inits[wname]).astype(np.float32)        # [in, out]
+            ws = np.maximum(np.abs(W).max(axis=0), 1e-12) / 127.0    # per output column
+            Wq = np.clip(np.round(W / ws), -127, 127).astype(np.int8)
+            base = n.name.strip("/").replace("/", "_")
+            qn, sn, zn = base + "_Wq", base + "_Ws", base + "_Wz"
+            fname = f"{tag}.{base}.int8"
+            Wq.tofile(os.path.join(src_dir, fname))
+            tq = onnx.TensorProto(); tq.name = qn; tq.data_type = TensorProto.INT8; tq.dims.extend(Wq.shape)
+            tq.data_location = TensorProto.EXTERNAL
+            for k, v in (("location", fname), ("offset", "0"), ("length", str(Wq.nbytes))):
+                e = tq.external_data.add(); e.key, e.value = k, v
+            g.initializer.extend([tq, numpy_helper.from_array(ws.astype(np.float32), sn),
+                                  numpy_helper.from_array(np.zeros(Wq.shape[1], np.int8), zn)])
+            x, y = n.input[0], n.output[0]
+            new_nodes += [
+                helper.make_node("DynamicQuantizeLinear", [x], [base + "_xq", base + "_xs", base + "_xz"], name=base + "_dql"),
+                helper.make_node("MatMulInteger", [base + "_xq", qn, base + "_xz", zn], [base + "_acc"], name=base + "_mmi"),
+                helper.make_node("Cast", [base + "_acc"], [base + "_accf"], to=TensorProto.FLOAT, name=base + "_cast"),
+                helper.make_node("Mul", [base + "_xs", sn], [base + "_sc"], name=base + "_scale"),
+                helper.make_node("Mul", [base + "_accf", base + "_sc"], [y], name=base + "_out"),
+            ]
+            g.initializer.remove(inits[wname])
+        del g.node[:]
+        g.node.extend(new_nodes)
+        # opset for MatMulInteger/DynamicQuantizeLinear is in the default domain (>= 10)
+        onnx.save(m, a.out)
+        log("wrote", a.out)
+
+    from export_onnx import quat_angle_deg
     import glob
     files = sorted(f for f in glob.glob(os.path.join(a.images, "*")) if f.lower().endswith((".jpg", ".jpeg", ".png")))
     step = len(files) / a.frames
-    images = load_fixed([files[int(i * step)] for i in range(a.frames)], a.height, a.width).numpy()
+    images = load_fixed_np([files[int(i * step)] for i in range(a.frames)], a.height, a.width)
     z = np.load(a.fp32 + ".reference.npz")
     pe_r, d_r, c_r = z["pose_enc"], z["depth"], z["depth_conf"]
 

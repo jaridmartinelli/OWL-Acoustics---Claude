@@ -91,7 +91,8 @@ def make_wrapper(model):
         def forward(self, images):
             tokens, ps_idx = self.aggregator(images)
             pose_enc = self.camera_head(tokens)[-1]
-            depth, conf = self.depth_head(tokens, images, ps_idx)
+            # one frame at a time through the depth head: same maths, ~8x lower peak memory (phone app limits)
+            depth, conf = self.depth_head(tokens, images, ps_idx, frames_chunk_size=1)
             return pose_enc, depth, conf
 
     return VGGTPhone(model).eval()
