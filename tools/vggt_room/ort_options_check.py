@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Does the phone model give the same answer with the session settings the Android app uses?
+
+The computer checks run ONNX Runtime with graph optimisation off (memory). The app uses ONNX Runtime's default
+(all optimisations: constant folding of the float16→float32 casts, operator fusions) with memory patterns off.
+This runs the packed phone model with one setting and compares with a raw run written by phone_sim.py.
+
+Reports session creation time, run time, peak memory of this process, and output differences.
+
+Usage
+  python ort_options_check.py --model ~/vggt-work/phone/vggt_w8.onnx --images room/images \
+      --reference ~/vggt-work/sim/room_w8.bin --level all
+"""
+import argparse
+import glob
+import json
+import os
+import resource
+import sys
+import time
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", required=True)
+    ap.add_argument("--images", required=True)
+    ap.add_argument("--reference", required=True, help=".bin from phone_sim.py (optimisation off)")
+    ap.add_argument("--level", choices=["off", "basic", "extended", "all"], default="all")
+    ap.add_argument("--threads", type=int, default=4)
+    a = ap.parse_args()
+    import onnxruntime as ort
+    from phone_sim import FRAMES, pack_like_phone, read_raw
+    from export_onnx import quat_angle_deg
+
+    files = sorted(f for f in glob.glob(os.path.join(a.images, "*")) if f.lower().endswith((".jpg", ".jpeg", ".png")))
+    step = len(files) / FRAMES
+    images = np.stack([pack_like_phone(files[int(i * step)]) for i in range(FRAMES)])[None]
+
+    so = ort.SessionOptions()
+    so.graph_optimization_level = {"off": ort.GraphOptimizationLevel.ORT_DISABLE_ALL,
+                                   "basic": ort.GraphOptimizationLevel.ORT_ENABLE_BASIC,
+                                   "extended": ort.GraphOptimizationLevel.ORT_ENABLE_EXTENDED,
+                                   "all": ort.GraphOptimizationLevel.ORT_ENABLE_ALL}[a.level]
+    so.intra_op_num_threads = a.threads
+    so.enable_mem_pattern = False          # same as the app (setMemoryPatternOptimization(false))
+    t0 = time.time()
+    sess = ort.InferenceSession(a.model, so, providers=["CPUExecutionProvider"])
+    init_s = time.time() - t0
+    t1 = time.time()
+    pose, depth, conf = sess.run(None, {"images": images})
+    run_s = time.time() - t1
+    peak_gb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6  # Linux: kilobytes
+
+    s, h, w, pr, dr, cr = read_raw(a.reference)
+    d = depth[0, ..., 0]
+    mask = cr > np.quantile(cr, 0.45)
+    drel = (np.abs(d - dr) / np.maximum(dr, 1e-6))[mask]
+    rot = quat_angle_deg(pr[:, 3:7], pose[0, :, 3:7])
+    rep = {"level": a.level, "threads": a.threads, "session_seconds": round(init_s, 1), "run_seconds": round(run_s, 1),
+           "peak_rss_gb": round(peak_gb, 2),
+           "vs_optimisation_off": {"depth_rel_diff_median": float(np.median(drel)), "depth_rel_diff_max": float(drel.max()),
+                                   "camera_rotation_diff_deg_max": float(rot.max()),
+                                   "pose_abs_diff_max": float(np.abs(pose[0] - pr).max())}}
+    out = a.reference + f".ort-{a.level}.json"
+    with open(out, "w") as f:
+        json.dump(rep, f, indent=2)
+    print(json.dumps(rep, indent=2))
+
+
+if __name__ == "__main__":
+    main()

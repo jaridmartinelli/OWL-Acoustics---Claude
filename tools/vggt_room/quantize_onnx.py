@@ -122,8 +122,9 @@ def main():
             tq.data_location = TensorProto.EXTERNAL
             for k, v in (("location", fname), ("offset", "0"), ("length", str(Wq.nbytes))):
                 e = tq.external_data.add(); e.key, e.value = k, v
-            g.initializer.extend([tq, numpy_helper.from_array(ws.astype(np.float32), sn),
-                                  numpy_helper.from_array(np.zeros(Wq.shape[1], np.int8), zn)])
+            g.initializer.extend([tq, numpy_helper.from_array(ws.astype(np.float32), sn)])
+            if a.act == "per-tensor":  # weight zero points are only used by the per-tensor graph
+                g.initializer.append(numpy_helper.from_array(np.zeros(Wq.shape[1], np.int8), zn))
             x, y = n.input[0], n.output[0]
             if a.act == "per-token":
                 pre = x
@@ -222,8 +223,10 @@ def main():
     d = os.path.dirname(os.path.abspath(a.out))
     size = sum(os.path.getsize(os.path.join(d, f)) for f in os.listdir(d) if not f.endswith((".json", ".npz")))
     rep = {
-        "file": a.out, "bytes_total": size, "method": f"INT8 per-channel weights, {a.act} dynamic activations"
-                  + (f", calibration {os.path.basename(a.calib)}" if a.calib else ", no smoothing"),
+        "file": a.out, "bytes_total": size, "method": ("check only: see the build record of this file" if a.check_only else
+                   f"INT8 per-channel weights, {a.act} dynamic activations"
+                   + (f", calibration {os.path.basename(a.calib)}" if a.calib else ", no smoothing")
+                   + (", float16 storage for the rest" if a.fp16_rest else "")),
         "quantised": "aggregator frame + global blocks: qkv, proj, fc1, fc2 (192 MatMul)",
         "ort_cpu_seconds": round(run_s, 1),
         "depth_rel_diff_median": float(np.median(drel)), "depth_rel_diff_p90": float(np.quantile(drel, 0.9)),
