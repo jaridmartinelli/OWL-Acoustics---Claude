@@ -28,9 +28,15 @@ class VggtRunner private constructor(private val session: OrtSession, val modelF
             val f = modelFile(context)
             if (!f.isFile) throw IllegalStateException("Model not found: ${f.absolutePath}")
             if (!File(f.parentFile, "$MODEL.data").isFile) throw IllegalStateException("Model data not found: ${f.absolutePath}.data")
+            // Settings measured on a computer with this exact model (tools/vggt_room/results/sim_room_ort-*.json):
+            // all graph optimisations, no memory arena, no weight pre-packing → lowest peak memory (8.4 GB there),
+            // 6 s load instead of 18 s, accuracy unchanged. 4 threads: phones mix fast and slow cores.
             val opts = OrtSession.SessionOptions().apply {
-                setIntraOpNumThreads(Runtime.getRuntime().availableProcessors().coerceAtMost(8))
+                setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+                setIntraOpNumThreads(Runtime.getRuntime().availableProcessors().coerceAtMost(4))
                 setMemoryPatternOptimization(false)
+                setCPUArenaAllocator(false)
+                addConfigEntry("session.disable_prepacking", "1")
             }
             return VggtRunner(OrtEnvironment.getEnvironment().createSession(f.absolutePath, opts), f)
         }
