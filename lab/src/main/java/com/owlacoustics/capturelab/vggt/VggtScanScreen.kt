@@ -3,6 +3,7 @@ package com.owlacoustics.capturelab.vggt
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Bitmap
 import android.os.BatteryManager
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -34,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import com.owlacoustics.capturelab.CameraFeed
 import com.owlacoustics.capturelab.FeetField
 import com.owlacoustics.capturelab.LabResult
@@ -64,15 +66,39 @@ private fun batteryC(ctx: Context): Double? =
     ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
         ?.takeIf { it != Int.MIN_VALUE }?.let { it / 10.0 }
 
-/** Raw outputs for checking on a computer: header (frames, H, W) then pose, depth, confidence as float32. */
-private fun saveRaw(dir: File, out: VggtRunner.Output): File {
-    dir.mkdirs()
-    val f = File(dir, "vggt-run-${System.currentTimeMillis()}.bin")
-    DataOutputStream(f.outputStream().buffered()).use { d ->
+/**
+ * One run folder for checking on a computer: run.bin (header frames, H, W, then pose, depth, confidence as float32,
+ * the format of RawRun / phone_sim.py), the 8 photos exactly as the model saw them, and info.json.
+ */
+private fun saveRun(root: File, images: FloatArray, out: VggtRunner.Output, info: String): File {
+    val dir = File(root, "vggt-run-${System.currentTimeMillis()}").apply { mkdirs() }
+    DataOutputStream(File(dir, "run.bin").outputStream().buffered()).use { d ->
         d.writeInt(VggtRunner.FRAMES); d.writeInt(VggtRunner.H); d.writeInt(VggtRunner.W)
         for (a in listOf(out.poseEnc, out.depth, out.conf)) { d.writeInt(a.size); a.forEach { d.writeFloat(it) } }
     }
-    return f
+    val plane = VggtRunner.H * VggtRunner.W
+    for (k in 0 until VggtRunner.FRAMES) {
+        val px = IntArray(plane) { i ->
+            fun c(ch: Int) = (images[k * 3 * plane + ch * plane + i] * 255f + 0.5f).toInt().coerceIn(0, 255)
+            (0xFF shl 24) or (c(0) shl 16) or (c(1) shl 8) or c(2)
+        }
+        val bmp = Bitmap.createBitmap(px, VggtRunner.W, VggtRunner.H, Bitmap.Config.ARGB_8888)
+        File(dir, "frame-${k + 1}.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        bmp.recycle()
+    }
+    File(dir, "info.json").writeText(info)
+    return dir
+}
+
+private fun shareRun(ctx: Context, dir: File) {
+    val uris = ArrayList(dir.listFiles().orEmpty().sortedBy { it.name }.map {
+        FileProvider.getUriForFile(ctx, ctx.packageName + ".files", it)
+    })
+    val send = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+        type = "*/*"; putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+        putExtra(Intent.EXTRA_SUBJECT, "OWL method 9 run ${dir.name}"); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    ctx.startActivity(Intent.createChooser(send, "Share run"))
 }
 
 @Composable
@@ -159,7 +185,14 @@ fun VggtScanScreen(store: LabStore, back: () -> Unit) {
                                     val input = VggtGeometry.toRoomInput(out.poseEnc, out.depth, out.conf, VggtRunner.FRAMES, VggtRunner.H, VggtRunner.W)
                                     val room = RoomFinder.find(input)
                                     val geomS = (System.nanoTime() - g0) / 1e9
-                                    val saved = runCatching { saveRaw(File(ctx.getExternalFilesDir(null), "runs"), out) }.getOrNull()
+                                    val info = """{"app":"0.4.2-lab","frames":${VggtRunner.FRAMES},"height":${VggtRunner.H},"width":${VggtRunner.W},""" +
+                                        """"load_s":$loadS,"model_s":${out.seconds},"geometry_s":$geomS,"peak_native_mb":${out.peakNativeMb},""" +
+                                        """"battery_c_before":${tB ?: "null"},"battery_c_after":${tA ?: "null"},""" +
+                                        """"floor_found":${room.floorFound},"ceiling_found":${room.ceilingFound},""" +
+                                        """"ceiling_minus_floor":${room.ceilingMinusFloor},"length_x":${room.lengthX},"length_y":${room.lengthY},""" +
+                                        """"error":${room.error?.let { "\"" + it.replace("\"", "'") + "\"" } ?: "null"},""" +
+                                        """"device":"${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}","android":${android.os.Build.VERSION.SDK_INT}}"""
+                                    val saved = runCatching { saveRun(File(ctx.getExternalFilesDir(null), "runs"), images, out, info) }.getOrNull()
                                     Run(room, loadS, out.seconds, geomS, out.peakNativeMb, tB, tA, saved)
                                 }
                             }
@@ -202,7 +235,10 @@ fun VggtScanScreen(store: LabStore, back: () -> Unit) {
                 } else if (room.lengthX == null || room.lengthY == null) {
                     Text("Walls were not found on both sides. Try again with more of the walls and ceiling line in view.")
                 }
-                r.savedTo?.let { Text("Raw output saved for checking: ${it.name}", style = MaterialTheme.typography.labelSmall) }
+                r.savedTo?.let { dir ->
+                    Text("Run saved for checking: ${dir.name} (model output + the 8 photos)", style = MaterialTheme.typography.labelSmall)
+                    OutlinedButton({ runCatching { shareRun(ctx, dir) }.onFailure { status = "Share failed: ${it.message}" } }) { Text("Share run") }
+                }
                 OutlinedButton({ run = null; taken = 0 }) { Text("New scan") }
             }
         }
