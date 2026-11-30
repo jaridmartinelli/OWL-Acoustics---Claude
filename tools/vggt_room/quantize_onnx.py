@@ -53,6 +53,7 @@ def main():
     ap.add_argument("--check-only", action="store_true")
     ap.add_argument("--act", choices=["per-tensor", "per-token"], default="per-tensor",
                     help="activation scale: one per tensor (ONNX DynamicQuantizeLinear) or one per token (QuantVGGT)")
+    ap.add_argument("--fp16-rest", action="store_true", help="store remaining large float32 weights as float16")
     ap.add_argument("--calib", help="npz from quant_w8a8.py --save-calib: smoothing scales and Hadamard matrices")
     a = ap.parse_args()
     t0 = time.time()
@@ -155,6 +156,37 @@ def main():
                 helper.make_node("Mul", [base + "_accf", base + "_sc"], [y], name=base + "_out"),
             ]
             g.initializer.remove(inits[wname])
+        if a.fp16_rest:
+            # Everything still float32 and large (image encoder, heads, Hadamard matrices) is stored as float16 and
+            # cast back to float32 when loaded: half the file size, compute stays float32.
+            def ext_fp16(name, arr):
+                fname = f"{tag}.{name.strip('/').replace('/', '_')}.f16"
+                h = arr.astype(np.float16); h.tofile(os.path.join(src_dir, fname))
+                t = onnx.TensorProto(); t.name = name + "__f16"; t.data_type = TensorProto.FLOAT16
+                t.dims.extend(arr.shape); t.data_location = TensorProto.EXTERNAL
+                for k, v in (("location", fname), ("offset", "0"), ("length", str(h.nbytes))):
+                    e = t.external_data.add(); e.key, e.value = k, v
+                return t
+            casts, converted = [], 0
+            for t in list(g.initializer):
+                if t.data_type == TensorProto.FLOAT and int(np.prod(t.dims or [1])) >= 65536:
+                    arr = read_weight(t) if t.external_data else numpy_helper.to_array(t)
+                    g.initializer.append(ext_fp16(t.name, arr)); g.initializer.remove(t)
+                    casts.append(helper.make_node("Cast", [t.name + "__f16"], [t.name], to=TensorProto.FLOAT,
+                                                  name=t.name + "__tofloat")); converted += arr.nbytes
+            kept = []
+            for n in new_nodes:
+                if n.op_type == "Constant" and n.attribute and n.attribute[0].name == "value":
+                    t = n.attribute[0].t
+                    if t.data_type == TensorProto.FLOAT and int(np.prod(t.dims or [1])) >= 65536:
+                        arr = read_weight(t) if t.external_data else numpy_helper.to_array(t)
+                        g.initializer.append(ext_fp16(n.output[0], arr))
+                        casts.append(helper.make_node("Cast", [n.output[0] + "__f16"], [n.output[0]], to=TensorProto.FLOAT,
+                                                      name=n.output[0] + "__tofloat")); converted += arr.nbytes
+                        continue
+                kept.append(n)
+            new_nodes = casts + kept
+            log(f"float16 storage for {converted / 1e9:.2f} GB of float32 weights")
         del g.node[:]
         g.node.extend(new_nodes)
         # opset for MatMulInteger/DynamicQuantizeLinear is in the default domain (>= 10)
