@@ -1,0 +1,24 @@
+{
+  "check": {
+    "file": "/home/user/vggt-work/phone/vggt_w8.onnx",
+    "bytes_total": 1813028820,
+    "method": "INT8 per-channel weights, per-token dynamic activations, QuantVGGT rotation + smoothing (calib_rot), float16 storage for the rest; packed",
+    "quantised": "aggregator frame + global blocks: qkv, proj, fc1, fc2 (192 MatMul)",
+    "ort_cpu_seconds": 209.1,
+    "depth_rel_diff_median": 0.001333019696176052,
+    "depth_rel_diff_p90": 0.0025812711101025343,
+    "camera_rotation_diff_deg_median": 0.05595290660858154,
+    "camera_rotation_diff_deg_max": 0.07912936061620712,
+    "camera_translation_diff_rel_median": 0.0018858970142900944,
+    "compared_with": "PyTorch float32 on the same 8 photos (not a tape measure)"
+  },
+  "manifest": {
+    "graph": "/home/user/vggt-work/phone/vggt_w8.onnx",
+    "graph_bytes": 4214740,
+    "data": "/home/user/vggt-work/phone/vggt_w8.onnx.data",
+    "data_bytes": 1808814080,
+    "from": "/home/user/vggt-work/onnx3/vggt_w8_rot_h.onnx",
+    "graph_sha256": "eb83aa180ad4ed7c5724a785fea30def998d95154bf66010a11fcd568505aa3e",
+    "data_sha256": "bad13edb7988eee398b7a259182bddbaea4afc67a7fe659c284c6202cc2f2870"
+  }
+}
