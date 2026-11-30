@@ -32,6 +32,8 @@ def main():
     ap.add_argument("--reference", required=True, help=".bin from phone_sim.py (optimisation off)")
     ap.add_argument("--level", choices=["off", "basic", "extended", "all"], default="all")
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--arena", choices=["on", "off"], default="on", help="CPU memory arena (app default: on)")
+    ap.add_argument("--torch-ref", help="npz from torch_ref.py: full-precision outputs on the same phone-packed photos")
     a = ap.parse_args()
     import onnxruntime as ort
     from phone_sim import FRAMES, pack_like_phone, read_raw
@@ -48,6 +50,7 @@ def main():
                                    "all": ort.GraphOptimizationLevel.ORT_ENABLE_ALL}[a.level]
     so.intra_op_num_threads = a.threads
     so.enable_mem_pattern = False          # same as the app (setMemoryPatternOptimization(false))
+    so.enable_cpu_mem_arena = a.arena == "on"
     t0 = time.time()
     sess = ort.InferenceSession(a.model, so, providers=["CPUExecutionProvider"])
     init_s = time.time() - t0
@@ -61,12 +64,25 @@ def main():
     mask = cr > np.quantile(cr, 0.45)
     drel = (np.abs(d - dr) / np.maximum(dr, 1e-6))[mask]
     rot = quat_angle_deg(pr[:, 3:7], pose[0, :, 3:7])
-    rep = {"level": a.level, "threads": a.threads, "session_seconds": round(init_s, 1), "run_seconds": round(run_s, 1),
+    def vs(pose_x, depth_x, pose_r, depth_r, conf_r):
+        m = conf_r > np.quantile(conf_r, 0.45)
+        dd = (np.abs(depth_x - depth_r) / np.maximum(depth_r, 1e-6))[m]
+        return {"depth_rel_diff_median": float(np.median(dd)), "depth_rel_diff_p90": float(np.quantile(dd, 0.9)),
+                "camera_rotation_diff_deg_max": float(quat_angle_deg(pose_r[:, 3:7], pose_x[:, 3:7]).max())}
+    full = {}
+    if a.torch_ref:
+        z = np.load(a.torch_ref)
+        tp, td, tc = z["pose_enc"][0], z["depth"][0, ..., 0], z["depth_conf"][0]
+        full = {"this_setting_vs_full_precision": vs(pose[0], d, tp, td, tc),
+                "optimisation_off_vs_full_precision": vs(pr, dr, tp, td, tc)}
+    from phone_sim import write_raw
+    write_raw(a.reference + f".ort-{a.level}-arena-{a.arena}.bin", pose[0], d, conf[0])
+    rep = {"level": a.level, "threads": a.threads, "arena": a.arena, **full, "session_seconds": round(init_s, 1), "run_seconds": round(run_s, 1),
            "peak_rss_gb": round(peak_gb, 2),
            "vs_optimisation_off": {"depth_rel_diff_median": float(np.median(drel)), "depth_rel_diff_max": float(drel.max()),
                                    "camera_rotation_diff_deg_max": float(rot.max()),
                                    "pose_abs_diff_max": float(np.abs(pose[0] - pr).max())}}
-    out = a.reference + f".ort-{a.level}.json"
+    out = a.reference + f".ort-{a.level}-arena-{a.arena}.json"
     with open(out, "w") as f:
         json.dump(rep, f, indent=2)
     print(json.dumps(rep, indent=2))

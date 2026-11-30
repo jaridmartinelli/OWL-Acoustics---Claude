@@ -1,0 +1,15 @@
+{
+  "raw": "/home/user/vggt-work/sim/room_w8.bin",
+  "python_room": {
+    "floor_found": true,
+    "ceiling_found": false,
+    "ceiling_minus_floor": null,
+    "camera_above_floor": 0.6976029907653509,
+    "length_x": 1.7486134921510128,
+    "length_y": 1.5621852057480603,
+    "error": null
+  },
+  "typed_ceiling_m": 2.4384,
+  "python_size_m": null,
+  "seconds": 30
+}
