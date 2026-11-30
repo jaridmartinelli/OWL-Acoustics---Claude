@@ -21,3 +21,15 @@ Known limits and open items
 - Ceiling not found in the photos → the app asks for one wall length; it never guesses silently.
 - Rotation (more exact) vs smoothing only (faster on phones): chosen after step 6.
 - Calibration so far uses VGGT's example photos, not the owner's rooms.
+
+## How real users could get the model later (owner decision; information only, 2026-11-30)
+
+| Option | How | Limits / notes |
+|---|---|---|
+| Google Play Asset Delivery (fast-follow or on-demand packs) | Split `vggt_w8.onnx.data` into 4 packs of ~460 MB; Play downloads them after install | 512 MB per fast-follow/on-demand pack, 2 GB total across packs per app bundle (Google's published limits, to re-check before use); the model barely fits; Play only |
+| Own download server or CDN (U-10 allows a server) | App downloads the two files on first use, checks the SHA-256 | Hosting and bandwidth cost; resumable download needed; works outside Play |
+| Hugging Face public or gated repository | App downloads from Hugging Face | Free hosting; licence copy must travel with the files (Meta VGGT licence); gated repos need a token in the app (not acceptable for a client) |
+| Smaller model first | 4-bit (option B, QVGGT ideas) or 8-bit image encoder too | Fewer bytes; needs its own accuracy check |
+
+Sources: [Play Asset Delivery guide](https://developer.android.com/guide/playcore/asset-delivery) ·
+[Play Console size limits](https://support.google.com/googleplay/android-developer/answer/9859372)

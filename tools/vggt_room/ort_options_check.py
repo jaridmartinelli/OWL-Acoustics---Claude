@@ -33,6 +33,7 @@ def main():
     ap.add_argument("--level", choices=["off", "basic", "extended", "all"], default="all")
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--arena", choices=["on", "off"], default="on", help="CPU memory arena (app default: on)")
+    ap.add_argument("--prepack", choices=["on", "off"], default="on", help="weight pre-packing (ORT default: on)")
     ap.add_argument("--torch-ref", help="npz from torch_ref.py: full-precision outputs on the same phone-packed photos")
     a = ap.parse_args()
     import onnxruntime as ort
@@ -51,9 +52,12 @@ def main():
     so.intra_op_num_threads = a.threads
     so.enable_mem_pattern = False          # same as the app (setMemoryPatternOptimization(false))
     so.enable_cpu_mem_arena = a.arena == "on"
+    if a.prepack == "off":
+        so.add_session_config_entry("session.disable_prepacking", "1")
     t0 = time.time()
     sess = ort.InferenceSession(a.model, so, providers=["CPUExecutionProvider"])
     init_s = time.time() - t0
+    session_gb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
     t1 = time.time()
     pose, depth, conf = sess.run(None, {"images": images})
     run_s = time.time() - t1
@@ -76,13 +80,13 @@ def main():
         full = {"this_setting_vs_full_precision": vs(pose[0], d, tp, td, tc),
                 "optimisation_off_vs_full_precision": vs(pr, dr, tp, td, tc)}
     from phone_sim import write_raw
-    write_raw(a.reference + f".ort-{a.level}-arena-{a.arena}.bin", pose[0], d, conf[0])
+    write_raw(a.reference + f".ort-{a.level}-arena-{a.arena}-prepack-{a.prepack}.bin", pose[0], d, conf[0])
     rep = {"level": a.level, "threads": a.threads, "arena": a.arena, **full, "session_seconds": round(init_s, 1), "run_seconds": round(run_s, 1),
-           "peak_rss_gb": round(peak_gb, 2),
+           "peak_rss_gb": round(peak_gb, 2), "rss_after_session_gb": round(session_gb, 2), "prepack": a.prepack,
            "vs_optimisation_off": {"depth_rel_diff_median": float(np.median(drel)), "depth_rel_diff_max": float(drel.max()),
                                    "camera_rotation_diff_deg_max": float(rot.max()),
                                    "pose_abs_diff_max": float(np.abs(pose[0] - pr).max())}}
-    out = a.reference + f".ort-{a.level}-arena-{a.arena}.json"
+    out = a.reference + f".ort-{a.level}-arena-{a.arena}-prepack-{a.prepack}.json"
     with open(out, "w") as f:
         json.dump(rep, f, indent=2)
     print(json.dumps(rep, indent=2))
