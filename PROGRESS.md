@@ -1,6 +1,6 @@
 # OWL Acoustics — Progress and Readiness Dashboard
 
-Last updated: 2026-11-10 (Capture Lab section) · main app sections as of 2026-10-26 · Branch `claude/new-session-7qrh7s` · Revision: see the commit that contains this file
+Last updated: 2026-11-30 (Capture Lab section) · main app sections as of 2026-10-26 · Branch `claude/new-session-7qrh7s` · Revision: see the commit that contains this file
 (artifact identity below is for that revision's debug APK).
 
 ## Readiness
@@ -89,8 +89,14 @@ Not part of the main app's acceptance rows. It exists so the owner can compare c
 | Method 8 · door/window heights | BLOCKED | Owner decision U-06 not answered. |
 | Method 8 · hand-off to the main app's 2D builder | PLANNED | The lab saves to its own scorecard only. |
 | Method 3 · server video analysis | EXCLUDED-DEFERRED | Paused by the owner. |
+| Method 9 · VGGT scan (2026-11-30, U-11/U-12/U-13) | IMPLEMENTED | 8 photos → 8-bit VGGT-1B-Commercial on the phone (ONNX Runtime CPU) → RoomFinder (floor/ceiling/walls) → size from the typed ceiling height (8' 0" pre-filled), or one typed wall if no ceiling is found. Model imported with a file picker (1.81 GB, private Hugging Face repo). Pose decoding, room finder and raw-file format BUILD-TESTED (JVM); model accuracy vs full precision measured on a computer (depth 0.13 %, camera 0.06°). **Never run on a phone; no tape-measure comparison yet.** |
 
-Lab artifact (2026-11-11): `dist/OWL-Capture-Lab-0.3.2-lab-debug.apk` (not committed) · package
+Lab artifact (2026-11-30): `owl-capture-lab-0.4.1.apk` (sent to the owner; not committed) · package
+`com.owlacoustics.capturelab.dev` · versionCode 7 · versionName 0.4.1-lab · debug-signed with a **new** debug key (container
+reset; certificate SHA-256 `9de7fc5252e5a9e74437aedafd09760fea1f1577cf9ce793ecb90bd6a91681a0`), so it cannot update 0.3.x in
+place · APK SHA-256 `d532826b1c041e9ceefe3ad61a820d3f9113828ee768dd5c0505d475003837a0`.
+
+Previous lab artifact (2026-11-11): `dist/OWL-Capture-Lab-0.3.2-lab-debug.apk` (not committed) · package
 `com.owlacoustics.capturelab.dev` · versionCode 5 · versionName 0.3.2-lab · arm64-v8a · debug-signed (same key as before) ·
 APK SHA-256 `854d49cb5ea59ae39373512f7c0c60cd84dc795ba5077dccfb9d99b385d975e1` (rebuilding gives different bytes). Built from the revision that contains this file.
 Checks at that revision: domain tests passing, lab lint 0 errors; the lab has no rendered tests.
