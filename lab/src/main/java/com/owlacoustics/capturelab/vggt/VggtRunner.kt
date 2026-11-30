@@ -12,9 +12,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * 8-bit VGGT-1B-Commercial on the phone (U-11). The model is too big for the APK: copy the two files
- * `vggt_w8.onnx` and `vggt_w8.onnx.data` into  Android/data/com.owlacoustics.capturelab/files/vggt/  (see the
- * screen for the exact path). Fixed input: 8 frames, 392 × 518 portrait, RGB 0..1.
+ * 8-bit VGGT-1B-Commercial on the phone (U-11). The model is too big for the APK: the screen imports the two files
+ * `vggt_w8.onnx` and `vggt_w8.onnx.data` (file picker) into the app's external files folder `vggt/`. Fixed input: 8 frames, 392 × 518 portrait, RGB 0..1.
  */
 class VggtRunner private constructor(private val session: OrtSession, val modelFile: File) : AutoCloseable {
     companion object {

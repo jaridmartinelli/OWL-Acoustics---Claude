@@ -4,6 +4,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import android.provider.OpenableColumns
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -85,7 +88,33 @@ fun VggtScanScreen(store: LabStore, back: () -> Unit) {
     var ceilingM by remember { mutableStateOf<Double?>(8 * FT) }
     var wallM by remember { mutableStateOf<Double?>(null) }
     val started = remember { System.currentTimeMillis() }
-    val modelOk = remember { VggtRunner.modelFile(ctx).isFile }
+    var modelOk by remember { mutableStateOf(VggtRunner.modelFile(ctx).isFile && File(VggtRunner.modelDir(ctx), VggtRunner.MODEL + ".data").isFile) }
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isEmpty()) return@rememberLauncherForActivityResult
+        busy = true; status = "Copying model files…"
+        scope.launch {
+            val msg = withContext(Dispatchers.IO) {
+                runCatching {
+                    val dir = VggtRunner.modelDir(ctx).apply { mkdirs() }
+                    val wanted = setOf(VggtRunner.MODEL, VggtRunner.MODEL + ".data")
+                    val copied = ArrayList<String>()
+                    for (u in uris) {
+                        val name = ctx.contentResolver.query(u, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                            ?.use { c -> if (c.moveToFirst()) c.getString(0) else null } ?: continue
+                        if (name !in wanted) continue
+                        val tmp = File(dir, "$name.part")
+                        ctx.contentResolver.openInputStream(u)!!.use { inp -> tmp.outputStream().use { inp.copyTo(it, 1 shl 20) } }
+                        if (!tmp.renameTo(File(dir, name))) error("could not save $name")
+                        copied += name
+                    }
+                    val missing = wanted - dir.list().orEmpty().toSet()
+                    if (missing.isEmpty()) "Model ready (${copied.joinToString()})." else "Still missing: ${missing.joinToString()}"
+                }.getOrElse { "Copy failed: " + (it.message ?: it.javaClass.simpleName) }
+            }
+            modelOk = VggtRunner.modelFile(ctx).isFile && File(VggtRunner.modelDir(ctx), VggtRunner.MODEL + ".data").isFile
+            busy = false; status = msg
+        }
+    }
 
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -94,8 +123,10 @@ fun VggtScanScreen(store: LabStore, back: () -> Unit) {
         }
         if (!modelOk) {
             Text("Model files are not on this phone yet.", color = MaterialTheme.colorScheme.error)
-            Text("Copy vggt_w8.onnx and vggt_w8.onnx.data into:\n" + VggtRunner.modelDir(ctx).absolutePath, style = MaterialTheme.typography.bodySmall)
-            Text("(USB: phone storage → Android → data → com.owlacoustics.capturelab → files → vggt)", style = MaterialTheme.typography.labelSmall)
+            Text("Download vggt_w8.onnx and vggt_w8.onnx.data (both), then tap Import and select both files.", style = MaterialTheme.typography.bodySmall)
+            Button({ importer.launch(arrayOf("*/*")) }, enabled = !busy) { Text("Import model files") }
+            Text("The app keeps its own copy (about 1.8 GB); the downloads can be deleted afterwards.", style = MaterialTheme.typography.labelSmall)
+            if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall)
             return@Column
         }
         val r = run

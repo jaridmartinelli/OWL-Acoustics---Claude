@@ -23,6 +23,7 @@ earlier ones, as "Owner instruction/request" entries in the engineering log).
 | U-10 | 2026-11-18 | A server is acceptable for capture/processing when its benefits outweigh its cost. The brief's "local editing needs no login/server/AR" applies to editing, not to an optional server-assisted capture. Direction under discussion: phone captures live, VGGT runs on a GPU elsewhere and sends walls back. | Owner message |
 | U-11 | 2026-11-19 | On-device VGGT, compression route A: QuantVGGT method (Apache-2.0 code) at W8A8, applied to VGGT-1B-Commercial with our own calibration; B (add QVGGT W4A16 ideas) and C (W4A4) deferred. Model: Opus 5.5 (Fable unavailable). Accuracy and phone speed unproven until measured. | Owner message; docs/VGGT_QUANT_RESEARCH.md |
 | U-12 | 2026-11-29 | Scale for the VGGT scan comes from a ceiling height the user enters (8' 0" pre-filled, editable); start the mobile version now without waiting for the owner's room video. The video and tape remain the accuracy check before any accuracy claim. If the ceiling plane is not found, the app asks for one wall length instead (no silent guess). | Owner message |
+| U-13 | 2026-11-30 | Phone model delivery for testing: private Hugging Face repository OWL-Acoustics/owl-vggt-phone (model + Meta VGGT licence). The app imports the two files with a file picker. Owner chose to keep using a write token that had appeared in chat (risk explained). How real users get the model stays open. | Owner messages |
 
 ## 2. Routine defaults carried from the brief (BRIEF)
 
