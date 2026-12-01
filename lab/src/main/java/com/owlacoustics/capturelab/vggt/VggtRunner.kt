@@ -1,10 +1,10 @@
 package com.owlacoustics.capturelab.vggt
 
 import ai.onnxruntime.OnnxTensor
-import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.content.Context
 import android.os.Debug
+import com.owlacoustics.capturelab.OrtEnv
 import com.owlacoustics.capturelab.UprightFrame
 import java.io.File
 import java.nio.FloatBuffer
@@ -38,7 +38,7 @@ class VggtRunner private constructor(private val session: OrtSession, val modelF
                 setCPUArenaAllocator(false)
                 addConfigEntry("session.disable_prepacking", "1")
             }
-            return VggtRunner(OrtEnvironment.getEnvironment().createSession(f.absolutePath, opts), f)
+            return VggtRunner(OrtEnv.env.createSession(f.absolutePath, opts), f)
         }
 
         /** Centre-crop an upright camera frame to 392:518 and resize (bilinear) into [out] at frame slot [k]. */
@@ -70,7 +70,7 @@ class VggtRunner private constructor(private val session: OrtSession, val modelF
     /** [images] = FRAMES × 3 × H × W floats. Blocking; call off the main thread. */
     fun run(images: FloatArray): Output {
         require(images.size == FRAMES * 3 * H * W)
-        val env = OrtEnvironment.getEnvironment()
+        val env = OrtEnv.env
         val peak = AtomicLong(Debug.getNativeHeapAllocatedSize())
         val running = AtomicBoolean(true)
         val sampler = Thread { while (running.get()) { peak.accumulateAndGet(Debug.getNativeHeapAllocatedSize(), ::maxOf); Thread.sleep(200) } }

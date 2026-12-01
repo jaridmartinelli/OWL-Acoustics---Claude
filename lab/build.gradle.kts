@@ -36,8 +36,8 @@ android {
         applicationId = "com.owlacoustics.capturelab.dev"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.4.2-lab"
+        versionCode = 9
+        versionName = "0.4.3-lab"
         // 64-bit ARM phones only (OnePlus Open is arm64); keeps the depth engine's native code from bloating the APK
         ndk { abiFilters += "arm64-v8a" }
     }
@@ -88,3 +88,16 @@ dependencies {
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)
 }
+
+// U-14: Capture Lab must have no network access and no ONNX Runtime telemetry. Fails the build if a library adds them back.
+val mergedDebugManifest = layout.buildDirectory.file("intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml")
+val verifyNoNetwork by tasks.registering {
+    dependsOn("processDebugManifest")
+    inputs.file(mergedDebugManifest)
+    doLast {
+        val text = mergedDebugManifest.get().asFile.readText()
+        val bad = listOf("android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "TelemetryInitializer").filter { it in text }
+        check(bad.isEmpty()) { "Capture Lab manifest must not contain $bad (U-14: no network, no telemetry)" }
+    }
+}
+tasks.matching { it.name == "assembleDebug" }.configureEach { dependsOn(verifyNoNetwork) }
