@@ -60,7 +60,7 @@ def ground_truth(scene, frames, cache, rng):
         Rgl = f["dataset"][:]
     with h5py.File(fetch(f"scenes/{scene}/_detail/cam_00/camera_keyframe_positions.hdf5", cache)) as f:
         T = f["dataset"][:] * m
-    pts, sems = [], []
+    pts, sems, full = [], [], []
     for i in frames:
         with h5py.File(fetch(f"scenes/{scene}/images/scene_cam_00_geometry_hdf5/frame.{i:04d}.position.hdf5", cache)) as f:
             p = f["dataset"][:].astype(np.float64) * m
@@ -69,6 +69,7 @@ def ground_truth(scene, frames, cache, rng):
         h0, w0 = s.shape
         x0, y0, cw, ch = crop_box(w0, h0)
         pts.append(p[y0:y0 + ch:2, x0:x0 + cw:2]); sems.append(s[y0:y0 + ch:2, x0:x0 + cw:2])
+        full.append((p, (x0, y0, cw, ch)))
     P = np.stack(pts); S = np.stack(sems)
     ok = np.isfinite(P).all(-1)
     z = P[..., 2]
@@ -91,7 +92,40 @@ def ground_truth(scene, frames, cache, rng):
         "camera_height_m": (cam_z - floor_z) if floor_z is not None else None,
         "room_finder": {k: res.get(k) for k in ("length_x", "length_y", "ceiling_minus_floor", "error")},
         "pixels_labelled": {"wall": int((ok & (S == 1)).sum()), "floor": int((ok & (S == 2)).sum()), "ceiling": int((ok & (S == 22)).sum())},
+        "_full": full, "_floor_z": floor_z,
     }
+
+
+def geometry_check(pts, conf, gt_full, floor_z, H_true, Hm, rng, W=392, H=518):
+    """Model points vs true points at the same pixels. Similarity fit (Umeyama: one scale, rotation, shift) gives the
+    model's best possible scale; then horizontal and vertical distances are compared separately (stretch check).
+    Also reports how far the ceiling-based scale is from that best scale."""
+    mp, tp = [], []
+    for f, (P, (x0, y0, cw, ch)) in enumerate(gt_full):
+        c = conf[f]; thr = np.quantile(c, 0.45)
+        vv, uu = np.mgrid[0:H:4, 0:W:4]
+        sx = np.clip(np.rint(x0 + (uu + 0.5) * cw / W - 0.5).astype(int), 0, P.shape[1] - 1)
+        sy = np.clip(np.rint(y0 + (vv + 0.5) * ch / H - 0.5).astype(int), 0, P.shape[0] - 1)
+        g = P[sy, sx]; m = pts[f][vv, uu]; ok = np.isfinite(g).all(-1) & (c[vv, uu] > thr)
+        mp.append(m[ok]); tp.append(g[ok])
+    A = np.concatenate(mp).astype(np.float64); B = np.concatenate(tp).astype(np.float64)
+    ma, mb = A.mean(0), B.mean(0); A0, B0 = A - ma, B - mb
+    U, S, Vt = np.linalg.svd(B0.T @ A0 / len(A))
+    D = np.eye(3); D[2, 2] = np.sign(np.linalg.det(U @ Vt))
+    R = U @ D @ Vt
+    s_best = (S * np.diag(D)).sum() / (A0 ** 2).sum() * len(A)
+    Aal = (s_best * (R @ A0.T)).T + mb
+    res = np.linalg.norm(Aal - B, axis=1)
+    i = rng.integers(0, len(B), 20000); j = rng.integers(0, len(B), 20000)
+    dh_t = np.linalg.norm((B[i] - B[j])[:, :2], axis=1); dh_m = np.linalg.norm((Aal[i] - Aal[j])[:, :2], axis=1)
+    dz_t = np.abs((B[i] - B[j])[:, 2]); dz_m = np.abs((Aal[i] - Aal[j])[:, 2])
+    keep_h = dh_t > 0.5; keep_z = dz_t > 0.5
+    out = {"pairs": int(len(A)), "residual_median_m": float(np.median(res)), "residual_p90_m": float(np.quantile(res, 0.9)),
+           "horizontal_distance_ratio_median": float(np.median(dh_m[keep_h] / dh_t[keep_h])),
+           "vertical_distance_ratio_median": float(np.median(dz_m[keep_z] / dz_t[keep_z])) if keep_z.sum() > 100 else None}
+    if H_true and Hm:
+        out["ceiling_scale_vs_best_scale"] = float((H_true / Hm) / s_best)
+    return out
 
 
 def main():
@@ -125,7 +159,7 @@ def main():
         try:
             imgs = [fetch(f"scenes/{scene}/images/scene_cam_00_final_preview/frame.{i:04d}.tonemap.jpg", a.cache) for i in frames]
             gt = ground_truth(scene, frames, a.cache, rng)
-            rec["truth"] = gt
+            rec["truth"] = gt   # (the two private keys are removed after the geometry check)
             images = np.stack([pack_like_phone(p) for p in imgs])[None]
             pose, depth, conf = sess.run(None, {"images": images})
             raw = os.path.join(a.out, f"{scene}.bin")
@@ -134,6 +168,11 @@ def main():
             extr, intr = extr[0].numpy(), intr[0].numpy()
             pts = unproject_depth_map_to_point_map(depth[0], extr, intr)
             res, _ = room_from_points(pts, conf[0], np.zeros_like(pts), extr)
+            try:
+                rec["geometry_check"] = geometry_check(pts, conf[0], gt.pop("_full"), gt.pop("_floor_z"), gt["ceiling_height_m"],
+                                                       res.get("ceiling_minus_floor"), rng)
+            except Exception as e:
+                rec["geometry_check"] = {"error": f"{type(e).__name__}: {e}"}
             rec["model"] = {k: res.get(k) for k in ("floor_found", "ceiling_found", "ceiling_minus_floor", "camera_above_floor",
                                                     "length_x", "length_y", "error")}
             H_true = gt["ceiling_height_m"]
@@ -156,11 +195,13 @@ def main():
                                        else "walls not found on both sides")
         except Exception as e:
             rec["error"] = f"{type(e).__name__}: {e}"
+        if "truth" in rec:
+            rec["truth"].pop("_full", None); rec["truth"].pop("_floor_z", None)
         rec["seconds"] = round(time.time() - t0)
         summary.append(rec)
         with open(os.path.join(a.out, f"{scene}.json"), "w") as f:
             json.dump(rec, f, indent=2, default=float)
-        print(json.dumps({k: rec.get(k) for k in ("scene", "walls_true_m", "walls_model_m", "error_pct", "error_in", "not_compared", "error", "seconds")},
+        print(json.dumps({k: rec.get(k) for k in ("scene", "walls_true_m", "walls_model_m", "error_pct", "error_in", "geometry_check", "not_compared", "error", "seconds")},
                          default=float), flush=True)
     with open(os.path.join(a.out, "summary.json"), "w") as f:
         json.dump(summary, f, indent=2, default=float)
