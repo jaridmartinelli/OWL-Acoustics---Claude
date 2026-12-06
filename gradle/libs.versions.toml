@@ -41,6 +41,8 @@ robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectr
 
 arcore = { module = "com.google.ar:core", version.ref = "arcore" }
 onnxruntime-android = { module = "com.microsoft.onnxruntime:onnxruntime-android", version.ref = "onnxruntime" }
+# Desktop build of the same ONNX Runtime version: same Java API, used only to test :vggtrun on a computer (never shipped).
+onnxruntime-desktop = { module = "com.microsoft.onnxruntime:onnxruntime", version.ref = "onnxruntime" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -68,6 +68,7 @@ tasks.named("preBuild") { dependsOn(fetchDepthModel) }
 
 dependencies {
     implementation(project(":domain"))
+    implementation(project(":vggtrun"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
