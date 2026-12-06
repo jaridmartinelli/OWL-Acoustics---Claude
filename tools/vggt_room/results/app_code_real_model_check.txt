@@ -1,0 +1,12 @@
+VggtRealModelCheck (vggtrun module, JVM, desktop ONNX Runtime 1.31.1, 4 threads, x86 4-core container), 2026-12-06
+The Capture Lab's own code (VggtInput.pack + VggtSession with the app's session settings + RawRun + VggtGeometry with
+the phone-lens focal + RoomFinder) on the real packed phone model (vggt_w8.onnx + .data, 1.81 GB) and the 8 Hypersim
+ai_007_002 cam_00 photos used by hypersim_eval.py (PNG copies of the same decoded pixels), focal 886.9 px (true lens).
+
+REAL-MODEL load 76.4 s            (first read of the 1.8 GB file from disk after a restart)
+REAL-MODEL run 267.1 s
+REAL-MODEL room finder 3.3 s: floor=true ceiling=true H=0.5411 lx=1.5556 ly=0.9778 outline=null directions=234/360
+REAL-MODEL vs Python run: depth relative difference median 0.00e+00, p99 0.00e+00; pose max abs difference 0.00e+00
+Peak memory of the process (sampled every 3 s): 8.31 GB
+Scaled by the true ceiling 2.9946 m: walls 8.609 m and 5.411 m; true 8.627 m and 5.899 m (-0.2 %, -8.3 %).
+Evidence level: the app's code on a desktop JVM, not on Android (Android ONNX Runtime build, phone memory and speed untested).

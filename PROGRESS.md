@@ -91,13 +91,15 @@ Not part of the main app's acceptance rows. It exists so the owner can compare c
 | Method 3 · server video analysis | EXCLUDED-DEFERRED | Paused by the owner. |
 | Method 9 · VGGT scan (2026-11-30, U-11–U-14) | IMPLEMENTED | 8 photos → 8-bit VGGT-1B-Commercial on the phone (ONNX Runtime CPU) → RoomFinder (floor/ceiling/walls) → size from the typed ceiling height (8' 0" pre-filled), or one typed wall if no ceiling is found. Model imported with a file picker (1.81 GB, private Hugging Face repo). Pose decoding, room finder (rectangle, L-shape, alcove) and raw-file format BUILD-TESTED (JVM); result panel BUILD-TESTED rendered (Robolectric); model accuracy vs full precision measured on a computer (depth 0.13 %, camera 0.06°). **Never run on a phone; no tape-measure comparison yet.** |
 
-Lab artifact (2026-12-06): `owl-capture-lab-0.4.5.apk` (sent to the owner; not committed) · package
-`com.owlacoustics.capturelab.dev` · versionCode 11 · versionName 0.4.5-lab · debug-signed (certificate SHA-256
+Lab artifact (2026-12-06): `owl-capture-lab-0.4.6.apk` (sent to the owner; not committed) · package
+`com.owlacoustics.capturelab.dev` · versionCode 12 · versionName 0.4.6-lab · debug-signed (certificate SHA-256
 `9de7fc5252e5a9e74437aedafd09760fea1f1577cf9ce793ecb90bd6a91681a0`; cannot update 0.3.x in place) · APK SHA-256
-`f46c8cbc18bdf9b9182f99561cc80e3b3bac96632a7633656ccfa8c4e0d21179`. Permissions: camera only (U-14). Method 9: phone lens
-values instead of VGGT's field-of-view guess (E-014), right-angle outline with any number of walls, top view, Share run
-(now with the lens values). Checks at this revision: domain 140 tests passing (1 skipped: needs a phone run), lab 3
-rendered tests passing and lint 0 errors. Hypersim check: tools/vggt_room/results/hypersim_lens_check.md.
+`3c067ca4f10dcee5b9a2f6ee7b1a6ebbefbb931c68c4d149433f3a3f93acbd49`. Permissions: camera only (U-14). Method 9: phone lens
+values (E-014), right-angle outline, top view, Share run; Import accepts the weights whole or in 4 parts and checks
+SHA-256. Model code moved to `:vggtrun` (no Android) and run with the real 1.81 GB phone model on a computer:
+identical output to the Python run (`tools/vggt_room/results/app_code_real_model_check.txt`). Checks at this revision:
+domain 140 tests (1 skipped: needs a phone run), vggtrun 6 (1 skipped: needs the model; run separately, passed), lab 3
+rendered tests, app 7; lint 0 errors in lab and app. Not run on Android.
 
 Previous lab artifact (2026-11-11): `dist/OWL-Capture-Lab-0.3.2-lab-debug.apk` (not committed) · package
 `com.owlacoustics.capturelab.dev` · versionCode 5 · versionName 0.3.2-lab · arm64-v8a · debug-signed (same key as before) ·
