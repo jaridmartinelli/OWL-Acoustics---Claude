@@ -42,16 +42,30 @@ object VggtGeometry {
     }
 
     /**
+     * As [camera], but with the phone's real focal length [focalPx] (model pixels, square pixels, centred) instead of
+     * VGGT's guess. VGGT misjudges the field of view of tall (portrait) images: on Hypersim test rooms it guessed the
+     * sideways focal length 20 % short and the up-down one 6.5 % long, which squashed the room vertically by about 6 %
+     * (tools/vggt_room/results/hypersim_*.json). The camera's own value removes that.
+     */
+    fun cameraWithFocal(poseEnc: FloatArray, offset: Int, height: Int, width: Int, focalPx: Double): Camera {
+        val c = camera(poseEnc, offset, height, width)
+        return Camera(c.r, c.t, focalPx, focalPx, width / 2.0, height / 2.0)
+    }
+
+    /**
      * Builds the [RoomFinder.Input] from one model run.
      * @param poseEnc [S × 9]; @param depth [S × H × W]; @param conf [S × H × W]
+     * @param focalPx the phone's focal length per frame in model pixels; null = VGGT's own guess
      */
-    fun toRoomInput(poseEnc: FloatArray, depth: FloatArray, conf: FloatArray, frames: Int, height: Int, width: Int): RoomFinder.Input {
+    fun toRoomInput(poseEnc: FloatArray, depth: FloatArray, conf: FloatArray, frames: Int, height: Int, width: Int,
+                    focalPx: DoubleArray? = null): RoomFinder.Input {
         val plane = height * width
         require(poseEnc.size == frames * 9 && depth.size == frames * plane && conf.size == frames * plane)
+        require(focalPx == null || (focalPx.size == frames && focalPx.all { it > 0 && it.isFinite() }))
         val pts = FloatArray(frames * plane * 3)
         val centres = DoubleArray(frames * 3); val downs = DoubleArray(frames * 3)
         for (f in 0 until frames) {
-            val c = camera(poseEnc, f * 9, height, width)
+            val c = if (focalPx != null) cameraWithFocal(poseEnc, f * 9, height, width, focalPx[f]) else camera(poseEnc, f * 9, height, width)
             c.centre().copyInto(centres, f * 3); c.down().copyInto(downs, f * 3)
             for (v in 0 until height) for (u in 0 until width) {
                 val i = f * plane + v * width + u

@@ -67,7 +67,9 @@ internal const val FT = 0.3048
 
 /** Result of one on-device run, kept on screen so the ceiling height can be changed afterwards. */
 internal class Run(val room: RoomFinder.Result, val loadS: Double, val runS: Double, val geomS: Double,
-                  val peakMb: Long, val tempBefore: Double?, val tempAfter: Double?, val savedTo: File?)
+                  val peakMb: Long, val tempBefore: Double?, val tempAfter: Double?, val savedTo: File?,
+                  /** Which focal length built the 3D points, for the screen. */
+                  val lens: String = "")
 
 private fun batteryC(ctx: Context): Double? =
     ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
@@ -77,11 +79,11 @@ private fun batteryC(ctx: Context): Double? =
  * One run folder for checking on a computer: run.bin (header frames, H, W, then pose, depth, confidence as float32,
  * the format of RawRun / phone_sim.py), the 8 photos exactly as the model saw them, and info.json.
  */
-private fun saveRun(root: File, images: FloatArray, out: VggtRunner.Output, info: String): File {
+private fun saveRun(root: File, images: FloatArray, out: VggtRunner.Output, info: String, focals: FloatArray?): File {
     val dir = File(root, "vggt-run-${System.currentTimeMillis()}").apply { mkdirs() }
     DataOutputStream(File(dir, "run.bin").outputStream().buffered()).use { d ->
         d.writeInt(VggtRunner.FRAMES); d.writeInt(VggtRunner.H); d.writeInt(VggtRunner.W)
-        for (a in listOf(out.poseEnc, out.depth, out.conf)) { d.writeInt(a.size); a.forEach { d.writeFloat(it) } }
+        for (a in listOfNotNull(out.poseEnc, out.depth, out.conf, focals)) { d.writeInt(a.size); a.forEach { d.writeFloat(it) } }
     }
     val plane = VggtRunner.H * VggtRunner.W
     for (k in 0 until VggtRunner.FRAMES) {
@@ -114,6 +116,8 @@ fun VggtScanScreen(store: LabStore, back: () -> Unit) {
     val scope = rememberCoroutineScope()
     val latest = remember { AtomicReference<UprightFrame?>(null) }
     val images = remember { FloatArray(VggtRunner.FRAMES * 3 * VggtRunner.H * VggtRunner.W) }
+    val focals = remember { DoubleArray(VggtRunner.FRAMES) }
+    val lensSources = remember { Array(VggtRunner.FRAMES) { "" } }
     var taken by remember { mutableIntStateOf(0) }
     var status by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
@@ -171,7 +175,9 @@ fun VggtScanScreen(store: LabStore, back: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Button({
                     val f = latest.get()
-                    if (f == null) status = "No camera frame yet" else { VggtRunner.pack(f, images, taken); taken++; status = "" }
+                    if (f == null) status = "No camera frame yet" else {
+                        focals[taken] = VggtRunner.pack(f, images, taken); lensSources[taken] = f.lensSource; taken++; status = ""
+                    }
                 }, enabled = !busy && taken < VggtRunner.FRAMES) { Text("Take photo") }
                 OutlinedButton({ if (taken > 0) taken-- }, enabled = !busy && taken > 0) { Text("Undo photo") }
                 Button({
@@ -187,18 +193,27 @@ fun VggtScanScreen(store: LabStore, back: () -> Unit) {
                                     val out = m.run(images)
                                     val tA = batteryC(ctx)
                                     val g0 = System.nanoTime()
-                                    val input = VggtGeometry.toRoomInput(out.poseEnc, out.depth, out.conf, VggtRunner.FRAMES, VggtRunner.H, VggtRunner.W)
+                                    // the phone's own lens values when it reports them (VGGT misjudges tall images' field of view)
+                                    val phoneLens = lensSources.all { it == "calibration" || it == "focal+sensor" }
+                                    val lensUsed = if (phoneLens) "phone ${lensSources.first()} (f = %.0f px)".format(focals.average())
+                                                   else "VGGT's own guess (phone lens unknown)"
+                                    val input = VggtGeometry.toRoomInput(out.poseEnc, out.depth, out.conf, VggtRunner.FRAMES, VggtRunner.H, VggtRunner.W,
+                                        if (phoneLens) focals.copyOf() else null)
                                     val room = RoomFinder.find(input)
                                     val geomS = (System.nanoTime() - g0) / 1e9
-                                    val info = """{"app":"0.4.4-lab","frames":${VggtRunner.FRAMES},"height":${VggtRunner.H},"width":${VggtRunner.W},""" +
+                                    val info = """{"app":"0.4.5-lab","frames":${VggtRunner.FRAMES},"height":${VggtRunner.H},"width":${VggtRunner.W},""" +
                                         """"load_s":$loadS,"model_s":${out.seconds},"geometry_s":$geomS,"peak_native_mb":${out.peakNativeMb},""" +
                                         """"battery_c_before":${tB ?: "null"},"battery_c_after":${tA ?: "null"},""" +
                                         """"floor_found":${room.floorFound},"ceiling_found":${room.ceilingFound},""" +
                                         """"ceiling_minus_floor":${room.ceilingMinusFloor},"length_x":${room.lengthX},"length_y":${room.lengthY},""" +
                                         """"error":${room.error?.let { "\"" + it.replace("\"", "'") + "\"" } ?: "null"},""" +
+                                        """"lens":"$lensUsed","focal_px":[${focals.joinToString(",") { "%.2f".format(it) }}],""" +
                                         """"device":"${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}","android":${android.os.Build.VERSION.SDK_INT}}"""
-                                    val saved = runCatching { saveRun(File(ctx.getExternalFilesDir(null), "runs"), images, out, info) }.getOrNull()
-                                    Run(room, loadS, out.seconds, geomS, out.peakNativeMb, tB, tA, saved)
+                                    val saved = runCatching {
+                                        saveRun(File(ctx.getExternalFilesDir(null), "runs"), images, out, info,
+                                            if (phoneLens) FloatArray(focals.size) { focals[it].toFloat() } else null)
+                                    }.getOrNull()
+                                    Run(room, loadS, out.seconds, geomS, out.peakNativeMb, tB, tA, saved, lensUsed)
                                 }
                             }
                         }
@@ -234,6 +249,7 @@ internal fun RunResult(r: Run, modifier: Modifier, onSave: (List<Vec2>, String) 
             style = MaterialTheme.typography.bodySmall)
         Text("Floor " + (if (room.floorFound) "found" else "not found") + " · ceiling " + (if (room.ceilingFound) "found" else "not found") +
             " · ${room.wallPoints} wall points", style = MaterialTheme.typography.bodySmall)
+        if (r.lens.isNotEmpty()) Text("Lens: ${r.lens}", style = MaterialTheme.typography.bodySmall)
         room.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         FeetField("Ceiling height (measured or typed)", "8 0") { m, _ -> ceilingM = m }
         // metres per model unit: from the typed ceiling, or (no ceiling found) from one typed wall

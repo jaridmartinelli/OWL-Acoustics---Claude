@@ -58,15 +58,24 @@ def write_raw(path, pose, depth, conf):
             f.write(struct.pack(">i", a.size)); f.write(a.tobytes())
 
 
-def read_raw(path):
+def read_raw(path, with_focal=False):
+    """Reads the app's raw run. From app 0.4.5 an optional last block holds the phone's focal length per frame
+    (model pixels); with_focal=True also returns it (None for older runs)."""
     with open(path, "rb") as f:
         s, h, w = struct.unpack(">iii", f.read(12))
         out = []
         for _ in range(3):
             (n,) = struct.unpack(">i", f.read(4))
             out.append(np.frombuffer(f.read(4 * n), dtype=">f4").astype(np.float32))
+        focal = None
+        head = f.read(4)
+        if len(head) == 4:
+            (n,) = struct.unpack(">i", head)
+            if n == s:
+                focal = np.frombuffer(f.read(4 * n), dtype=">f4").astype(np.float64)
     pose, depth, conf = out
-    return s, h, w, pose.reshape(s, 9), depth.reshape(s, h, w), conf.reshape(s, h, w)
+    res = (s, h, w, pose.reshape(s, 9), depth.reshape(s, h, w), conf.reshape(s, h, w))
+    return res + (focal,) if with_focal else res
 
 
 def main():
@@ -93,7 +102,7 @@ def main():
         pose, depth, conf = sess.run(None, {"images": images})
         print(f"model {time.time() - t1:.0f}s", flush=True)
         write_raw(a.out, pose[0], depth[0, ..., 0], conf[0])
-    s, h, w, pose, depth, conf = read_raw(a.out)
+    s, h, w, pose, depth, conf, focal = read_raw(a.out, with_focal=True)
 
     # Python room finder on the same numbers (uses VGGT's own pose decoding and unprojection)
     import torch
@@ -102,6 +111,8 @@ def main():
     from vggt_room import room_from_points, parse_feet
     extr, intr = pose_encoding_to_extri_intri(torch.from_numpy(pose)[None], (h, w))
     extr, intr = extr[0].numpy(), intr[0].numpy()
+    if focal is not None:   # the phone's own lens (app 0.4.5+), as the app does
+        intr[:, 0, 0] = focal; intr[:, 1, 1] = focal; intr[:, 0, 2] = w / 2.0; intr[:, 1, 2] = h / 2.0
     pts = unproject_depth_map_to_point_map(depth[..., None], extr, intr)
     cols = np.zeros_like(pts)
     res, _ = room_from_points(pts, conf, cols, extr)

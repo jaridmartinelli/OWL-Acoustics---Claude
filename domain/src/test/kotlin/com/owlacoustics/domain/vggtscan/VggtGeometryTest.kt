@@ -14,6 +14,17 @@ class VggtGeometryTest {
         assertEquals(196.0, c.cx, 0.0); assertEquals(259.0, c.cy, 0.0)
     }
 
+    @Test fun phoneFocalReplacesVggtGuess() {
+        val c = VggtGeometry.cameraWithFocal(pe, 0, 518, 392, 598.2)
+        assertEquals(598.2, c.fx, 0.0); assertEquals(598.2, c.fy, 0.0); assertEquals(196.0, c.cx, 0.0); assertEquals(259.0, c.cy, 0.0)
+        // same rotation and position as VGGT's camera
+        val v = VggtGeometry.camera(pe, 0, 518, 392)
+        for (k in 0..2) assertEquals(v.centre()[k], c.centre()[k], 1e-12)
+        // a point straight ahead does not depend on the focal length
+        val p1 = VggtGeometry.unproject(c, 196, 259, 2.0); val p2 = VggtGeometry.unproject(v, 196, 259, 2.0)
+        for (k in 0..2) assertEquals(p2[k], p1[k], 1e-9)
+    }
+
     @Test fun unprojectMatchesVggt() {
         val c = VggtGeometry.camera(pe, 0, 518, 392)
         val a = VggtGeometry.unproject(c, 50, 100, 1.5172765254974365)

@@ -25,7 +25,8 @@ import java.util.concurrent.Executors
 import kotlin.math.atan
 
 /** Upright (as displayed in portrait) RGB frame, downsampled, with its vertical focal length in pixels. */
-class UprightFrame(val w: Int, val h: Int, val rgb: IntArray, val focalPx: Double, val timeMs: Long) {
+/** [lensSource]: "calibration" (camera's own intrinsic calibration), "focal+sensor" (focal length / sensor size) or "assumed". */
+class UprightFrame(val w: Int, val h: Int, val rgb: IntArray, val focalPx: Double, val timeMs: Long, val lensSource: String = "assumed") {
     fun lum(x: Int, y: Int): Double { val c = rgb[y * w + x]; return 0.299 * ((c shr 16) and 255) + 0.587 * ((c shr 8) and 255) + 0.114 * (c and 255) }
     val cy get() = h / 2.0
 }
@@ -54,9 +55,15 @@ fun CameraFeed(modifier: Modifier, step: Int = 4, onFrame: ((UprightFrame) -> Un
             val info = Camera2CameraInfo.from(cam.cameraInfo)
             val focal = info.getCameraCharacteristic(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS)?.firstOrNull()?.toDouble()
             val sensor = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_PHYSICAL_SIZE)
+            // the camera's own lens calibration (fx, fy, cx, cy, s in pre-correction active-array pixels), when the phone has it
+            val calib = if (android.os.Build.VERSION.SDK_INT >= 28) info.getCameraCharacteristic(CameraCharacteristics.LENS_INTRINSIC_CALIBRATION) else null
+            val array = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_PRE_CORRECTION_ACTIVE_ARRAY_SIZE)
+            val lens = LensInfo(focal, sensor?.width?.toDouble(), sensor?.height?.toDouble(),
+                calib?.takeIf { it.size >= 2 && it[0] > 0f && it[1] > 0f }?.let { it[0].toDouble() to it[1].toDouble() },
+                array?.let { it.width() to it.height() })
             if (onFrame != null) analysis.setAnalyzer(exec) { img ->
                 try {
-                    val f = toUpright(img, step, focal, sensor?.width?.toDouble(), sensor?.height?.toDouble())
+                    val f = toUpright(img, step, lens)
                     if (f != null) onFrame(f)
                 } finally { img.close() }
             }
@@ -70,7 +77,12 @@ private fun sel() = ResolutionSelector.Builder()
     .setResolutionStrategy(ResolutionStrategy(Size(640, 480), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER))
     .build()
 
-private fun toUpright(img: ImageProxy, step: Int, focalMm: Double?, sensorWmm: Double?, sensorHmm: Double?): UprightFrame? {
+/** What the phone reports about its back camera's lens. */
+class LensInfo(val focalMm: Double?, val sensorWmm: Double?, val sensorHmm: Double?,
+               val calibFxFy: Pair<Double, Double>?, val arraySize: Pair<Int, Int>?)
+
+private fun toUpright(img: ImageProxy, step: Int, lens: LensInfo): UprightFrame? {
+    val focalMm = lens.focalMm; val sensorWmm = lens.sensorWmm; val sensorHmm = lens.sensorHmm
     val plane = img.planes[0]
     val buf = plane.buffer
     val rs = plane.rowStride; val ps = plane.pixelStride
@@ -93,9 +105,18 @@ private fun toUpright(img: ImageProxy, step: Int, focalMm: Double?, sensorWmm: D
     }
     // the upright image's vertical axis is the sensor's long axis when rotated by 90/270
     val sensorAlongUprightH = if (rot % 180 == 0) sensorHmm else sensorWmm
-    val focalPx = if (focalMm != null && sensorAlongUprightH != null && sensorAlongUprightH > 0) uh * focalMm / sensorAlongUprightH
-    else uh / 2.0 / kotlin.math.tan(Math.toRadians(33.0)) // fallback ~66° vertical FOV, flagged in the UI
-    return UprightFrame(uw, uh, out, focalPx, System.currentTimeMillis())
+    // best source first: the lens calibration (stream = centred crop of the active array with the stream's aspect)
+    val calib = lens.calibFxFy; val arr = lens.arraySize
+    val (focalPx, source) = if (calib != null && arr != null && arr.first > 0 && arr.second > 0) {
+        val sc = maxOf(w.toDouble() / arr.first, h.toDouble() / arr.second)
+        val fUpright = (if (rot % 180 == 0) calib.second else calib.first) * sc / step   // upright vertical = sensor y, or x when turned
+        fUpright to "calibration"
+    } else if (focalMm != null && sensorAlongUprightH != null && sensorAlongUprightH > 0) {
+        uh * focalMm / sensorAlongUprightH to "focal+sensor"
+    } else {
+        uh / 2.0 / kotlin.math.tan(Math.toRadians(33.0)) to "assumed"   // fallback ~66° vertical FOV, flagged in the UI
+    }
+    return UprightFrame(uw, uh, out, focalPx, System.currentTimeMillis(), source)
 }
 
 fun verticalFovDeg(f: UprightFrame) = Math.toDegrees(2 * atan(f.h / 2.0 / f.focalPx))

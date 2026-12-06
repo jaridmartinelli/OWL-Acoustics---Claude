@@ -17,6 +17,16 @@ class RawRunTest {
         assertEquals(h, back.height); assertArrayEquals(r.depth, back.depth, 0f); assertArrayEquals(r.poseEnc, back.poseEnc, 0f)
     }
 
+    @Test fun focalBlockRoundTripAndOldFilesStillRead() {
+        val s = 2; val h = 14; val w = 14
+        val withFocal = RawRun(s, h, w, FloatArray(s * 9) { 0.1f * it }, FloatArray(s * h * w) { 1f }, FloatArray(s * h * w) { 2f }, floatArrayOf(598.2f, 601f))
+        val back = RawRun.read(ByteArrayInputStream(ByteArrayOutputStream().also { withFocal.write(it) }.toByteArray()))
+        assertArrayEquals(floatArrayOf(598.2f, 601f), back.focalPx!!, 0f)
+        val old = RawRun(s, h, w, withFocal.poseEnc, withFocal.depth, withFocal.conf)
+        val backOld = RawRun.read(ByteArrayInputStream(ByteArrayOutputStream().also { old.write(it) }.toByteArray()))
+        org.junit.Assert.assertNull(backOld.focalPx)
+    }
+
     /**
      * Parity with the Python room finder on a real run. Runs only when OWL_VGGT_RAW points at a .bin file
      * (from the phone or phone_sim.py); prints the Kotlin result and, if <file>.python.json exists, compares lengths.

@@ -41,8 +41,11 @@ class VggtRunner private constructor(private val session: OrtSession, val modelF
             return VggtRunner(OrtEnv.env.createSession(f.absolutePath, opts), f)
         }
 
-        /** Centre-crop an upright camera frame to 392:518 and resize (bilinear) into [out] at frame slot [k]. */
-        fun pack(frame: UprightFrame, out: FloatArray, k: Int) {
+        /**
+         * Centre-crop an upright camera frame to 392:518 and resize (bilinear) into [out] at frame slot [k].
+         * Returns the camera's focal length in model pixels (square pixels; centre of the crop = centre of the frame).
+         */
+        fun pack(frame: UprightFrame, out: FloatArray, k: Int): Double {
             val r = W.toDouble() / H
             var cw = frame.w; var ch = frame.h
             if (cw.toDouble() / ch > r) cw = (ch * r).toInt() else ch = (cw / r).toInt()
@@ -62,6 +65,7 @@ class VggtRunner private constructor(private val session: OrtSession, val modelF
                     out[base + ch3 * plane + v * W + u] = ((a * (1 - fy) + b * fy) / 255.0).toFloat()
                 }
             }
+            return frame.focalPx * H / ch
         }
     }
 
