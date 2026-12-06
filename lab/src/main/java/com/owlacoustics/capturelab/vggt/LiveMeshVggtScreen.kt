@@ -82,7 +82,8 @@ fun LiveMeshVggtScreen(store: LabStore, onDone: () -> Unit) {
         Column(Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(bottom = 132.dp)) {
             if (!modelOk) Text("Import the VGGT model first (method 9 → Import model files). The live mesh still works.",
                 color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(8.dp))
-            else if (run == null) CaptureRing(cap, status)
+            else if (run == null) CaptureRing(cap, status, onRestart =
+                if (cap.error != null || status.startsWith("VGGT failed")) ({ status = ""; cap.reset() }) else null)
         }
         run?.let { r ->
             Surface(Modifier.fillMaxSize()) {

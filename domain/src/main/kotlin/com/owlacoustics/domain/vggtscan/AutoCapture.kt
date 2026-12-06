@@ -50,5 +50,15 @@ class AutoCapture(val frames: Int = 8, val stepDeg: Double = 360.0 / frames, val
     /** Covered fraction of a full turn, for the on-screen ring (0..1). */
     fun coverage(): Double = if (taken.isEmpty()) 0.0 else ((taken.size - 1) * stepDeg / 360.0 + stepDeg / 360.0).coerceAtMost(1.0)
 
+    /**
+     * Takes back the most recent photo (e.g. the camera picture for it could not be read); the next steady frame
+     * at or past its direction takes it again.
+     */
+    fun dropLast() {
+        if (taken.isEmpty()) return
+        taken.removeAt(taken.size - 1)
+        if (taken.isEmpty()) { turned = 0.0; direction = 0.0 }
+    }
+
     fun reset() { lastHeading = null; turned = 0.0; direction = 0.0; taken.clear() }
 }

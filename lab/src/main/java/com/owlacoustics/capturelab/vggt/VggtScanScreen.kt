@@ -70,7 +70,17 @@ internal const val FT = 0.3048
 internal class Run(val room: RoomFinder.Result, val loadS: Double, val runS: Double, val geomS: Double,
                   val peakMb: Long, val tempBefore: Double?, val tempAfter: Double?, val savedTo: File?,
                   /** Which focal length built the 3D points, for the screen. */
-                  val lens: String = "")
+                  val lens: String = "",
+                  /** A second real-size source (name, metres per model unit), e.g. ARCore's tracked camera positions. */
+                  val extraScale: Pair<String, Double>? = null,
+                  /** VGGT's pose encoding (frames × 9), for cross-checks such as ARCore's camera positions. */
+                  val poseEnc: FloatArray = FloatArray(0),
+                  /** A note shown under the result (e.g. why a cross-check is missing). */
+                  val note: String = "") {
+    fun withExtraScale(name: String, metresPerUnit: Double) =
+        Run(room, loadS, runS, geomS, peakMb, tempBefore, tempAfter, savedTo, lens, name to metresPerUnit, poseEnc, note)
+    fun withNote(n: String) = Run(room, loadS, runS, geomS, peakMb, tempBefore, tempAfter, savedTo, lens, extraScale, poseEnc, n)
+}
 
 internal fun batteryC(ctx: Context): Double? =
     ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
@@ -224,6 +234,7 @@ internal fun RunResult(r: Run, modifier: Modifier, onSave: (List<Vec2>, String) 
         Text("Floor " + (if (room.floorFound) "found" else "not found") + " · ceiling " + (if (room.ceilingFound) "found" else "not found") +
             " · ${room.wallPoints} wall points", style = MaterialTheme.typography.bodySmall)
         if (r.lens.isNotEmpty()) Text("Lens: ${r.lens}", style = MaterialTheme.typography.bodySmall)
+        if (r.note.isNotEmpty()) Text(r.note, style = MaterialTheme.typography.bodySmall)
         room.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         FeetField("Ceiling height (measured or typed)", "8 0") { m, _ -> ceilingM = m }
         // metres per model unit: from the typed ceiling, or (no ceiling found) from one typed wall
@@ -247,6 +258,12 @@ internal fun RunResult(r: Run, modifier: Modifier, onSave: (List<Vec2>, String) 
                     val a = room.lengthX!! * m; val b = room.lengthY!! * m
                     listOf(Vec2(0.0, 0.0), Vec2(a, 0.0), Vec2(a, b), Vec2(0.0, b))
                 } else null
+        }
+        r.extraScale?.let { (name, m) ->
+            val walls = room.outline?.let { o -> o.indices.map { o[it].distanceTo(o[(it + 1) % o.size]) * m } }
+                ?: listOfNotNull(room.lengthX?.times(m), room.lengthY?.times(m))
+            Text("$name scale (cross-check): walls " + walls.joinToString(" × ") { ft(it) } +
+                (room.ceilingMinusFloor?.let { " · ceiling ${ft(it * m)}" } ?: ""), style = MaterialTheme.typography.bodySmall)
         }
         if (corners != null) {
             val sqft = Polygons.area(corners) / (0.3048 * 0.3048)

@@ -14,10 +14,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,27 +49,51 @@ class LiveCapture {
     var packed by mutableIntStateOf(0); private set
     var heading by mutableDoubleStateOf(0.0); private set
     var turnRate by mutableDoubleStateOf(0.0); private set
+    /** Set when a taken photo could not be prepared for the model (shown on the ring; New scan / Close). */
+    var error by mutableStateOf<String?>(null); private set
     private val exec = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var generation = 0
 
-    /** Main thread: one live frame. [pack] runs on the worker and must fill slot [k]; it returns (focal, lens source). */
+    /** One live frame (any thread). [pack] runs on the worker and must fill slot [k]; it returns (focal, lens source). */
     fun offer(headingDeg: Double, turnDegPerSec: Double, pack: (k: Int) -> Pair<Double, String>?): Boolean {
-        heading = headingDeg; turnRate = turnDegPerSec
-        if (!auto.offer(headingDeg, turnDegPerSec)) return false
-        val slot = auto.taken.size - 1
-        val gen = generation
-        exec.execute {
-            val r = runCatching { pack(slot) }.getOrNull()
-            main.post {
-                if (gen != generation) return@post
-                if (r != null) { focals[slot] = r.first; lensSources[slot] = r.second; packed++ }
-            }
-        }
+        if (Looper.myLooper() == Looper.getMainLooper()) { heading = headingDeg; turnRate = turnDegPerSec }
+        else main.post { heading = headingDeg; turnRate = turnDegPerSec }
+        val (slot, gen) = take(headingDeg, turnDegPerSec) ?: return false
+        exec.execute { deliver(slot, gen, runCatching { pack(slot) }) }
         return true
     }
 
-    fun reset() { generation++; auto.reset(); packed = 0 }
+    /** (slot, generation) when [AutoCapture] keeps this frame. */
+    private fun take(headingDeg: Double, turnDegPerSec: Double): Pair<Int, Int>? = synchronized(auto) {
+        if (auto.offer(headingDeg, turnDegPerSec)) (auto.taken.size - 1) to generation else null
+    }
+
+    private fun deliver(slot: Int, gen: Int, r: Result<Pair<Double, String>?>) = main.post {
+        if (gen != generation) return@post
+        val v = r.getOrNull()
+        if (v != null) { focals[slot] = v.first; lensSources[slot] = v.second; packed++ }
+        else error = "Photo ${slot + 1} could not be prepared" + (r.exceptionOrNull()?.let { ": " + (it.message ?: it.javaClass.simpleName) } ?: "") + "."
+    }
+
+    /**
+     * Like [offer], for sources whose picture must be copied right away (e.g. ARCore's camera image, only valid
+     * during its frame): when the frame is taken, [grab] runs at once on the calling thread with the photo's slot and
+     * returns the packing work to run on the worker (or null to skip).
+     */
+    fun offerGrab(headingDeg: Double, turnDegPerSec: Double, grab: (k: Int) -> (() -> Pair<Double, String>?)?): Boolean {
+        main.post { heading = headingDeg; turnRate = turnDegPerSec }
+        val (slot, gen) = take(headingDeg, turnDegPerSec) ?: return false
+        val work = runCatching { grab(slot) }.getOrNull()
+        if (work == null) {                                    // picture not readable: the next steady frame retakes it
+            synchronized(auto) { if (gen == generation && auto.taken.size == slot + 1) auto.dropLast() }
+            return false
+        }
+        exec.execute { deliver(slot, gen, runCatching { work() }) }
+        return true
+    }
+
+    fun reset() { synchronized(auto) { generation++; auto.reset() }; packed = 0; error = null }
     fun close() = exec.shutdown()
 
     companion object {
@@ -92,7 +118,7 @@ class LiveCapture {
 
 /** Ring of the 8 photo directions (filled when taken), the live heading, and a one-line instruction. */
 @Composable
-fun CaptureRing(cap: LiveCapture, status: String, modifier: Modifier = Modifier) {
+fun CaptureRing(cap: LiveCapture, status: String, modifier: Modifier = Modifier, onRestart: (() -> Unit)? = null) {
     val n = VggtInput.FRAMES
     val first = cap.auto.taken.firstOrNull()
     Row(modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xCC14181C)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -113,6 +139,7 @@ fun CaptureRing(cap: LiveCapture, status: String, modifier: Modifier = Modifier)
         Column {
             val text = when {
                 status.isNotEmpty() -> status
+                cap.error != null -> cap.error!!
                 cap.packed >= n -> "All 8 photos taken."
                 cap.turnRate > cap.auto.maxTurnDegPerSec -> "Hold still a moment… (${cap.packed} of $n)"
                 cap.packed == 0 -> "Hold still to start, then turn slowly on the spot."
@@ -120,6 +147,7 @@ fun CaptureRing(cap: LiveCapture, status: String, modifier: Modifier = Modifier)
             }
             Text(text, color = Color.White, fontSize = 13.sp)
             Text("Keep the ceiling line in view.", color = Color(0xFFA9B4BA), fontSize = 11.sp)
+            if (onRestart != null) TextButton(onRestart) { Text("Start again") }
         }
     }
 }

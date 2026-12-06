@@ -43,6 +43,20 @@ class AutoCaptureTest {
         assertEquals(8, a.taken.size)
     }
 
+    @Test fun droppedPhotoIsRetakenAtTheNextSteadyFrame() {
+        val a = AutoCapture()
+        assertTrue(a.offer(0.0, 1.0)); a.dropLast()          // first picture unreadable
+        assertTrue(a.taken.isEmpty())
+        assertTrue(a.offer(5.0, 1.0))                        // retaken as the new first photo
+        var h = 5.0
+        repeat(46) { h += 1.0; a.offer(h, 30.0) }
+        assertTrue(a.offer(h, 2.0)); a.dropLast()            // second picture unreadable
+        assertEquals(1, a.taken.size)
+        h += 1.0; assertFalse(a.offer(h, 30.0))              // still moving fast: not yet
+        assertTrue(a.offer(h, 2.0))                          // next steady frame takes it
+        assertEquals(2, a.taken.size)
+    }
+
     @Test fun smallWobbleBackDoesNotCountTwice() {
         val a = AutoCapture()
         a.offer(0.0, 1.0)

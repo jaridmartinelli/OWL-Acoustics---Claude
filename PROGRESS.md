@@ -1,6 +1,6 @@
 # OWL Acoustics — Progress and Readiness Dashboard
 
-Last updated: 2026-11-30 (Capture Lab section) · main app sections as of 2026-10-26 · Branch `claude/new-session-7qrh7s` · Revision: see the commit that contains this file
+Last updated: 2026-12-06 (Capture Lab section) · main app sections as of 2026-10-26 · Branch `claude/new-session-7qrh7s` · Revision: see the commit that contains this file
 (artifact identity below is for that revision's debug APK).
 
 ## Readiness
@@ -90,8 +90,19 @@ Not part of the main app's acceptance rows. It exists so the owner can compare c
 | Method 8 · hand-off to the main app's 2D builder | PLANNED | The lab saves to its own scorecard only. |
 | Method 3 · server video analysis | EXCLUDED-DEFERRED | Paused by the owner. |
 | Method 9 · VGGT scan (2026-11-30, U-11–U-14) | IMPLEMENTED | 8 photos → 8-bit VGGT-1B-Commercial on the phone (ONNX Runtime CPU) → RoomFinder (floor/ceiling/walls) → size from the typed ceiling height (8' 0" pre-filled), or one typed wall if no ceiling is found. Model imported with a file picker (1.81 GB, private Hugging Face repo). Pose decoding, room finder (rectangle, L-shape, alcove) and raw-file format BUILD-TESTED (JVM); result panel BUILD-TESTED rendered (Robolectric); model accuracy vs full precision measured on a computer (depth 0.13 %, camera 0.06°). **Never run on a phone; no tape-measure comparison yet.** |
+| Method 10A · ARCore live + VGGT (2026-12-06, U-15) | IMPLEMENTED | ARCore's tracked planes drawn live (green walls, white floor/ceiling) while the person turns; 8 photos taken automatically (one per 45° of turn, only while turning ≤ 15°/s) from ARCore's camera image with ARCore's lens values; VGGT after the turn; size from the typed ceiling, plus ARCore's metres from its tracked camera positions shown as a cross-check when the phone moved ≥ 10 cm. Auto-capture, picture conversion and scale check BUILD-TESTED (JVM). Uses ARCore's main camera (narrower than the 0.6× lens used by 9/10B), so neighbouring photos overlap less. **Never run on a phone.** |
+| Method 10B · Live mesh + VGGT (2026-12-06, U-15) | IMPLEMENTED | Method 8's live floor/wall/ceiling mesh while the person turns; 8 photos taken automatically from the same camera feed (0.6× lens); VGGT after the turn. Photo orientation and scaling BUILD-TESTED rendered (Robolectric). **Never run on a phone.** |
+| Method 10C · Progressive small VGGT (U-15) | PLANNED | Mesh grows after each photo from small VGGT runs on the phone. |
+| Method 10D · VGGT on a GPU server (U-15) | PLANNED | Waits on the owner: GPU provider (cost) and internet for this method (U-14). |
 
-Lab artifact (2026-12-06): `owl-capture-lab-0.4.6.apk` (sent to the owner; not committed) · package
+Lab artifact (2026-12-06): `owl-capture-lab-0.5.1.apk` (sent to the owner; not committed) · package
+`com.owlacoustics.capturelab.dev` · versionCode 14 · versionName 0.5.1-lab · debug-signed, same certificate as 0.4.6
+(SHA-256 `9de7fc5252e5a9e74437aedafd09760fea1f1577cf9ce793ecb90bd6a91681a0`), so it installs over 0.4.6 and keeps the
+imported model · APK SHA-256 `106a883d962d2365f49976e9087926373f1a2ade6e1c41318e5a074f997e1caf`. Permissions: camera
+only (U-14). Adds methods 10A and 10B (U-15). Checks at this revision: domain 147 tests (1 skipped: needs a phone run),
+vggtrun 8 (1 skipped: needs the model), lab 5 (rendered); lint 0 errors in lab. Not run on Android.
+
+Previous lab artifact (2026-12-06): `owl-capture-lab-0.4.6.apk` (sent to the owner; not committed) · package
 `com.owlacoustics.capturelab.dev` · versionCode 12 · versionName 0.4.6-lab · debug-signed (certificate SHA-256
 `9de7fc5252e5a9e74437aedafd09760fea1f1577cf9ce793ecb90bd6a91681a0`; cannot update 0.3.x in place) · APK SHA-256
 `3c067ca4f10dcee5b9a2f6ee7b1a6ebbefbb931c68c4d149433f3a3f93acbd49`. Permissions: camera only (U-14). Method 9: phone lens

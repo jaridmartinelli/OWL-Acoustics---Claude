@@ -88,6 +88,8 @@ class ArController(private val context: Context, private val depthWanted: Boolea
     @Volatile private var undoCorner = false
     val cameraTrail = java.util.concurrent.CopyOnWriteArrayList<Vec2>()
     var error: String? = null; private set
+    /** Sees every ARCore frame on the GL thread right after update (e.g. VGGT auto-capture); must return quickly. */
+    @Volatile var frameTap: ((com.google.ar.core.Frame) -> Unit)? = null
 
     fun create(): Boolean = try {
         val s = Session(context)
@@ -123,6 +125,7 @@ class ArController(private val context: Context, private val depthWanted: Boolea
         val s = session ?: return
         val frame = try { s.update() } catch (e: Exception) { return }
         bg.draw(frame)
+        runCatching { frameTap?.invoke(frame) }
         val cam = frame.camera
         val view = FloatArray(16); val proj = FloatArray(16)
         cam.getViewMatrix(view, 0); cam.getProjectionMatrix(proj, 0, 0.05f, 50f)
@@ -191,7 +194,7 @@ fun ArGate(onBack: () -> Unit, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun ArView(controller: ArController, modifier: Modifier) {
+internal fun ArView(controller: ArController, modifier: Modifier) {
     val owner = LocalLifecycleOwner.current
     val view = remember { mutableStateOf<GLSurfaceView?>(null) }
     DisposableEffect(owner) {

@@ -25,7 +25,7 @@ internal suspend fun runVggtPipeline(ctx: Context, images: FloatArray, focals: D
         val tA = batteryC(ctx)
         val g0 = System.nanoTime()
         // the phone's own lens values when it reports them (VGGT misjudges tall images' field of view)
-        val phoneLens = lensSources.all { it == "calibration" || it == "focal+sensor" }
+        val phoneLens = lensSources.all { it == "calibration" || it == "focal+sensor" || it == "arcore" }
         val lensUsed = if (phoneLens) "phone ${lensSources.first()} (f = %.0f px)".format(focals.average())
                        else "VGGT's own guess (phone lens unknown)"
         val input = VggtGeometry.toRoomInput(out.poseEnc, out.depth, out.conf, VggtRunner.FRAMES, VggtRunner.H, VggtRunner.W,
@@ -44,6 +44,6 @@ internal suspend fun runVggtPipeline(ctx: Context, images: FloatArray, focals: D
             saveRun(File(ctx.getExternalFilesDir(null), "runs"), images, out, info,
                 if (phoneLens) FloatArray(focals.size) { focals[it].toFloat() } else null)
         }.getOrNull()
-        Run(room, loadS, out.seconds, geomS, out.peakNativeMb, tB, tA, saved, lensUsed)
+        Run(room, loadS, out.seconds, geomS, out.peakNativeMb, tB, tA, saved, lensUsed, poseEnc = out.poseEnc)
     }
 }
