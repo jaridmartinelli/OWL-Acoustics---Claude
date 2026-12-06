@@ -28,6 +28,8 @@ class RawRunTest {
         val res = RoomFinder.find(run.toRoomInput())
         println("KOTLIN floor=${res.floorFound} ceiling=${res.ceilingFound} H=${res.ceilingMinusFloor} cam=${res.cameraAboveFloor} " +
             "lx=${res.lengthX} ly=${res.lengthY} wallPoints=${res.wallPoints} error=${res.error}")
+        println("KOTLIN outline directions=${res.outlineDirections}/360 corners=${res.outline?.size} walls=" + (res.outline?.let { o ->
+            o.indices.joinToString { "%.3f".format(o[it].distanceTo(o[(it + 1) % o.size])) } } ?: "none"))
         val py = File("$path.python.json")
         if (py.isFile) {
             val txt = py.readText()

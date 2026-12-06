@@ -89,15 +89,15 @@ Not part of the main app's acceptance rows. It exists so the owner can compare c
 | Method 8 · door/window heights | BLOCKED | Owner decision U-06 not answered. |
 | Method 8 · hand-off to the main app's 2D builder | PLANNED | The lab saves to its own scorecard only. |
 | Method 3 · server video analysis | EXCLUDED-DEFERRED | Paused by the owner. |
-| Method 9 · VGGT scan (2026-11-30, U-11–U-14) | IMPLEMENTED | 8 photos → 8-bit VGGT-1B-Commercial on the phone (ONNX Runtime CPU) → RoomFinder (floor/ceiling/walls) → size from the typed ceiling height (8' 0" pre-filled), or one typed wall if no ceiling is found. Model imported with a file picker (1.81 GB, private Hugging Face repo). Pose decoding, room finder and raw-file format BUILD-TESTED (JVM); model accuracy vs full precision measured on a computer (depth 0.13 %, camera 0.06°). **Never run on a phone; no tape-measure comparison yet.** |
+| Method 9 · VGGT scan (2026-11-30, U-11–U-14) | IMPLEMENTED | 8 photos → 8-bit VGGT-1B-Commercial on the phone (ONNX Runtime CPU) → RoomFinder (floor/ceiling/walls) → size from the typed ceiling height (8' 0" pre-filled), or one typed wall if no ceiling is found. Model imported with a file picker (1.81 GB, private Hugging Face repo). Pose decoding, room finder (rectangle, L-shape, alcove) and raw-file format BUILD-TESTED (JVM); result panel BUILD-TESTED rendered (Robolectric); model accuracy vs full precision measured on a computer (depth 0.13 %, camera 0.06°). **Never run on a phone; no tape-measure comparison yet.** |
 
-Lab artifact (2026-12-01): `owl-capture-lab-0.4.3.apk` (sent to the owner; not committed) · package
-`com.owlacoustics.capturelab.dev` · versionCode 9 · versionName 0.4.3-lab · debug-signed with the debug key created after the
-container reset (certificate SHA-256 `9de7fc5252e5a9e74437aedafd09760fea1f1577cf9ce793ecb90bd6a91681a0`; cannot update 0.3.x in
-place) · APK SHA-256 `301c0553057d9c35bc4bd80abc64926cc413f7fdfb8af33e1a40c5562389cf73`. Permissions: camera only (U-14: ONNX
-Runtime's internet permission and Microsoft telemetry sender removed; earlier lab builds 0.2.0–0.4.2 included them). Method 9
-adds a Share run button (model output + the 8 photos) and the ONNX Runtime settings measured on a computer (no arena, no
-pre-packing, 4 threads). Checks at this revision: domain 134 tests passing (1 skipped: needs a phone run), lab lint 0 errors,
+Lab artifact (2026-12-06): `owl-capture-lab-0.4.4.apk` (sent to the owner; not committed) · package
+`com.owlacoustics.capturelab.dev` · versionCode 10 · versionName 0.4.4-lab · debug-signed (certificate SHA-256
+`9de7fc5252e5a9e74437aedafd09760fea1f1577cf9ce793ecb90bd6a91681a0`; cannot update 0.3.x in place) · APK SHA-256
+`b13958ac07ddf2c196511c368a2c7789214eba7a3cab163556ba7479c2e25e89`. Permissions: camera only (U-14). Method 9: right-angle
+outline with any number of walls when walls are seen in all 360 directions (else the main rectangle, with the count shown),
+top view of the detected wall points, Share run, ONNX Runtime settings measured on a computer. Checks at this revision:
+domain 138 tests passing (1 skipped: needs a phone run), lab 3 rendered tests (Robolectric) passing and lint 0 errors,
 app 7 tests passing and lint 0 errors.
 
 Previous lab artifact (2026-11-11): `dist/OWL-Capture-Lab-0.3.2-lab-debug.apk` (not committed) · package

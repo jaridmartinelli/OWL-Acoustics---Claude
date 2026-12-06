@@ -211,7 +211,7 @@ object ScanBuilder {
 
     // ---- walls that meet at right angles ----
 
-    private class OSeg(val vertical: Boolean, val value: Double, val i0: Int, val i1: Int)
+    internal class OSeg(val vertical: Boolean, val value: Double, val i0: Int, val i1: Int)
 
     /** Wall direction (mod 90°) that most of the outline agrees with. */
     private fun mainAxis(p: List<Vec2>, closed: Boolean): Double {
@@ -233,7 +233,7 @@ object ScanBuilder {
      * Each extra wall costs [penalty] (in units of the reading scatter squared), so noise does not create corners but
      * a real jog in the wall does.
      */
-    private fun orthoSegments(q: List<Vec2>, w: DoubleArray, sigma: Double, penalty: Double, minRun: Int): Pair<List<OSeg>, Double>? {
+    internal fun orthoSegments(q: List<Vec2>, w: DoubleArray, sigma: Double, penalty: Double, minRun: Int): Pair<List<OSeg>, Double>? {
         val n = q.size
         if (n < minRun) return null
         val sw = DoubleArray(n + 1); val sx = DoubleArray(n + 1); val sxx = DoubleArray(n + 1); val sy = DoubleArray(n + 1); val syy = DoubleArray(n + 1)
@@ -269,7 +269,7 @@ object ScanBuilder {
         return out.reversed() to total
     }
 
-    private fun corner(a: OSeg, b: OSeg) = if (a.vertical) Vec2(a.value, b.value) else Vec2(b.value, a.value)
+    internal fun corner(a: OSeg, b: OSeg) = if (a.vertical) Vec2(a.value, b.value) else Vec2(b.value, a.value)
 
     private fun orthoFit(ring: Ring, med: Double): Fit? {
         val n = SurfaceScan.BINS

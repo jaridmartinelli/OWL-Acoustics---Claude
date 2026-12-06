@@ -1,5 +1,6 @@
 package com.owlacoustics.domain.vggtscan
 
+import com.owlacoustics.domain.geometry.Vec2
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -62,7 +63,20 @@ object RoomFinder {
         val wallsY: Pair<Double?, Double?>,
         val wallPoints: Int,
         val error: String? = null,
+        /** Right-angle outline (any number of corners) in the room-aligned plan frame, model units; null if not closed. */
+        val outline: List<Vec2>? = null,
+        /** Up to [PLAN_SAMPLE] wall points (x, y interleaved) and the camera position, same frame, for drawing. */
+        val planPoints: FloatArray = FloatArray(0),
+        val planCamera: Vec2? = null,
+        /** Directions (of 360, seen from the camera) where walls were found; the outline needs all of them. */
+        val outlineDirections: Int = 0,
     ) {
+        /** Outline corners in metres from the typed ceiling height, or null. */
+        fun outlineMetres(typedCeilingMetres: Double): List<Vec2>? {
+            val k = metresPerUnit(typedCeilingMetres) ?: return null
+            return outline?.map { it * k }
+        }
+
         /** Metres per model unit from the typed ceiling height; null when floor or ceiling was not found. */
         fun metresPerUnit(typedCeilingMetres: Double): Double? =
             ceilingMinusFloor?.takeIf { it > 0 }?.let { typedCeilingMetres / it }
@@ -174,11 +188,18 @@ object RoomFinder {
         val wy = walls(y, ny, cy, b)
         val lx = if (wx.first != null && wx.second != null) wx.second!! - wx.first!! else null
         val ly = if (wy.first != null && wy.second != null) wy.second!! - wy.first!! else null
+        val fitted = RoomOutlineFit.fit(x, y, cx, cy)
+        val stride = maxOf(1, (x.size + PLAN_SAMPLE - 1) / PLAN_SAMPLE)   // at most PLAN_SAMPLE points
+        val plan = FloatArray(2 * ((x.size + stride - 1) / stride))
+        var k = 0
+        for (i in x.indices step stride) { plan[k++] = x[i].toFloat(); plan[k++] = y[i].toFloat() }
         return Result(floorP != null, ceilP != null, if (hc != null && hf != null) hc - hf else null,
-            hf?.let { camH - it }, lx, ly, phi, wx, wy, W.size)
+            hf?.let { camH - it }, lx, ly, phi, wx, wy, W.size, outline = fitted.corners, planPoints = plan, planCamera = Vec2(cx, cy),
+            outlineDirections = fitted.coveredDirections)
     }
 
     private const val SCORE_SAMPLE = 4000
+    const val PLAN_SAMPLE = 4000
 
     private fun empty(why: String) = Result(false, false, null, null, null, null, 0.0, null to null, null to null, 0, why)
 

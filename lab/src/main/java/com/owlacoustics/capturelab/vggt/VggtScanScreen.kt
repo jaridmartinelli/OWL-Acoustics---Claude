@@ -8,6 +8,13 @@ import android.os.BatteryManager
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PointMode
+import androidx.compose.ui.graphics.drawscope.Stroke
+import com.owlacoustics.domain.geometry.Polygons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,10 +63,10 @@ import java.io.File
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicReference
 
-private const val FT = 0.3048
+internal const val FT = 0.3048
 
 /** Result of one on-device run, kept on screen so the ceiling height can be changed afterwards. */
-private class Run(val room: RoomFinder.Result, val loadS: Double, val runS: Double, val geomS: Double,
+internal class Run(val room: RoomFinder.Result, val loadS: Double, val runS: Double, val geomS: Double,
                   val peakMb: Long, val tempBefore: Double?, val tempAfter: Double?, val savedTo: File?)
 
 private fun batteryC(ctx: Context): Double? =
@@ -111,8 +118,6 @@ fun VggtScanScreen(store: LabStore, back: () -> Unit) {
     var status by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var run by remember { mutableStateOf<Run?>(null) }
-    var ceilingM by remember { mutableStateOf<Double?>(8 * FT) }
-    var wallM by remember { mutableStateOf<Double?>(null) }
     val started = remember { System.currentTimeMillis() }
     var modelOk by remember { mutableStateOf(VggtRunner.modelFile(ctx).isFile && File(VggtRunner.modelDir(ctx), VggtRunner.MODEL + ".data").isFile) }
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
@@ -185,7 +190,7 @@ fun VggtScanScreen(store: LabStore, back: () -> Unit) {
                                     val input = VggtGeometry.toRoomInput(out.poseEnc, out.depth, out.conf, VggtRunner.FRAMES, VggtRunner.H, VggtRunner.W)
                                     val room = RoomFinder.find(input)
                                     val geomS = (System.nanoTime() - g0) / 1e9
-                                    val info = """{"app":"0.4.2-lab","frames":${VggtRunner.FRAMES},"height":${VggtRunner.H},"width":${VggtRunner.W},""" +
+                                    val info = """{"app":"0.4.4-lab","frames":${VggtRunner.FRAMES},"height":${VggtRunner.H},"width":${VggtRunner.W},""" +
                                         """"load_s":$loadS,"model_s":${out.seconds},"geometry_s":$geomS,"peak_native_mb":${out.peakNativeMb},""" +
                                         """"battery_c_before":${tB ?: "null"},"battery_c_after":${tA ?: "null"},""" +
                                         """"floor_found":${room.floorFound},"ceiling_found":${room.ceilingFound},""" +
@@ -203,45 +208,90 @@ fun VggtScanScreen(store: LabStore, back: () -> Unit) {
                 }, enabled = !busy && taken == VggtRunner.FRAMES) { Text("Run") }
             }
         } else {
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                val room = r.room
-                Text("Load %.1f s · model %.1f s · geometry %.1f s · peak native memory %d MB".format(r.loadS, r.runS, r.geomS, r.peakMb),
-                    style = MaterialTheme.typography.bodySmall)
-                Text("Battery " + (r.tempBefore?.let { "%.1f".format(it) } ?: "?") + " → " + (r.tempAfter?.let { "%.1f °C".format(it) } ?: "?"),
-                    style = MaterialTheme.typography.bodySmall)
-                Text("Floor " + (if (room.floorFound) "found" else "not found") + " · ceiling " + (if (room.ceilingFound) "found" else "not found") +
-                    " · ${room.wallPoints} wall points", style = MaterialTheme.typography.bodySmall)
-                room.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                FeetField("Ceiling height (measured or typed)", "8 0") { m, _ -> ceilingM = m }
-                var size = ceilingM?.let { room.sizeMetres(it) }
-                var basis = "ceiling ${ceilingM?.let { ft(it) } ?: "?"}"
-                if (size == null && room.lengthX != null && room.lengthY != null) {
-                    Text("No ceiling scale: enter the length of the longest wall instead.", color = MaterialTheme.colorScheme.error)
-                    FeetField("Longest wall (tape)", "") { m, _ -> wallM = m }
-                    wallM?.let { w -> val k = w / maxOf(room.lengthX!!, room.lengthY!!); size = room.lengthX!! * k to room.lengthY!! * k; basis = "wall ${ft(w)}" }
-                }
-                val s = size
-                if (s != null) {
-                    val corners = listOf(Vec2(0.0, 0.0), Vec2(s.first, 0.0), Vec2(s.first, s.second), Vec2(0.0, s.second))
-                    Text("Room ${ft(s.first)} × ${ft(s.second)}  (scale from $basis)", style = MaterialTheme.typography.titleMedium)
-                    OutlineDrawing(corners, Modifier.fillMaxWidth().height(220.dp))
-                    room.cameraAboveFloor?.let { h -> room.metresPerUnit(ceilingM ?: 0.0)?.let { k -> Text("Phone height ${ft(h * k)}", style = MaterialTheme.typography.labelSmall) } }
-                    Button({
-                        store.addResult(LabResult(UUID.randomUUID().toString(), Method.VGGT_SCAN, System.currentTimeMillis(),
-                            System.currentTimeMillis() - started, VggtRunner.FRAMES, corners.map { P(it.x, it.y) },
-                            note = "scale: $basis; model %.0f s; peak %d MB".format(r.runS, r.peakMb)))
-                        back()
-                    }) { Text("Save result") }
-                } else if (room.lengthX == null || room.lengthY == null) {
-                    Text("Walls were not found on both sides. Try again with more of the walls and ceiling line in view.")
-                }
-                r.savedTo?.let { dir ->
-                    Text("Run saved for checking: ${dir.name} (model output + the 8 photos)", style = MaterialTheme.typography.labelSmall)
-                    OutlinedButton({ runCatching { shareRun(ctx, dir) }.onFailure { status = "Share failed: ${it.message}" } }) { Text("Share run") }
-                }
-                OutlinedButton({ run = null; taken = 0 }) { Text("New scan") }
-            }
+            RunResult(r, Modifier.weight(1f),
+                onSave = { corners, note ->
+                    store.addResult(LabResult(UUID.randomUUID().toString(), Method.VGGT_SCAN, System.currentTimeMillis(),
+                        System.currentTimeMillis() - started, VggtRunner.FRAMES, corners.map { P(it.x, it.y) }, note = note))
+                    back()
+                },
+                onShare = { dir -> runCatching { shareRun(ctx, dir) }.onFailure { status = "Share failed: ${it.message}" } },
+                onNewScan = { run = null; taken = 0 })
         }
         if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+/** Result of one run; the ceiling height can be changed afterwards and the outline rescales. */
+@Composable
+internal fun RunResult(r: Run, modifier: Modifier, onSave: (List<Vec2>, String) -> Unit, onShare: (File) -> Unit, onNewScan: () -> Unit) {
+    var ceilingM by remember { mutableStateOf<Double?>(8 * FT) }
+    var wallM by remember { mutableStateOf<Double?>(null) }
+    Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        val room = r.room
+        Text("Load %.1f s · model %.1f s · geometry %.1f s · peak native memory %d MB".format(r.loadS, r.runS, r.geomS, r.peakMb),
+            style = MaterialTheme.typography.bodySmall)
+        Text("Battery " + (r.tempBefore?.let { "%.1f".format(it) } ?: "?") + " → " + (r.tempAfter?.let { "%.1f °C".format(it) } ?: "?"),
+            style = MaterialTheme.typography.bodySmall)
+        Text("Floor " + (if (room.floorFound) "found" else "not found") + " · ceiling " + (if (room.ceilingFound) "found" else "not found") +
+            " · ${room.wallPoints} wall points", style = MaterialTheme.typography.bodySmall)
+        room.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        FeetField("Ceiling height (measured or typed)", "8 0") { m, _ -> ceilingM = m }
+        // metres per model unit: from the typed ceiling, or (no ceiling found) from one typed wall
+        var k: Double? = ceilingM?.let { room.metresPerUnit(it) }
+        var basis = "ceiling ${ceilingM?.let { ft(it) } ?: "?"}"
+        val longestUnits: Double? = room.outline?.let { o -> o.indices.maxOf { o[it].distanceTo(o[(it + 1) % o.size]) } }
+            ?: if (room.lengthX != null && room.lengthY != null) maxOf(room.lengthX!!, room.lengthY!!) else null
+        if (k == null && longestUnits != null) {
+            Text("No ceiling scale: enter the length of the longest wall instead.", color = MaterialTheme.colorScheme.error)
+            FeetField("Longest wall (tape)", "") { m, _ -> wallM = m }
+            wallM?.let { w -> k = w / longestUnits; basis = "wall ${ft(w)}" }
+        }
+        Text(if (room.outline != null) "Outline: ${room.outline!!.size} walls (walls seen all the way round)."
+             else "Walls seen in ${room.outlineDirections} of 360 directions: turn all the way round for an outline " +
+                  "with more than 4 walls. Showing the main rectangle.", style = MaterialTheme.typography.bodySmall)
+        PlanView(room, Modifier.fillMaxWidth().height(220.dp))
+        val kk = k
+        val corners: List<Vec2>? = kk?.let { m ->
+            room.outline?.map { it * m }
+                ?: if (room.lengthX != null && room.lengthY != null) {
+                    val a = room.lengthX!! * m; val b = room.lengthY!! * m
+                    listOf(Vec2(0.0, 0.0), Vec2(a, 0.0), Vec2(a, b), Vec2(0.0, b))
+                } else null
+        }
+        if (corners != null) {
+            val sqft = Polygons.area(corners) / (0.3048 * 0.3048)
+            Text("Room: ${corners.size} walls · %.0f sq ft  (scale from $basis)".format(sqft), style = MaterialTheme.typography.titleMedium)
+            OutlineDrawing(corners, Modifier.fillMaxWidth().height(240.dp))
+            room.cameraAboveFloor?.let { h -> kk?.let { m -> Text("Phone height ${ft(h * m)}", style = MaterialTheme.typography.labelSmall) } }
+            Button({ onSave(corners, "scale: $basis; ${corners.size} walls; model %.0f s; peak %d MB".format(r.runS, r.peakMb)) }) {
+                Text("Save result")
+            }
+        } else if (longestUnits == null) {
+            Text("Walls were not found on both sides. Try again with more of the walls and ceiling line in view.")
+        }
+        r.savedTo?.let { dir ->
+            Text("Run saved for checking: ${dir.name} (model output + the 8 photos)", style = MaterialTheme.typography.labelSmall)
+            OutlinedButton({ onShare(dir) }) { Text("Share run") }
+        }
+        OutlinedButton(onNewScan) { Text("New scan") }
+    }
+}
+
+/** Top view of what the model found: wall points (grey), fitted outline (teal), phone position (orange). Not to scale with feet. */
+@Composable
+private fun PlanView(room: RoomFinder.Result, modifier: Modifier) {
+    val pts = room.planPoints
+    if (pts.size < 4) return
+    Canvas(modifier.padding(8.dp)) {
+        var minX = Float.MAX_VALUE; var maxX = -Float.MAX_VALUE; var minY = Float.MAX_VALUE; var maxY = -Float.MAX_VALUE
+        for (i in pts.indices step 2) { minX = minOf(minX, pts[i]); maxX = maxOf(maxX, pts[i]); minY = minOf(minY, pts[i + 1]); maxY = maxOf(maxY, pts[i + 1]) }
+        val sc = minOf((size.width - 16) / (maxX - minX).coerceAtLeast(1e-6f), (size.height - 16) / (maxY - minY).coerceAtLeast(1e-6f))
+        fun map(x: Float, y: Float) = Offset(8 + (x - minX) * sc, size.height - 8 - (y - minY) * sc)
+        drawPoints(List(pts.size / 2) { map(pts[2 * it], pts[2 * it + 1]) }, PointMode.Points, Color(0x88707070), strokeWidth = 3f)
+        room.outline?.let { o ->
+            val path = Path().apply { o.forEachIndexed { i, p -> val q = map(p.x.toFloat(), p.y.toFloat()); if (i == 0) moveTo(q.x, q.y) else lineTo(q.x, q.y) }; close() }
+            drawPath(path, Color(0xFF1F7A72), style = Stroke(4f))
+        }
+        room.planCamera?.let { c -> drawCircle(Color(0xFFE07B22), 7f, map(c.x.toFloat(), c.y.toFloat())) }
     }
 }

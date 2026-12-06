@@ -9,8 +9,8 @@ first; the main app later through the shared room model.
 | 1 | Typed ceiling height sets scale in the desktop tool (`vggt_room.py --ceiling`) | here | unit check of the scale formula | done |
 | 2 | Export full-precision VGGT to ONNX: fixed 8 frames, 518 × 392 portrait | here | ONNX Runtime vs PyTorch on the same photos: depth ≤ 0.1 %, camera ≤ 0.05° | done: depth 6e-8, pose 5e-7 (4.7 GB) |
 | 3 | 8-bit ONNX file: per-token INT8 activations, INT8 weights, QuantVGGT rotation or smoothing | here | vs full precision on held-out photos | done: rotation 0.06 % depth / 0.06°; smoothing-only 0.31 % / 0.17°; ~3.0 GB, half-precision rest to do |
-| 4 | Room finder in Kotlin (floor/ceiling planes, right-angle walls, typed-ceiling scale) | `domain` | same answers as the Python tool on saved outputs; unit tests | unit tests pass (synthetic room); Python parity to do |
-| 5 | Lab "9 · VGGT scan": guided capture of 8 photos, on-device run, plan + measurements, ceiling entry | `lab` | builds; runs on the owner's OnePlus | to do |
+| 4 | Room finder in Kotlin (floor/ceiling planes, right-angle walls, typed-ceiling scale) | `domain` | same answers as the Python tool on saved outputs; unit tests | done: synthetic rectangle, L-shape and alcove rooms; matches the Python tool within 0.5 % on a real model output (sample room); right-angle outline needs walls in all 360 directions |
+| 5 | Lab "9 · VGGT scan": guided capture of 8 photos, on-device run, plan + measurements, ceiling entry | `lab` | builds (0.4.4), result panel rendered in tests; runs on the owner's OnePlus: owed |
 | 6 | Speed, memory and heat on the OnePlus Open | owner's phone | owner reports numbers | waiting on 5 |
 | 7 | Accuracy: owner's room photos + tape (longest wall, ceiling height) | owner | walls within ±6 in | waiting on owner |
 
