@@ -91,14 +91,13 @@ Not part of the main app's acceptance rows. It exists so the owner can compare c
 | Method 3 · server video analysis | EXCLUDED-DEFERRED | Paused by the owner. |
 | Method 9 · VGGT scan (2026-11-30, U-11–U-14) | IMPLEMENTED | 8 photos → 8-bit VGGT-1B-Commercial on the phone (ONNX Runtime CPU) → RoomFinder (floor/ceiling/walls) → size from the typed ceiling height (8' 0" pre-filled), or one typed wall if no ceiling is found. Model imported with a file picker (1.81 GB, private Hugging Face repo). Pose decoding, room finder (rectangle, L-shape, alcove) and raw-file format BUILD-TESTED (JVM); result panel BUILD-TESTED rendered (Robolectric); model accuracy vs full precision measured on a computer (depth 0.13 %, camera 0.06°). **Never run on a phone; no tape-measure comparison yet.** |
 
-Lab artifact (2026-12-06): `owl-capture-lab-0.4.4.apk` (sent to the owner; not committed) · package
-`com.owlacoustics.capturelab.dev` · versionCode 10 · versionName 0.4.4-lab · debug-signed (certificate SHA-256
+Lab artifact (2026-12-06): `owl-capture-lab-0.4.5.apk` (sent to the owner; not committed) · package
+`com.owlacoustics.capturelab.dev` · versionCode 11 · versionName 0.4.5-lab · debug-signed (certificate SHA-256
 `9de7fc5252e5a9e74437aedafd09760fea1f1577cf9ce793ecb90bd6a91681a0`; cannot update 0.3.x in place) · APK SHA-256
-`b13958ac07ddf2c196511c368a2c7789214eba7a3cab163556ba7479c2e25e89`. Permissions: camera only (U-14). Method 9: right-angle
-outline with any number of walls when walls are seen in all 360 directions (else the main rectangle, with the count shown),
-top view of the detected wall points, Share run, ONNX Runtime settings measured on a computer. Checks at this revision:
-domain 138 tests passing (1 skipped: needs a phone run), lab 3 rendered tests (Robolectric) passing and lint 0 errors,
-app 7 tests passing and lint 0 errors.
+`f46c8cbc18bdf9b9182f99561cc80e3b3bac96632a7633656ccfa8c4e0d21179`. Permissions: camera only (U-14). Method 9: phone lens
+values instead of VGGT's field-of-view guess (E-014), right-angle outline with any number of walls, top view, Share run
+(now with the lens values). Checks at this revision: domain 140 tests passing (1 skipped: needs a phone run), lab 3
+rendered tests passing and lint 0 errors. Hypersim check: tools/vggt_room/results/hypersim_lens_check.md.
 
 Previous lab artifact (2026-11-11): `dist/OWL-Capture-Lab-0.3.2-lab-debug.apk` (not committed) · package
 `com.owlacoustics.capturelab.dev` · versionCode 5 · versionName 0.3.2-lab · arm64-v8a · debug-signed (same key as before) ·

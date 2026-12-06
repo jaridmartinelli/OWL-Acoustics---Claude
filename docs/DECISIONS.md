@@ -165,3 +165,8 @@ material owner decision.
     unit-tested; the camera feed for it is not written); door/window heights (U-06); sending the result to the main
     app's 2D builder (the lab saves to its own scorecard); undo history across app restarts (the drawing itself is
     autosaved).
+- E-014 (2026-12-06) **Method 9 uses the phone's own lens values** (camera intrinsic calibration, else focal length and
+  sensor size; VGGT's guess only if the phone reports neither). Evidence: on 8 Hypersim camera paths VGGT judged the
+  field of view of portrait images wrongly (up-down focal length +6.5 %, sideways -20 %), squashing rooms vertically by
+  4-8 % and so making ceiling-scaled walls 4-8 % too long; with the true lens the squash was gone in 6 of 8
+  (`tools/vggt_room/results/hypersim_lens_check.md`). Lab 0.4.5. Accuracy against a tape measure is still unproven.
