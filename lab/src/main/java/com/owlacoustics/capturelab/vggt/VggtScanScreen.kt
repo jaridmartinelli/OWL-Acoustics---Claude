@@ -72,7 +72,7 @@ internal class Run(val room: RoomFinder.Result, val loadS: Double, val runS: Dou
                   /** Which focal length built the 3D points, for the screen. */
                   val lens: String = "")
 
-private fun batteryC(ctx: Context): Double? =
+internal fun batteryC(ctx: Context): Double? =
     ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
         ?.takeIf { it != Int.MIN_VALUE }?.let { it / 10.0 }
 
@@ -80,7 +80,7 @@ private fun batteryC(ctx: Context): Double? =
  * One run folder for checking on a computer: run.bin (header frames, H, W, then pose, depth, confidence as float32,
  * the format of RawRun / phone_sim.py), the 8 photos exactly as the model saw them, and info.json.
  */
-private fun saveRun(root: File, images: FloatArray, out: VggtRunner.Output, info: String, focals: FloatArray?): File {
+internal fun saveRun(root: File, images: FloatArray, out: VggtRunner.Output, info: String, focals: FloatArray?): File {
     val dir = File(root, "vggt-run-${System.currentTimeMillis()}").apply { mkdirs() }
     DataOutputStream(File(dir, "run.bin").outputStream().buffered()).use { d ->
         d.writeInt(VggtRunner.FRAMES); d.writeInt(VggtRunner.H); d.writeInt(VggtRunner.W)
@@ -100,7 +100,7 @@ private fun saveRun(root: File, images: FloatArray, out: VggtRunner.Output, info
     return dir
 }
 
-private fun shareRun(ctx: Context, dir: File) {
+internal fun shareRun(ctx: Context, dir: File) {
     val uris = ArrayList(dir.listFiles().orEmpty().sortedBy { it.name }.map {
         FileProvider.getUriForFile(ctx, ctx.packageName + ".files", it)
     })
@@ -189,38 +189,7 @@ fun VggtScanScreen(store: LabStore, back: () -> Unit) {
                     busy = true; status = "Loading model…"
                     scope.launch {
                         val res = runCatching {
-                            withContext(Dispatchers.Default) {
-                                val tB = batteryC(ctx)
-                                val t0 = System.nanoTime()
-                                VggtRunner.open(ctx).use { m ->
-                                    val loadS = (System.nanoTime() - t0) / 1e9
-                                    withContext(Dispatchers.Main) { status = "Running model on 8 photos…" }
-                                    val out = m.run(images)
-                                    val tA = batteryC(ctx)
-                                    val g0 = System.nanoTime()
-                                    // the phone's own lens values when it reports them (VGGT misjudges tall images' field of view)
-                                    val phoneLens = lensSources.all { it == "calibration" || it == "focal+sensor" }
-                                    val lensUsed = if (phoneLens) "phone ${lensSources.first()} (f = %.0f px)".format(focals.average())
-                                                   else "VGGT's own guess (phone lens unknown)"
-                                    val input = VggtGeometry.toRoomInput(out.poseEnc, out.depth, out.conf, VggtRunner.FRAMES, VggtRunner.H, VggtRunner.W,
-                                        if (phoneLens) focals.copyOf() else null)
-                                    val room = RoomFinder.find(input)
-                                    val geomS = (System.nanoTime() - g0) / 1e9
-                                    val info = """{"app":"0.4.6-lab","frames":${VggtRunner.FRAMES},"height":${VggtRunner.H},"width":${VggtRunner.W},""" +
-                                        """"load_s":$loadS,"model_s":${out.seconds},"geometry_s":$geomS,"peak_native_mb":${out.peakNativeMb},""" +
-                                        """"battery_c_before":${tB ?: "null"},"battery_c_after":${tA ?: "null"},""" +
-                                        """"floor_found":${room.floorFound},"ceiling_found":${room.ceilingFound},""" +
-                                        """"ceiling_minus_floor":${room.ceilingMinusFloor},"length_x":${room.lengthX},"length_y":${room.lengthY},""" +
-                                        """"error":${room.error?.let { "\"" + it.replace("\"", "'") + "\"" } ?: "null"},""" +
-                                        """"lens":"$lensUsed","focal_px":[${focals.joinToString(",") { "%.2f".format(it) }}],""" +
-                                        """"device":"${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}","android":${android.os.Build.VERSION.SDK_INT}}"""
-                                    val saved = runCatching {
-                                        saveRun(File(ctx.getExternalFilesDir(null), "runs"), images, out, info,
-                                            if (phoneLens) FloatArray(focals.size) { focals[it].toFloat() } else null)
-                                    }.getOrNull()
-                                    Run(room, loadS, out.seconds, geomS, out.peakNativeMb, tB, tA, saved, lensUsed)
-                                }
-                            }
+                            runVggtPipeline(ctx, images, focals, lensSources, "9 photos") { msg -> status = msg }
                         }
                         busy = false
                         res.onSuccess { run = it; status = "" }.onFailure { status = "Failed: " + (it.message ?: it.javaClass.simpleName) }
