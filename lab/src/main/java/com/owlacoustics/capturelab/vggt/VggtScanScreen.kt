@@ -55,6 +55,7 @@ import com.owlacoustics.capturelab.ft
 import com.owlacoustics.domain.geometry.Vec2
 import com.owlacoustics.domain.vggtscan.RoomFinder
 import com.owlacoustics.domain.vggtscan.VggtGeometry
+import com.owlacoustics.vggtrun.ModelFiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -123,7 +124,7 @@ fun VggtScanScreen(store: LabStore, back: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var run by remember { mutableStateOf<Run?>(null) }
     val started = remember { System.currentTimeMillis() }
-    var modelOk by remember { mutableStateOf(VggtRunner.modelFile(ctx).isFile && File(VggtRunner.modelDir(ctx), VggtRunner.MODEL + ".data").isFile) }
+    var modelOk by remember { mutableStateOf(File(VggtRunner.modelDir(ctx), ModelFiles.GRAPH).isFile && File(VggtRunner.modelDir(ctx), ModelFiles.DATA).isFile) }
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isEmpty()) return@rememberLauncherForActivityResult
         busy = true; status = "Copying model files…"
@@ -131,22 +132,23 @@ fun VggtScanScreen(store: LabStore, back: () -> Unit) {
             val msg = withContext(Dispatchers.IO) {
                 runCatching {
                     val dir = VggtRunner.modelDir(ctx).apply { mkdirs() }
-                    val wanted = setOf(VggtRunner.MODEL, VggtRunner.MODEL + ".data")
                     val copied = ArrayList<String>()
                     for (u in uris) {
-                        val name = ctx.contentResolver.query(u, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                        val shown = ctx.contentResolver.query(u, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
                             ?.use { c -> if (c.moveToFirst()) c.getString(0) else null } ?: continue
-                        if (name !in wanted) continue
-                        val tmp = File(dir, "$name.part")
+                        val name = ModelFiles.acceptedName(shown) ?: continue
+                        val tmp = File(dir, "$name.copying")
                         ctx.contentResolver.openInputStream(u)!!.use { inp -> tmp.outputStream().use { inp.copyTo(it, 1 shl 20) } }
+                        File(dir, name).delete()
                         if (!tmp.renameTo(File(dir, name))) error("could not save $name")
                         copied += name
                     }
-                    val missing = wanted - dir.list().orEmpty().toSet()
-                    if (missing.isEmpty()) "Model ready (${copied.joinToString()})." else "Still missing: ${missing.joinToString()}"
+                    withContext(Dispatchers.Main) { status = "Checking the model files (about a minute)…" }
+                    val st = ModelFiles.finish(dir)
+                    (if (copied.isEmpty()) "None of the chosen files is a model file. " else "") + st.message
                 }.getOrElse { "Copy failed: " + (it.message ?: it.javaClass.simpleName) }
             }
-            modelOk = VggtRunner.modelFile(ctx).isFile && File(VggtRunner.modelDir(ctx), VggtRunner.MODEL + ".data").isFile
+            modelOk = File(VggtRunner.modelDir(ctx), ModelFiles.GRAPH).isFile && File(VggtRunner.modelDir(ctx), ModelFiles.DATA).isFile
             busy = false; status = msg
         }
     }
@@ -158,7 +160,10 @@ fun VggtScanScreen(store: LabStore, back: () -> Unit) {
         }
         if (!modelOk) {
             Text("Model files are not on this phone yet.", color = MaterialTheme.colorScheme.error)
-            Text("Download vggt_w8.onnx and vggt_w8.onnx.data (both), then tap Import and select both files.", style = MaterialTheme.typography.bodySmall)
+            Text("Download vggt_w8.onnx and the weights: either vggt_w8.onnx.data (1.8 GB) or its 4 parts " +
+                "(vggt_w8.onnx.data.part1of4 … part4of4). Then tap Import and select them all; you can also import them in " +
+                "several goes. The parts are joined and checked here. Needs about 4 GB free while joining.",
+                style = MaterialTheme.typography.bodySmall)
             Button({ importer.launch(arrayOf("*/*")) }, enabled = !busy) { Text("Import model files") }
             Text("The app keeps its own copy (about 1.8 GB); the downloads can be deleted afterwards.", style = MaterialTheme.typography.labelSmall)
             if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall)
@@ -201,7 +206,7 @@ fun VggtScanScreen(store: LabStore, back: () -> Unit) {
                                         if (phoneLens) focals.copyOf() else null)
                                     val room = RoomFinder.find(input)
                                     val geomS = (System.nanoTime() - g0) / 1e9
-                                    val info = """{"app":"0.4.5-lab","frames":${VggtRunner.FRAMES},"height":${VggtRunner.H},"width":${VggtRunner.W},""" +
+                                    val info = """{"app":"0.4.6-lab","frames":${VggtRunner.FRAMES},"height":${VggtRunner.H},"width":${VggtRunner.W},""" +
                                         """"load_s":$loadS,"model_s":${out.seconds},"geometry_s":$geomS,"peak_native_mb":${out.peakNativeMb},""" +
                                         """"battery_c_before":${tB ?: "null"},"battery_c_after":${tA ?: "null"},""" +
                                         """"floor_found":${room.floorFound},"ceiling_found":${room.ceilingFound},""" +
