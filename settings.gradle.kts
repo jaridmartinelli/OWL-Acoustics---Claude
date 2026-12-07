@@ -17,4 +17,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "OWLAcoustics"
-include(":domain", ":app", ":lab", ":vggtrun")
+include(":domain", ":app", ":lab", ":vggtrun", ":vggtremote")

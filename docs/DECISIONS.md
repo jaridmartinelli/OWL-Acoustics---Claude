@@ -26,7 +26,7 @@ earlier ones, as "Owner instruction/request" entries in the engineering log).
 | U-13 | 2026-11-30 | Phone model delivery for testing: private Hugging Face repository OWL-Acoustics/owl-vggt-phone (model + Meta VGGT licence). The app imports the two files with a file picker. Owner chose to keep using a write token that had appeared in chat (risk explained). How real users get the model stays open. 2026-12-06 (owner: one link for everything): `owl-vggt-test.zip` in the same private repository holds Capture Lab 0.4.6, both model files and the licence (SHA-256 463481ba…19e4d7). | Owner messages |
 | U-14 | 2026-12-01 | Remove ONNX Runtime's telemetry from Capture Lab: no internet or network-state permission, no TelemetryInitializer, telemetry switched off in code; the build fails if they return. Found 2026-11-30: present in every lab build since 2026-10-27 (ONNX Runtime 1.31.1 adds them); what it sent was not verified. The main app does not use ONNX Runtime. | Owner message |
 | U-15 | 2026-12-06 | VGGT capture is live: photos are taken automatically while the person turns (no taps), and a wire mesh fills in live during the turn. Owner wants all four live options as separate Capture Lab methods to test personally: 10A ARCore live planes + automatic photos + VGGT (ARCore's own scale shown as a cross-check); 10B method 8's live mesh + automatic photos + VGGT; 10C progressive small VGGT on the phone (mesh grows step by step); 10D VGGT on a rented GPU server with frames sent from the phone. 10D needs internet for that method (U-14) and a paid GPU provider: both are the owner's choice, asked when 10D is reached. | Owner messages |
-| U-16 | 2026-12-07 | 10D may use the internet (exception to U-14, for 10D only). For the first test, find a way to run it reliably without paying; if there is no equivalent free way, say so. Paying later (that service's paid tier or another provider) is acceptable once the owner has chosen the method. Still open: which free option, and whether the internet permission goes into the lab APK or a separate 10D APK. | Owner message |
+| U-16 | 2026-12-07 | 10D may use the internet (exception to U-14, for 10D only). For the first test, find a way to run it reliably without paying; if there is no equivalent free way, say so. Paying later (that service's paid tier or another provider) is acceptable once the owner has chosen the method. Still open: which free option, and whether the internet permission goes into the lab APK or a separate 10D APK. Owner, same day, on 10C and the network: "It can be transitioned to wifi if it improves the live wire frame building" (planned as 10D: a GPU re-runs VGGT on all photos so far after each new photo). | Owner messages |
 
 ## 2. Routine defaults carried from the brief (BRIEF)
 
@@ -186,3 +186,13 @@ material owner decision.
     of the error is already in single pairs; joining adds drift. The closing pair could not be tested there.
   - **Unknown:** phone speed (18.9 s per pair on this 4-core x86 computer), memory, heat, accuracy with the
     phone's 45° steps and closing pair, accuracy against a tape measure.
+- E-016 (2026-12-07) **Method 10D service design (U-15, U-16).** The phone uploads each photo as it is taken (upright,
+  392 × 518 like method 9, JPEG); the service runs full-precision VGGT-1B-Commercial on all photos so far (cached until
+  the photos change) and answers in the lab's raw-run format, every 4th pixel for the live wire and full size at the
+  end, so the wire and the room finder run on the phone with method 9's code (one measurement path for all methods).
+  Re-running on all photos replaces 10C's pairs on a GPU (owner: "transitioned to wifi if it improves the live wire
+  frame building"). Access key in the Authorization header; photos in memory only, deleted on request or after 30
+  minutes idle; redirects not followed. Built on Starlette + uvicorn (BSD-3), not FastAPI: FastAPI 0.165 depends on the
+  OpenTelemetry API package (sends nothing without an SDK, but U-14 asks for no telemetry parts). The client is a
+  separate JVM module (`:vggtremote`) so the lab APK stays offline until the owner decides how 10D gets internet.
+  Evidence: end-to-end on this computer's CPU (no GPU here), Python and Kotlin clients; GPU speed not measured.
