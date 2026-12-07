@@ -1,0 +1,19 @@
+{
+  "file": "/home/user/vggt-work/onnx-pair/vggt_fp32.onnx",
+  "bytes_total": 4677168325,
+  "input": [
+    1,
+    2,
+    3,
+    336,
+    252
+  ],
+  "opset": 18,
+  "ort_cpu_seconds": 8.2,
+  "threads": 4,
+  "depth_rel_diff_median": 9.408984169567702e-07,
+  "depth_rel_diff_max": 2.740299350989517e-06,
+  "camera_rotation_diff_deg_max": 0.0,
+  "pose_enc_abs_diff_max": 1.996755599975586e-06,
+  "pass": true
+}

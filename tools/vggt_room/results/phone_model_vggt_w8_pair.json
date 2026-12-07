@@ -1,0 +1,18 @@
+{
+  "graph": "/home/user/vggt-work/phone/vggt_w8_pair.onnx",
+  "graph_bytes": 27527042,
+  "graph_sha256": "43126a8f92a734e1a948d81a32bb5c644821f5d1f5717011635cfa46d7301be8",
+  "shared_data": "vggt_w8.onnx.data",
+  "input": [
+    1,
+    2,
+    3,
+    336,
+    252
+  ],
+  "weights_reused": 1529,
+  "weights_in_graph": 209,
+  "bytes_reused": 1750552576,
+  "bytes_in_graph": 24177636,
+  "outputs_identical_to_unpacked": true
+}

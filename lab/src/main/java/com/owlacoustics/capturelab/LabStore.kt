@@ -20,6 +20,7 @@ enum class Method(val title: String, val needsAr: Boolean, val summary: String) 
     TRACE("8 · Camera scan", false, "The app finds floor, walls and ceiling as you turn; a brush adds or takes away where it is wrong."),
     VGGT_SCAN("9 · VGGT scan", false, "Take 8 overlapping photos; 8-bit VGGT runs on the phone and the typed ceiling height sets real size."),
     LIVE_A("10A · ARCore live + VGGT", true, "ARCore's live planes as the mesh while you turn; 8 photos are taken automatically; VGGT measures the room after the turn; ARCore's own scale is shown as a cross-check."),
+    LIVE_C("10C · VGGT builds the mesh", false, "Photos are taken automatically while you turn; VGGT runs on each new pair of photos and the wire mesh grows step by step; the room is measured after the circle closes."),
     LIVE_B("10B · Live mesh + VGGT", false, "Method 8's live mesh while you turn; 8 photos are taken automatically; VGGT measures the room after the turn."),
 }
 

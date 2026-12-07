@@ -33,3 +33,23 @@ Known limits and open items
 
 Sources: [Play Asset Delivery guide](https://developer.android.com/guide/playcore/asset-delivery) ·
 [Play Console size limits](https://support.google.com/googleplay/android-developer/answer/9859372)
+
+## Method 10C: VGGT builds the mesh, 2 photos at a time (U-15, E-015)
+
+The wire mesh grows during the turn: after each new photo, the 2-photo model (252 × 336, the same 8-bit weights)
+runs on (previous photo, new photo); `PairChain` joins the pairs into one room; the closing pair (photo 8, photo 1)
+spreads the leftover turn, size and position error over the 8 steps.
+
+| # | Step | Check (pass/fail) | Status |
+|---|---|---|---|
+| 1 | 2-photo graph sharing the 8-photo weights (`pack_shared.py`) | outputs identical to the unpacked graph | done: identical; +27.5 MB, bundled in the APK |
+| 2 | Accuracy of the 2-photo graph vs full precision | information (no threshold was set) | done: depth 0.09 %, rotation 0.07° on 2 photos |
+| 3 | Joining and closing (`PairChain.kt`) | exact on a synthetic room; equal to the Python copy on real output | done: 8 JVM tests; ≤ 4.4e-16 on 9 Hypersim runs |
+| 4 | App model code runs the bundled graph | same output as Python | done on a computer: 0 difference |
+| 5 | Accuracy vs the 8-photo model (Hypersim) | information | done: 3D error 10–32 % vs 3–8 % (closing pair not testable there) |
+| 6 | Lab method 10C (live wire, steps, closing, result, optional 8-photo run) | builds | done (lab 0.5.2); no rendered test of the screen |
+| 7 | Speed, memory, heat on the OnePlus Open | owner reports | waiting on the owner |
+| 8 | Accuracy against a tape measure | walls within ±6 in | waiting on the owner |
+
+Open ideas if 10C is kept (owner's choice, after the phone test): run the 8-photo model automatically at the end and
+keep the 2-photo steps for the live mesh only; a larger 2-photo graph (392 × 518, slower); 3-photo windows.

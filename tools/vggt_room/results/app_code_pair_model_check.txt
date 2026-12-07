@@ -1,0 +1,11 @@
+VggtRealModelCheck.appCodeRunsThePairModel (vggtrun module, JVM, desktop ONNX Runtime, 4 threads, x86 4-core container), 2026-12-07
+The Capture Lab's own code (VggtInput.packTo at 252 x 336 + VggtSession.run with VggtInput.PAIR, the app's session settings)
+on the bundled 2-photo graph vggt_w8_pair.onnx (27.5 MB, SHA-256 43126a8f...01be8) reading the shared 8-bit weights
+vggt_w8.onnx.data next to it, photos 1 and 2 of Hypersim ai_007_002 cam_00 (PNG copies of the decoded pixels),
+compared with window (1, 2) of pair_eval.py's Python run on the same photos (ai_007_002_cam_00.pairs.bin).
+
+PAIR-MODEL load 33.2 s      (first read of the 1.8 GB weights file after a container restart)
+PAIR-MODEL run 39.4 s       (first run in a fresh JVM; the Python runs took 18.9 s median per pair on the same machine)
+PAIR-MODEL vs Python run: depth relative difference median 0.00e+00, p99 0.00e+00; pose max abs difference 0.00e+00
+OK (2 tests; the 8-photo test was skipped, not pointed at its files)
+Evidence level: the app's code on a desktop JVM, not on Android (Android ONNX Runtime build, phone memory and speed untested).

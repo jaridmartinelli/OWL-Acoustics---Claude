@@ -63,4 +63,42 @@ class VggtRealModelCheck {
             assertEquals("pose must match the Python run", 0.0, poseDiff.toDouble(), 1e-2)
         }
     }
+
+    /**
+     * Method 10C's 2-photo model through the app's code ([VggtInput.packTo] at 252 × 336 + [VggtSession.run] with
+     * [VggtInput.PAIR]) on the first two photos, i.e. window (1, 2):
+     *   OWL_VGGT_PAIR_MODEL  vggt_w8_pair.onnx, with vggt_w8.onnx.data next to it (the shared 8-bit weights)
+     *   OWL_VGGT_FRAMES      folder with the photos (name order)
+     *   OWL_VGGT_PAIRS_REF   a .pairs.bin from tools/vggt_room/pair_eval.py on the same photos (optional)
+     */
+    @Test fun appCodeRunsThePairModel() {
+        val model = System.getenv("OWL_VGGT_PAIR_MODEL"); val frames = System.getenv("OWL_VGGT_FRAMES")
+        assumeTrue("set OWL_VGGT_PAIR_MODEL and OWL_VGGT_FRAMES", model != null && frames != null && File(model).isFile)
+        val photos = File(frames!!).listFiles().orEmpty().filter { it.extension.lowercase() in setOf("png", "jpg", "jpeg") }.sortedBy { it.name }
+        assertTrue("need 2 photos", photos.size >= 2)
+        val shape = VggtInput.PAIR
+        val images = FloatArray(shape.size)
+        for (k in 0 until 2) {
+            val img = ImageIO.read(photos[k])
+            VggtInput.packTo(img.getRGB(0, 0, img.width, img.height, null, 0, img.width), img.width, img.height, 1.0, images, k, shape.h, shape.w)
+        }
+        val env = OrtEnvironment.getEnvironment().also { runCatching { it.setTelemetry(false) } }
+        val t0 = System.nanoTime()
+        val out = VggtSession.open(env, model!!, 4).use { s ->
+            println("PAIR-MODEL load %.1f s".format((System.nanoTime() - t0) / 1e9))
+            s.run(images, shape)
+        }
+        println("PAIR-MODEL run %.1f s".format(out.seconds))
+        assertTrue("depth must be finite and positive", out.depth.all { it.isFinite() && it > 0f })
+        System.getenv("OWL_VGGT_PAIRS_REF")?.let { p ->
+            val ref = File(p).inputStream().use { com.owlacoustics.domain.vggtscan.PairRun.read(it) }.windows[0]
+            assertEquals(0, ref.a); assertEquals(1, ref.b)
+            val rel = out.depth.indices.filter { ref.conf[it] > 1.5f }.map { abs(out.depth[it] - ref.depth[it]) / maxOf(ref.depth[it], 1e-6f) }.sorted()
+            val poseDiff = out.poseEnc.indices.maxOf { abs(out.poseEnc[it] - ref.poseEnc[it]) }
+            println("PAIR-MODEL vs Python run: depth relative difference median %.2e, p99 %.2e; pose max abs difference %.2e".format(
+                rel[rel.size / 2], rel[(rel.size * 0.99).toInt()], poseDiff))
+            assertTrue("depth must match the Python run (median rel diff ${rel[rel.size / 2]})", rel[rel.size / 2] < 1e-3)
+            assertEquals("pose must match the Python run", 0.0, poseDiff.toDouble(), 1e-2)
+        }
+    }
 }

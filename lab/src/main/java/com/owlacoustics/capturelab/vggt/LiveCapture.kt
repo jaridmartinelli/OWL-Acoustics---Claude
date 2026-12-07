@@ -96,21 +96,29 @@ class LiveCapture {
     fun reset() { synchronized(auto) { generation++; auto.reset() }; packed = 0; error = null }
     fun close() = exec.shutdown()
 
+    /** Where one packed photo goes: [out] holds slots of [shape]'s frame size. */
+    class Target(val out: FloatArray, val shape: VggtInput.Shape)
+
     companion object {
         /**
          * Turns a camera bitmap (sensor orientation, rotate clockwise by [rotationDeg] to see it upright) upright at
          * about twice the model's size and packs it into [images] slot [k]. [uprightFocal] is the focal length of
          * the full upright picture in its pixels. Returns the focal length in model pixels.
          */
-        fun packBitmap(src: Bitmap, rotationDeg: Int, uprightFocal: Double, images: FloatArray, k: Int): Double {
+        fun packBitmap(src: Bitmap, rotationDeg: Int, uprightFocal: Double, images: FloatArray, k: Int): Double =
+            packBitmapTo(src, rotationDeg, uprightFocal, k, listOf(Target(images, VggtInput.FULL)))[0]
+
+        /** As [packBitmap], into several model sizes from one upright picture; focal length in each size's pixels. */
+        fun packBitmapTo(src: Bitmap, rotationDeg: Int, uprightFocal: Double, k: Int, targets: List<Target>): DoubleArray {
             val uh = if (rotationDeg % 180 == 0) src.height else src.width
-            val s = minOf(1.0, 2.0 * VggtInput.H / uh)
+            val s = minOf(1.0, 2.0 * targets.maxOf { it.shape.h } / uh)
             val m = Matrix().apply { postRotate(rotationDeg.toFloat()); postScale(s.toFloat(), s.toFloat()) }
             val up = Bitmap.createBitmap(src, 0, 0, src.width, src.height, m, true)
             try {
                 val px = IntArray(up.width * up.height)
                 up.getPixels(px, 0, up.width, 0, 0, up.width, up.height)
-                return VggtInput.pack(px, up.width, up.height, uprightFocal * up.height / uh, images, k)
+                return DoubleArray(targets.size) { i -> val t = targets[i]
+                    VggtInput.packTo(px, up.width, up.height, uprightFocal * up.height / uh, t.out, k, t.shape.h, t.shape.w) }
             } finally { if (up !== src) up.recycle() }
         }
     }

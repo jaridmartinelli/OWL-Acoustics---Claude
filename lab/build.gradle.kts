@@ -1,5 +1,6 @@
 import java.net.URI
 import java.security.MessageDigest
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -27,6 +28,31 @@ val fetchDepthModel by tasks.registering {
     }
 }
 
+// Method 10C's 2-photo VGGT graph (27.5 MB; reads its weights from the imported vggt_w8.onnx.data). Not in git:
+// made by tools/vggt_room/pack_shared.py and kept with the model files (private Hugging Face repo, U-13). Its path
+// goes in local.properties as owl.pairGraph and is checked by SHA-256. Without it the app still builds and 10C says
+// the 2-photo model is missing.
+val pairGraphSha256 = "43126a8f92a734e1a948d81a32bb5c644821f5d1f5717011635cfa46d7301be8"
+val pairDir = layout.buildDirectory.dir("generated/pair-assets")
+val pairSrc: File? = Properties().run {
+    rootProject.file("local.properties").takeIf { it.isFile }?.inputStream()?.use { load(it) }
+    getProperty("owl.pairGraph")?.let { file(it) }
+}
+val copyPairGraph by tasks.registering {
+    val out = pairDir.map { it.file("vggt/vggt_w8_pair.onnx") }
+    val src = pairSrc
+    inputs.property("src", src?.absolutePath ?: "")
+    outputs.dir(pairDir)
+    doLast {
+        val f = out.get().asFile
+        if (src == null) { f.delete(); logger.warn("owl.pairGraph not set: method 10C's 2-photo model is not in this build"); return@doLast }
+        val bytes = src.readBytes()
+        val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        check(sha == pairGraphSha256) { "$src is not the expected 2-photo graph (SHA-256 $sha)" }
+        f.parentFile.mkdirs(); f.writeBytes(bytes)
+    }
+}
+
 android {
     namespace = "com.owlacoustics.capturelab"
     compileSdk = 36
@@ -36,12 +62,13 @@ android {
         applicationId = "com.owlacoustics.capturelab.dev"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "0.5.1-lab"
+        versionCode = 15
+        versionName = "0.5.2-lab"
         // 64-bit ARM phones only (OnePlus Open is arm64); keeps the depth engine's native code from bloating the APK
         ndk { abiFilters += "arm64-v8a" }
     }
     sourceSets["main"].assets.srcDir(modelDir)
+    sourceSets["main"].assets.srcDir(pairDir)
     androidResources { noCompress += "onnx" }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -64,7 +91,7 @@ kotlin {
     compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }
 
-tasks.named("preBuild") { dependsOn(fetchDepthModel) }
+tasks.named("preBuild") { dependsOn(fetchDepthModel, copyPairGraph) }
 
 dependencies {
     implementation(project(":domain"))

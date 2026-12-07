@@ -41,6 +41,30 @@ class PackBitmapTest {
         assertEquals(scaledFocal * VggtInput.H / cropRows, f, 1e-6)
     }
 
+    /** Method 10C packs each photo twice from one upright picture: 392 × 518 for the 8-photo model and 252 × 336 for
+     *  the 2-photo model. Both must be upright, in the right slot, and carry their own focal length. */
+    @Test fun onePhotoFillsBothModelSizes() {
+        val src = Bitmap.createBitmap(1280, 960, Bitmap.Config.ARGB_8888)
+        src.eraseColor(Color.GREEN)
+        for (y in 0 until 160) for (x in 0 until 160) src.setPixel(x, y, Color.RED)
+        val full = FloatArray(VggtInput.FULL.size); val pair = FloatArray(VggtInput.FRAMES * VggtInput.PAIR.frameSize)   // as Progressive.small
+        val slot = 3
+        val f = LiveCapture.packBitmapTo(src, 90, 1000.0, slot, listOf(
+            LiveCapture.Target(full, VggtInput.FULL), LiveCapture.Target(pair, VggtInput.PAIR)))
+        for ((img, shape) in listOf(full to VggtInput.FULL, pair to VggtInput.PAIR)) {
+            val plane = shape.h * shape.w; val base = slot * 3 * plane
+            val r = { u: Int, v: Int -> img[base + v * shape.w + u] }
+            val g = { u: Int, v: Int -> img[base + plane + v * shape.w + u] }
+            assertTrue("${shape.w}: top-right should be red", r(shape.w - 3, 3) > 0.9f && g(shape.w - 3, 3) < 0.1f)
+            assertTrue("${shape.w}: top-left should be green", g(3, 3) > 0.9f && r(3, 3) < 0.1f)
+            assertTrue("${shape.w}: other slots untouched", (0 until base).all { img[it] == 0f })
+        }
+        // upright picture scaled to 777 × 1036 (2 × the larger model height); 252:336 = 777:1036 exactly, so no crop
+        val scaledFocal = 1000.0 * 1036 / 1280
+        assertEquals(scaledFocal * VggtInput.H / 1026, f[0], 1e-6)
+        assertEquals(scaledFocal * 336 / 1036, f[1], 1e-6)
+    }
+
     @Test fun uprightPictureIsLeftAsItIs() {
         val src = Bitmap.createBitmap(960, 1280, Bitmap.Config.ARGB_8888)
         src.eraseColor(Color.GREEN)

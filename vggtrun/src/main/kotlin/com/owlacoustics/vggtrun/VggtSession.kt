@@ -29,16 +29,16 @@ class VggtSession private constructor(private val env: OrtEnvironment, private v
             VggtSession(env, env.createSession(modelPath, options(threads)))
     }
 
-    /** [images] = [VggtInput.SIZE] floats from [VggtInput.pack]. Blocking. */
-    fun run(images: FloatArray): Output {
-        require(images.size == VggtInput.SIZE)
+    /** [images] = [shape].size floats from [VggtInput.pack] / [VggtInput.packTo]. Blocking. */
+    fun run(images: FloatArray, shape: VggtInput.Shape = VggtInput.FULL): Output {
+        require(images.size == shape.size)
         val t0 = System.nanoTime()
         OnnxTensor.createTensor(env, FloatBuffer.wrap(images),
-            longArrayOf(1, VggtInput.FRAMES.toLong(), 3, VggtInput.H.toLong(), VggtInput.W.toLong())).use { input ->
+            longArrayOf(1, shape.frames.toLong(), 3, shape.h.toLong(), shape.w.toLong())).use { input ->
             session.run(mapOf("images" to input)).use { r ->
                 fun flat(i: Int): FloatArray { val t = r[i] as OnnxTensor; val b = t.floatBuffer; return FloatArray(b.remaining()).also { b.get(it) } }
                 val pose = flat(0); val depth = flat(1); val conf = flat(2)
-                check(pose.size == VggtInput.FRAMES * 9 && depth.size == VggtInput.FRAMES * VggtInput.H * VggtInput.W && conf.size == depth.size) {
+                check(pose.size == shape.frames * 9 && depth.size == shape.frames * shape.h * shape.w && conf.size == depth.size) {
                     "unexpected output sizes ${pose.size}, ${depth.size}, ${conf.size}"
                 }
                 return Output(pose, depth, conf, (System.nanoTime() - t0) / 1e9)

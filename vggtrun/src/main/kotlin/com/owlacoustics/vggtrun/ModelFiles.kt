@@ -15,6 +15,13 @@ object ModelFiles {
     const val GRAPH_SHA256 = "eb83aa180ad4ed7c5724a785fea30def998d95154bf66010a11fcd568505aa3e"
     const val DATA_SHA256 = "bad13edb7988eee398b7a259182bddbaea4afc67a7fe659c284c6202cc2f2870"
     const val DATA_BYTES = 1_808_814_080L
+    /**
+     * Method 10C's 2-photo graph (2 × 252 × 336). It reads its weights from [DATA] (tools/vggt_room/pack_shared.py);
+     * only the picture-size tables are inside it. Shipped inside the app and copied next to [DATA].
+     */
+    const val PAIR_GRAPH = "vggt_w8_pair.onnx"
+    const val PAIR_GRAPH_SHA256 = "43126a8f92a734e1a948d81a32bb5c644821f5d1f5717011635cfa46d7301be8"
+    const val PAIR_GRAPH_BYTES = 27_527_042L
     private val PART = Regex("""vggt_w8\.onnx\.data\.part(\d+)of(\d+)""")
 
     class Status(val ready: Boolean, val message: String)

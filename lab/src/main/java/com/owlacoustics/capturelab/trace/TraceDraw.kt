@@ -51,7 +51,7 @@ private fun clipToRect(a: Offset, b: Offset, r: Rect): Pair<Offset, Offset>? {
     return Offset(a.x + dx * t0, a.y + dy * t0) to Offset(a.x + dx * t1, a.y + dy * t1)
 }
 
-private fun DrawScope.frameImage(f: TraceFrame, originX: Float, originY: Float, s: Float) {
+internal fun DrawScope.frameImage(f: TraceFrame, originX: Float, originY: Float, s: Float) {
     val w = f.k.w.toFloat(); val h = f.k.h.toFloat()
     withTransform({
         translate(originX, originY)

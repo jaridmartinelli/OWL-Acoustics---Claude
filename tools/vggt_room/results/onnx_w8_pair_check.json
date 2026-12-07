@@ -1,0 +1,14 @@
+{
+  "file": "/home/user/vggt-work/onnx-pair/vggt_w8_pair.onnx",
+  "bytes_total": 6452228818,
+  "method": "INT8 per-channel weights, per-token dynamic activations, calibration calib_rot.npz, float16 storage for the rest",
+  "quantised": "aggregator frame + global blocks: qkv, proj, fc1, fc2 (192 MatMul)",
+  "ort_cpu_seconds": 31.7,
+  "depth_rel_diff_median": 0.0009105596109293401,
+  "depth_rel_diff_p90": 0.0013911842834204435,
+  "camera_rotation_diff_deg_median": 0.06852804124355316,
+  "camera_rotation_diff_deg_max": 0.06852804124355316,
+  "camera_translation_diff_rel_median": 0.006467731669545174,
+  "compared_with": "PyTorch float32 on the same 2 photos (not a tape measure)",
+  "note": "2-photo model (method 10C) before weight sharing; 'compared_with' corrected from the script's old fixed text '8 photos' (fixed in quantize_onnx.py on 2026-12-06)."
+}

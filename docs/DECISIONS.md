@@ -26,6 +26,7 @@ earlier ones, as "Owner instruction/request" entries in the engineering log).
 | U-13 | 2026-11-30 | Phone model delivery for testing: private Hugging Face repository OWL-Acoustics/owl-vggt-phone (model + Meta VGGT licence). The app imports the two files with a file picker. Owner chose to keep using a write token that had appeared in chat (risk explained). How real users get the model stays open. 2026-12-06 (owner: one link for everything): `owl-vggt-test.zip` in the same private repository holds Capture Lab 0.4.6, both model files and the licence (SHA-256 463481ba…19e4d7). | Owner messages |
 | U-14 | 2026-12-01 | Remove ONNX Runtime's telemetry from Capture Lab: no internet or network-state permission, no TelemetryInitializer, telemetry switched off in code; the build fails if they return. Found 2026-11-30: present in every lab build since 2026-10-27 (ONNX Runtime 1.31.1 adds them); what it sent was not verified. The main app does not use ONNX Runtime. | Owner message |
 | U-15 | 2026-12-06 | VGGT capture is live: photos are taken automatically while the person turns (no taps), and a wire mesh fills in live during the turn. Owner wants all four live options as separate Capture Lab methods to test personally: 10A ARCore live planes + automatic photos + VGGT (ARCore's own scale shown as a cross-check); 10B method 8's live mesh + automatic photos + VGGT; 10C progressive small VGGT on the phone (mesh grows step by step); 10D VGGT on a rented GPU server with frames sent from the phone. 10D needs internet for that method (U-14) and a paid GPU provider: both are the owner's choice, asked when 10D is reached. | Owner messages |
+| U-16 | 2026-12-07 | 10D may use the internet (exception to U-14, for 10D only). For the first test, find a way to run it reliably without paying; if there is no equivalent free way, say so. Paying later (that service's paid tier or another provider) is acceptable once the owner has chosen the method. Still open: which free option, and whether the internet permission goes into the lab APK or a separate 10D APK. | Owner message |
 
 ## 2. Routine defaults carried from the brief (BRIEF)
 
@@ -171,3 +172,17 @@ material owner decision.
   field of view of portrait images wrongly (up-down focal length +6.5 %, sideways -20 %), squashing rooms vertically by
   4-8 % and so making ceiling-scaled walls 4-8 % too long; with the true lens the squash was gone in 6 of 8
   (`tools/vggt_room/results/hypersim_lens_check.md`). Lab 0.4.5. Accuracy against a tape measure is still unproven.
+- E-015 (2026-12-06/07) **Method 10C, VGGT builds the mesh 2 photos at a time (U-15).** A 2-photo graph at 252 × 336
+  (`vggt_w8_pair.onnx`, 27.5 MB, bundled in the APK) reuses the 8-bit weights of the imported 8-photo model through
+  shared external-data offsets (`tools/vggt_room/pack_shared.py`), so the owner downloads nothing new. Each new
+  photo is paired with the previous one; the pairs are joined (`PairChain`: relative cameras, unit change from the
+  shared photo's depth) and the closing pair (photo 8, photo 1) spreads the leftover turn, size and position error
+  evenly over the 8 steps (not applied beyond 20° or 25 %). The 8-photo model can then run on the same photos.
+  - **Evidence:** packed graph outputs identical to the unpacked one; 8-bit vs full precision on 2 photos: depth
+    0.09 %, rotation 0.07°; joining exact on a synthetic room (8 JVM tests); Kotlin joining = Python copy on 9 real
+    Hypersim runs (≤ 4.4e-16); the app's model code on a computer = Python (0 difference).
+  - **Accuracy on Hypersim** (`tools/vggt_room/results/pair_eval_hypersim.md`): 3D error 10–32 % for the 2-photo
+    steps vs 3–8 % for the 8-photo model where it worked (it failed on 2 paths, where the steps did better). Most
+    of the error is already in single pairs; joining adds drift. The closing pair could not be tested there.
+  - **Unknown:** phone speed (18.9 s per pair on this 4-core x86 computer), memory, heat, accuracy with the
+    phone's 45° steps and closing pair, accuracy against a tape measure.

@@ -232,7 +232,7 @@ def main():
         "depth_rel_diff_median": float(np.median(drel)), "depth_rel_diff_p90": float(np.quantile(drel, 0.9)),
         "camera_rotation_diff_deg_median": float(np.median(rot[1:])), "camera_rotation_diff_deg_max": float(rot.max()),
         "camera_translation_diff_rel_median": float(np.median(tdiff[1:])),
-        "compared_with": "PyTorch float32 on the same 8 photos (not a tape measure)",
+        "compared_with": f"PyTorch float32 on the same {a.frames} photos (not a tape measure)",
     }
     with open(a.out + ".check.json", "w") as f:
         json.dump(rep, f, indent=2)

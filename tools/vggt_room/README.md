@@ -59,3 +59,39 @@ room, keeping the line where the walls meet the ceiling in view. Tape-measure th
 
 Assumes the phone is held upright (image "down" = gravity) and that the room's walls meet at right angles; reports
 one rectangle plus any other wall lines it saw (possible alcoves). No doors or windows yet.
+
+## Phone models (Capture Lab methods 9 and 10C)
+
+Method 9 runs 8 photos at 392 × 518; method 10C runs 2 photos at a time at 252 × 336. Both use the same 8-bit
+weights file `vggt_w8.onnx.data` (1.81 GB, imported once on the phone), so 10C adds only a 27.5 MB graph, which is
+bundled in the APK. The 2-photo graph was made here with:
+
+```
+python export_onnx.py --weights ~/vggt-work/weights --images ~/vggt-work/src/examples/room/images \
+    --frames 2 --height 336 --width 252 --out ~/vggt-work/onnx-pair/vggt_fp32.onnx     # results/onnx_fp32_pair_check.json
+python quantize_onnx.py --fp32 ~/vggt-work/onnx-pair/vggt_fp32.onnx --out ~/vggt-work/onnx-pair/vggt_w8_pair.onnx \
+    --images ~/vggt-work/src/examples/room/images --frames 2 --height 336 --width 252 \
+    --act per-token --calib ~/vggt-work/calib_rot.npz --fp16-rest                         # results/onnx_w8_pair_check.json
+python pack_shared.py --model ~/vggt-work/onnx-pair/vggt_w8_pair.onnx --shared ~/vggt-work/phone/vggt_w8.onnx \
+    --out ~/vggt-work/phone/vggt_w8_pair.onnx --frames 2 --height 336 --width 252       # results/phone_model_vggt_w8_pair.json
+```
+
+- `pack_shared.py` points every weight of the new graph that already exists in `vggt_w8.onnx.data` (same type, shape
+  and bytes) at that file's offsets and keeps only the size-dependent tables in the graph. It then checks that the
+  packed graph gives exactly the same outputs as the unpacked one.
+- App build: put `owl.pairGraph=/path/to/vggt_w8_pair.onnx` in `local.properties` (not committed). The lab build
+  checks its SHA-256 (`43126a8f…01be8`) and bundles it as `assets/vggt/vggt_w8_pair.onnx`; at run time the app copies
+  it next to the imported weights. Without the setting the build still works and method 10C says the build has no
+  2-photo model.
+- `pair_chain.py` is a Python copy of the app's joining code (`domain/.../vggtscan/PairChain.kt`), same arithmetic.
+- `pair_eval.py` runs the 2-photo model on Hypersim camera paths, joins the pairs, and compares the result and the
+  8-photo model with the ground truth (`results/pair_eval_hypersim.md`). It also writes `<case>.pairs.bin` and
+  `<case>.chain.json` for the Kotlin checks:
+
+```
+OWL_VGGT_PAIRS=~/vggt-work/pair_eval/ai_007_002_cam_00.pairs.bin ./gradlew :domain:test --tests '*PairRunTest'
+./gradlew :vggtrun:writeTestClasspath
+OWL_VGGT_PAIR_MODEL=~/vggt-work/phone/vggt_w8_pair.onnx OWL_VGGT_FRAMES=<folder with the case's photos> \
+OWL_VGGT_PAIRS_REF=~/vggt-work/pair_eval/ai_007_002_cam_00.pairs.bin \
+    java -Xmx2g -cp "$(cat vggtrun/build/test-classpath.txt)" org.junit.runner.JUnitCore com.owlacoustics.vggtrun.VggtRealModelCheck
+```
