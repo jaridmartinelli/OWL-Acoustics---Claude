@@ -27,6 +27,7 @@ earlier ones, as "Owner instruction/request" entries in the engineering log).
 | U-14 | 2026-12-01 | Remove ONNX Runtime's telemetry from Capture Lab: no internet or network-state permission, no TelemetryInitializer, telemetry switched off in code; the build fails if they return. Found 2026-11-30: present in every lab build since 2026-10-27 (ONNX Runtime 1.31.1 adds them); what it sent was not verified. The main app does not use ONNX Runtime. | Owner message |
 | U-15 | 2026-12-06 | VGGT capture is live: photos are taken automatically while the person turns (no taps), and a wire mesh fills in live during the turn. Owner wants all four live options as separate Capture Lab methods to test personally: 10A ARCore live planes + automatic photos + VGGT (ARCore's own scale shown as a cross-check); 10B method 8's live mesh + automatic photos + VGGT; 10C progressive small VGGT on the phone (mesh grows step by step); 10D VGGT on a rented GPU server with frames sent from the phone. 10D needs internet for that method (U-14) and a paid GPU provider: both are the owner's choice, asked when 10D is reached. | Owner messages |
 | U-16 | 2026-12-07 | 10D may use the internet (exception to U-14, for 10D only). For the first test, find a way to run it reliably without paying; if there is no equivalent free way, say so. Paying later (that service's paid tier or another provider) is acceptable once the owner has chosen the method. Still open: which free option, and whether the internet permission goes into the lab APK or a separate 10D APK. Owner, same day, on 10C and the network: "It can be transitioned to wifi if it improves the live wire frame building" (planned as 10D: a GPU re-runs VGGT on all photos so far after each new photo). | Owner messages |
+| U-17 | 2026-12-21 | Owner: "This isn't working. I want the mesh to immediately pickup the geometry of the room without me having to tap anything and drag my phone to confirm. Is there no way we can use a phone to map geometry easily??" Requirement: floor, walls and ceiling appear in the live mesh as soon as the camera sees them, with no taps and no hold-still or slow-turn step before anything shows. Options were set out the same day (E-017). **Open:** which option to build. The 10D free-test question (U-16) is on hold until then. | Owner message |
 
 ## 2. Routine defaults carried from the brief (BRIEF)
 
@@ -196,3 +197,25 @@ material owner decision.
   OpenTelemetry API package (sends nothing without an SDK, but U-14 asks for no telemetry parts). The client is a
   separate JVM module (`:vggtremote`) so the lab APK stays offline until the owner decides how 10D gets internet.
   Evidence: end-to-end on this computer's CPU (no GPU here), Python and Kotlin clients; GPU speed not measured.
+- E-017 (2026-12-21) **Instant-mesh options (U-17) and a Hypersim caveat.**
+  - Why every method so far needs movement: the OnePlus Open has no depth sensor (its official spec sheet lists no
+    LiDAR or time-of-flight camera). A single camera measures depth only by comparing pictures taken from different
+    places (ARCore, VGGT), or estimates it from one picture with a trained model (instant, scale unknown; the typed
+    ceiling height gives the size, U-12). Method 8 already estimates from one picture, with Depth Anything V2 Small on
+    the phone's CPU.
+  - Published phone speeds (Qualcomm AI Hub model cards, QCS8550 = the IoT twin of the phone's Snapdragon 8 Gen 2;
+    the chip's AI accelerator (NPU), 518 x 518): Depth Anything V2 Small 44.5 ms (float) / 27.1 ms (8-bit);
+    Depth Anything 3 Small 59-66 ms. Qualcomm's figures, not measured here or on the owner's phone. The lab runs
+    on the CPU through ONNX Runtime; using the NPU needs Qualcomm's runtime libraries in the APK (Qualcomm licence;
+    telemetry not yet checked, U-14).
+  - Licences (U-08): Depth Anything V2 Small, Depth Anything 3 Small/Base (0.08B/0.12B, many-picture pose + depth like
+    VGGT), DA3Metric-Large and DA3Mono-Large (0.35B): Apache 2.0. DA3 Large/Giant: CC BY-NC 4.0. MoGe-2 weights: CC
+    BY-NC-SA 4.0 since their move to Microsoft's Hugging Face page (code MIT). Niantic Spatial SDK meshing (works
+    without LiDAR, network model downloaded on demand): proprietary. Apple RoomPlan: iPhone/iPad with LiDAR only.
+    ARCore Depth API on the OnePlus Open: not confirmed (Google's device page is not reachable from this computer).
+  - **Caveat found 2026-12-21:** the VGGT paper (arXiv 2503.11651, Training Data) lists HyperSim among VGGT's
+    training sets; Meta does not publish what VGGT-1B-Commercial was trained on. The Hypersim scores in E-014, E-015
+    and `tools/vggt_room/results/` may therefore flatter VGGT's absolute accuracy. Comparisons between versions of the
+    same model (8-bit vs full precision, 2-photo vs 8-photo) are less affected. This should have been checked and
+    reported when the scores were first given. Depth Anything V2 and 3 also list Hypersim in their training data, so a
+    fair desk test needs other data; the owner's tape-measured room remains the accuracy check (U-12).

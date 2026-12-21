@@ -1,5 +1,9 @@
 # Method 10C on Hypersim: 2-photo steps vs the 8-photo model (2026-12-06/07)
 
+> **Caveat (2026-12-21):** VGGT's paper lists HyperSim among its training sets (arXiv 2503.11651, Training Data);
+> Meta does not publish what VGGT-1B-Commercial was trained on. Absolute scores here may be optimistic; comparisons
+> between versions of the same model are less affected. See E-017 in `docs/DECISIONS.md`.
+
 Data: Apple Hypersim (CC BY-SA 3.0), the same 9 camera paths and 8 frames per path as `hypersim_lens_check.md`.
 2-photo steps: the packed phone model `vggt_w8_pair.onnx` (8-bit, 252 × 336, the app's ONNX Runtime settings) on
 pairs (1,2) … (7,8), joined by `pair_chain.py` (the app's arithmetic), true lens. 8-photo model: the method 9 phone

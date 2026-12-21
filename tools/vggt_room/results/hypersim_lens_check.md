@@ -1,5 +1,9 @@
 # Hypersim check of the phone pipeline (2026-12-06)
 
+> **Caveat (2026-12-21):** VGGT's paper lists HyperSim among its training sets (arXiv 2503.11651, Training Data);
+> Meta does not publish what VGGT-1B-Commercial was trained on. Absolute scores here may be optimistic; comparisons
+> between versions of the same model are less affected. See E-017 in `docs/DECISIONS.md`.
+
 Data: Apple Hypersim (CC BY-SA 3.0), Hugging Face mirror `meihualuomanxueshan/Hypersim_processed`; only 6 scenes /
 9 camera paths are complete there. Each case: 8 frames, cropped to portrait 392 x 518 like the phone, packed 8-bit
 phone model with the app's ONNX Runtime settings (`hypersim_eval.py`). Ground truth: Hypersim's per-pixel world
