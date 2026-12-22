@@ -456,7 +456,7 @@ function type(k) {
 function setPad() {
   const p = pad, v = padSize(); if (!(v >= 0)) { p.bad = 'Type a size first.'; paintPanel(); return false; } if (p.inch > 11 && p.ft !== null) { p.bad = 'Inches go up to 11.'; paintPanel(); return false; }
   const got = setNumber(p.n, v, S.room, true); if (got.bad) { p.bad = why(got.bad, p.n); tick(26); paintPanel(); return false; } if (got.ask) { ask = { list: got.ask, v, n: p.n }; pad = null; refresh(); return false; }
-  pad = null; tick(); if (JSON.stringify(got.room) !== JSON.stringify(S.room)) commit(got.room); else refresh(); if (got.also && p.n.st !== 'guess') tell('The wall across from it is always the same length, so it changed too.'); return true;
+  pad = null; tick(); if (JSON.stringify(got.room) !== JSON.stringify(S.room)) commit(got.room); else refresh(); if (p.n.k === 'len' || p.n.k === 'deep') acts.more(); if (got.also && p.n.st !== 'guess') tell('The wall across from it is always the same length, so it changed too.'); return true;
 }
 function keepPad() { if (!pad || pad.fresh || pad.bad || !padSize()) { pad = null; refresh(); return true; } return setPad(); }
 
