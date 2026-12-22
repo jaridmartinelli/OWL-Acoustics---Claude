@@ -56,4 +56,4 @@ Information and intent
 
 ## Owner shortcut modes (saved 2026-12-22)
 
-UF, UFI, DDS/DDM and EL6 are defined in `docs/OWNER_MODES.md`. Dormant until the owner invokes one (any capitalization); read that file when one is invoked.
+UF, UFI, DDS/DDM, EL6, JM and FA are defined in `docs/OWNER_MODES.md`. Dormant until the owner invokes one (any capitalization); read that file when one is invoked.

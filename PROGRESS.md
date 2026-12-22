@@ -1,6 +1,6 @@
 # OWL Acoustics — Progress and Readiness Dashboard
 
-Last updated: 2026-12-21 (Capture Lab section) · main app sections as of 2026-10-26 · Branch `claude/new-session-7qrh7s` · Revision: see the commit that contains this file
+Last updated: 2026-12-22 (2D builder redesign) · Capture Lab section as of 2026-12-21 · main app sections as of 2026-10-26 · Branch `claude/new-session-7qrh7s` · Revision: see the commit that contains this file
 (artifact identity below is for that revision's debug APK).
 
 ## Readiness
@@ -76,6 +76,17 @@ passed; nothing is RUNTIME-TESTED (no emulator) or DEVICE-VERIFIED.
 
 Environment notes: Maven Central HTTP 429 through shared egress (E-001, mirror added); no `/dev/kvm`, so no
 emulator (E-002).
+
+## 2D builder redesign (U-20)
+
+| Item | Status | Notes |
+|---|---|---|
+| Requirements | WAITING ON OWNER | Assistant's draft, 15 points: `docs/BUILDER_2D_FA_JM.md` section 1. Not approved. |
+| Design A "Draw your room" | PROTOTYPE (web page) | https://claude.ai/artifact/QypBBNNNbu2fYvWRwyeeex · 29 of 29 journeys pass in a phone-sized browser. |
+| Design B "Face each wall" | PROTOTYPE (web page) | https://claude.ai/artifact/TvqsnHkPEfw9CPbLtdxgMJ · 35 of 35 journeys pass in a phone-sized browser. |
+| Try-out on a phone, by a person | WAITING ON OWNER | The goal "a 10-year-old, first time, under 2 minutes" is not proven. Each page has a test clock. |
+| Choice: A, B, a mix, or neither | WAITING ON OWNER | Options in section 9 of the document. |
+| Android builder | UNCHANGED | Changes only after the choice. |
 
 ## Capture Lab (separate test app, `:lab`)
 

@@ -30,6 +30,7 @@ earlier ones, as "Owner instruction/request" entries in the engineering log).
 | U-17 | 2026-12-21 | Owner: "This isn't working. I want the mesh to immediately pickup the geometry of the room without me having to tap anything and drag my phone to confirm. Is there no way we can use a phone to map geometry easily??" Requirement: floor, walls and ceiling appear in the live mesh as soon as the camera sees them, with no taps and no hold-still or slow-turn step before anything shows. Options were set out the same day (E-017). **Open:** which option to build. The 10D free-test question (U-16) is on hold until then. | Owner message |
 | U-18 | 2026-12-21 | Owner: "I don't want to use pictures, I want to use live video." Capture works on the live video stream only: no photo-taking step, no photo counter, no turn-to-next-photo prompts. Any processing reads video frames continuously in the background. | Owner message |
 | U-19 | 2026-12-21 | Owner chose "Both 11 and 6": method 11 (single-frame depth on the phone's AI chip from live video, instant estimated mesh, no taps, no photos) plus the GPU server correcting it in the background from streamed video frames (measured depth, seconds behind). Still open: which free GPU option for the first test (U-16), and how the APK gets internet. | Owner message |
+| U-20 | 2026-12-22 | Redesign the 2D builder: two drastically different, polished versions (DDS 2) as artifacts for the owner to test, made with UF, UFI, FA and JM, with a second JM pass at the end. Goal, owner's words: "easy enough that a 10 year old using the app for the first time could build their room in under 2 minutes". Special attention to snapping, magnetic tuning, alignment and smart secondary buttons. No copies of what exists, and no niche functions "that only 3% of the users need" if they crowd or confuse the screen. The existing builder requirements are not used for this: "Don't read existing build requirements, make your own requirementsand show me." **Open:** the assistant's draft requirements (shown in chat 2026-12-22) are not approved yet, and no design is chosen. The Android builder stays as it is until then. JM and FA are saved in `docs/OWNER_MODES.md`. | Owner messages; `docs/BUILDER_2D_FA_JM.md` |
 
 ## 2. Routine defaults carried from the brief (BRIEF)
 
@@ -221,3 +222,12 @@ material owner decision.
     same model (8-bit vs full precision, 2-photo vs 8-photo) are less affected. This should have been checked and
     reported when the scores were first given. Depth Anything V2 and 3 also list Hypersim in their training data, so a
     fair desk test needs other data; the owner's tape-measured room remains the accuracy check (U-12).
+- E-018 (2026-12-22) **Two 2D-builder prototypes (U-20).** Web pages, not part of the app: A "Draw your room" (draw
+  around the walls from above) and B "Face each wall" (one wall at a time, from inside, with a tape measure). Findings,
+  requirements, comparison, test results and limits: `docs/BUILDER_2D_FA_JM.md`. Source and tests: `docs/builder-dds/`.
+  - Shared rules (`src/core.js`), written for this and not taken from the app: every size is a sum of wall positions; the
+    sizes that are set decide which others are known; the rest are guesses and shown as guesses. Checked with 20,187
+    random rooms on 2026-12-22: no true size refused, no wrong room, nothing shown as certain that was not.
+  - Tested by programs in a phone-sized browser. Not tested: a phone, a person, TalkBack. The 2-minute goal is unproven.
+  - They differ from the older builder rules in five points (listed in the document); each needs the owner's yes before
+    the app changes.
