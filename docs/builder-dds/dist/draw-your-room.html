@@ -11,7 +11,8 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{background:var(--paper);color:var(--ink);font:500 16px/1.35 Archivo,"Helvetica Neue",Arial,sans-serif;user-select:none;-webkit-user-select:none}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button{position:relative;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button::after{content:"";position:absolute;inset:-3px -2px}      /* a finger needs 48 px, also where the button looks smaller */
 button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #app{position:fixed;inset:0;overflow:hidden}
 #stage{position:absolute;inset:0;touch-action:none}
@@ -30,7 +31,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 @keyframes beat{50%{transform:scale(1.35)}}.beat{animation:beat 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 
 .pill{position:absolute;left:0;top:0;height:34px;padding:0 11px;border-radius:17px;white-space:nowrap;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px;background:var(--paper);color:var(--ink);border:2px dashed var(--soft);touch-action:none}
-.pill::after{content:"";position:absolute;inset:-9px -5px}
+.pill::after{inset:-11px -5px}
 .pill.set{border:2px solid var(--ink);background:var(--ink);color:var(--paper)}
 .pill.on{border:2px solid var(--hot);background:var(--hot);color:#111}
 .pill.gapnum{border:2px solid var(--hot);background:var(--paper);color:var(--ink);height:30px;font-size:14px}
@@ -47,6 +48,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .ico svg{width:25px;height:25px}.ico:active{background:var(--tile)}.ico:disabled{opacity:.28;cursor:default}
 #size{flex:1;text-align:center;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;pointer-events:none}
 #done{height:44px;padding:0 20px;border-radius:22px;font-weight:700;border:2px solid var(--ink)}
+#done::after{inset:-5px -4px}
 #done.ready{background:var(--hot);border-color:var(--hot);color:#111}
 #fit{position:absolute;right:max(12px,env(safe-area-inset-right,0px));width:auto;padding:0 16px;height:44px;border-radius:22px;background:var(--paper);border:2px solid var(--ink);font-weight:700}
 
@@ -1125,6 +1127,6 @@ function start(d) {
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(pack);
 hot && hot.ready ? hot.ready(start) : start(hot && hot.data || {});
 document.fonts && document.fonts.ready.then(draw);
-window.__t = { S, C, cam, get chain() { return chain; }, get sel() { return sel; }, get pad() { return pad; }, get mode() { return mode; }, get guide() { return guide; }, get live() { return live; }, get past() { return past; } };
+window.__t = { S, C, cam, get chain() { return chain; }, get sel() { return sel; }, get pad() { return pad; }, get mode() { return mode; }, get ask() { return ask; }, get guide() { return guide; }, get live() { return live; }, get past() { return past; } };
 }
 </script>

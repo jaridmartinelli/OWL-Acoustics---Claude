@@ -11,7 +11,8 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{background:var(--card);color:var(--ink);font:400 16px/1.35 Lexend,"Trebuchet MS",sans-serif;user-select:none;-webkit-user-select:none}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button{position:relative;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button::after{content:"";position:absolute;inset:-3px -2px}      /* a finger needs 48 px, also where the button looks smaller */
 button:focus-visible,#tape:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #app{position:fixed;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
 #scene{position:relative;overflow:hidden;background:var(--ceil);touch-action:none}
@@ -24,7 +25,7 @@ button:focus-visible,#tape:focus-visible{outline:3px solid var(--ink);outline-of
 #ruler{position:absolute;left:0;right:0;bottom:0;height:128px}
 #nums{position:absolute;left:0;right:0;top:0;height:52px}
 .num{position:absolute;left:0;top:26px;height:36px;padding:0 11px;border-radius:12px;background:var(--trim);color:var(--deep);font-weight:500;font-size:15px;white-space:nowrap;display:flex;align-items:center;gap:7px;box-shadow:0 2px 0 rgb(42 29 51/.25)}
-.num::after{content:"";position:absolute;inset:-7px -4px}
+.num::after{inset:-7px -4px}
 .num.on{height:44px;font-size:20px;font-weight:600;background:var(--deep);color:#fff;border-radius:14px;padding:0 14px}
 .num svg{width:18px;height:18px;opacity:.75}
 #tape{position:absolute;left:0;right:0;bottom:8px;height:62px;touch-action:none;cursor:grab;overflow:hidden;background:#ffd426;box-shadow:0 -3px 0 #e3b400,0 5px 0 rgb(42 29 51/.28)}
@@ -107,22 +108,35 @@ function travel(a, b) { if (!a.length) return; const was = camera(); b.push(JSON
 function refresh() { if (sel && !(sel.t === 'open' ? S.room.o.some(o => o.id === sel.id) : S.room.w.some(w => w.id === sel.id))) { sel = null; act = null; } const big = over || !!ask; if (big !== large) { large = big; growing = { t: performance.now() - (calm ? 1000 : 0), from: grown }; } setTape(); paintBar(); paintPanel(); draw(); }
 
 /* ---------- where you can stand and look ----------
-   Walls that face the same way with one short return between them are looked at together. */
+   Walls that face the same way, one behind the other, are looked at together. A short wall between two of those is not visited:
+   its size is asked there, as "how far back". Never two of them in a row, or one size would be forgotten. While you stay in one
+   place the choice stays as it was, so the view never switches in the middle of a pull. */
+let held = { at: null, seen: new Set(), small: new Set() };
 const lookOf = w => Math.atan2(-w.nx, w.ny);                         // 0 = up the page, then a quarter turn to the right each time
 function stops(room) {
-  const ws = C.walls(room), n = room.w.length, main = {}; ws.forEach(w => { if (!w.cut) main[w.i] = w; });
+  const ws = C.walls(room), n = room.w.length, main = {}, mod = i => C.mod(i, n), way = i => C.sense(room, mod(i)), off = i => C.at(room, mod(i)); ws.forEach(w => { if (!w.cut) main[w.i] = w; });
   const root = room.w.map((_, i) => i), top = i => root[i] === i ? i : top(root[i]);
   if (n > 4) for (let i = 0; i < n; i++) { const j = (i + 2) % n; if (C.sense(room, i) && C.sense(room, i) === C.sense(room, j)) root[top(j)] = top(i); }
   const by = {}; for (const i in main) (by[top(+i)] = by[top(+i)] || []).push(main[i]);
-  const jog = w => n > 4 && w.len < 36 && C.sense(room, C.mod(w.i - 1, n)) === C.sense(room, C.mod(w.i + 1, n)); const out = [];
+  const out = [], hid = new Set(), stay = held.at === S.at && held, nook = k => way(k - 2) === way(k) && way(k) === way(k + 2) && Math.abs(off(k - 2) - off(k + 2)) < .1;
+  if (n > 4) {
+    const keep = new Set(); for (let k = 0; k < n; k++) if (nook(k)) for (const j of [k - 2, k, k + 2]) keep.add(mod(j));             // a nook is seen with the wall on both sides of it
+    const rank = w => stay && stay.small.has(w.id) ? 0 : nook(w.i - 1) || nook(w.i + 1) ? 1 : 2, short = w => stay && stay.seen.has(w.id) ? false : w.len < 36 || !rank(w);
+    for (const w of Object.values(main).filter(w => !keep.has(w.i) && way(w.i - 1) === way(w.i + 1) && short(w)).sort((a, b) => rank(a) - rank(b) || a.len - b.len)) if (!hid.has(mod(w.i - 1)) && !hid.has(mod(w.i + 1))) hid.add(w.i);
+  }
   for (const k in by) {
-    const all = by[k].sort((a, b) => a.a.x * a.ux + a.a.y * a.uy - b.a.x * a.ux - b.a.y * a.uy), big = all.filter(w => !jog(w));
-    out.push({ list: big.length ? big : all, key: (big[0] || all[0]).i, small: !big.length }); if (big.length) for (const w of all) if (jog(w)) out.push({ list: [w], key: w.i, small: true });
+    const all = by[k].sort((a, b) => a.a.x * a.ux + a.a.y * a.uy - b.a.x * a.ux - b.a.y * a.uy), big = all.filter(w => !hid.has(w.i)), run = new Set();
+    for (let j = all[0].i; ; j = mod(j + 1)) { run.add(room.w[j].id); if (j === all[all.length - 1].i) break; run.add('c' + room.v[mod(j + 1)].id); }
+    if (big.length) out.push({ list: big, all, run, key: big[0].i, small: false }); for (const w of all) if (hid.has(w.i)) out.push({ list: [w], key: w.i, small: true });
   }
   for (const w of ws) if (w.cut) out.push({ list: [w], key: w.i - .5 });
   out.sort((a, b) => a.key - b.key); out.forEach(s => { s.th = lookOf(s.list[0]); }); return out;
 }
 function here(room = view()) { const all = stops(room); return all.find(s => s.list.some(w => w.id === S.at)) || all.find(s => !s.small) || all[0]; }
+function stayPut(room) {                                              // remember what is in view here
+  if (held.at !== S.at) held = { at: S.at, seen: new Set(), small: new Set() }; const all = stops(room), me = here(room);
+  if (!me.small) for (const w of me.list) if (!held.small.has(w.id)) held.seen.add(w.id); for (const s of all) if (s.small && !s.list[0].cut) for (const w of s.list) if (!held.seen.has(w.id)) held.small.add(w.id);
+}
 const ring = room => { const all = stops(room), me = here(room); return all.filter(s => !s.small || s.list[0].id === me.list[0].id); };
 const paintOf = w => { const q = C.mod(lookOf(w) / (Math.PI / 2), 4), a = Math.floor(q + .01) % 4; return Math.abs(q - Math.round(q)) < .02 ? `var(--p${Math.round(q) % 4})` : `color-mix(in srgb,var(--p${a}),var(--p${(a + 1) % 4}))`; };
 const TALL = 96, EYE = 58;
@@ -135,11 +149,21 @@ function zones() {
 }
 function shot(room, st, z) {                                          // the picture of one stop: which walls, how big, from where
   const w0 = st.list[0], r = { x: w0.ux, y: w0.uy }, lk = { x: -w0.nx, y: -w0.ny }, dot = (p, q) => p.x * q.x + p.y * q.y;
-  const secs = st.list.map(w => ({ w, a: dot(w.a, r), b: dot(w.b, r), q: dot(w.a, lk) })), a = Math.min(...secs.map(s => s.a)), b = Math.max(...secs.map(s => s.b)), nearQ = Math.min(...secs.map(s => s.q));
-  const s = Math.min((z.wall[2] - Math.max(58, z.wall[2] * .17)) / (b - a), z.wall[3] / TALL, 3.6), D = C.clamp((b - a) * .9, 140, 420), mid = (a + b) / 2;
-  const cam = { x: r.x * mid + lk.x * (nearQ - D), y: r.y * mid + lk.y * (nearQ - D), th: st.th, f: s * D, cx: z.wall[0] + z.wall[2] / 2, cy: z.foot - EYE * s };
-  for (const q of secs) { q.k = s * D / (D + q.q - nearQ); q.x0 = cam.cx + (q.a - mid) * q.k; q.x1 = cam.cx + (q.b - mid) * q.k; q.y0 = cam.cy - (TALL - EYE) * q.k; q.y1 = cam.cy + EYE * q.k; }
-  return { secs, cam, s, r, lk, nearQ, a, b };
+  const sec = w => ({ w, a: dot(w.a, r), b: dot(w.b, r), q: dot(w.a, lk) }), secs = st.list.map(sec), corner = i => dot(room.v[C.mod(i, room.v.length)], r), all = (st.all || []).map(w => ({ a: corner(w.i), b: corner(w.i + 1), q: dot(w.a, lk) })), a = Math.min(...secs.map(s => s.a)), b = Math.max(...secs.map(s => s.b)), nearQ = Math.min(...secs.map(s => s.q));
+  const s = Math.min((z.wall[2] - Math.max(58, z.wall[2] * .17)) / (b - a), z.wall[3] / TALL, 3.6); let D = C.clamp((b - a) * .9, 140, 420);
+  // stand where no part of this wall hides behind a nearer part; if there is no such place, stand further back
+  const right = [], left = []; for (const i of secs) for (const k of all) { const d = i.q - k.q, c = k.q - nearQ, w = .2 * (i.b - i.a); if (d < .5 || D + c < 10) continue; if (k.a > i.b - .5) right.push([k.a, (w + k.a - i.b) / d, c]); else if (k.b < i.a + .5) left.push([k.b, (w + i.a - k.b) / d, c]); }                        // [edge that hides it, room to spare, how near]
+  for (const h of right) for (const l of left) D = Math.max(D, Math.min(2400, (l[0] - h[0] - h[1] * h[2] - l[1] * l[2]) / (h[1] + l[1])));
+  const most = Math.min(...right.map(h => h[0] + h[1] * (D + h[2]))), least = Math.max(...left.map(l => l[0] - l[1] * (D + l[2]))), mid = least > most ? (least + most) / 2 : C.clamp((a + b) / 2, least, most); st.mid = mid;
+  for (const q of secs) q.k = s * D / (D + q.q - nearQ); const cx = z.wall[0] + z.wall[2] / 2 - (Math.min(...secs.map(q => (q.a - mid) * q.k)) + Math.max(...secs.map(q => (q.b - mid) * q.k))) / 2;
+  const cam = { x: r.x * mid + lk.x * (nearQ - D), y: r.y * mid + lk.y * (nearQ - D), th: st.th, f: s * D, cx, cy: z.foot - EYE * s };
+  for (const q of secs) { q.x0 = cam.cx + (q.a - mid) * q.k; q.x1 = cam.cx + (q.b - mid) * q.k; q.y0 = cam.cy - (TALL - EYE) * q.k; q.y1 = cam.cy + EYE * q.k; }
+  return { secs, cam, s, r, lk, nearQ, a, b, D, mid };
+}
+function drawn(room, st, sh) {                                        // the walls you see from there. One that stands between you and the wall you look at is left out
+  const { cam, r, lk, D, mid } = sh, mine = new Set(st.list.map(w => w.id)), T = p => [(p.x - cam.x) * r.x + (p.y - cam.y) * r.y, (p.x - cam.x) * lk.x + (p.y - cam.y) * lk.y];
+  const hides = w => { const A = T(w.a), B = T(w.b); return sh.secs.some(q => { const d = D + q.q - sh.nearQ, far = d - 1, at = t => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]; let t0 = 0, t1 = 1; const dv = B[1] - A[1]; for (const [v, up] of [[1, 1], [far, -1]]) { const a = (A[1] - v) * up, b = (B[1] - v) * up; if (a <= 0 && b <= 0) return false; if (a < 0) t0 = Math.max(t0, (v - A[1]) / dv); else if (b < 0) t1 = Math.min(t1, (v - A[1]) / dv); } if (t1 <= t0) return false; const p = at(t0), s = at(t1), m = p[0] / p[1], n = s[0] / s[1]; return (Math.min(Math.max(m, n), (q.b - mid) / d) - Math.max(Math.min(m, n), (q.a - mid) / d)) * d > .5; }); };
+  return C.walls(room).filter(w => (cam.x - w.a.x) * w.nx + (cam.y - w.a.y) * w.ny > 1 && (mine.has(w.id) || st.run && st.run.has(w.id) || !hides(w)));
 }
 let turning = null, grown = 0, growing = null, lastCam = null, large = false;
 const camera = () => lastCam ? { ...lastCam } : null;
@@ -191,10 +215,10 @@ function drawMap(room, st, th, box, big) {
   }
   if (guide && guide.kind === 'across') { const o = room.o.find(q => q.id === guide.ref), me = room.o.find(q => sel && q.id === sel.id); if (o && me) h += `<path d="M${L(C.along(at[o.wall], o.pos + o.width / 2))}L${L(C.along(at[me.wall], me.pos + me.width / 2))}" style="stroke:var(--ink);stroke-width:2;stroke-dasharray:5 4"/>`; }
   if (!large) {
-    const w0 = st.list[0], lat = p => p.x * w0.ux + p.y * w0.uy, mid = (Math.min(...st.list.map(q => lat(q.a))) + Math.max(...st.list.map(q => lat(q.b)))) / 2, gapTo = q => Math.max(lat(q.a) - mid, mid - lat(q.b), 0), w = st.list.reduce((a, b) => gapTo(b) < gapTo(a) ? b : a), m = C.along(w, C.clamp(mid - lat(w.a), 0, w.len)); let depth = Infinity;        // you stand half way across the room from the wall you look at
+    const w0 = st.list[0], lat = p => p.x * w0.ux + p.y * w0.uy, mid = st.mid, gapTo = q => Math.max(lat(q.a) - mid, mid - lat(q.b), 0), w = st.list.reduce((a, b) => gapTo(b) < gapTo(a) ? b : a), deep = q => -q.a.x * q.nx - q.a.y * q.ny, before = deep(w) - Math.min(...st.list.map(deep)), m0 = C.along(w, C.clamp(mid - lat(w.a), 0, w.len)), m = { x: m0.x + w.nx * before, y: m0.y + w.ny * before }; let depth = Infinity;        // you stand half way across the room from the wall you look at
     for (const q of ws) { const den = q.nx * w.nx + q.ny * w.ny; if (den > -.2) continue; const t = ((q.a.x - m.x) * q.nx + (q.a.y - m.y) * q.ny) / den, p = { x: m.x + w.nx * t, y: m.y + w.ny * t }, u = (p.x - q.a.x) * q.ux + (p.y - q.a.y) * q.uy; if (t > 1 && u > -1 && u < q.len + 1) depth = Math.min(depth, t); }
-    if (!isFinite(depth)) depth = 60; const you = { x: m.x + w.nx * depth * .56, y: m.y + w.ny * depth * .56 }, Y = M(you), ends = [st.list[0].a, st.list[st.list.length - 1].b];
-    h += `<path d="M${L(you)}L${L(ends[0])}L${L(ends[1])}Z" style="fill:${paintOf(w)};opacity:.32"/><path d="M${Y[0] - 8} ${Y[1] + 2}L${Y[0]} ${Y[1] - 15}L${Y[0] + 8} ${Y[1] + 2}Z" style="fill:var(--ink)"/><circle cx="${Y[0]}" cy="${Y[1] + 3}" r="8" style="fill:var(--ink)"/>`;
+    if (!isFinite(depth)) depth = 60; const you = { x: m.x + w.nx * depth * .56, y: m.y + w.ny * depth * .56 }, Y = M(you);
+    h += `<path d="M${L(you)}${st.list.map(q => `L${L(q.a)}L${L(q.b)}`).join('')}Z" style="fill:${paintOf(w)};opacity:.32"/><path d="M${Y[0] - 8} ${Y[1] + 2}L${Y[0]} ${Y[1] - 15}L${Y[0] + 8} ${Y[1] + 2}Z" style="fill:var(--ink)"/><circle cx="${Y[0]}" cy="${Y[1] + 3}" r="8" style="fill:var(--ink)"/>`;
   }
   const spots = [], inked = []; tags = []; let top = '';
   if (ask) for (const [i, id, t] of [[-1, ask.n.id, f(ask.v)], ...ask.list.map((q, i) => [i, q.id, `${'ABCDEF'[i]} · ${f(q.from)}`])]) {        // the sizes the question is about sit on their walls
@@ -202,7 +226,7 @@ function drawMap(room, st, th, box, big) {
     for (const e of [0, 24, 40, 56, -34, 0]) { x = C.clamp(p[0] + n.x * e * 1.5, box[0] + wd / 2 + 4, box[0] + box[2] - wd / 2 - 4); y = p[1] + n.y * e; if (!spots.some(q => Math.abs(q[0] - x) < (q[2] + wd) / 2 + 3 && Math.abs(q[1] - y) < 37)) break; }
     spots.push([x, y, wd]); tags.push([x, y, wd, i]); top += `<rect x="${x - wd / 2}" y="${y - 17}" width="${wd}" height="34" rx="13" style="${i < 0 ? 'fill:#ffd426;stroke:#2a1d33' : 'fill:var(--ink);stroke:var(--card)'};stroke-width:3"/><text class="mag" x="${x}" y="${y + 5.5}" style="fill:${i < 0 ? '#1d1524' : 'var(--card)'};font-size:16px">${t}</text>`;
   }
-  for (const w of ws) { const a = M(w.a), b = M(w.b), q = Math.ceil(w.len * k / 5); for (let i = 0; i <= q; i++) inked.push([a[0] + (b[0] - a[0]) * i / q, a[1] + (b[1] - a[1]) * i / q]); }
+  for (const w of ws) { const a = M(w.a), b = M(w.b), q = Math.ceil(w.len * k / 5); for (let i = 0; i <= q; i++) inked.push([a[0] + (b[0] - a[0]) * i / q, a[1] + (b[1] - a[1]) * i / q]); if (!large && mine.has(w.id)) { const n = rot({ x: -w.nx, y: -w.ny }), t = rot({ x: w.ux, y: w.uy }), o = T + 3; for (const [p, e] of [[a, -1], [b, 1]]) for (const d of [0, .5, 1]) inked.push([p[0] + n.x * o * d + t.x * e * o * .8, p[1] + n.y * o * d + t.y * e * o * .8]); } }
   for (const w of ws.slice().sort((a, b) => b.len - a.len)) {
     if (ask && (w.id === ask.n.id || ask.list.some(q => q.id === w.id))) continue;
     if (big < .5 && (ws.length > 4 && !w.cut && w.len < 36 || mine.has(w.id) && st.list.length > 1)) continue;   // those numbers are on the wall itself
@@ -216,17 +240,13 @@ function drawMap(room, st, th, box, big) {
 /* ---------- painting ---------- */
 let queued = 0, pic = null; const draw = () => { if (!queued) queued = requestAnimationFrame(paint); };
 function paint(now) {
-  queued = 0; const room = view(); if (!room || !scene.clientWidth) return; const st = here(room), z = zones(), sh = shot(room, st, z), cam = camNow(sh.cam, now); lastCam = cam; pic = { ...sh, st, z };
+  queued = 0; const room = view(); if (!room || !scene.clientWidth) return; stayPut(room); const st = here(room), z = zones(), sh = shot(room, st, z), cam = camNow(sh.cam, now); lastCam = cam; pic = { ...sh, st, z };
   if (growing) { const t = Math.min(1, (now - growing.t) / 380), e = 1 - (1 - t) ** 3; grown = growing.from + ((large ? 1 : 0) - growing.from) * e; if (t < 1) draw(); else growing = null; }
   let h = ''; ruler.style.opacity = 1 - grown; ruler.inert = large;
   if (grown < 1) {
     h += `<g opacity="${1 - grown}"><rect x="0" y="${cam.cy}" width="${z.w}" height="${z.h - cam.cy}" style="fill:var(--wood)"/>`;
-    if (!turning) for (let i = -9; i <= 9; i++) { const x = cam.cx + i * 26 * sh.s * .55, d = i * 26 * .55 / EYE; h += `<path d="M${x} ${z.foot}L${x + d * (z.h - z.foot)} ${z.h}" style="stroke:var(--board);stroke-width:2"/>`; }
-    const at = C.index(C.walls(room)), mine = new Set(st.list.map(w => w.id)), quads = [];
-    for (const w of Object.values(at)) {
-      if ((cam.x - w.a.x) * w.nx + (cam.y - w.a.y) * w.ny <= 1) continue; const same = Math.cos(lookOf(w) - st.th) > .99;
-      if (!mine.has(w.id) && same && -w.a.x * w.nx - w.a.y * w.ny < sh.nearQ + 1 && w.a.x * sh.r.x + w.a.y * sh.r.y < sh.b - 1 && w.b.x * sh.r.x + w.b.y * sh.r.y > sh.a + 1) continue; const q = face(cam, w.a, w.b, 0, TALL); if (q) quads.push({ w, q });
-    }
+    if (!turning) for (let i = -16; i <= 16; i++) { const x = cam.cx + i * 26 * sh.s * .55, d = i * 26 * .55 / EYE; h += `<path d="M${x} ${z.foot}L${x + d * (z.h - z.foot)} ${z.h}" style="stroke:var(--board);stroke-width:2"/>`; }
+    const quads = []; for (const w of drawn(room, st, turning ? { ...sh, cam } : sh)) { const q = face(cam, w.a, w.b, 0, TALL); if (q) quads.push({ w, q }); }
     quads.sort((a, b) => b.q.mid - a.q.mid || b.q.far - a.q.far);
     for (const { w, q } of quads) {
       const sec = sh.secs.find(s => s.w.id === w.id), back = sec ? Math.min(.3, (sec.q - sh.nearQ) / 110) : .08;
@@ -259,7 +279,7 @@ function numbers(room = view(), sh = pic) {
   if (!sh) return []; const known = C.known(room), out = [];
   if (sel && sel.t === 'open') { const o = room.o.find(q => q.id === sel.id), s = o && sh.secs.find(q => q.w.id === o.wall); if (s) { const g = C.gaps(room, s.w, o), X = u => s.x0 + u * s.k; out.push({ k: 'left', v: g.left, x0: X(g.from), x1: X(o.pos), name: `Left of the ${o.kind}` }, { k: 'width', v: o.width, x0: X(o.pos), x1: X(o.pos + o.width), name: `Width of the ${o.kind}` }, { k: 'right', v: g.right, x0: X(o.pos + o.width), x1: X(g.to), name: `Right of the ${o.kind}` }); return out; } }
   for (const s of sh.secs) out.push({ k: 'len', id: s.w.id, v: s.w.len, x0: s.x0, x1: s.x1, st: known[s.w.id], name: sh.secs.length > 1 ? 'Width of this part' : 'Length of this wall' });
-  const n = room.w.length, by = sh.secs.slice().sort((a, b) => a.x0 - b.x0), told = new Set(), deep = (s, i, back) => { told.add(i); out.push({ k: 'deep', id: room.w[i].id, v: C.wall(room, room.w[i].id).len, back, on: s, st: known[room.w[i].id], name: back ? 'How far it goes back' : 'How far it sticks out' }); };
+  const n = room.w.length, by = sh.secs.slice().sort((a, b) => a.a - b.a), told = new Set(), deep = (s, i, back) => { told.add(i); out.push({ k: 'deep', id: room.w[i].id, v: C.wall(room, room.w[i].id).len, back, on: s, st: known[room.w[i].id], name: back ? 'How far it goes back' : 'How far it sticks out' }); };
   for (const s of by) { const step = !s.w.cut && C.stepOf(room, s.w.i); if (step && step.mid && Math.abs(C.at(room, C.mod(s.w.i - 2, n)) - C.at(room, C.mod(s.w.i + 2, n))) < .1 && by.some(q => q.w.i === C.mod(s.w.i - 2, n)) && by.some(q => q.w.i === C.mod(s.w.i + 2, n))) { deep(s, C.mod(s.w.i + 1, n), step.depth > 0); told.add(C.mod(s.w.i - 1, n)); } }
   by.forEach((s, i) => { const t = by[i + 1]; if (!t) return; const j = C.mod(s.w.i + 1, n); if (C.mod(s.w.i + 2, n) === t.w.i && !told.has(j)) deep(s.q > t.q ? s : t, j, true); });
   return out;
@@ -278,7 +298,7 @@ function paintNums(room, sh, z) {
   if (grown < .5) svg.insertAdjacentHTML('beforeend', bars); for (const e of pool.values()) e.keep = false;
   const put = (n, text, on, x, yy) => { const key = n.k + (n.id || ''); let e = pool.get(key); if (!e) { e = document.createElement('button'); el.append(e); pool.set(key, e); } e.keep = true; e.num = n; const c = 'num' + (on ? ' on' : ''), t = text + (on ? K.keys : ''); if (e.className !== c) e.className = c; if (e.last !== t) { e.innerHTML = t; e.last = t; } e.setAttribute('aria-label', `${n.name}, ${text.replace(' ?', ', a guess')}. ${on ? 'On the tape. Tap to type it.' : 'Tap to put it on the tape.'}`); e.style.transform = `translate(${x.toFixed(1)}px,${yy}px) translate(-50%,-50%)`; };
   for (const r of row) put(r.n, r.text, r.on, r.x, 0);
-  for (const n of list) if (n.on) { const on = same(n, cur), t = (tape.show !== null && on ? f(tape.show) : f(n.v)) + (n.back ? ' back' : ' out') + (n.st === 'guess' ? ' ?' : ''), w = t.length * (on ? 11.2 : 8.2) + 40; put(n, t, on, C.clamp((n.on.x0 + n.on.x1) / 2, w / 2 + 6, z.w - w / 2 - 6), n.on.y0 + Math.min(34, (n.on.y1 - n.on.y0) * .22) - y); }
+  const put2 = []; for (const n of list) if (n.on) { const on = same(n, cur), t = (tape.show !== null && on ? f(tape.show) : f(n.v)) + (n.back ? ' back' : ' out') + (n.st === 'guess' ? ' ?' : ''), w = t.length * (on ? 11.2 : 8.2) + 40; const x = C.clamp((n.on.x0 + n.on.x1) / 2, w / 2 + 6, z.w - w / 2 - 6); let yy = n.on.y0 + Math.min(34, (n.on.y1 - n.on.y0) * .22) - y; while (put2.some(q => Math.abs(q[0] - x) < (q[2] + w) / 2 + 4 && Math.abs(q[1] - yy) < 44)) yy += 4; put2.push([x, yy, w]); put(n, t, on, x, yy); }
   for (const [k, e] of pool) if (!e.keep) { e.remove(); pool.delete(k); }
   const sr = room.o.filter(o => sh.secs.some(s => s.w.id === o.wall)).map(o => `<button data-id="${o.id}">${o.kind}, ${f(o.width)} wide</button>`).join(''), box = $('#pieces'); if (box.last !== sr) { box.innerHTML = sr; box.last = sr; }
 }
@@ -536,6 +556,6 @@ function start(d) {
 }
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(pack); hot && hot.ready ? hot.ready(start) : start(hot && hot.data || {});
 document.fonts && document.fonts.ready.then(() => { draw(); drawTape(); });
-window.__t = { S, C, tape, here, stops, ring, get pic() { return pic; }, get sel() { return sel; }, get act() { return act; }, get pad() { return pad; }, get ask() { return ask; }, get guide() { return guide; }, get live() { return live; }, get past() { return past; }, get turning() { return turning; }, get over() { return over; }, get map() { return mapAt; } };
+window.__t = { S, C, tape, here, stops, ring, asked: s => numbers(S.room, shot(S.room, s, zones())), shot: s => shot(S.room, s, zones()), drawn: s => drawn(S.room, s, shot(S.room, s, zones())), get held() { return held; }, get pic() { return pic; }, get sel() { return sel; }, get act() { return act; }, get pad() { return pad; }, get ask() { return ask; }, get guide() { return guide; }, get live() { return live; }, get past() { return past; }, get turning() { return turning; }, get over() { return over; }, get map() { return mapAt; } };
 }
 </script>
