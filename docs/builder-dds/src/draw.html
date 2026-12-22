@@ -91,7 +91,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .warn{display:flex;align-items:center;gap:12px;margin-top:14px;padding:8px 8px 8px 16px;border-radius:18px;background:var(--floor);font-weight:700}.warn span{flex:1}.warn button{height:44px;padding:0 16px;border-radius:22px;background:var(--ink);color:var(--paper);font-weight:700}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(min-width:700px) and (min-height:561px){#dock{left:50%;right:auto;translate:-50%;width:560px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);border-radius:26px;padding-bottom:14px}#veil{align-items:center}.sheet{border-radius:26px}}
-@media(orientation:landscape) and (max-height:560px){#dock{left:auto;top:0;width:min(320px,42vw);border-radius:24px 0 0 24px;display:flex;flex-direction:column;justify-content:flex-end;overflow:auto}.docked #top{right:min(320px,42vw)}.keys button{height:44px}.box{height:46px;line-height:46px}#hello{padding-top:62px;padding-right:46vw}#hello h1{font-size:40px}#hello svg{position:absolute;right:16px;top:20px;width:42vw;height:calc(100% - 40px)}#hello button{align-self:flex-start;margin-top:auto}.tools button{height:62px}.acts.piece{flex-wrap:wrap}.acts.piece button{flex:1 1 29%}.acts.piece .ar{flex:0 0 44px}.acts.piece .wide{flex:1 1 40%}.acts button{height:52px}}
+@media(orientation:landscape) and (max-height:560px){.sheet:has(.s){max-width:760px;display:grid;grid-template-columns:1fr 1fr;column-gap:28px;padding-top:14px;padding-bottom:12px}.sheet:has(.s)>:is(h2,.test,.big){grid-column:1/-1}.sheet:has(.s) .test{margin-top:4px}.sheet:has(.s) .big{margin-top:8px}#dock{left:auto;top:0;width:min(320px,42vw);border-radius:24px 0 0 24px;display:flex;flex-direction:column;justify-content:flex-end;overflow:auto}.docked #top{right:min(320px,42vw)}.keys button{height:44px}.box{height:46px;line-height:46px}#hello{padding-top:62px;padding-right:46vw}#hello h1{font-size:40px}#hello svg{position:absolute;right:16px;top:20px;width:42vw;height:calc(100% - 40px)}#hello button{align-self:flex-start;margin-top:auto}.tools button{height:62px}.acts.piece{flex-wrap:wrap}.acts.piece button{flex:1 1 29%}.acts.piece .ar{flex:0 0 44px}.acts.piece .wide{flex:1 1 40%}.acts button{height:52px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -152,7 +152,7 @@ function travel(a, b) {
   if (!a.length) return; b.push(JSON.stringify(S.room)); S.room = JSON.parse(a.pop());
   live = chain = pad = ask = sel = guide = note = null; mode = 'move'; loose = false; if (!S.room) home(); save(); refresh();
 }
-function refresh() { if (sel && !(S.room && S.room.o.some(o => o.id === sel))) sel = null; paintTop(); paintDock(); if (!loose) fit(); draw(); }
+function refresh() { if (sel && !(S.room && S.room.o.some(o => o.id === sel))) sel = null; paintTop(); paintDock(); if (pad) loose = false; if (loose) { keep(); showFit(); } else fit(); draw(); }
 
 /* ---------- camera ---------- */
 function free() {
@@ -160,9 +160,13 @@ function free() {
   if (!dockEl.hidden) { const d = dockEl.getBoundingClientRect(); if (d.height > a.height * .9 && d.width < a.width * .7) r.x1 = d.left - 50; else r.y1 = d.top - 34; }
   return r;
 }
+const snug = (r, b) => Math.max(.3, Math.min((r.x1 - r.x0) / (b.x1 - b.x0), (r.y1 - r.y0) / (b.y1 - b.y0), Math.min(stage.clientWidth, stage.clientHeight) > 700 ? 5.2 : 3.4));
+function keep() {                                                     // you can move the page and zoom, but the room never leaves the screen
+  if (!S.room || drag) return; const r = free(), b = C.box(view()), s = C.clamp(cam.s, snug(r, b) * .6, 9), k = s / cam.s, mx = (r.x0 + r.x1) / 2, my = (r.y0 + r.y1) / 2, a = Math.min(110, (b.x1 - b.x0) * s), c = Math.min(110, (b.y1 - b.y0) * s);
+  cam.x = C.clamp(mx - (mx - cam.x) * k, r.x0 + a - b.x1 * s, r.x1 - a - b.x0 * s); cam.y = C.clamp(my - (my - cam.y) * k, r.y0 + c - b.y1 * s, r.y1 - c - b.y0 * s); cam.s = s;
+}
 function fit(now) {
-  if (!S.room || drag) return; const r = free(), b = C.box(view()), w = b.x1 - b.x0, h = b.y1 - b.y0;
-  const s = Math.max(.3, Math.min((r.x1 - r.x0) / w, (r.y1 - r.y0) / h, Math.min(stage.clientWidth, stage.clientHeight) > 700 ? 5.2 : 3.4));
+  if (!S.room || drag) return; const r = free(), b = C.box(view()), w = b.x1 - b.x0, h = b.y1 - b.y0, s = snug(r, b);
   const to = { s, x: (r.x0 + r.x1) / 2 - (b.x0 + w / 2) * s, y: (r.y0 + r.y1) / 2 - (b.y0 + h / 2) * s };
   if (now || calm) { Object.assign(cam, to); camTo = null; } else camTo = { from: { ...cam }, to, t: performance.now() };
   loose = false; $('#fit').hidden = true; draw();
@@ -479,12 +483,12 @@ stage.addEventListener('pointerdown', e => {
 });
 stage.addEventListener('pointermove', e => {
   if (!fingers.has(e.pointerId)) return; const [x, y] = local(e); fingers.set(e.pointerId, [x, y]);
-  if (pinch) { if (fingers.size < 2) return; const [a, b] = [...fingers.values()], k = C.clamp(pinch.cam.s * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d, .4, 9) / pinch.cam.s, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; cam.s = pinch.cam.s * k; cam.x = m[0] - (pinch.m[0] - pinch.cam.x) * k; cam.y = m[1] - (pinch.m[1] - pinch.cam.y) * k; if (S.room) { loose = true; showFit(); } draw(); return; }
+  if (pinch) { if (fingers.size < 2) return; const [a, b] = [...fingers.values()], k = C.clamp(pinch.cam.s * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d, .4, 9) / pinch.cam.s, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; cam.s = pinch.cam.s * k; cam.x = m[0] - (pinch.m[0] - pinch.cam.x) * k; cam.y = m[1] - (pinch.m[1] - pinch.cam.y) * k; if (S.room) { loose = true; keep(); showFit(); } draw(); return; }
   if (!press) return;
   if (press.pen) { if (drawing) { for (const q of e.getCoalescedEvents ? e.getCoalescedEvents() : [e]) if (drawing) penTo(...local(q)); if (!drawing) press = null; draw(); } return; }
   const far = Math.hypot(x - press.x, y - press.y);
   if (drag) { moveDrag(x, y); draw(); return; }
-  if (press.pan) { cam.x += x - press.lx; cam.y += y - press.ly; press.lx = x; press.ly = y; loose = true; showFit(); draw(); return; }
+  if (press.pan) { cam.x += x - press.lx; cam.y += y - press.ly; press.lx = x; press.ly = y; loose = true; keep(); showFit(); draw(); return; }
   if (far < (press.mouse ? 4 : 8) || press.dead) return;
   if (press.corner !== undefined) { const c = press; if (penDown(c.x, c.y)) { press = { x, y, pen: true }; penTo(x, y); paintDock(); draw(); } return; }
   if (press.h.t === 'none' || press.h.t === 'num') { if (press.h.t === 'num') { press.dead = true; return; } press.pan = true; press.lx = x; press.ly = y; return; }
@@ -500,7 +504,7 @@ function up(e, ok) {
 }
 stage.addEventListener('pointerup', e => up(e, true)); stage.addEventListener('pointercancel', e => up(e, false));
 pillsEl.addEventListener('click', e => { const b = e.target.closest('.pill'); if (!b || performance.now() - tapped < 600) return; tap(b.dataset.g ? { t: 'num', g: b.dataset.g } : { t: 'wall', id: b.dataset.w }); });
-stage.addEventListener('wheel', e => { e.preventDefault(); if (!S.room) return; const [x, y] = local(e), k = C.clamp(cam.s * Math.exp(-e.deltaY * .0015), .4, 9) / cam.s; cam.x = x - (x - cam.x) * k; cam.y = y - (y - cam.y) * k; cam.s *= k; loose = true; showFit(); draw(); }, { passive: false });
+stage.addEventListener('wheel', e => { e.preventDefault(); if (!S.room) return; const [x, y] = local(e), k = C.clamp(cam.s * Math.exp(-e.deltaY * .0015), .4, 9) / cam.s; cam.x = x - (x - cam.x) * k; cam.y = y - (y - cam.y) * k; cam.s *= k; loose = true; keep(); showFit(); draw(); }, { passive: false });
 function pickAsk(i) { const k = ask.list[i]; ask = null; tick(); commit(k.room); }
 function tap(h) {
   if (ask) { const i = h.t === 'wall' ? ask.list.findIndex(k => k.id === h.id) : -1; if (i > -1) return pickAsk(i); if (h.t !== 'wall') return; }      // tap a lettered wall to choose it; a stray tap changes nothing
@@ -509,7 +513,7 @@ function tap(h) {
   else if (h.t === 'open' || h.t === 'edge') { sel = h.id; pad = null; refresh(); } else { sel = null; pad = null; ask = null; refresh(); }
 }
 function refreshSoft() { paintTop(); paintDock(); draw(); }
-function showFit() { const r = free(); $('#fit').hidden = false; $('#fit').style.top = (dockEl.hidden || r.y1 > stage.clientHeight - 40 ? stage.clientHeight - 60 : dockEl.offsetTop - 56) + 'px'; }
+function showFit() { const e = $('#fit'), side = free().x1 < stage.clientWidth - 60; e.hidden = false; e.style.right = side ? stage.clientWidth - dockEl.offsetLeft + 12 + 'px' : ''; e.style.top = (side || dockEl.hidden ? stage.clientHeight - 60 : dockEl.offsetTop - 56) + 'px'; }
 
 /* ---------- typing a size ---------- */
 function openPad(p) {
@@ -550,7 +554,7 @@ function setSize() {
   if (got.also && p.was !== 'guess') tell('The wall across from it is the same length, so it changed too.');
   const more = p.was === 'guess' ? C.todo(S.room, p.id) : []; if (more.length) openPad({ id: more[0], f: 'len' }); else refresh(); return true;
 }
-function keepPad() { if (!pad || pad.fresh || pad.bad || !padSize()) { pad = null; return true; } const p = pad; const ok = setSize(); if (ok) pad = null; else if (pad === p) return false; return ok; }
+function keepPad() { if (!pad || pad.fresh || pad.bad || !padSize()) { pad = null; refresh(); return true; } const p = pad, ok = setSize(); if (ok) { pad = null; refresh(); } else if (pad === p) return false; return ok; }
 
 /* ---------- the dock ---------- */
 function hint() {

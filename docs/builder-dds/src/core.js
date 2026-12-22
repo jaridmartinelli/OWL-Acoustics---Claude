@@ -339,6 +339,7 @@ const Core = (() => {
   function flatten(room, i) {
     const st = stepOf(room, i); if (!st) return { bad: { type: 'short' } };
     const r0 = bank(room), r = clone(r0); shift(r, [i], at(room, st.ref) - at(room, i));
+    r.w.forEach((w, k) => { if (Math.abs(run(r, k) - run(r0, k)) > EPS) w.set = false; });      // a wall that got longer or shorter is no longer the measured one
     const got = fromPath(r, r.v), no = check(got.room); return no ? { bad: no } : got;
   }
   function setCut(room, k, leg) {

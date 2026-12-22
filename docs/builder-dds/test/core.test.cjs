@@ -118,6 +118,7 @@ test('2,000 random edits never leave a broken room', () => {
     else if (t < .93) { const g = C.setCut(r, Math.floor(rnd() * r.v.length), rnd() < .4 ? 0 : 6 + rnd() * 20); next = g.room; }
     else { const c = C.clone(r); c.w.forEach(q => q.set = false); next = c; }
     if (!next) continue; done++;
+    if (t >= .5) { const L = Object.fromEntries(C.walls(r).map(q => [q.id, q.len])), was = C.known(r), now = C.known(next); for (const q of C.walls(next)) if (now[q.id] === 'set' && was[q.id] && was[q.id] !== 'guess') assert.ok(Math.abs(q.len - L[q.id]) < .02, `edit ${k}: a measured size went from ${L[q.id]} to ${q.len}`); }
     assert.equal(C.check(next), null, 'edit ' + k); assert.ok(C.area2(C.outline(next)) > 0); r = next;
     const b = C.box(r); if (b.x1 - b.x0 > 700 || b.y1 - b.y0 > 700) r = rect();
   }

@@ -59,7 +59,7 @@ button:focus-visible,#tape:focus-visible{outline:3px solid var(--ink);outline-of
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-height:700px) and (orientation:portrait){#panel{gap:7px;padding-top:6px}.row button{height:54px}.turn button{height:52px}#ruler{height:114px}#nums{height:46px}#tape{height:56px;bottom:6px}.num{top:23px}.keys button{height:44px}.ask{min-height:40px}}
 @media(max-width:390px) and (orientation:portrait){.row button{gap:6px;padding:0 4px;font-size:14px}.row svg{height:29px}.row.pics svg{height:30px;width:40px}.row.pics button{padding:0 8px;gap:7px}.turn{grid-template-columns:56px minmax(0,1fr) minmax(0,1.5fr);gap:7px}.turn button{font-size:17px}}
-@media(orientation:landscape) and (max-height:560px){#app{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) min(330px,40vw)}#panel{align-content:center;overflow:auto}#ruler{height:112px}#nums{height:46px}#tape{height:54px}.num{top:23px}.keys button{height:44px}.turn{grid-template-columns:54px minmax(0,1fr) minmax(0,1.3fr)}.row button{flex-direction:column;gap:3px;font-size:14px;height:66px}.row svg{height:28px}.ic{background:color-mix(in srgb,var(--ceil) 84%,transparent)}.row.pics button{height:74px;padding:0 6px;text-align:center;justify-content:center}.sum h2{font-size:32px}}
+@media(orientation:landscape) and (max-height:560px){.box{max-width:720px;display:grid;grid-template-columns:1fr 1fr;column-gap:28px;padding:14px 22px 16px}.box>:is(h2,.test,.go){grid-column:1/-1}.box h2{margin:0;font-size:22px}.box .opt{min-height:54px;border:0}.box .test{margin-top:4px}.box .go{margin-top:8px;height:50px}#app{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) min(330px,40vw)}#panel{align-content:center;overflow:auto}#ruler{height:112px}#nums{height:46px}#tape{height:54px}.num{top:23px}.keys button{height:44px}.turn{grid-template-columns:54px minmax(0,1fr) minmax(0,1.3fr)}.row button{flex-direction:column;gap:3px;font-size:14px;height:66px}.row svg{height:28px}.ic{background:color-mix(in srgb,var(--ceil) 84%,transparent)}.row.pics button{height:74px;padding:0 6px;text-align:center;justify-content:center}.sum h2{font-size:32px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -416,6 +416,7 @@ const Core = (() => {
   function flatten(room, i) {
     const st = stepOf(room, i); if (!st) return { bad: { type: 'short' } };
     const r0 = bank(room), r = clone(r0); shift(r, [i], at(room, st.ref) - at(room, i));
+    r.w.forEach((w, k) => { if (Math.abs(run(r, k) - run(r0, k)) > EPS) w.set = false; });      // a wall that got longer or shorter is no longer the measured one
     const got = fromPath(r, r.v), no = check(got.room); return no ? { bad: no } : got;
   }
   function setCut(room, k, leg) {
@@ -782,7 +783,7 @@ function settle() {                                                   // finish 
 }
 let hold = null;
 tapeEl.addEventListener('pointerdown', e => { if (e.button || hold || over) return; if (!pickUp()) return; hold = { id: e.pointerId, x: e.clientX, log: [[e.timeStamp, e.clientX]] }; try { tapeEl.setPointerCapture(e.pointerId); } catch { } });
-tapeEl.addEventListener('pointermove', e => { if (!hold || e.pointerId !== hold.id) return; const d = hold.x - e.clientX; hold.x = e.clientX; hold.log.push([e.timeStamp, e.clientX]); while (hold.log.length > 2 && e.timeStamp - hold.log[0][0] > 90) hold.log.shift(); if (d) roll(d); });
+tapeEl.addEventListener('pointermove', e => { if (!hold || e.pointerId !== hold.id || !tape.num) return; const d = hold.x - e.clientX; hold.x = e.clientX; hold.log.push([e.timeStamp, e.clientX]); while (hold.log.length > 2 && e.timeStamp - hold.log[0][0] > 90) hold.log.shift(); if (d) roll(d); });
 const letTape = ok => e => {
   if (!hold || e.pointerId !== hold.id) return; const a = hold.log[0], b = hold.log[hold.log.length - 1], speed = (a[1] - b[1]) / Math.max(16, e.timeStamp - a[0]); hold = null; if (!tape.num) return;
   if (!ok) { live = null; tape.num = null; tape.show = null; guide = null; refresh(); return; }
@@ -844,7 +845,7 @@ scene.addEventListener('pointerdown', e => {
   if (e.button || e.target.closest('#ruler,#bar')) return; fingers.add(e.pointerId); if (fingers.size > 1) { if (grab) put(false); press = null; return; } settle(); touch(); if (turning) { turning = null; paint(performance.now()); }
   const [x, y] = spot(e); press = { id: e.pointerId, x, y, h: under(x, y), slop: e.pointerType === 'mouse' ? 4 : 8 }; try { scene.setPointerCapture(e.pointerId); } catch { }
 });
-scene.addEventListener('pointermove', e => { if (!press || e.pointerId !== press.id) return; const [x, y] = spot(e); if (!grab) { if (press.dead || Math.hypot(x - press.x, y - press.y) < press.slop) return; if (Math.abs(x - press.x) < Math.abs(y - press.y) * .6) { if (Math.abs(y - press.y) > 24) press.dead = true; return; } pad = null; pick = false; note = null; grab = lift(press.h, press.x); if (!grab) { press.dead = true; if (press.h.t === 'wall') swipe(x - press.x); return; } paintPanel(); } carry(x); draw(); });
+scene.addEventListener('pointermove', e => { if (!press || e.pointerId !== press.id) return; const [x, y] = spot(e); if (!grab) { if (press.dead || Math.hypot(x - press.x, y - press.y) < press.slop) return; if (Math.abs(x - press.x) < Math.abs(y - press.y) * .6) { if (Math.abs(y - press.y) > 24) press.dead = true; return; } grab = lift(press.h, press.x); if (!grab) { press.dead = true; if (press.h.t === 'wall') swipe(x - press.x); return; } pad = null; pick = false; note = null; paintPanel(); } carry(x); draw(); });
 const off = ok => e => { fingers.delete(e.pointerId); if (!press || e.pointerId !== press.id) return; const p = press; press = null; if (grab) return put(ok); if (!ok || p.dead) return; tapOn(p); };
 scene.addEventListener('pointerup', off(true)); scene.addEventListener('pointercancel', off(false));
 function swipe(dx) { go(dx < 0 ? 1 : -1); }                            // a sideways swipe on a plain wall turns you, like turning your head
@@ -910,7 +911,7 @@ function setPad() {
   const got = setNumber(p.n, v, S.room, true); if (got.bad) { p.bad = why(got.bad, p.n); tick(26); paintPanel(); return false; } if (got.ask) { ask = { list: got.ask, v, n: p.n }; pad = null; refresh(); return false; }
   pad = null; tick(); if (JSON.stringify(got.room) !== JSON.stringify(S.room)) commit(got.room); else refresh(); if (got.also && p.n.st !== 'guess') tell('The wall across from it is always the same length, so it changed too.'); return true;
 }
-function keepPad() { if (!pad || pad.fresh || pad.bad || !padSize()) { pad = null; return true; } return setPad(); }
+function keepPad() { if (!pad || pad.fresh || pad.bad || !padSize()) { pad = null; refresh(); return true; } return setPad(); }
 
 /* ---------- the panel ---------- */
 const side = w => { const d = C.mod(lookOf(w) - here(S.room).th + .1, Math.PI * 2); return d < .3 ? 'In front of you' : d < 2.8 ? 'On your right' : d < 3.5 ? 'Behind you' : 'On your left'; };
