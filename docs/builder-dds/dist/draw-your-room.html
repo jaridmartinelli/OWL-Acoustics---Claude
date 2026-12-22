@@ -220,13 +220,164 @@ const Core = (() => {
   }
 
   /* ---------- sizes ----------
-     A set length is a link between the two walls at its ends. Walls joined by set links move as one block,
-     so changing one length can only change lengths nobody has set. */
-  function reach(room, from, skip, ties) {
+     Every size is a sum of wall positions (one number per wall) and corner cuts. Which other sizes are known follows
+     from the sizes that are set and from walls that are in line. Everything else is a guess and is shown as one. */
+  const ids = room => room.w.flatMap((w, i) => room.v[i].cut > 0 ? ['c' + room.v[i].id, w.id] : [w.id]);
+  const holder = (room, id) => id[0] === 'c' ? room.v.find(v => 'c' + v.id === id) : room.w.find(w => w.id === id);
+  const isSet = (room, id) => holder(room, id)[id[0] === 'c' ? 'cutSet' : 'set'];
+  const mark = (room, id, on) => { holder(room, id)[id[0] === 'c' ? 'cutSet' : 'set'] = on; return room; };
+  const one = (n, k) => { const r = new Array(2 * n).fill(0); r[k] = 1; return r; };
+  const dot = (a, b) => { let s = 0; for (let k = 0; k < a.length; k++) s += a[k] * b[k]; return s; };
+  function rowOf(room, id) {                                                          // positions 0..n-1, corner cuts n..2n-1
+    const n = room.w.length; if (id[0] === 'c') return one(n, n + room.v.findIndex(v => 'c' + v.id === id));
+    const i = room.w.findIndex(w => w.id === id), j = mod(i + 1, n), s = sense(room, i), r = one(n, j); r[j] = s; r[mod(i - 1, n)] -= s;
+    if (room.v[i].cut > 0) r[n + i] = -1; if (room.v[j].cut > 0) r[n + j] = -1; return r;
+  }
+  function facts(rows = []) {
+    const kept = [], raw = [];
+    const rest = r => { r = r.slice(); for (const [p, q] of kept) { const f = r[p]; if (f) for (let k = 0; k < r.length; k++) r[k] -= f * q[k]; } return [r.findIndex(v => Math.abs(v) > 1e-7), r]; };
+    const me = { raw, has: r => rest(r)[0] < 0, add: r => { const [p, q] = rest(r); if (p < 0) return false; const f = q[p]; kept.push([p, q.map(v => v / f)]); raw.push(r); return true; } };
+    rows.forEach(me.add); return me;
+  }
+  const setRows = (room, skip) => ids(room).filter(id => id !== skip && isSet(room, id)).map(id => rowOf(room, id));
+  function inLine(room, last) {                                                       // walls that lie in one line and face the same way
+    const n = room.w.length, first = [], late = [];
+    for (let a = 0; a < n; a++) for (let b = a + 2; b < n; b += 2) if (sense(room, a) && sense(room, a) === sense(room, b) && Math.abs(at(room, a) - at(room, b)) < EPS) { const r = one(n, a); r[b] = -1; (a === last || b === last ? late : first).push(r); }
+    return [...first, ...late];
+  }
+  function known(room) {
+    const f = facts([...setRows(room), ...inLine(room)]);
+    return Object.fromEntries(ids(room).map(id => [id, isSet(room, id) ? 'set' : f.has(rowOf(room, id)) ? 'worked' : 'guess']));
+  }
+  // the lengths that still have to be measured, in walking order; the rest work themselves out
+  function todo(room, from) {
+    const f = facts([...setRows(room), ...inLine(room)]), order = ids(room), s = Math.max(0, order.indexOf(from));
+    return order.map((_, k) => order[(s + k) % order.length]).filter(id => f.add(rowOf(room, id)));
+  }
+  // before the shape changes, write down what was already worked out, so nothing measured is forgotten
+  function bank(room) { const r = clone(room), k = known(room); for (const id in k) if (k[id] === 'worked') mark(r, id, true); return r; }
+
+  // doors and windows keep their distance to the corner they were nearest to, or stay in the middle; if that no longer fits they move up
+  function refit(before, after) {
+    const A = index(walls(before)), B = index(walls(after)), by = {};
+    for (const o of after.o) {
+      const a = A[o.wall], b = B[o.wall]; if (!a || !b) continue;
+      const d = b.len - a.len; if (Math.abs(d) < EPS) continue;
+      if (o.hold === 'c') o.pos = (b.len - o.width) / 2; else if (o.hold === 'b') o.pos += d;
+      by[o.wall] = b;
+    }
+    for (const id in by) moveUp(before, after, by[id]); return after;
+  }
+  function moveUp(before, after, w) {
+    const was = id => before.o.find(o => o.id === id).pos, os = after.o.filter(o => o.wall === w.id).sort((a, b) => was(a.id) - was(b.id));
+    let e = 0; for (const o of os) { o.pos = Math.max(o.pos, e); e = o.pos + o.width; }
+    e = w.len; for (const o of os.reverse()) { o.pos = Math.min(o.pos, e - o.width); e = o.pos; }
+  }
+  function holdOf(w, o) {
+    const l = o.pos, r = w.len - o.pos - o.width;
+    return Math.abs(l - r) < .3 ? 'c' : l <= r ? 'a' : 'b';
+  }
+  // the shortest a wall can get with its doors and windows where they are, or with them moved up against each other
+  function shortest(room, id, packed) {
+    const os = room.o.filter(o => o.wall === id); if (!os.length) return MIN;
+    if (packed) return Math.max(MIN, os.reduce((s, o) => s + o.width, 0));
+    const len = wall(room, id).len, top = (h, f) => Math.max(0, ...os.filter(o => o.hold === h).map(f)), l = top('a', o => o.pos + o.width), r = top('b', o => len - o.pos), c = top('c', o => o.width);
+    return Math.max(MIN, c ? 2 * Math.max(l, r) + c : l + r);
+  }
+  function gauss(M, wide) {                                                           // solves in place, returns which row holds which unknown
+    const piv = []; let k = 0;
+    for (let c = 0; c < wide && k < M.length; c++) {
+      let p = k; for (let a = k + 1; a < M.length; a++) if (Math.abs(M[a][c]) > Math.abs(M[p][c])) p = a;
+      if (Math.abs(M[p][c]) < 1e-12) continue;
+      const t = M[k]; M[k] = M[p]; M[p] = t; const f = M[k][c]; for (let b = c; b <= wide; b++) M[k][b] /= f;
+      for (let a = 0; a < M.length; a++) if (a !== k && M[a][c]) { const g = M[a][c]; for (let b = c; b <= wide; b++) M[a][b] -= g * M[k][b]; }
+      piv[c] = k++;
+    }
+    return piv;
+  }
+  /* Give one size a new value. What is set stays, walls in line stay in line, and the guesses give way in proportion, like
+     a drawing that is rescaled: none of them turns round, gets too short for its doors, or lets two walls cross.
+     returns {room} | {locked:true} when set sizes fix it | {tight:true} when there is no way to make it fit */
+  function fit(room, id, L, packed, loose) {
+    const n = room.w.length, m = 2 * n, q = rowOf(room, id), i = room.w.findIndex(w => w.id === id), f = facts(setRows(room, id));
+    if (f.has(q)) return { locked: true };
+    for (const t of inLine(room, i < 0 ? -1 : mod(i + 1, n))) if (!facts([...f.raw, t]).has(q)) f.add(t);
+    f.add(one(n, 0)); f.add(one(n, 1)); room.v.forEach((v, k) => { if (!(v.cut > 0)) f.add(one(n, n + k)); });
+    const R = [...f.raw.map(r => [...r, 0]), [...q, 1]], piv = gauss(R, m), all = [...Array(m).keys()], free = all.filter(c => piv[c] === undefined);
+    const D = all.map(c => piv[c] === undefined ? 0 : R[piv[c]][m]), N = free.map(k => all.map(c => c === k ? 1 : piv[c] === undefined ? 0 : -R[piv[c]][k]));
+    const X = all.map(k => k < n ? at(room, k) : room.v[k - n].cut), give = [], side = k => { const j = room.w.findIndex(w => w.id === k); return (j % 2 * 2 + 1) * sense(room, j); };
+    const add = (g, min, w) => { const t = dot(g, D), h = N.map(v => dot(g, v)); if (Math.abs(t) > 1e-9 || h.some(v => Math.abs(v) > 1e-9)) give.push({ s: dot(g, X) - min + 8e-4, t, h, w }); };
+    for (const k of ids(room)) if (k !== id) k[0] === 'c' ? add(rowOf(room, k), Math.max(1, room.o.some(o => o.wall === k) ? shortest(room, k, packed) / Math.SQRT2 : 0), 1) : add(rowOf(room, k), shortest(room, k, packed), i >= 0 && side(k) === side(id) ? 30 : 1);
+    if (!loose) for (let a = 0; a < n; a++) for (let b = a + 4; b < n; b += 2) {      // walls that face each other keep their order
+      if (a + n - b === 2) continue; const e = k => [at(room, mod(k - 1, n)), at(room, mod(k + 1, n))].sort((x, y) => x - y), [p, r] = e(a), [s, u] = e(b); if (Math.min(r, u) - Math.max(p, s) < EPS) continue;
+      const g = one(n, b), d = Math.sign(X[b] - X[a]); g[b] = d; g[a] = -d; add(g, MIN, .05);
+    }
+    const F = N.length; let now = dot(q, X);
+    for (let guard = 0; Math.abs(L - now) > 1e-9; guard++) {
+      let d = L > now ? Math.min(L - now, now * .15 + 1) : Math.max(L - now, -now * .13 - .2), y, rate; const stiff = new Set();
+      for (let more = true; more;) {                                                  // what is already short may grow freely but hardly shrink
+        const M = N.map((_, a) => { const r = new Array(F + 1).fill(0); r[a] = 1e-9; return r; }); more = false;
+        for (const e of give) { const c = e.w / Math.max(e.s, stiff.has(e) ? 1e-7 : 3); for (let a = 0; a < F; a++) if (e.h[a]) { for (let b = 0; b < F; b++) M[a][b] += c * e.h[a] * e.h[b]; M[a][F] -= c * e.h[a] * e.t; } }
+        const pv = gauss(M, F); y = N.map((_, a) => pv[a] === undefined ? 0 : M[pv[a]][F]); rate = give.map(e => e.t + dot(e.h, y));
+        give.forEach((e, k) => { if (e.s < 3 && !stiff.has(e) && rate[k] * d < -1e-9) { stiff.add(e); more = true; } });
+      }
+      give.forEach((e, k) => { const v = -rate[k] * Math.sign(d), most = e.s > 1e-3 ? e.s / 2 : 1e-4; if (v * Math.abs(d) > most) d = Math.sign(d) * most / v; });
+      if (Math.abs(d) < 2e-4 && Math.abs(L - now) > 1e-3 || guard > 200) return { tight: true };
+      now += d; give.forEach((e, k) => { e.s += rate[k] * d; }); for (let c = 0; c < m; c++) { let v = D[c]; for (let a = 0; a < F; a++) v += N[a][c] * y[a]; X[c] += v * d; }
+    }
+    const r = clone(room), key = [0, 1].map(j => across(room, j) ? 'y' : 'x');
+    for (let j = 0; j < n; j++) { r.v[j][key[j % 2]] = X[j]; r.v[mod(j + 1, n)][key[j % 2]] = X[j]; r.v[j].cut = Math.max(0, X[n + j]); }
+    refit(room, r); return check(r) ? { tight: true, cross: true } : { room: r };
+  }
+  // when only guesses across the other way are in the way, move those aside first
+  function makeWay(room, id, L) {
+    for (const packed of [false, true]) { const g = fit(room, id, L, packed); if (!g.tight) return g; }
+    const bare = fit(room, id, L, true, true); if (!bare.cross) return bare;
+    const kn = known(room), other = ids(room).filter(k => k !== id && kn[k] === 'guess');
+    for (const f of [.6, 1.6, .35, 2.6, .2, 4]) for (const k of other) { const a = fit(room, k, dot(rowOf(room, k), room.v.map((_, j) => at(room, j)).concat(room.v.map(v => v.cut))) * f, true); if (!a.room) continue; const g = fit(a.room, id, L, true); if (g.room) return g; }
+    return { tight: true };
+  }
+  // guesses that had to give way end on a whole foot again, so they do not look like something that was measured
+  function neat(before, room, unit) {
+    const was = index(walls(before)), soft = []; let r = room;
+    for (const id of todo(room)) {
+      const l = wall(r, id).len, to = Math.max(unit / 2, Math.round(l / unit) * unit); if (was[id] && Math.abs(was[id].len - l) < EPS) continue;
+      const g = Math.abs(to - l) < EPS ? { room: clone(r) } : fit(r, id, id[0] === 'c' ? to / Math.SQRT2 : to); if (g.room) { r = mark(g.room, id, true); soft.push(id); }
+    }
+    for (const id of soft) mark(r, id, false); return r;
+  }
+  // unit: guesses that change are rounded to it; leave it out while something is still moving
+  // returns {room} | {room, also:[wall ids that followed]} | {ask:[choices]} | {bad:{type}}
+  function setLength(room, id, L, unit) {
+    if (!(L >= MIN - EPS)) return { bad: { type: 'short' } };
+    const now = wall(room, id).len, goal = id[0] === 'c' ? L / Math.SQRT2 : L, done = r => { delete r.free; mark(r, id, true); return unit ? neat(room, r, unit) : r; };
+    if (Math.abs(now - L) < EPS) { const r = clone(room); return { room: known(r)[id] === 'guess' ? done(r) : r }; }
+    if (L < shortest(room, id, true) - EPS && room.o.some(o => o.wall === id)) return { bad: { type: 'fit' } };
+    if (room.free) {                                                                  // the first size sets the scale of a drawing
+      const r = clone(room), k = L / now; r.v.forEach(v => { v.x *= k; v.y *= k; v.cut *= k; }); r.o.forEach(o => { o.pos = (o.pos + o.width / 2) * k - o.width / 2; });
+      for (const w of walls(r)) moveUp(room, r, w); if (!check(r)) return { room: done(r) };
+    }
+    const got = makeWay(room, id, goal); if (got.room) return { room: done(got.room) };
+    const rivals = [];
+    for (const k of ids(room)) if (k !== id && isSet(room, k)) {
+      const g = makeWay(mark(clone(room), k, false), id, goal); if (g.room) rivals.push({ id: k, from: wall(room, k).len, to: wall(g.room, k).len, room: done(g.room) });
+    }
+    if (!rivals.length) return { bad: { type: 'cross' } };
+    if (got.locked && rivals.length === 1 && Math.abs(rivals[0].from - now) < EPS && Math.abs(rivals[0].to - L) < EPS) return { room: rivals[0].room, also: [rivals[0].id] };
+    return { ask: rivals };
+  }
+  function tidy(room) {
+    if (cleanPts(room.v).length === room.v.length) return room;
+    return fromPath(room, room.v).room;
+  }
+
+  /* ---------- moving a wall by hand ----------
+     Walls joined by set sizes move as one block, and walls in line go with them. */
+  function reach(room, from, ties) {
     const n = room.w.length, seen = new Set(), q = [mod(from, n)];
     while (q.length) {
       const j = q.pop(); if (seen.has(j)) continue; seen.add(j);
-      for (const s of [1, -1]) { const link = mod(j + s, n); if (link !== skip && room.w[link].set) q.push(mod(j + 2 * s, n)); }
+      for (const s of [1, -1]) if (room.w[mod(j + s, n)].set) q.push(mod(j + 2 * s, n));
       if (ties) for (let k = mod(j, 2); k < n; k += 2) if (!seen.has(k) && Math.abs(at(room, k) - at(room, j)) < EPS && sense(room, k) === sense(room, j)) q.push(k);
     }
     return seen;
@@ -235,69 +386,8 @@ const Core = (() => {
     const n = room.v.length;
     for (const j of nodes) { const k = across(room, j) ? 'y' : 'x'; const a = room.v[j], b = room.v[mod(j + 1, n)]; a[k] += d; b[k] += d; }
   }
-  // doors and windows keep their distance to the corner they were nearest to, or stay in the middle
-  function refit(before, after) {
-    const A = index(walls(before)), B = index(walls(after));
-    for (const o of after.o) {
-      const a = A[o.wall], b = B[o.wall]; if (!a || !b) continue;
-      const d = b.len - a.len; if (Math.abs(d) < EPS) continue;
-      if (o.hold === 'c') o.pos = (b.len - o.width) / 2; else if (o.hold === 'b') o.pos += d;
-    }
-    return after;
-  }
-  function holdOf(w, o) {
-    const l = o.pos, r = w.len - o.pos - o.width;
-    return Math.abs(l - r) < .3 ? 'c' : l <= r ? 'a' : 'b';
-  }
-  function known(room) {
-    const out = {}, n = room.w.length;
-    room.w.forEach((w, i) => { out[w.id] = w.set ? 'set' : reach(room, i + 1, i, true).has(mod(i - 1, n)) ? 'worked' : 'guess'; });
-    room.v.forEach(v => { if (v.cut > 0) out['c' + v.id] = v.cutSet ? 'set' : 'guess'; });
-    return out;
-  }
-  // the lengths that still have to be measured, in walking order; the rest work themselves out
-  function todo(room, from) {
-    const r = clone(room), list = [], order = walls(r).map(w => w.id), s = Math.max(0, order.indexOf(from));
-    for (let k = 0; k < order.length; k++) {
-      const id = order[(s + k) % order.length]; if (known(r)[id] !== 'guess') continue;
-      list.push(id); if (id[0] === 'c') r.v.find(v => 'c' + v.id === id).cutSet = true; else r.w.find(w => w.id === id).set = true;
-    }
-    return list;
-  }
-  function tidy(room) {
-    if (cleanPts(room.v).length === room.v.length) return room;
-    return fromPath(room, room.v).room;
-  }
-  // returns {room} | {room, also:[wall ids that followed]} | {ask:[choices]} | {bad:{type}}
-  function setLength(room, id, L) {
-    if (!(L >= MIN - EPS)) return { bad: { type: 'short' } };
-    if (id[0] === 'c') {
-      const k = room.v.findIndex(v => 'c' + v.id === id), r = setCut(room, k, L / Math.SQRT2);
-      if (r.room) r.room.v[k].cutSet = true; return r;
-    }
-    const i = room.w.findIndex(w => w.id === id), n = room.w.length;
-    const base = L + room.v[i].cut + room.v[mod(i + 1, n)].cut, d = base - Math.abs(run(room, i));
-    if (Math.abs(d) < EPS) { const r = clone(room); if (known(r)[id] === 'guess') r.w[i].set = true; return { room: r }; }
-    let bad = null, tries = 0;
-    for (const ties of [true, false]) for (const side of [1, -1]) {
-      const nodes = reach(room, i + side, i, ties); if (nodes.has(mod(i - side, n))) continue;
-      tries++;
-      const r = clone(room); shift(r, nodes, sense(room, i) * d * side); r.w[i].set = true; refit(room, r);
-      const no = check(r); if (!no) return { room: tidy(r) }; bad = bad || no;
-    }
-    if (tries) return { bad };
-    const rivals = [];
-    for (let k = mod(i, 2); k < n; k += 2) if (k !== i && room.w[k].set) {
-      const r = clone(room); r.w[k].set = false; const got = setLength(r, id, L);
-      if (got.room) { const w = wall(got.room, room.w[k].id); rivals.push({ id: room.w[k].id, from: wall(room, room.w[k].id).len, to: w ? w.len : 0, room: got.room }); }
-      else bad = bad || got.bad;
-    }
-    if (!rivals.length) return { bad: bad || { type: 'short' } };
-    if (rivals.length === 1) return { room: rivals[0].room, also: [rivals[0].id] };
-    return { ask: rivals };
-  }
   // the walls that travel together when you pull wall i, or locked when every size on that line is set
-  function grip(room, i) { const nodes = reach(room, i, -1, true); return { nodes, locked: nodes.size === room.w.length / 2 }; }
+  function grip(room, i) { const nodes = reach(room, i, true); return { nodes, locked: nodes.size === room.w.length / 2 }; }
   // move a block as far as the room allows; what comes back is always a valid room
   function slide(room, nodes, d) {
     const go = x => { const r = clone(room); shift(r, nodes, x); return refit(room, r); };
@@ -315,7 +405,7 @@ const Core = (() => {
   function fromPath(old, pts) {
     const p = cleanPts(pts); if (p.length < 4) return { room: old, lost: [] };
     if (area2(p) < 0) p.reverse();
-    const r = make(p), n = r.v.length, used = new Set(), m = old.v.length;
+    const r = make(p), n = r.v.length, used = new Set(), m = old.v.length; if (old.free) r.free = 1;
     for (let i = 0; i < n; i++) {
       const a = r.v[i], b = r.v[mod(i + 1, n)], len = Math.hypot(b.x - a.x, b.y - a.y); let best = null, most = EPS;
       old.w.forEach((w, k) => {
@@ -327,7 +417,7 @@ const Core = (() => {
       const twin = old.v.find(q => near(q, a)); if (twin) Object.assign(r.v[i], { id: twin.id, cut: twin.cut, cutSet: twin.cutSet });
     }
     const n2 = r.v.length;
-    for (let i = 0; i < n2; i++) if (r.v[i].cut + r.v[mod(i + 1, n2)].cut > Math.abs(run(r, i)) - MIN) { r.v[i].cut = 0; r.v[mod(i + 1, n2)].cut = 0; }
+    for (let i = 0; i < n2; i++) if (r.v[i].cut + r.v[mod(i + 1, n2)].cut > Math.abs(run(r, i)) - MIN) { r.v[i].cut = r.v[mod(i + 1, n2)].cut = 0; for (const k of [i - 1, i, i + 1]) r.w[mod(k, n2)].set = false; }
     const A = index(walls(old)), B = walls(r), lost = [];
     for (const o of old.o) {
       const w = A[o.wall]; if (!w) { lost.push(o); continue; }
@@ -343,9 +433,6 @@ const Core = (() => {
     }
     return { room: r, lost };
   }
-  // before a wall is split, write down what was already worked out, so nothing measured is forgotten
-  function bank(room) { const r = clone(room), k = known(room); r.w.forEach(w => { if (k[w.id] === 'worked') w.set = true; }); return r; }
-
   // depth > 0: that part goes back. depth < 0: it sticks out into the room.
   function addStep(room, i, from, width, depth) {
     const r0 = bank(room), n = r0.v.length, A = r0.v[i], B = r0.v[mod(i + 1, n)], L = Math.hypot(B.x - A.x, B.y - A.y);
@@ -371,8 +458,8 @@ const Core = (() => {
     const got = fromPath(r, r.v), no = check(got.room); return no ? { bad: no } : got;
   }
   function setCut(room, k, leg) {
-    const r = clone(room), n = r.v.length, d = leg - r.v[k].cut, next = r.w[k].id;
-    r.v[k].cut = Math.max(0, leg); if (leg <= 0) r.v[k].cutSet = false;
+    const r = bank(room), n = r.v.length, d = leg - r.v[k].cut, next = r.w[k].id;
+    r.v[k].cut = Math.max(0, leg); r.v[k].cutSet = r.w[k].set = r.w[mod(k - 1, n)].set = false;   // these sizes are different now
     for (const o of r.o) if (o.wall === next) o.pos -= d;                              // stays where it is on the floor
     r.o = r.o.filter(o => leg > 0 || o.wall !== 'c' + r.v[k].id);
     const no = check(r); return no ? { bad: no } : { room: r, lost: room.o.length - r.o.length, n };
@@ -477,7 +564,7 @@ const Core = (() => {
   const snapTo = (v, metric) => metric ? Math.round(v * 2.54) / 2.54 : Math.round(v);
 
   return { EPS, MIN, mod, clone, clamp, cleanPts, area2, make, across, at, run, sense, walls, wall, index, outline, area, along, box, check, reach, shift, refit, holdOf,
-    known, todo, tidy, setLength, grip, slide, fromPath, bank, addStep, stepOf, flatten, setCut, nearest, reshape, spans, into, gaps, roomiest, addOpening, pull, openingMags, parts, fmt, fmtArea, snapTo };
+    known, todo, tidy, fit, neat, setLength, grip, slide, fromPath, bank, addStep, stepOf, flatten, setCut, nearest, reshape, spans, into, gaps, roomiest, addOpening, pull, openingMags, parts, fmt, fmtArea, snapTo };
 })();
 
 </script>
@@ -501,7 +588,7 @@ const KEY = 'owl-draw-your-room', pack = () => ({ ...S, past: past.slice(-30), n
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch { } };
 const cam = { s: 2, x: 0, y: 0 }; let camTo = null;
 const X = x => x * cam.s + cam.x, Y = y => y * cam.s + cam.y, W = (sx, sy) => ({ x: (sx - cam.x) / cam.s, y: (sy - cam.y) / cam.s });
-const view = () => live || S.room, f = v => C.fmt(v, S.metric), unit = () => S.metric ? 25 / 2.54 : 12, strength = () => S.magnets ? S.pull : 0;
+const view = () => live || S.room, f = v => C.fmt(v, S.metric), unit = () => S.metric ? 25 / 2.54 : 12, strength = () => S.magnets ? S.pull : 0, tenth = () => S.metric ? 10 / 2.54 : 12;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const tick = (n = 8) => { try { navigator.vibrate && navigator.vibrate(n); } catch { } };
 const say = t => { $('#say').textContent = t; };
@@ -734,7 +821,7 @@ function finishRoom(p) {
     }
   }
   drawing = false; chain = null; const room = C.make(p); if (C.check(room)) { tell('That was too small to be a room. Draw it bigger.'); refresh(); return; }
-  tick(18); commit(room); say(`Room closed, ${C.fmtArea(C.area(room), S.metric)}. Tap a number to type its real size.`);
+  room.free = 1; tick(18); commit(room); say(`Room closed, ${C.fmtArea(C.area(room), S.metric)}. Tap a number to type its real size.`);
 }
 function penUp() {
   const c = chain; drawing = false; if (!c) return; const L = lastOf(c), d = Math.hypot(c.end.x - L.x, c.end.y - L.y) * cam.s;
@@ -824,7 +911,7 @@ function moveDrag(sx, sy) {
 }
 function endDrag(keep) {
   const d = drag; drag = null; guide = null; if (!keep || !live) { live = null; if (d && d.fresh) sel = null; refresh(); return; }
-  const room = C.tidy(live); live = null; if (JSON.stringify(room) === JSON.stringify(S.room)) return refresh(); commit(room);
+  const room = C.tidy(live); live = null; if (d.type === 'wall') delete room.free; if (JSON.stringify(room) === JSON.stringify(S.room)) return refresh(); commit(room);
 }
 
 /* ---------- fingers ---------- */
@@ -906,7 +993,7 @@ function setSize() {
     else { const c = o.kind === 'window' ? o.pos + o.width / 2 - v / 2 : o.flip & 1 ? o.pos + o.width - v : o.pos; o.width = v; o.pos = C.clamp(c, g.from, g.to - v); o.hold = C.holdOf(w, o); }
     pad = null; if (JSON.stringify(room) !== JSON.stringify(r)) { tick(); commit(room); } else refresh(); return true;
   }
-  const got = C.setLength(r, p.id, v);
+  const got = C.setLength(r, p.id, v, tenth());
   if (got.bad) { p.bad = WHY[got.bad.type]; paintDock(); tick(30); return false; }
   if (got.ask) { ask = { id: p.id, v, list: got.ask }; pad = null; refresh(); return false; }
   tick(); pad = null; const same = JSON.stringify(got.room) === JSON.stringify(r); if (!same) commit(got.room);

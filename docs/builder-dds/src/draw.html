@@ -136,7 +136,7 @@ const KEY = 'owl-draw-your-room', pack = () => ({ ...S, past: past.slice(-30), n
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch { } };
 const cam = { s: 2, x: 0, y: 0 }; let camTo = null;
 const X = x => x * cam.s + cam.x, Y = y => y * cam.s + cam.y, W = (sx, sy) => ({ x: (sx - cam.x) / cam.s, y: (sy - cam.y) / cam.s });
-const view = () => live || S.room, f = v => C.fmt(v, S.metric), unit = () => S.metric ? 25 / 2.54 : 12, strength = () => S.magnets ? S.pull : 0;
+const view = () => live || S.room, f = v => C.fmt(v, S.metric), unit = () => S.metric ? 25 / 2.54 : 12, strength = () => S.magnets ? S.pull : 0, tenth = () => S.metric ? 10 / 2.54 : 12;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const tick = (n = 8) => { try { navigator.vibrate && navigator.vibrate(n); } catch { } };
 const say = t => { $('#say').textContent = t; };
@@ -369,7 +369,7 @@ function finishRoom(p) {
     }
   }
   drawing = false; chain = null; const room = C.make(p); if (C.check(room)) { tell('That was too small to be a room. Draw it bigger.'); refresh(); return; }
-  tick(18); commit(room); say(`Room closed, ${C.fmtArea(C.area(room), S.metric)}. Tap a number to type its real size.`);
+  room.free = 1; tick(18); commit(room); say(`Room closed, ${C.fmtArea(C.area(room), S.metric)}. Tap a number to type its real size.`);
 }
 function penUp() {
   const c = chain; drawing = false; if (!c) return; const L = lastOf(c), d = Math.hypot(c.end.x - L.x, c.end.y - L.y) * cam.s;
@@ -459,7 +459,7 @@ function moveDrag(sx, sy) {
 }
 function endDrag(keep) {
   const d = drag; drag = null; guide = null; if (!keep || !live) { live = null; if (d && d.fresh) sel = null; refresh(); return; }
-  const room = C.tidy(live); live = null; if (JSON.stringify(room) === JSON.stringify(S.room)) return refresh(); commit(room);
+  const room = C.tidy(live); live = null; if (d.type === 'wall') delete room.free; if (JSON.stringify(room) === JSON.stringify(S.room)) return refresh(); commit(room);
 }
 
 /* ---------- fingers ---------- */
@@ -541,7 +541,7 @@ function setSize() {
     else { const c = o.kind === 'window' ? o.pos + o.width / 2 - v / 2 : o.flip & 1 ? o.pos + o.width - v : o.pos; o.width = v; o.pos = C.clamp(c, g.from, g.to - v); o.hold = C.holdOf(w, o); }
     pad = null; if (JSON.stringify(room) !== JSON.stringify(r)) { tick(); commit(room); } else refresh(); return true;
   }
-  const got = C.setLength(r, p.id, v);
+  const got = C.setLength(r, p.id, v, tenth());
   if (got.bad) { p.bad = WHY[got.bad.type]; paintDock(); tick(30); return false; }
   if (got.ask) { ask = { id: p.id, v, list: got.ask }; pad = null; refresh(); return false; }
   tick(); pad = null; const same = JSON.stringify(got.room) === JSON.stringify(r); if (!same) commit(got.room);

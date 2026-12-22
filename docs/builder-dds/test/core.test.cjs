@@ -123,3 +123,37 @@ test('2,000 random edits never leave a broken room', () => {
   }
   assert.ok(done > 800, 'only ' + done);
 });
+
+/* Real rooms against badly drawn ones. The real sizes are typed in, in any order. At every step, whatever is shown as certain
+   must be true, nothing certain may move by itself, and no true size may be refused. */
+test('true sizes are never refused, and nothing shown as certain is ever wrong', () => {
+  let seed = 4021; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, R = (a, b) => Math.round(a + rnd() * (b - a));
+  const shapes = { box: '00 10 11 01', L: '00 20 21 11 12 02', nook: '01 11 10 20 21 31 32 02', bump: '00 10 11 21 20 30 32 02', T: '00 30 31 21 22 12 11 01', Z: '00 20 21 31 33 13 12 02', stairs: '00 30 31 21 22 12 13 03', plus: '10 20 21 31 32 22 23 13 12 02 01 11' };
+  const grid = () => { const a = [0]; for (let i = 0; i < 3; i++) a.push(a[i] + R(20, 110)); return a; }, names = r => r.w.flatMap((w, i) => r.v[i].cut > 0 ? ['c' + r.v[i].id, w.id] : [w.id]); let rooms = 0, typed = 0;
+  for (const k in shapes) for (const angled of [false, true]) for (let t = 0; t < 40; t++) {
+    const S = shapes[k].split(' ').map(p => [...p].map(Number)), from = (gx, gy) => C.make(S.map(([x, y]) => [gx[x], gy[y]])); let real = from(grid(), grid()), r = from(grid(), grid());
+    if (angled) { const at = R(0, S.length - 1), a = C.setCut(real, at, R(6, 40)), b = [24, 16, 10, 6, 4].map(l => C.setCut(r, at, l)).find(q => q.room); if (!a.room || !b) continue; real = a.room; r = b.room; }
+    if (t % 2) r.free = 1; const A = names(r), B = names(real), L = Object.fromEntries(A.map((id, i) => [id, C.wall(real, B[i]).len])); if (t % 4 === 0) { const w = C.roomiest(r, 24); if (w && L[w.wall] > 24) r = C.addOpening(r, 'door', 24, w.wall, w.pos).room; } rooms++;
+    for (let left = C.todo(r); left.length; left = C.todo(r)) {
+      const id = left[Math.floor(rnd() * left.length)], sure = C.known(r), old = Object.fromEntries(A.map(q => [q, C.wall(r, q).len])), got = C.setLength(r, id, L[id], 12); typed++; assert.ok(got.room, `${k}${angled ? ' with an angled corner' : ''}, room ${t}: a true size was refused`); r = got.room; assert.equal(C.check(r), null);
+      const kn = C.known(r); for (const q of A) { const l = C.wall(r, q).len; if (sure[q] !== 'guess') assert.ok(Math.abs(l - old[q]) < .02, `${k}: a known size moved by itself`); if (kn[q] !== 'guess') assert.ok(Math.abs(l - L[q]) < .02, `${k}: shown as certain but wrong`); }
+    }
+    for (const q of A) assert.ok(Math.abs(C.wall(r, q).len - L[q]) < .02, `${k}: finished room is wrong`);
+  }
+  assert.ok(rooms > 550, 'rooms tried: ' + rooms); assert.ok(typed > 2700, 'sizes typed: ' + typed);
+});
+test('an angled corner never leaves an old number looking measured', () => {
+  let r = C.make([[0, 0], [144, 0], [144, 120], [0, 120]]); r = C.setLength(r, r.w[0].id, 144).room; r = C.setLength(r, r.w[1].id, 120).room; r = C.setCut(r, 1, 24).room;
+  assert.deepEqual(C.walls(r).map(w => [Math.round(w.len), C.known(r)[w.id]]), [[120, 'guess'], [34, 'guess'], [96, 'guess'], [144, 'set'], [120, 'set']]); assert.equal(C.todo(r).length, 1, 'one more size settles it');
+  const d = C.walls(r).find(w => w.cut); r = C.setLength(r, d.id, 30 * Math.SQRT2).room; assert.deepEqual(C.walls(r).map(w => [Math.round(w.len), C.known(r)[w.id]]), [[114, 'worked'], [42, 'set'], [90, 'worked'], [144, 'set'], [120, 'set']]);
+});
+test('the first size sets the scale of a drawing, but not of a ready-made box', () => {
+  const L = [[0, 0], [120, 0], [120, 60], [60, 60], [60, 96], [0, 96]], len = r => C.walls(r).map(w => w.len);
+  let r = C.make(L); r.free = 1; r = C.setLength(r, r.w[0].id, 240, 12).room; assert.deepEqual(len(r), [240, 120, 120, 72, 120, 192]); assert.ok(!r.free, 'only the first one');
+  r = C.setLength(r, r.w[1].id, 60, 12).room; assert.equal(len(r)[0], 240, 'the second size leaves the first alone'); assert.ok(len(r).slice(2).every(l => l % 12 < .01), 'guesses stay on whole feet: ' + len(r));
+  let b = C.make([[0, 0], [144, 0], [144, 120], [0, 120]]); b = C.setLength(b, b.w[0].id, 240, 12).room; assert.deepEqual(len(b), [240, 120, 240, 120]);
+});
+test('a size that cannot be true beside the others names the ones it clashes with', () => {
+  let r = C.make([[0, 24], [48, 24], [48, 0], [96, 0], [96, 24], [144, 24], [144, 144], [0, 144]]); r = C.setLength(r, r.w[2].id, 60).room; const bottom = r.w[6].id, before = JSON.stringify(r), got = C.setLength(r, bottom, 50, 12);
+  assert.ok(got.ask && got.ask.length === 1 && got.ask[0].id === r.w[2].id, 'a room cannot be narrower than its nook'); const c = got.ask[0]; assert.ok(Math.abs(C.wall(c.room, bottom).len - 50) < .01 && c.to < 50 && C.check(c.room) === null); assert.equal(JSON.stringify(r), before, 'nothing changed before you choose');
+});

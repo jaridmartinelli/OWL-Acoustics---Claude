@@ -98,7 +98,7 @@ $('#undo').innerHTML = K.undo; $('#redo').innerHTML = K.redo; $('#more').innerHT
 const S = { room: null, at: '', metric: false, magnets: true, pull: 1, t0: 0, t1: 0, seen: [] };
 let past = [], next = [], live = null, sel = null, act = null, pad = null, ask = null, pick = false, over = false, sheet = false, note = null, guide = null, grab = null;
 const KEY = 'owl-face-each-wall', pack = () => ({ ...S, past: past.slice(-30), next: next.slice(-30) }), save = () => { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch { } };
-const view = () => live || S.room, f = v => C.fmt(v, S.metric), unit = () => S.metric ? 50 / 2.54 : 12, force = () => S.magnets ? S.pull : 0, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const view = () => live || S.room, f = v => C.fmt(v, S.metric), unit = () => S.metric ? 50 / 2.54 : 12, force = () => S.magnets ? S.pull : 0, tenth = () => S.metric ? 10 / 2.54 : 12, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const tick = (n = 8) => { try { navigator.vibrate && navigator.vibrate(n); } catch { } }, say = t => { $('#say').textContent = t; };
 const NAME = { door: 'door', window: 'window' }, WIDTH = { door: 32, window: 48 };
 let noteT = 0; function tell(text, btn) { note = { text, btn }; clearTimeout(noteT); noteT = setTimeout(() => { note = null; paintPanel(); }, 4600); say(text); paintPanel(); }
@@ -252,7 +252,7 @@ function numbers(room = view(), sh = pic) {
   if (!sh) return []; const known = C.known(room), out = [];
   if (sel && sel.t === 'open') { const o = room.o.find(q => q.id === sel.id), s = o && sh.secs.find(q => q.w.id === o.wall); if (s) { const g = C.gaps(room, s.w, o), X = u => s.x0 + u * s.k; out.push({ k: 'left', v: g.left, x0: X(g.from), x1: X(o.pos), name: `Left of the ${o.kind}` }, { k: 'width', v: o.width, x0: X(o.pos), x1: X(o.pos + o.width), name: `Width of the ${o.kind}` }, { k: 'right', v: g.right, x0: X(o.pos + o.width), x1: X(g.to), name: `Right of the ${o.kind}` }); return out; } }
   for (const s of sh.secs) out.push({ k: 'len', id: s.w.id, v: s.w.len, x0: s.x0, x1: s.x1, st: known[s.w.id], name: sh.secs.length > 1 ? 'Width of this part' : 'Length of this wall' });
-  const n = room.w.length, by = sh.secs.slice().sort((a, b) => a.x0 - b.x0), told = new Set(), deep = (s, i, back) => { told.add(i); out.push({ k: 'deep', id: room.w[i].id, v: Math.abs(C.run(room, i)), back, on: s, st: known[room.w[i].id], name: back ? 'How far it goes back' : 'How far it sticks out' }); };
+  const n = room.w.length, by = sh.secs.slice().sort((a, b) => a.x0 - b.x0), told = new Set(), deep = (s, i, back) => { told.add(i); out.push({ k: 'deep', id: room.w[i].id, v: C.wall(room, room.w[i].id).len, back, on: s, st: known[room.w[i].id], name: back ? 'How far it goes back' : 'How far it sticks out' }); };
   for (const s of by) { const step = !s.w.cut && C.stepOf(room, s.w.i); if (step && step.mid && Math.abs(C.at(room, C.mod(s.w.i - 2, n)) - C.at(room, C.mod(s.w.i + 2, n))) < .1 && by.some(q => q.w.i === C.mod(s.w.i - 2, n)) && by.some(q => q.w.i === C.mod(s.w.i + 2, n))) { deep(s, C.mod(s.w.i + 1, n), step.depth > 0); told.add(C.mod(s.w.i - 1, n)); } }
   by.forEach((s, i) => { const t = by[i + 1]; if (!t) return; const j = C.mod(s.w.i + 1, n); if (C.mod(s.w.i + 2, n) === t.w.i && !told.has(j)) deep(s.q > t.q ? s : t, j, true); });
   return out;
@@ -279,8 +279,8 @@ $('#nums').addEventListener('click', e => { const b = e.target.closest('.num'); 
 $('#pieces').addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose({ t: 'open', id: b.dataset.id }); });
 
 /* ---------- changing a number ---------- */
-function setNumber(n, v, room0) {
-  if (n.k === 'len' || n.k === 'deep') return C.setLength(room0, n.id, v);
+function setNumber(n, v, room0, done) {
+  if (n.k === 'len' || n.k === 'deep') return C.setLength(room0, n.id, v, done && tenth());
   const room = C.clone(room0), o = room.o.find(q => q.id === sel.id), w = C.wall(room, o.wall), g = C.gaps(room, w, o), most = n.k === 'width' ? g.to - g.from : g.to - g.from - o.width;
   if (v > most + .01) return { bad: { type: 'room', most } }; if (n.k === 'width' && v < 12) return { bad: { type: 'thin' } };
   if (n.k === 'left') { o.pos = g.from + v; o.hold = 'a'; } else if (n.k === 'right') { o.pos = g.to - v - o.width; o.hold = 'b'; }
@@ -318,8 +318,8 @@ function apply() {
 }
 function pickUp() { settle(); touch(); const n = current(); if (!n) return false; if (pad) { pad = null; paintPanel(); } Object.assign(tape, { num: n, room0: S.room, v: n.v, good: n.v, last: null, show: n.v, pause: 0, hit: null, ask: null, bad: '', also: null, stuck: false }); tape.mags = stopsOn(n); act = { k: n.k, id: n.id }; tapeEl.classList.remove('nudge'); return true; }
 function settle() {                                                   // finish whatever the tape is doing, keeping the number you see
-  const t = tape; if (t.run) { cancelAnimationFrame(t.run); t.run = null; } if (!t.num) return; const n = t.num, res = live, q = t.ask, also = t.also && n.st !== 'guess'; t.num = null; t.show = null; guide = null;
-  if (q) { ask = { ...q, n }; live = null; refresh(); return; } live = null; if (res && JSON.stringify(res) !== JSON.stringify(S.room)) { commit(res); if (also) tell('The wall across from it is always the same length, so it changed too.'); } else refresh();
+  const t = tape; if (t.run) { cancelAnimationFrame(t.run); t.run = null; } if (!t.num) return; const n = t.num, q = t.ask, also = t.also && n.st !== 'guess'; let res = live; t.num = null; t.show = null; guide = null;
+  if (q) { ask = { ...q, n, list: setNumber(n, q.v, S.room, true).ask || q.list }; live = null; refresh(); return; } live = null; if (res && (n.k === 'len' || n.k === 'deep')) res = C.neat(S.room, res, tenth()); if (res && JSON.stringify(res) !== JSON.stringify(S.room)) { commit(res); if (also) tell('The wall across from it is always the same length, so it changed too.'); } else refresh();
 }
 let hold = null;
 tapeEl.addEventListener('pointerdown', e => { if (e.button || hold || over) return; if (!pickUp()) return; hold = { id: e.pointerId, x: e.clientX, log: [[e.timeStamp, e.clientX]] }; try { tapeEl.setPointerCapture(e.pointerId); } catch { } });
@@ -379,7 +379,7 @@ function carry(x) {
   live = room; guide = hit; if (hit && hit.label !== had) { tick(14); say(hit.label); } showOnTape();
 }
 function showOnTape() { const n = current(numbers(live, shot(live, here(live), pic.z))); if (n) { tape.kind = n; drawTape(); } }
-function put(ok) { const g = grab; grab = null; guide = null; const room = live; live = null; if (!ok || !room) { if (g && g.fresh) sel = null; refresh(); return; } const r = C.tidy(room); if (JSON.stringify(r) === JSON.stringify(S.room)) refresh(); else commit(r); }
+function put(ok) { const g = grab; grab = null; guide = null; const room = live; live = null; if (!ok || !room) { if (g && g.fresh) sel = null; refresh(); return; } const r = C.tidy(room), was = C.index(C.walls(S.room)), now = C.index(C.walls(r)); for (const w of S.room.w) { const k = w.set && now[w.id] && Math.abs(now[w.id].len - was[w.id].len) < .01 && r.w.find(q => q.id === w.id); if (k) k.set = true; } if (JSON.stringify(r) === JSON.stringify(S.room)) refresh(); else commit(r); }
 const fingers = new Set(); let press = null;
 scene.addEventListener('pointerdown', e => {
   if (e.button || e.target.closest('#ruler,#bar')) return; fingers.add(e.pointerId); if (fingers.size > 1) { if (grab) put(false); press = null; return; } settle(); touch(); if (turning) { turning = null; paint(performance.now()); }
@@ -418,7 +418,7 @@ function corner(right) {
 }
 const acts = {
   prev: () => go(-1), next: () => go(1), notflat: () => { settle(); pick = true; if (sel && sel.t === 'open') sel = null; act = null; refresh(); }, nopick: () => { pick = false; refresh(); }, back: () => part(1), out: () => part(-1), cl: () => corner(false), cr: () => corner(true), ok: () => choose(null), noask: () => { ask = null; refresh(); },
-  right: () => { const n = current(), g = setNumber(n, n.v, S.room); if (g.room) { tick(); act = { k: n.k, id: n.id }; commit(g.room); acts.more(); } },
+  right: () => { const n = current(), g = setNumber(n, n.v, S.room, true); if (g.room) { tick(); act = { k: n.k, id: n.id }; commit(g.room); acts.more(); } },
   more: () => { const q = queue(numbers(S.room, shot(S.room, here(S.room), zones())))[0]; if (q) act = { k: q.k, id: q.id }; else { act = null; if (sel && sel.t === 'part') sel = null; } note = null; refresh(); },
   flip: () => { const r = C.clone(S.room), o = r.o.find(q => q.id === sel.id); o.flip = (o.flip + 1) % 4; commit(r); tell(`Hinge on the ${o.flip & 1 ? 'right' : 'left'}, opens ${o.flip & 2 ? 'out of' : 'into'} the room.`); },
   del: () => { const r = C.clone(S.room), o = r.o.find(q => q.id === sel.id); r.o = r.o.filter(q => q.id !== sel.id); sel = act = null; commit(r); tell(`The ${o.kind} is gone.`, 'undo'); },
@@ -446,7 +446,7 @@ function type(k) {
 }
 function setPad() {
   const p = pad, v = padSize(); if (!(v >= 0)) { p.bad = 'Type a size first.'; paintPanel(); return false; } if (p.inch > 11 && p.ft !== null) { p.bad = 'Inches go up to 11.'; paintPanel(); return false; }
-  const got = setNumber(p.n, v, S.room); if (got.bad) { p.bad = why(got.bad, p.n); tick(26); paintPanel(); return false; } if (got.ask) { ask = { list: got.ask, v, n: p.n }; pad = null; refresh(); return false; }
+  const got = setNumber(p.n, v, S.room, true); if (got.bad) { p.bad = why(got.bad, p.n); tick(26); paintPanel(); return false; } if (got.ask) { ask = { list: got.ask, v, n: p.n }; pad = null; refresh(); return false; }
   pad = null; tick(); if (JSON.stringify(got.room) !== JSON.stringify(S.room)) commit(got.room); else refresh(); if (got.also && p.n.st !== 'guess') tell('The wall across from it is always the same length, so it changed too.'); return true;
 }
 function keepPad() { if (!pad || pad.fresh || !padSize()) { pad = null; return true; } return setPad(); }
