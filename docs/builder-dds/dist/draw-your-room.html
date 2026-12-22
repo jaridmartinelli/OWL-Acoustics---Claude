@@ -35,7 +35,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .pill.on{border:2px solid var(--hot);background:var(--hot);color:#111}
 .pill.gapnum{border:2px solid var(--hot);background:var(--paper);color:var(--ink);height:30px;font-size:14px}
 .pill.changing{border-color:var(--hot);color:var(--hotink);background:var(--paper)}
-.pill.still{pointer-events:none;opacity:.45}#pills .pill.still::after{display:none}
+.pill.still{pointer-events:none}
 .pill svg{width:13px;height:13px;flex:none}
 @keyframes shake{25%{translate:-5px}75%{translate:5px}}.shake{animation:shake .12s 3}
 #live{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:var(--paper);border-radius:14px;padding:7px 14px;font-weight:800;font-size:26px;line-height:1.1;font-stretch:108%;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
@@ -52,7 +52,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 
 #hello{position:absolute;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top,0px) + 74px) max(6vw,22px) calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;flex-direction:column}
 #hello h1{margin:0;font-size:clamp(42px,12.5vw,76px);line-height:.94;font-weight:800;font-stretch:112%;letter-spacing:-.025em}
-#hello p{margin:14px 0 0;font-size:18px;max-width:21em;color:var(--soft)}
+#hello h1,#hello p{background:var(--paper);box-shadow:0 0 0 10px var(--paper)}#hello p{margin:14px 0 0;font-size:18px;max-width:21em;color:var(--soft)}
 #hello svg{flex:1;min-height:0;width:100%;margin:10px 0}
 #hello button{pointer-events:auto;align-self:center;height:54px;padding:0 24px;border:2px solid var(--ink);border-radius:27px;font-weight:700;background:var(--paper)}
 
@@ -60,18 +60,18 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .next{margin:0 4px 12px;display:flex;align-items:center;gap:10px;min-height:24px;font-size:16px}
 .next::before{content:"";width:10px;height:10px;border-radius:5px;background:var(--hot);flex:none}
 .next span{flex:1}.next b{font-weight:700;color:light-dark(#ff9a83,#ff9a83);white-space:nowrap}
-.next button{height:40px;margin:-8px 0;padding:0 14px;border-radius:20px;background:var(--key2);font-weight:700}
+.next:has(button){margin-bottom:15px}.next button{height:42px;margin:-8px 0;padding:0 14px;border-radius:20px;background:var(--key2);font-weight:700}
 .sub{margin:-6px 4px 12px 24px;color:#c4c4c4;font-size:15px}
 .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tools button{height:68px;border-radius:16px;background:var(--key);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-weight:700;font-size:15px;touch-action:none}
 .tools button:active,.acts button:active,.keys button:active{background:var(--key2)}
 .tools svg{width:28px;height:28px}
 .acts{display:flex;gap:7px}.acts button{flex:1;padding:0 4px;height:58px;border-radius:16px;background:var(--key);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:700;font-size:14px}
-.acts svg{width:22px;height:22px}.acts .wide{flex:1.7}.acts.piece button{flex:1.15}.acts.piece .ar{flex:0 0 50px}.acts.piece .wide{flex:1.5}.acts .num{font-size:16px;font-variant-numeric:tabular-nums}
+.acts svg{width:22px;height:22px}.acts .wide{flex:1.7}.acts.piece{flex-wrap:wrap}.acts.piece button{flex:1.15;min-width:max-content}.acts.piece .ar{flex:0 0 50px}.acts.piece .wide{flex:1.5}.acts .num{font-size:16px;font-variant-numeric:tabular-nums}
 .acts small{font-size:13px;font-weight:500;color:#c4c4c4}
 .main{background:var(--hot)!important;color:#111}
 .padtop{display:flex;align-items:center;gap:8px;margin:0 0 10px 4px}
-.padtop p{margin:0;flex:1;font-weight:700;font-size:16px;line-height:1.2}.padtop p small{display:block;font-weight:500;font-size:14px;color:#c4c4c4}.padtop p small.bad{color:#ff9a83;font-weight:700}
+.shut{width:44px;height:48px;flex:none;border-radius:14px;margin:0 -4px 0 -8px;display:grid;place-items:center}.shut svg{width:24px;height:24px}.padtop p{margin:0;flex:1;font-weight:700;font-size:16px;line-height:1.2}.padtop p small{display:block;font-weight:500;font-size:14px;color:#c4c4c4}.padtop p small.bad{color:#ff9a83;font-weight:700}
 .box{height:52px;min-width:66px;padding:0 10px;border-radius:14px;background:var(--key);display:flex;align-items:baseline;justify-content:center;gap:4px;font-size:15px;line-height:52px}
 .box b{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}.box.on{box-shadow:inset 0 0 0 3px var(--hot)}.box.old b{opacity:.5}
 .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
@@ -91,7 +91,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .warn{display:flex;align-items:center;gap:12px;margin-top:14px;padding:8px 8px 8px 16px;border-radius:18px;background:var(--floor);font-weight:700}.warn span{flex:1}.warn button{height:44px;padding:0 16px;border-radius:22px;background:var(--ink);color:var(--paper);font-weight:700}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(min-width:700px) and (min-height:561px){#dock{left:50%;right:auto;translate:-50%;width:560px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);border-radius:26px;padding-bottom:14px}#veil{align-items:center}.sheet{border-radius:26px}}
-@media(orientation:landscape) and (max-height:560px){#dock{left:auto;top:0;width:min(320px,42vw);border-radius:24px 0 0 24px;display:flex;flex-direction:column;justify-content:flex-end;overflow:auto}#top{right:min(320px,42vw)}.keys button{height:44px}.box{height:46px;line-height:46px}#hello{padding-top:62px;padding-right:46vw}#hello h1{font-size:40px}#hello svg{position:absolute;right:16px;top:20px;width:42vw;height:calc(100% - 40px)}#hello button{align-self:flex-start;margin-top:auto}.tools button{height:62px}}
+@media(orientation:landscape) and (max-height:560px){#dock{left:auto;top:0;width:min(320px,42vw);border-radius:24px 0 0 24px;display:flex;flex-direction:column;justify-content:flex-end;overflow:auto}.docked #top{right:min(320px,42vw)}.keys button{height:44px}.box{height:46px;line-height:46px}#hello{padding-top:62px;padding-right:46vw}#hello h1{font-size:40px}#hello svg{position:absolute;right:16px;top:20px;width:42vw;height:calc(100% - 40px)}#hello button{align-self:flex-start;margin-top:auto}.tools button{height:62px}.acts.piece{flex-wrap:wrap}.acts.piece button{flex:1 1 29%}.acts.piece .ar{flex:0 0 44px}.acts.piece .wide{flex:1 1 40%}.acts button{height:52px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -490,7 +490,7 @@ const icon = {
   more: I('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>'),
   shape: I('<path d="M3 20V8h7V4h11v16z"/>'), door: I('<path d="M3 20h4M21 20h0M7 20V6M7 6a14 14 0 0 1 14 14"/>'), window: I('<path d="M2 9h20v6H2zM2 12h20"/>'),
   flip: I('<path d="M12 3v18M8 8l-4 4 4 4M16 8l4 4-4 4"/>'), bin: I('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'), left: I('<path d="m14 6-6 6 6 6"/>', 3), right: I('<path d="m10 6 6 6-6 6"/>', 3),
-  back: I('<path d="M9 6h12v12H9l-6-6zM12.500 9.500l5 5M17.500 9.500l-5 5"/>'), ew: I('<path d="m7 7-5 5 5 5M17 7l5 5-5 5M2 12h20"/>', 3), ns: I('<path d="m7 7 5-5 5 5M7 17l5 5 5-5M12 2v20"/>', 3), ok: I('<path d="m4 13 5 5L20 6"/>', 3)
+  back: I('<path d="M9 6h12v12H9l-6-6zM12.500 9.500l5 5M17.500 9.500l-5 5"/>'), ew: I('<path d="m7 7-5 5 5 5M17 7l5 5-5 5M2 12h20"/>', 3), ns: I('<path d="m7 7 5-5 5 5M7 17l5 5 5-5M12 2v20"/>', 3), shut: I('<path d="M6 6l12 12M18 6 6 18"/>', 2.6)
 };
 $('#undo').innerHTML = icon.undo; $('#redo').innerHTML = icon.redo; $('#more').innerHTML = icon.more;
 
@@ -515,7 +515,7 @@ function commit(room) {
 }
 function travel(a, b) {
   if (!a.length) return; b.push(JSON.stringify(S.room)); S.room = JSON.parse(a.pop());
-  live = chain = pad = ask = sel = guide = note = null; mode = 'move'; loose = false; save(); refresh();
+  live = chain = pad = ask = sel = guide = note = null; mode = 'move'; loose = false; if (!S.room) home(); save(); refresh();
 }
 function refresh() { if (sel && !(S.room && S.room.o.some(o => o.id === sel))) sel = null; paintTop(); paintDock(); if (!loose) fit(); draw(); }
 
@@ -527,7 +527,7 @@ function free() {
 }
 function fit(now) {
   if (!S.room || drag) return; const r = free(), b = C.box(view()), w = b.x1 - b.x0, h = b.y1 - b.y0;
-  const s = Math.max(.3, Math.min((r.x1 - r.x0) / w, (r.y1 - r.y0) / h, 3.4));
+  const s = Math.max(.3, Math.min((r.x1 - r.x0) / w, (r.y1 - r.y0) / h, Math.min(stage.clientWidth, stage.clientHeight) > 700 ? 5.2 : 3.4));
   const to = { s, x: (r.x0 + r.x1) / 2 - (b.x0 + w / 2) * s, y: (r.y0 + r.y1) / 2 - (b.y0 + h / 2) * s };
   if (now || calm) { Object.assign(cam, to); camTo = null; } else camTo = { from: { ...cam }, to, t: performance.now() };
   loose = false; $('#fit').hidden = true; draw();
@@ -604,7 +604,7 @@ function pill(key, x, y, text, cls, label, data) {
 }
 function pills(room, ws, at, known) {
   for (const e of pool.values()) e.live = false;
-  if (room && !drawing) {
+  if (room && !drawing && mode !== 'shape') {
     const so = sel && room.o.find(o => o.id === sel), taken = [], hits = (x, y, w, h) => taken.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 + 3 && Math.abs(b[1] - y) < (b[3] + h) / 2 + 3);
     if (so && at[so.wall]) {
       const w = at[so.wall], g = C.gaps(room, w, so), flat = Math.abs(w.ux) > .5;
@@ -614,18 +614,20 @@ function pills(room, ws, at, known) {
         taken.push([x, y, wd, 30]); pill('g' + k, x, y, t, 'gapnum' + (pad && pad.f === k ? ' on' : ''), `${t} ${k === 'left' ? 'to its left' : 'to its right'}. Tap to type.`, { g: k, w: '' });
       }
     }
+    const fr = free(), clear = { y0: $('#top').offsetHeight - 4, y1: fr.y1 + 34, x1: fr.x1 + 50 }, ink = []; for (const w of ws) { const n = Math.ceil(w.len * cam.s / 9); for (let i = 0; i <= n; i++) { const c = C.along(w, w.len * i / n); ink.push([X(c.x) - w.nx * T / 2, Y(c.y) - w.ny * T / 2, w.id]); } }
+    const inkUnder = (x, y, wd, ht, id) => { let n = 0; for (const p of ink) if (p[2] !== id && Math.abs(p[0] - x) < wd / 2 && Math.abs(p[1] - y) < ht / 2) n++; return n; };
     for (const w of ws.slice().sort((a, b) => b.len - a.len)) {
       if (so && so.wall === w.id) continue;
       const px = w.len * cam.s, t = f(w.len), st = known[w.id], flat = Math.abs(w.ux) > .5, on = pad && !pad.o && pad.id === w.id, ch = drag && drag.type === 'wall' && drag.changing.includes(w.id);
-      const letter = ask && ask.list.findIndex(k => k.id === w.id), arrow = st === 'guess' && px > 70 && !w.cut ? (flat ? icon.ns : icon.ew) : '';
+      const letter = ask && ask.list.findIndex(k => k.id === w.id), own = room.o.filter(o => o.wall === w.id).sort((a, b) => a.pos - b.pos), roomy = flat ? Math.max(...[...own, { pos: w.len }].map((o, i) => o.pos - (i ? own[i - 1].pos + own[i - 1].width : 0))) * cam.s : px, arrow = st === 'guess' && px > 70 && roomy > t.length * 8 + 52 && !w.cut ? (flat ? icon.ns : icon.ew) : '';
       const wd = t.length * 8 + 26 + (arrow ? 19 : 0) + (letter > -1 && ask ? 18 : 0), ht = 34, spots = [];
       const os = room.o.filter(o => o.wall === w.id).sort((a, b) => a.pos - b.pos), gaps = []; let from = 0; for (const o of os) { gaps.push([from, o.pos]); from = o.pos + o.width; } gaps.push([from, w.len]);
       gaps.sort((a, b) => (b[1] - b[0]) - (a[1] - a[0])); if (!os.length || (gaps[0][1] - gaps[0][0]) * cam.s > (flat ? wd : ht) + 6) spots.push([(gaps[0][0] + gaps[0][1]) / 2, -T / 2]);
-      const off = (flat ? ht : wd) / 2 + (w.cut ? 20 : 4); spots.push([w.len / 2, -T - off], [w.len / 2, off], [w.len / 2, -T - off - 34], [w.len / 2, off + 34]);
-      if (px < (flat ? wd : ht) + 8) spots.shift();
-      let best = null; for (const [s, o] of spots) { const c = C.along(w, s), x = C.clamp(X(c.x) + w.nx * o, wd / 2 + 4, stage.clientWidth - wd / 2 - 4), y = Y(c.y) + w.ny * o; if (!best) best = [x, y]; if (!hits(x, y, wd, ht)) { best = [x, y]; break; } }
+      const off = (flat ? ht : wd) / 2 + (w.cut ? 20 : 4), half = (flat ? wd : ht) / 2 / cam.s; if (px < (flat ? wd : ht) + 8) spots.shift();
+      for (const o of [-T - off, off, -T - off - 34, off + 34]) for (const s of [0, -half, half]) spots.push([w.len / 2 + s, o]);
+      let best = null, cost = Infinity; spots.forEach(([s, o], i) => { const c = C.along(w, s), x = C.clamp(X(c.x) + w.nx * o, wd / 2 + 4, stage.clientWidth - wd / 2 - 4), y = Y(c.y) + w.ny * o; let q = i * 12 + inkUnder(x, y, wd, ht, w.id) * 26 + (y - ht / 2 < clear.y0 || y + ht / 2 > clear.y1 || x + wd / 2 > clear.x1 ? 4000 : 0); for (const b of taken) q += Math.max(0, (b[2] + wd) / 2 + 3 - Math.abs(b[0] - x)) * Math.max(0, (b[3] + ht) / 2 + 3 - Math.abs(b[1] - y)); if (q < cost) { cost = q; best = [x, y]; } });
       taken.push([...best, wd, ht]);
-      pill(w.id, ...best, (ask && letter > -1 ? 'AB CDEF'.replace(' ', '')[letter] + ' · ' : '') + arrow + t, (on || (ask && letter > -1) ? 'on' : ch ? 'changing' : st === 'guess' ? 'guess' : 'set') + (mode === 'shape' ? ' still' : ''), `${SIDE(w)} wall, ${t}${st === 'guess' ? ', a guess' : ''}. Tap to type the size.`, { w: w.id, g: '' });
+      pill(w.id, ...best, (ask && letter > -1 ? 'AB CDEF'.replace(' ', '')[letter] + ' · ' : '') + arrow + t, (on || (ask && letter > -1) ? 'on' : ch ? 'changing' : st === 'guess' ? 'guess' : 'set'), `${SIDE(w)} wall, ${t}${st === 'guess' ? ', a guess' : ''}. Tap to type the size.`, { w: w.id, g: '' });
     }
   } else if (chain && !chain.re) chain.pts.forEach((p, i) => { const q = chain.pts[i + 1]; if (!q) return; const t = f(Math.hypot(q.x - p.x, q.y - p.y)); pill('c' + i, X((p.x + q.x) / 2), Y((p.y + q.y) / 2), t, 'guess still', t, {}); });
   for (const [k, e] of pool) if (!e.live) { e.remove(); pool.delete(k); }
@@ -652,7 +654,7 @@ function liveNumber() {
 function penDown(sx, sy) {
   const F = W(sx, sy);
   if (!S.room) {
-    if (!chain) { const g = unit() * (S.metric ? 2 : 1), p = { x: Math.round(F.x / g) * g, y: Math.round(F.y / g) * g }; chain = { pts: [p], axis: null, end: { ...p }, trail: [] }; if (!S.t0) S.t0 = Date.now(); }
+    if (!chain) { const g = unit() * (S.metric ? 2 : 1), p = { x: Math.round(F.x / g) * g, y: Math.round(F.y / g) * g }; chain = { pts: [p], axis: null, end: { ...p }, trail: [], from: F }; if (!S.t0) S.t0 = Date.now(); }
     else {
       const d = p => Math.hypot(F.x - p.x, F.y - p.y) * cam.s;
       if (d(chain.end) > 76) { if (d(chain.pts[0]) < 60 && chain.pts.length > 1) { const p = [chain.end, ...chain.pts.slice(1).reverse()], e = chain.pts[0]; chain = { pts: p, end: { ...e }, axis: Math.abs(p[p.length - 1].x - e.x) > Math.abs(p[p.length - 1].y - e.y) ? 'x' : 'y', trail: [] }; } else { tell('Start from the dot to carry on.'); return false; } }
@@ -662,7 +664,7 @@ function penDown(sx, sy) {
     const h = C.nearest(S.room, F, 36 / cam.s); if (!h) { tell('Start on a wall.'); return false; }
     chain = { re: true, wall: h.i, pts: [{ x: h.x, y: h.y }], end: { x: h.x, y: h.y }, axis: null, trail: [], out: false }; slideStart(F);
   }
-  drawing = true; return true;
+  chain.sx = sx; chain.sy = sy; drawing = true; return true;
 }
 function slideStart(F) {                                            // before it leaves the wall, the start can still move along it
   const r = S.room, i = chain.wall, a = r.v[i], b = r.v[C.mod(i + 1, r.v.length)], L = Math.hypot(b.x - a.x, b.y - a.y), ux = (b.x - a.x) / L, uy = (b.y - a.y) / L;
@@ -671,6 +673,7 @@ function slideStart(F) {                                            // before it
   chain.a = t; chain.pts[0] = { x: a.x + ux * t, y: a.y + uy * t }; chain.end = { ...chain.pts[0] };
   return Math.abs((F.x - a.x) * -uy + (F.y - a.y) * ux) * cam.s;
 }
+function penTo(sx, sy) { const c = chain, x = c.sx, y = c.sy, n = Math.ceil(Math.hypot(sx - x, sy - y) / 12); for (let i = 1; i <= n && drawing && chain === c; i++) penMove(x + (sx - x) * i / n, y + (sy - y) * i / n); }
 function penValue(raw, from, ax, line) {                            // where this wall ends: magnets first, then whole feet
   const c = chain, mags = []; let hit = null;
   if (!c.re && c.pts.length > 1 && Math.abs(c.pts[0][ax] - from) > 1) mags.push({ v: c.pts[0][ax], p: 4, label: 'In line with the start', to: c.pts[0] });
@@ -709,10 +712,11 @@ function finishShape(path, h) {
   if (got.bad) { tell('That way round does not make a room. Try again.'); refresh(); return; }
   tick(16); S.shaped = 1; commit(got.room); const n = C.todo(S.room).length; if (got.lost.length) tell('A door or window lost its wall and was removed.', 'undo'); else say(`Shape changed. ${n} sizes to measure.`);
 }
+const nearStart = F => { const c = chain, st = c.pts[0], d = (a, b) => b ? Math.hypot(a.x - b.x, a.y - b.y) * cam.s : 1e9; return Math.min(d(F, st), d(c.end, st), d(F, c.from)); };
 function closeOnSelf(F, ax, o) {
   const c = chain, st = c.pts[0], n = c.pts.length; if (n < 3) return; const L = lastOf(c), s = cam.s;
   const big = p => { const k = C.cleanPts(p); return k.length >= 4 && Math.abs(C.area2(k)) > 1100 ? k : null; };
-  if (Math.min(Math.hypot(F.x - st.x, F.y - st.y), Math.hypot(c.end.x - st.x, c.end.y - st.y)) * s < 27) { const p = c.pts.map(q => ({ ...q })); p[n - 1][o] = st[o]; const k = big(p); if (k) return finishRoom(k); }
+  if (nearStart(F) < 30) { const p = c.pts.map(q => ({ ...q })); p[n - 1][o] = st[o]; const k = big(p); if (k) return finishRoom(k); }
   for (let i = 0; i < n - 2; i++) {
     const a = c.pts[i], b = c.pts[i + 1]; if (Math.abs(a[ax] - b[ax]) > .01) continue; const v = a[ax], lo = Math.min(a[o], b[o]), hi = Math.max(a[o], b[o]);
     if (L[o] < lo - .01 || L[o] > hi + .01 || (v - L[ax]) * (c.end[ax] - v) < 0 || Math.abs(v - L[ax]) < 1) continue;
@@ -742,6 +746,7 @@ function penUp() {
   }
   if (c.pts.length === 1 && d < 12) { chain = null; S.t0 = 0; tell('Keep your finger down and pull.'); refresh(); $('#hello h1').classList.add('shake'); setTimeout(() => $('#hello h1').classList.remove('shake'), 500); return; }
   if (d < 12) { c.end = c.pts.pop(); c.axis = other(c.axis); }
+  if (c.pts.length > 2 && c.sx !== undefined && nearStart(W(c.sx, c.sy)) < 72) { const o = other(c.axis), p = c.pts.map(q => ({ ...q })), n = p.length; if (Math.abs(p[n - 1][o] - c.pts[0][o]) * cam.s < 72) { p[n - 1][o] = c.pts[0][o]; const k = C.cleanPts(p); if (k.length >= 4 && Math.abs(C.area2(k)) > 1100 && !C.check(C.make(k))) return finishRoom(k); } }
   c.hit = null; refresh();
 }
 function closeForMe() {
@@ -793,20 +798,21 @@ function beginDrag(h, sx, sy) {
   }
   return null;
 }
+const named = (mags, v) => strength() ? mags.filter(m => m.label && Math.abs(m.v - v) < .02).sort((a, b) => b.p - a.p)[0] : null;
 function moveDrag(sx, sy) {
   const d = drag, F = W(sx, sy), r0 = d.room0; d.sx = sx; d.sy = sy; const had = guide && guide.hit && guide.hit.v; guide = null;
   if (d.type === 'wall') {
     const raw = d.L0 + (F[d.key] - d.from) * d.sig, g = C.pull(raw, d.mags, cam.s, strength()); let v = g.hit ? g.v : C.snapTo(g.v, S.metric);
     if (Math.abs(v) < C.MIN) v = d.flat ? (Math.abs(v) < C.MIN / 2 ? 0 : Math.sign(v) * C.MIN) : C.MIN; if (!d.flat && v < C.MIN) v = C.MIN;
     const got = C.slide(r0, d.nodes, (v - d.L0) * d.sig); live = got.room; if (got.stop && d.stop !== got.stop.type) tick(20); d.stop = got.stop && got.stop.type;
-    if (g.hit && g.hit.label && !got.stop) guide = { t: 'wall', axis: d.key, v: d.here + got.d, label: g.hit.label, hit: g.hit };
+    const on = named(d.mags, v); if (on && !got.stop) guide = { t: 'wall', axis: d.key, v: d.here + got.d, label: on.label, hit: on };
   } else if (d.type === 'open') {
     const o0 = r0.o.find(o => o.id === d.id) || d.fresh, room = C.clone(r0), ws = C.walls(room); let best = null; room.o = room.o.filter(o => o.id !== d.id);
     for (const w of ws) { if (!C.spans(room, w, o0.width).length) continue; const u = C.clamp((F.x - w.a.x) * w.ux + (F.y - w.a.y) * w.uy, 0, w.len), q = Math.hypot(F.x - w.a.x - w.ux * u, F.y - w.a.y - w.uy * u) * cam.s - (w.id === d.wall ? 14 : 0); if (!best || q < best.q) best = { q, w }; }
     if (!best) return; const w = best.w; if (w.id !== d.wall) { d.wall = w.id; d.grab = 0; tick(); }
-    const o = { ...o0, wall: w.id }, raw = (F.x - w.a.x) * w.ux + (F.y - w.a.y) * w.uy - d.grab - o.width / 2, g = C.pull(raw, C.openingMags(room, w, o, unit()), cam.s, strength());
+    const o = { ...o0, wall: w.id }, raw = (F.x - w.a.x) * w.ux + (F.y - w.a.y) * w.uy - d.grab - o.width / 2, mags = C.openingMags(room, w, o, unit()), g = C.pull(raw, mags, cam.s, strength());
     const want = g.hit ? g.v : C.snapTo(g.v, S.metric); o.pos = C.into(C.spans(room, w, o.width), want); o.hold = C.holdOf(w, o); room.o.push(o); live = room;
-    if (g.hit && g.hit.label && Math.abs(o.pos - g.v) < .01) guide = { t: 'open', id: o.id, hit: g.hit };
+    const on = named(mags, o.pos); if (on) guide = { t: 'open', id: o.id, hit: on };
   } else if (d.type === 'edge') {
     const room = C.clone(r0), o = room.o.find(k => k.id === d.id), w = C.wall(room, o.wall), g0 = C.gaps(room, w, o), u = (F.x - w.a.x) * w.ux + (F.y - w.a.y) * w.uy - d.grab, end = o.pos + o.width;
     const max = d.end === 'a' ? end - g0.from : g0.to - o.pos, mags = [...new Set(o.kind === 'door' ? [24, 28, 30, 32, 36, 60, 72] : [24, 36, 48, 60, 72, 96])].map(v => ({ v, p: 2, label: '' }));
@@ -840,12 +846,12 @@ stage.addEventListener('pointermove', e => {
   if (!fingers.has(e.pointerId)) return; const [x, y] = local(e); fingers.set(e.pointerId, [x, y]);
   if (pinch) { if (fingers.size < 2) return; const [a, b] = [...fingers.values()], k = C.clamp(pinch.cam.s * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d, .4, 9) / pinch.cam.s, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; cam.s = pinch.cam.s * k; cam.x = m[0] - (pinch.m[0] - pinch.cam.x) * k; cam.y = m[1] - (pinch.m[1] - pinch.cam.y) * k; if (S.room) { loose = true; showFit(); } draw(); return; }
   if (!press) return;
-  if (press.pen) { if (drawing) { for (const q of e.getCoalescedEvents ? e.getCoalescedEvents() : [e]) if (drawing) penMove(...local(q)); if (!drawing) press = null; draw(); } return; }
+  if (press.pen) { if (drawing) { for (const q of e.getCoalescedEvents ? e.getCoalescedEvents() : [e]) if (drawing) penTo(...local(q)); if (!drawing) press = null; draw(); } return; }
   const far = Math.hypot(x - press.x, y - press.y);
   if (drag) { moveDrag(x, y); draw(); return; }
   if (press.pan) { cam.x += x - press.lx; cam.y += y - press.ly; press.lx = x; press.ly = y; loose = true; showFit(); draw(); return; }
   if (far < (press.mouse ? 4 : 8) || press.dead) return;
-  if (press.corner !== undefined) { const c = press; if (penDown(c.x, c.y)) { press = { x, y, pen: true }; penMove(x, y); paintDock(); draw(); } return; }
+  if (press.corner !== undefined) { const c = press; if (penDown(c.x, c.y)) { press = { x, y, pen: true }; penTo(x, y); paintDock(); draw(); } return; }
   if (press.h.t === 'none' || press.h.t === 'num') { if (press.h.t === 'num') { press.dead = true; return; } press.pan = true; press.lx = x; press.ly = y; return; }
   drag = beginDrag(press.h, press.x, press.y); if (!drag) { press.dead = true; draw(); return; } moveDrag(x, y); draw();
 });
@@ -872,11 +878,11 @@ function showFit() { const r = free(); $('#fit').hidden = false; $('#fit').style
 function openPad(p) {
   ask = null; const r = S.room;
   if (p.o) { const o = r.o.find(k => k.id === p.o), w = C.wall(r, o.wall), g = C.gaps(r, w, o); p.now = p.f === 'width' ? o.width : g[p.f]; p.max = p.f === 'width' ? g.to - g.from : g.to - g.from - o.width; p.name = p.f === 'width' ? NAME[o.kind] + ' width' : `${p.f === 'left' ? 'Left' : 'Right'} of the ${o.kind}`; }
-  else { const w = C.wall(r, p.id); if (!w) return; sel = null; p.now = w.len; p.max = 588; p.name = w.cut ? 'Angled wall' : SIDE(w) + ' wall'; p.was = C.known(r)[p.id]; }
+  else { const w = C.wall(r, p.id); if (!w) return; sel = null; p.now = w.len; p.max = 588; p.name = w.cut ? 'Angled wall' : r.v.length > 4 ? 'This wall' : SIDE(w) + ' wall'; p.was = C.known(r)[p.id]; }
   pad = { ft: '', in: '', q: 0, on: 'ft', fresh: true, bad: '', ...p }; refresh();
 }
 function padSize() {
-  if (pad.fresh) return pad.now; if (S.metric) { const m = parseFloat(pad.ft); return isFinite(m) ? m * 100 / 2.54 : NaN; }
+  if (pad.fresh) return pad.now; if (!pad.ft && !pad.in && !pad.q) return NaN; if (S.metric) { const m = parseFloat(pad.ft); return isFinite(m) ? m * 100 / 2.54 : NaN; }
   return (+pad.ft || 0) * 12 + (+pad.in || 0) + pad.q / 4;
 }
 function key(k) {
@@ -886,7 +892,7 @@ function key(k) {
   else if (k === 'del') { if (S.metric) p.ft = p.ft.slice(0, -1); else if (p.on === 'in') { if (p.q) p.q = 0; else if (p.in) p.in = p.in.slice(0, -1); else { p.on = 'ft'; p.ft = p.ft.slice(0, -1); } } else p.ft = p.ft.slice(0, -1); }
   else if (k[0] === 'q') { p.on = 'in'; p.q = p.q === +k[1] ? 0 : +k[1]; }
   else if (S.metric) { if (k === '.' ? !p.ft.includes('.') : p.ft.length < 5) p.ft += k; }
-  else if (p.on === 'ft') { p.ft = (p.ft + k).slice(0, 2); if (p.ft.length === 2 || +p.ft * 10 > p.max / 12) p.on = 'in'; }
+  else if (p.on === 'ft') { if (p.ft && +(p.ft + k) * 12 > p.max) { p.on = 'in'; p.in = k; } else { p.ft = (p.ft + k).slice(0, 2); if (p.ft.length === 2 || +p.ft * 10 > (p.own ? p.max / 12 : Math.min(29, p.max / 12))) p.on = 'in'; } }
   else { const v = p.in + k; if (p.ft && +v > 11) p.bad = 'Inches go up to 11.'; else p.in = v.slice(0, 3); }
   paintDock();
 }
@@ -923,15 +929,15 @@ function paintDock() {
     const p = pad, v = C.parts(p.now), old = p.fresh, sub = p.bad ? `<small class="bad" role="alert">${p.bad}</small>` : !p.o && p.was === 'guess' ? `<small>${old ? `Now a guess: ${f(p.now)}` : 'Inside, wall to wall'}</small>` : `<small>Inside, wall to wall</small>`;
     const boxes = S.metric ? `<span class="box on ${old ? 'old' : ''}"><b>${old ? (p.now * .0254).toFixed(2) : p.ft || '0'}</b>m</span>` : `<button class="box ${p.on === 'ft' ? 'on' : ''} ${old ? 'old' : ''}" data-box="ft" aria-label="Feet"><b>${old ? v.ft : p.ft || '0'}</b>ft</button><button class="box ${p.on === 'in' ? 'on' : ''} ${old ? 'old' : ''}" data-box="in" aria-label="Inches"><b>${old ? v.inch + ['', '¼', '½', '¾'][v.q] : (p.in || (p.q ? '' : '0')) + ['', '¼', '½', '¾'][p.q]}</b>in</button>`;
     const K = (k, t, c = '', l = '') => `<button class="${c}" data-key="${k}"${l ? ` aria-label="${l}"` : ''}>${t}</button>`, fr = i => S.metric ? ['<i></i>', '<i></i>', '<i></i>'][i] : K('q' + (i + 1), ['¼', '½', '¾'][i], '', ['a quarter', 'a half', 'three quarters'][i]);
-    h = `<div class="padtop"><p>${p.name}${sub}</p>${boxes}</div><div class="keys">${K(1, 1)}${K(2, 2)}${K(3, 3)}${fr(0)}${K(4, 4)}${K(5, 5)}${K(6, 6)}${fr(1)}${K(7, 7)}${K(8, 8)}${K(9, 9)}${fr(2)}${S.metric ? K('.', '.') : K('swap', p.on === 'ft' ? 'ft → in' : 'in → ft', 't', 'Switch between feet and inches')}${K(0, 0)}${K('del', icon.back, '', 'Delete')}<button class="main t" data-key="set">Set</button></div>`;
+    h = `<div class="padtop"><button class="shut" data-do="nopad" aria-label="Close without changing">${icon.shut}</button><p>${p.name}${sub}</p>${boxes}</div><div class="keys">${K(1, 1)}${K(2, 2)}${K(3, 3)}${fr(0)}${K(4, 4)}${K(5, 5)}${K(6, 6)}${fr(1)}${K(7, 7)}${K(8, 8)}${K(9, 9)}${fr(2)}${S.metric ? K('.', '.') : K('swap', p.on === 'ft' ? 'ft → in' : 'in → ft', 't', 'Switch between feet and inches')}${K(0, 0)}${K('del', icon.back, '', 'Delete')}<button class="main t" data-key="set">Set</button></div>`;
     if (!p.o) { const cut = p.id[0] === 'c', i = r.w.findIndex(w => w.id === p.id), st = !cut && C.stepOf(r, i); if (cut) h += '<div class="extra"><button data-do="square">Make it a square corner</button></div>'; else if (st && (st.mid || Math.abs(C.run(r, i)) < Math.abs(C.run(r, st.ref)))) h += '<div class="extra"><button data-do="flat">Make this part flat again</button></div>'; }
   } else if (ask) h = nextLine('These sizes can’t all be right. Which one should change?') + `<div class="choices">${ask.list.map((k, i) => `<button data-ask="${i}"><i>${'ABCDEF'[i]}</i>${f(k.from)} becomes ${f(k.to)}</button>`).join('')}<button data-do="noask">Leave everything as it was</button></div>`;
   else if (mode === 'shape') h = (note ? noteLine() : nextLine('Draw from a wall, around the new part, and back to a wall.')) + '<p class="sub">Or tap a wall for a nook, or a corner to slice it off.</p><div class="acts"><button data-do="cancel">Cancel</button></div>';
-  else if (o) h = (note ? noteLine() : nextLine(`${NAME[o.kind]}: drag it along the walls.`)) + `<div class="acts piece"><button class="ar" data-do="nl" aria-label="Move left a little">${icon.left}</button><button class="ar" data-do="nr" aria-label="Move right a little">${icon.right}</button><button class="wide" data-do="width"><small>Width</small><span class="num">${f(o.width)}</span></button>${o.kind === 'door' ? `<button data-do="flip">${icon.flip}Flip</button>` : ''}<button data-do="del">${icon.bin}Remove</button></div>`;
+  else if (o) h = (note ? noteLine() : `<p class="next"><span>${NAME[o.kind]}: drag it along the walls.</span><button data-do="ok">OK</button></p>`) + `<div class="acts piece"><button class="ar" data-do="nl" aria-label="Move left a little">${icon.left}</button><button class="ar" data-do="nr" aria-label="Move right a little">${icon.right}</button><button class="wide" data-do="width"><small>Width</small><span class="num">${f(o.width)}</span></button>${o.kind === 'door' ? `<button data-do="flip">${icon.flip}Flip</button>` : ''}<button data-do="del">${icon.bin}Remove</button></div>`;
   else if (r) { const [a, b] = hint(); h = (note ? noteLine() : nextLine(a, b)) + `<div class="tools"><button data-tool="door">${icon.door}Door</button><button data-tool="window">${icon.window}Window</button><button data-do="shape">${icon.shape}Change shape</button></div>`; }
   else if (chain && !drawing) h = (note ? noteLine() : nextLine('Carry on from the dot.')) + `<div class="acts"><button data-do="again">Start again</button><button class="main wide" data-do="close">${chain.pts.length > 1 ? 'Close it for me' : 'Make it a box'}</button></div>`;
   else if (note && !r && !drawing) h = '';
-  dockEl.hidden = !h; if (h !== lastDock) { const was = document.activeElement && dockEl.contains(document.activeElement) ? document.activeElement.dataset : null, k = was && ['key', 'do', 'tool', 'box'].find(n => was[n]); dockEl.innerHTML = lastDock = h; if (k) { const b = dockEl.querySelector(`[data-${k}="${was[k]}"]`); b && b.focus({ preventScroll: true }); } }
+  dockEl.hidden = !h; $('#app').classList.toggle('docked', !!h); if (h !== lastDock) { const was = document.activeElement && dockEl.contains(document.activeElement) ? document.activeElement.dataset : null, k = was && ['key', 'do', 'tool', 'box'].find(n => was[n]); dockEl.innerHTML = lastDock = h; if (k) { const b = dockEl.querySelector(`[data-${k}="${was[k]}"]`); b && b.focus({ preventScroll: true }); } }
 }
 function paintTop() {
   $('#undo').disabled = !past.length; $('#redo').disabled = !next.length; const r = S.room; $('#done').hidden = !r; $('#size').textContent = r ? C.fmtArea(C.area(r), S.metric) : '';
@@ -942,9 +948,9 @@ function newOpening(kind) {
   for (const k of [28, 24, 18]) if (!at) { at = C.roomiest(r, k); wd = k; } if (!at) { tell(`No wall has space for a ${kind}.`); return null; } return C.addOpening(r, kind, wd, at.wall, at.pos);
 }
 const acts = {
-  undo: () => travel(past, next), shape: () => { mode = 'shape'; sel = null; note = null; refresh(); }, cancel: () => { mode = 'move'; chain = null; refresh(); },
+  undo: () => travel(past, next), nopad: () => { pad = null; refresh(); }, ok: () => { sel = null; note = null; refresh(); }, shape: () => { mode = 'shape'; sel = null; note = null; refresh(); }, cancel: () => { mode = 'move'; chain = null; refresh(); },
   close: () => chain.pts.length > 1 ? closeForMe() : (() => { const a = chain.pts[0], b = chain.end, w = Math.hypot(b.x - a.x, b.y - a.y), h = Math.max(48, Math.round(w * .8 / 12) * 12); finishRoom(C.cleanPts(chain.axis === 'x' ? [a, b, { x: b.x, y: b.y + h }, { x: a.x, y: a.y + h }] : [a, b, { x: b.x + h, y: b.y }, { x: a.x + h, y: a.y }])); })(),
-  again: () => { chain = null; S.t0 = 0; refresh(); }, noask: () => { ask = null; refresh(); }, width: () => openPad({ o: sel, f: 'width' }),
+  again: () => { chain = null; S.t0 = 0; home(); refresh(); }, noask: () => { ask = null; refresh(); }, width: () => openPad({ o: sel, f: 'width' }),
   flip: () => edit(o => { o.flip = (o.flip + 1) % 4; }), del: () => { const r = C.clone(S.room), o = r.o.find(k => k.id === sel); r.o = r.o.filter(k => k.id !== sel); sel = null; commit(r); tell(NAME[o.kind] + ' removed.', 'undo'); },
   nl: () => nudge(-1), nr: () => nudge(1),
   flat: () => { const i = S.room.w.findIndex(w => w.id === pad.id), g = C.flatten(S.room, i); if (g.bad) { pad.bad = WHY[g.bad.type]; return paintDock(); } pad = null; commit(g.room); tell(g.lost && g.lost.length ? 'Flat again. A door or window lost its wall.' : 'That part is flat again.', 'undo'); },
@@ -957,7 +963,7 @@ function nudge(d) {                                                 // left and 
 }
 dockEl.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.key) d.key === 'set' ? setSize() : key(d.key); else if (d.box) { if (pad.on !== d.box || pad.fresh) { if (pad.fresh) { pad.fresh = false; const c = C.parts(pad.now); pad.ft = d.box === 'ft' ? '' : '' + c.ft; pad.in = d.box === 'in' ? '' : c.inch ? '' + c.inch : ''; pad.q = d.box === 'in' ? 0 : c.q; } pad.on = d.box; paintDock(); } }
+  if (d.key) d.key === 'set' ? setSize() : key(d.key); else if (d.box) { if (pad.on !== d.box || pad.fresh) { if (pad.fresh) { pad.fresh = false; const c = C.parts(pad.now); pad.ft = d.box === 'ft' ? '' : '' + c.ft; pad.in = d.box === 'in' ? '' : c.inch ? '' + c.inch : ''; pad.q = d.box === 'in' ? 0 : c.q; } pad.on = d.box; pad.own = d.box === 'ft'; paintDock(); } }
   else if (d.ask) { const k = ask.list[+d.ask]; ask = null; tick(); commit(k.room); } else if (d.do) acts[d.do]();
   else if (d.tool && performance.now() - dropped > 500) { const g = newOpening(d.tool); if (g) { sel = g.id; tick(); commit(g.room); } }
 });
@@ -997,12 +1003,18 @@ addEventListener('keydown', e => {
   if (sel && !e.target.closest('#dock')) { if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nudge(-1); else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nudge(1); else if (e.key === 'Delete') acts.del(); }
 });
 
+/* a tap counts when the finger lifts on the button it went down on; the browser's own click gets lost right after a fast swipe */
+let touched = null, handled = -1e4;
+addEventListener('pointerdown', e => { const b = !e.button && e.pointerType !== 'mouse' && e.target.closest && e.target.closest('button'); touched = b && !b.closest('#stage') ? { b, x: e.clientX, y: e.clientY, id: e.pointerId } : null; }, true);
+addEventListener('pointerup', e => { const t = touched; if (!t || t.id !== e.pointerId) return; touched = null; const over = document.elementFromPoint(e.clientX, e.clientY); if (drag || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 24 || !over || over.closest('button') !== t.b) return; handled = performance.now(); if (!t.b.disabled) t.b.click(); }, true);
+addEventListener('click', e => { if (e.isTrusted && performance.now() - handled < 500 && e.detail) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+
 /* ---------- first screen: a finger shows how ---------- */
 let demoOn = 0;
 function demo() {
   if (demoOn) return; demoOn = 1; const P = [[40, 40], [270, 40], [270, 130], [190, 130], [190, 205], [40, 205]], n = P.length, L = P.map((p, i) => Math.hypot(P[(i + 1) % n][0] - p[0], P[(i + 1) % n][1] - p[1])), all = L.reduce((a, b) => a + b), el = $('#demo'), t0 = performance.now();
   const step = now => {
-    if ($('#hello').hidden) { demoOn = 0; return; } const t = calm ? .62 : ((now - t0) / 5200) % 1.25, d = Math.min(1, t) * all; let left = d, path = `M${P[0]}`, tip = P[0], k = 0;
+    if ($('#hello').hidden) { demoOn = 0; return; } const t = calm ? .71 : ((now - t0) / 5200) % 1.25, d = Math.min(1, t) * all; let left = d, path = `M${P[0]}`, tip = P[0], k = 0;
     for (; k < n && left > 0; k++) { const a = P[k], b = P[(k + 1) % n], q = Math.min(1, left / L[k]); tip = [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q]; path += `L${tip}`; left -= L[k]; } const shut = t >= 1, flat = P[C.mod(k - 1, n)][1] === P[k % n][1], ft = Math.round((L[k - 1] || 0) * Math.min(1, (left + (L[k - 1] || 0)) / (L[k - 1] || 1)) / 19);
     el.innerHTML = `${shut ? `<path class="floor" d="${path}Z"/>` : ''}<path class="pen" d="${path}${shut ? 'Z' : ''}"/><circle class="start" cx="${P[0][0]}" cy="${P[0][1]}" r="8"/>${shut ? '' : `<circle class="ring" cx="${tip[0]}" cy="${tip[1]}" r="24"/><circle class="tip" cx="${tip[0]}" cy="${tip[1]}" r="11"/><text class="tag" style="font-size:22px;font-weight:800" x="${tip[0] + (flat ? 0 : tip[0] > 100 ? -56 : 60)}" y="${tip[1] + (flat ? (tip[1] > 100 ? -36 : 52) : 8)}">${ft} ft</text>`}`;
     if (calm) { demoOn = 0; return; } requestAnimationFrame(step);
