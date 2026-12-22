@@ -598,7 +598,7 @@ function tell(text, act) { note = { text, act }; clearTimeout(noteTimer); noteTi
 
 function commit(room) {
   past.push(JSON.stringify(S.room)); if (past.length > 100) past.shift(); next = [];
-  S.room = room; live = null; note = null; save(); refresh();
+  S.room = room; live = null; note = ask = null; save(); refresh();
 }
 function travel(a, b) {
   if (!a.length) return; b.push(JSON.stringify(S.room)); S.room = JSON.parse(a.pop());
@@ -705,7 +705,7 @@ function pills(room, ws, at, known) {
     const inkUnder = (x, y, wd, ht, id) => { let n = 0; for (const p of ink) if (p[2] !== id && Math.abs(p[0] - x) < wd / 2 && Math.abs(p[1] - y) < ht / 2) n++; return n; };
     for (const w of ws.slice().sort((a, b) => b.len - a.len)) {
       if (so && so.wall === w.id) continue;
-      const px = w.len * cam.s, t = f(w.len), st = known[w.id], flat = Math.abs(w.ux) > .5, on = pad && !pad.o && pad.id === w.id, ch = drag && drag.type === 'wall' && drag.changing.includes(w.id);
+      const asked = ask && ask.id === w.id, px = w.len * cam.s, t = f(asked ? ask.v : w.len), st = known[w.id], flat = Math.abs(w.ux) > .5, on = pad && !pad.o && pad.id === w.id, ch = drag && drag.type === 'wall' && drag.changing.includes(w.id);
       const letter = ask && ask.list.findIndex(k => k.id === w.id), own = room.o.filter(o => o.wall === w.id).sort((a, b) => a.pos - b.pos), roomy = flat ? Math.max(...[...own, { pos: w.len }].map((o, i) => o.pos - (i ? own[i - 1].pos + own[i - 1].width : 0))) * cam.s : px, arrow = st === 'guess' && px > 70 && roomy > t.length * 8 + 52 && !w.cut ? (flat ? icon.ns : icon.ew) : '';
       const wd = t.length * 8 + 26 + (arrow ? 19 : 0) + (letter > -1 && ask ? 18 : 0), ht = 34, spots = [];
       const os = room.o.filter(o => o.wall === w.id).sort((a, b) => a.pos - b.pos), gaps = []; let from = 0; for (const o of os) { gaps.push([from, o.pos]); from = o.pos + o.width; } gaps.push([from, w.len]);
@@ -714,7 +714,7 @@ function pills(room, ws, at, known) {
       for (const o of [-T - off, off, -T - off - 34, off + 34]) for (const s of [0, -half, half]) spots.push([w.len / 2 + s, o]);
       let best = null, cost = Infinity; spots.forEach(([s, o], i) => { const c = C.along(w, s), x = C.clamp(X(c.x) + w.nx * o, wd / 2 + 4, stage.clientWidth - wd / 2 - 4), y = Y(c.y) + w.ny * o; let q = i * 12 + inkUnder(x, y, wd, ht, w.id) * 26 + (y - ht / 2 < clear.y0 || y + ht / 2 > clear.y1 || x + wd / 2 > clear.x1 ? 4000 : 0); for (const b of taken) q += Math.max(0, (b[2] + wd) / 2 + 3 - Math.abs(b[0] - x)) * Math.max(0, (b[3] + ht) / 2 + 3 - Math.abs(b[1] - y)); if (q < cost) { cost = q; best = [x, y]; } });
       taken.push([...best, wd, ht]);
-      pill(w.id, ...best, (ask && letter > -1 ? 'AB CDEF'.replace(' ', '')[letter] + ' · ' : '') + arrow + t, (on || (ask && letter > -1) ? 'on' : ch ? 'changing' : st === 'guess' ? 'guess' : 'set'), `${SIDE(w)} wall, ${t}${st === 'guess' ? ', a guess' : ''}. Tap to type the size.`, { w: w.id, g: '' });
+      pill(w.id, ...best, (ask && letter > -1 ? 'AB CDEF'.replace(' ', '')[letter] + ' · ' : '') + arrow + t, (on || (ask && letter > -1) ? 'on' : ch || asked ? 'changing' : st === 'guess' ? 'guess' : 'set'), `${SIDE(w)} wall, ${t}${st === 'guess' ? ', a guess' : ''}. Tap to type the size.`, { w: w.id, g: '' });
     }
   } else if (chain && !chain.re) chain.pts.forEach((p, i) => { const q = chain.pts[i + 1]; if (!q) return; const t = f(Math.hypot(q.x - p.x, q.y - p.y)); pill('c' + i, X((p.x + q.x) / 2), Y((p.y + q.y) / 2), t, 'guess still', t, {}); });
   for (const [k, e] of pool) if (!e.live) { e.remove(); pool.delete(k); }
@@ -953,7 +953,9 @@ function up(e, ok) {
 stage.addEventListener('pointerup', e => up(e, true)); stage.addEventListener('pointercancel', e => up(e, false));
 pillsEl.addEventListener('click', e => { const b = e.target.closest('.pill'); if (!b || performance.now() - tapped < 600) return; tap(b.dataset.g ? { t: 'num', g: b.dataset.g } : { t: 'wall', id: b.dataset.w }); });
 stage.addEventListener('wheel', e => { e.preventDefault(); if (!S.room) return; const [x, y] = local(e), k = C.clamp(cam.s * Math.exp(-e.deltaY * .0015), .4, 9) / cam.s; cam.x = x - (x - cam.x) * k; cam.y = y - (y - cam.y) * k; cam.s *= k; loose = true; showFit(); draw(); }, { passive: false });
+function pickAsk(i) { const k = ask.list[i]; ask = null; tick(); commit(k.room); }
 function tap(h) {
+  if (ask) { const i = h.t === 'wall' ? ask.list.findIndex(k => k.id === h.id) : -1; if (i > -1) return pickAsk(i); if (h.t !== 'wall') return; }      // tap a lettered wall to choose it; a stray tap changes nothing
   if (pad && !keepPad()) return;                                    // a typed size is kept when you tap somewhere else
   if (h.t === 'num') openPad({ o: sel, f: h.g }); else if (h.t === 'wall') openPad({ id: h.id, f: 'len' });
   else if (h.t === 'open' || h.t === 'edge') { sel = h.id; pad = null; refresh(); } else { sel = null; pad = null; ask = null; refresh(); }
@@ -983,7 +985,7 @@ function key(k) {
   else { const v = p.in + k; if (p.ft && +v > 11) p.bad = 'Inches go up to 11.'; else p.in = v.slice(0, 3); }
   paintDock();
 }
-const WHY = { short: 'Too short for a wall.', fit: 'A door or window needs that space.', cross: 'The walls would cross.', cut: 'No space left beside the angled corner.' };
+const WHY = { short: 'Too short for a wall.', fit: 'A door or window needs that space.', cross: 'That does not fit the other sizes.', cut: 'No space left beside the angled corner.' };
 function setSize() {
   const p = pad, v = padSize(), r = S.room; if (!(v >= 0)) { p.bad = 'Type a size first.'; paintDock(); return false; }
   if (p.o) {
@@ -1000,7 +1002,7 @@ function setSize() {
   if (got.also && p.was !== 'guess') tell('The wall across from it is the same length, so it changed too.');
   const more = p.was === 'guess' ? C.todo(S.room, p.id) : []; if (more.length) openPad({ id: more[0], f: 'len' }); else refresh(); return true;
 }
-function keepPad() { if (!pad || pad.fresh || !padSize()) { pad = null; return true; } const p = pad; const ok = setSize(); if (ok) pad = null; else if (pad === p) return false; return ok; }
+function keepPad() { if (!pad || pad.fresh || pad.bad || !padSize()) { pad = null; return true; } const p = pad; const ok = setSize(); if (ok) pad = null; else if (pad === p) return false; return ok; }
 
 /* ---------- the dock ---------- */
 function hint() {
@@ -1018,7 +1020,7 @@ function paintDock() {
     const K = (k, t, c = '', l = '') => `<button class="${c}" data-key="${k}"${l ? ` aria-label="${l}"` : ''}>${t}</button>`, fr = i => S.metric ? ['<i></i>', '<i></i>', '<i></i>'][i] : K('q' + (i + 1), ['¼', '½', '¾'][i], '', ['a quarter', 'a half', 'three quarters'][i]);
     h = `<div class="padtop"><button class="shut" data-do="nopad" aria-label="Close without changing">${icon.shut}</button><p>${p.name}${sub}</p>${boxes}</div><div class="keys">${K(1, 1)}${K(2, 2)}${K(3, 3)}${fr(0)}${K(4, 4)}${K(5, 5)}${K(6, 6)}${fr(1)}${K(7, 7)}${K(8, 8)}${K(9, 9)}${fr(2)}${S.metric ? K('.', '.') : K('swap', p.on === 'ft' ? 'ft → in' : 'in → ft', 't', 'Switch between feet and inches')}${K(0, 0)}${K('del', icon.back, '', 'Delete')}<button class="main t" data-key="set">Set</button></div>`;
     if (!p.o) { const cut = p.id[0] === 'c', i = r.w.findIndex(w => w.id === p.id), st = !cut && C.stepOf(r, i); if (cut) h += '<div class="extra"><button data-do="square">Make it a square corner</button></div>'; else if (st && (st.mid || Math.abs(C.run(r, i)) < Math.abs(C.run(r, st.ref)))) h += '<div class="extra"><button data-do="flat">Make this part flat again</button></div>'; }
-  } else if (ask) h = nextLine('These sizes can’t all be right. Which one should change?') + `<div class="choices">${ask.list.map((k, i) => `<button data-ask="${i}"><i>${'ABCDEF'[i]}</i>${f(k.from)} becomes ${f(k.to)}</button>`).join('')}<button data-do="noask">Leave everything as it was</button></div>`;
+  } else if (ask) h = nextLine(`If this wall is ${f(ask.v)}, one of these has to change:`) + `<div class="choices">${ask.list.map((k, i) => `<button data-ask="${i}" aria-label="${SIDE(C.wall(r, k.id))} wall: ${f(k.from)} becomes ${f(k.to)}"><i>${'ABCDEF'[i]}</i>${f(k.from)} becomes ${f(k.to)}</button>`).join('')}<button data-do="noask">Leave everything as it was</button></div>`;
   else if (mode === 'shape') h = (note ? noteLine() : nextLine('Draw from a wall, around the new part, and back to a wall.')) + '<p class="sub">Or tap a wall for a nook, or a corner to slice it off.</p><div class="acts"><button data-do="cancel">Cancel</button></div>';
   else if (o) h = (note ? noteLine() : `<p class="next"><span>${NAME[o.kind]}: drag it along the walls.</span><button data-do="ok">OK</button></p>`) + `<div class="acts piece"><button class="ar" data-do="nl" aria-label="Move left a little">${icon.left}</button><button class="ar" data-do="nr" aria-label="Move right a little">${icon.right}</button><button class="wide" data-do="width"><small>Width</small><span class="num">${f(o.width)}</span></button>${o.kind === 'door' ? `<button data-do="flip">${icon.flip}Flip</button>` : ''}<button data-do="del">${icon.bin}Remove</button></div>`;
   else if (r) { const [a, b] = hint(); h = (note ? noteLine() : nextLine(a, b)) + `<div class="tools"><button data-tool="door">${icon.door}Door</button><button data-tool="window">${icon.window}Window</button><button data-do="shape">${icon.shape}Change shape</button></div>`; }
@@ -1051,7 +1053,7 @@ function nudge(d) {                                                 // left and 
 dockEl.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.key) d.key === 'set' ? setSize() : key(d.key); else if (d.box) { if (pad.on !== d.box || pad.fresh) { if (pad.fresh) { pad.fresh = false; const c = C.parts(pad.now); pad.ft = d.box === 'ft' ? '' : '' + c.ft; pad.in = d.box === 'in' ? '' : c.inch ? '' + c.inch : ''; pad.q = d.box === 'in' ? 0 : c.q; } pad.on = d.box; pad.own = d.box === 'ft'; paintDock(); } }
-  else if (d.ask) { const k = ask.list[+d.ask]; ask = null; tick(); commit(k.room); } else if (d.do) acts[d.do]();
+  else if (d.ask) pickAsk(+d.ask); else if (d.do) acts[d.do]();
   else if (d.tool && performance.now() - dropped > 500) { const g = newOpening(d.tool); if (g) { sel = g.id; tick(); commit(g.room); } }
 });
 /* a door or window can also be pulled straight out of the dock onto a wall */
