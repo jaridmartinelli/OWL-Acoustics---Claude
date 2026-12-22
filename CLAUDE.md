@@ -53,3 +53,7 @@ Control and being understood (high priority)
 Information and intent
 - Show all options, including non-commercial, gated and proprietary, with licence status as information (U-08).
 - Assume curiosity and invention, not bad intent. For legality questions, answer whether it is illegal; do not substitute "frowned upon" or misuse risk.
+
+## Owner shortcut modes (saved 2026-12-22)
+
+UF, UFI, DDS/DDM and EL6 are defined in `docs/OWNER_MODES.md`. Dormant until the owner invokes one (any capitalization); read that file when one is invoked.
