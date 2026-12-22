@@ -445,10 +445,11 @@ const Core = (() => {
     const p = parts(Math.max(0, v)), i = (p.inch || (p.q ? '' : 0)) + FR[p.q];
     return p.ft ? (p.inch || p.q ? `${p.ft} ft ${i} in` : `${p.ft} ft`) : `${i} in`;
   }
+  const areaOf = (room, metric) => (todo(room).length ? 'About ' : '') + fmtArea(area(room), metric);      // no floor area is certain while a size is a guess
   const fmtArea = (v, metric) => metric ? (v * 0.00064516).toFixed(1) + ' m²' : Math.round(v / 144) + ' sq ft';
   const snapTo = (v, metric) => metric ? Math.round(v * 2.54) / 2.54 : Math.round(v);
 
   return { EPS, MIN, mod, clone, clamp, cleanPts, area2, make, across, at, run, sense, walls, wall, index, outline, area, along, box, check, reach, shift, refit, holdOf,
-    known, todo, tidy, fit, neat, setLength, grip, slide, fromPath, bank, addStep, stepOf, flatten, setCut, nearest, reshape, spans, into, gaps, roomiest, addOpening, pull, openingMags, parts, fmt, fmtArea, snapTo };
+    known, todo, tidy, fit, neat, setLength, grip, slide, fromPath, bank, addStep, stepOf, flatten, setCut, nearest, reshape, spans, into, gaps, roomiest, addOpening, pull, openingMags, parts, fmt, fmtArea, areaOf, snapTo };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

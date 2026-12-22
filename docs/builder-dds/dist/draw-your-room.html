@@ -46,7 +46,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #top>*{pointer-events:auto}
 .ico{width:48px;height:48px;display:grid;place-items:center;border-radius:24px}
 .ico svg{width:25px;height:25px}.ico:active{background:var(--tile)}.ico:disabled{opacity:.28;cursor:default}
-#size{flex:1;text-align:center;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;pointer-events:none}
+#size{flex:1;text-align:center;white-space:nowrap;font-weight:700;font-size:clamp(13px,3.7vw,17px);font-variant-numeric:tabular-nums;pointer-events:none}
 #done{height:44px;padding:0 20px;border-radius:22px;font-weight:700;border:2px solid var(--ink)}
 #done::after{inset:-5px -4px}
 #done.ready{background:var(--hot);border-color:var(--hot);color:#111}
@@ -563,11 +563,12 @@ const Core = (() => {
     const p = parts(Math.max(0, v)), i = (p.inch || (p.q ? '' : 0)) + FR[p.q];
     return p.ft ? (p.inch || p.q ? `${p.ft} ft ${i} in` : `${p.ft} ft`) : `${i} in`;
   }
+  const areaOf = (room, metric) => (todo(room).length ? 'About ' : '') + fmtArea(area(room), metric);      // no floor area is certain while a size is a guess
   const fmtArea = (v, metric) => metric ? (v * 0.00064516).toFixed(1) + ' m²' : Math.round(v / 144) + ' sq ft';
   const snapTo = (v, metric) => metric ? Math.round(v * 2.54) / 2.54 : Math.round(v);
 
   return { EPS, MIN, mod, clone, clamp, cleanPts, area2, make, across, at, run, sense, walls, wall, index, outline, area, along, box, check, reach, shift, refit, holdOf,
-    known, todo, tidy, fit, neat, setLength, grip, slide, fromPath, bank, addStep, stepOf, flatten, setCut, nearest, reshape, spans, into, gaps, roomiest, addOpening, pull, openingMags, parts, fmt, fmtArea, snapTo };
+    known, todo, tidy, fit, neat, setLength, grip, slide, fromPath, bank, addStep, stepOf, flatten, setCut, nearest, reshape, spans, into, gaps, roomiest, addOpening, pull, openingMags, parts, fmt, fmtArea, areaOf, snapTo };
 })();
 
 </script>
@@ -828,7 +829,7 @@ function finishRoom(p) {
     }
   }
   drawing = false; chain = null; const room = C.make(p); if (C.check(room)) { tell('That was too small to be a room. Draw it bigger.'); refresh(); return; }
-  room.free = 1; tick(18); commit(room); say(`Room closed, ${C.fmtArea(C.area(room), S.metric)}. Tap a number to type its real size.`);
+  room.free = 1; tick(18); commit(room); say(`Room closed. ${C.areaOf(room, S.metric)}. Tap a number to type its real size.`);
 }
 function penUp() {
   const c = chain; drawing = false; if (!c) return; const L = lastOf(c), d = Math.hypot(c.end.x - L.x, c.end.y - L.y) * cam.s;
@@ -1036,7 +1037,7 @@ function paintDock() {
   dockEl.hidden = !h; $('#app').classList.toggle('docked', !!h); if (h !== lastDock) { const was = document.activeElement && dockEl.contains(document.activeElement) ? document.activeElement.dataset : null, k = was && ['key', 'do', 'tool', 'box'].find(n => was[n]); dockEl.innerHTML = lastDock = h; if (k) { const b = dockEl.querySelector(`[data-${k}="${was[k]}"]`); b && b.focus({ preventScroll: true }); } }
 }
 function paintTop() {
-  $('#undo').disabled = !past.length; $('#redo').disabled = !next.length; const r = S.room; $('#done').hidden = !r; $('#size').textContent = r ? C.fmtArea(C.area(r), S.metric) : '';
+  $('#undo').disabled = !past.length; $('#redo').disabled = !next.length; const r = S.room; $('#done').hidden = !r; $('#size').textContent = r ? C.areaOf(r, S.metric) : '';
   $('#done').classList.toggle('ready', !!r && !C.todo(r).length && r.o.some(o => o.kind === 'door')); $('#hello').hidden = !!(r || chain); if (!$('#hello').hidden) demo();
 }
 function newOpening(kind) {
@@ -1082,7 +1083,7 @@ function paintSheet() {
   const v = $('#veil'); v.hidden = !sheet; if (!sheet) { v.innerHTML = ''; return; } const r = S.room, seg = (n, on, list) => `<div class="seg" role="group" aria-label="${n}">${list.map(([k, t]) => `<button data-s="${n}:${k}" aria-pressed="${k === on}">${t}</button>`).join('')}</div>`; let h;
   if (sheet === 'done') {
     const n = C.todo(r).length, c = k => r.o.filter(o => o.kind === k).length, pl = (q, w) => `${q} ${w}${q === 1 ? '' : 's'}`;
-    h = `<h2>${C.fmtArea(C.area(r), S.metric)}</h2><p>${pl(C.walls(r).length, 'wall')}, ${pl(c('door'), 'door')}, ${pl(c('window'), 'window')}. ${n ? '' : 'Every size is set.'}</p>${n ? `<div class="warn"><span>${n === 1 ? '1 size is still a guess.' : n + ' sizes are still guesses.'}</span><button data-s="sizes">Set ${n === 1 ? 'it' : 'them'}</button></div>` : ''}<p class="test">Test clock: ${clock()} from first touch to Done.</p><div class="big"><button data-s="new">New room</button><button class="main" data-s="close">Back to my room</button></div>`;
+    h = `<h2>${C.areaOf(r, S.metric)}</h2><p>${pl(C.walls(r).length, 'wall')}, ${pl(c('door'), 'door')}, ${pl(c('window'), 'window')}. ${n ? '' : 'Every size is set.'}</p>${n ? `<div class="warn"><span>${n === 1 ? '1 size is still a guess.' : n + ' sizes are still guesses.'}</span><button data-s="sizes">Set ${n === 1 ? 'it' : 'them'}</button></div>` : ''}<p class="test">Test clock: ${clock()} from first touch to Done.</p><div class="big"><button data-s="new">New room</button><button class="main" data-s="close">Back to my room</button></div>`;
   } else h = `<h2 class="s">Settings</h2><div class="line">Units${seg('units', S.metric ? 'm' : 'ft', [['ft', 'Feet'], ['m', 'Metres']])}</div><div class="line">Magnets${seg('magnets', S.magnets ? 'on' : 'off', [['on', 'On'], ['off', 'Off']])}</div>${r ? '<div class="line">Start with an empty page<div class="seg"><button data-s="new">Start over</button></div></div>' : ''}<p class="test">For this test only, not part of the app</p><div class="line">Magnet pull${seg('pull', '' + S.pull, [['0.6', 'Light'], ['1', 'Normal'], ['1.6', 'Strong']])}</div><div class="line">Clock: ${clock()}<div class="seg"><button data-s="clock">Reset</button></div></div><div class="big"><button class="main" data-s="close">Close</button></div>`;
   v.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${sheet === 'done' ? 'Your room' : 'Settings'}">${h}</div>`; const b = v.querySelector('.big .main'); b && b.focus({ preventScroll: true });
 }

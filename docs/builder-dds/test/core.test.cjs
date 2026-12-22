@@ -158,3 +158,6 @@ test('a size that cannot be true beside the others names the ones it clashes wit
   let r = C.make([[0, 24], [48, 24], [48, 0], [96, 0], [96, 24], [144, 24], [144, 144], [0, 144]]); r = C.setLength(r, r.w[2].id, 60).room; const bottom = r.w[6].id, before = JSON.stringify(r), got = C.setLength(r, bottom, 50, 12);
   assert.ok(got.ask && got.ask.length === 1 && got.ask[0].id === r.w[2].id, 'a room cannot be narrower than its nook'); const c = got.ask[0]; assert.ok(Math.abs(C.wall(c.room, bottom).len - 50) < .01 && c.to < 50 && C.check(c.room) === null); assert.equal(JSON.stringify(r), before, 'nothing changed before you choose');
 });
+test('the floor area says About until every size is set', () => {
+  let r = C.make([[0, 0], [144, 0], [144, 120], [0, 120]]); assert.equal(C.areaOf(r), 'About 120 sq ft'); r = C.setLength(r, r.w[0].id, 144).room; assert.equal(C.areaOf(r), 'About 120 sq ft'); r = C.setLength(r, r.w[1].id, 126).room; assert.equal(C.areaOf(r), '126 sq ft'); assert.match(C.areaOf(r, true), /^11\.7 m²$/);
+});

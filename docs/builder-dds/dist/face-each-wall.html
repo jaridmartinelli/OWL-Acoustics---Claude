@@ -523,11 +523,12 @@ const Core = (() => {
     const p = parts(Math.max(0, v)), i = (p.inch || (p.q ? '' : 0)) + FR[p.q];
     return p.ft ? (p.inch || p.q ? `${p.ft} ft ${i} in` : `${p.ft} ft`) : `${i} in`;
   }
+  const areaOf = (room, metric) => (todo(room).length ? 'About ' : '') + fmtArea(area(room), metric);      // no floor area is certain while a size is a guess
   const fmtArea = (v, metric) => metric ? (v * 0.00064516).toFixed(1) + ' m²' : Math.round(v / 144) + ' sq ft';
   const snapTo = (v, metric) => metric ? Math.round(v * 2.54) / 2.54 : Math.round(v);
 
   return { EPS, MIN, mod, clone, clamp, cleanPts, area2, make, across, at, run, sense, walls, wall, index, outline, area, along, box, check, reach, shift, refit, holdOf,
-    known, todo, tidy, fit, neat, setLength, grip, slide, fromPath, bank, addStep, stepOf, flatten, setCut, nearest, reshape, spans, into, gaps, roomiest, addOpening, pull, openingMags, parts, fmt, fmtArea, snapTo };
+    known, todo, tidy, fit, neat, setLength, grip, slide, fromPath, bank, addStep, stepOf, flatten, setCut, nearest, reshape, spans, into, gaps, roomiest, addOpening, pull, openingMags, parts, fmt, fmtArea, areaOf, snapTo };
 })();
 
 </script>
@@ -954,7 +955,7 @@ function paintPanel() {
   const room = S.room; if (!room) return; let h = ''; const btn = (d, t, x = '') => `<button data-do="${d}"${x}>${t}</button>`;
   if (over) {
     const n = C.todo(room).length, c = k => room.o.filter(o => o.kind === k).length, pl = (q, w) => `${q} ${w}${q === 1 ? '' : 's'}`;
-    h = `<div class="sum"><h2>${C.fmtArea(C.area(room), S.metric)}</h2><p>${pl(C.walls(room).length, 'wall')}, ${pl(c('door'), 'door')}, ${pl(c('window'), 'window')}.${n ? '' : ' Every size is set.'}</p>${n ? `<div class="warn"><span>${n === 1 ? '1 size is still a guess.' : n + ' sizes are still guesses.'}</span>${btn('sizes', n === 1 ? 'Set it' : 'Set them')}</div>` : ''}<p class="test">Test clock: ${clock()} from first touch to Done.</p></div><div class="two">${btn('fresh', 'New room')}${btn('unfinish', 'Back to my room', ' class="go"')}</div>`;
+    h = `<div class="sum"><h2>${C.areaOf(room, S.metric)}</h2><p>${pl(C.walls(room).length, 'wall')}, ${pl(c('door'), 'door')}, ${pl(c('window'), 'window')}.${n ? '' : ' Every size is set.'}</p>${n ? `<div class="warn"><span>${n === 1 ? '1 size is still a guess.' : n + ' sizes are still guesses.'}</span>${btn('sizes', n === 1 ? 'Set it' : 'Set them')}</div>` : ''}<p class="test">Test clock: ${clock()} from first touch to Done.</p></div><div class="two">${btn('fresh', 'New room')}${btn('unfinish', 'Back to my room', ' class="go"')}</div>`;
   } else if (pad) {
     const k = (v, t, c = '', l = '') => `<button data-key="${v}" class="${c}"${l ? ` aria-label="${l}"` : ''}>${t}</button>`, m = S.metric;
     h = `<div class="read"><p>${pad.n.name}<small class="${pad.bad ? 'bad' : ''}"${pad.bad ? ' role="alert"' : ''}>${pad.bad || (m ? 'Metres' : 'Read it off your tape: 11 ft 4 in')}</small></p><output class="${pad.fresh ? 'old' : ''}">${padText()}</output></div><div class="keys">${k(1, 1)}${k(2, 2)}${k(3, 3)}${m ? k('del', K.del, '', 'Delete') : k('ft', 'ft', 'u', 'feet')}${k(4, 4)}${k(5, 5)}${k(6, 6)}${m ? '<i></i>' : k('in', 'in', 'u', 'inches')}${k(7, 7)}${k(8, 8)}${k(9, 9)}${m ? '<i></i>' : k('q', '¼ ½ ¾', 'u', 'quarter inches')}${m ? k('.', '.') : k('del', K.del, '', 'Delete')}${k(0, 0)}${k('x', 'Cancel', 'sm')}${k('ok', 'OK', 'go')}</div>`;
