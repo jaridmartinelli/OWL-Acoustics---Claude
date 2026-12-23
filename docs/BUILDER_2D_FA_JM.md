@@ -1,18 +1,21 @@
-# 2D builder: two new designs (2026-12-22)
+# 2D builder: four new designs and a test page (2026-12-22, updated 2026-12-23)
 
-Owner request U-20. Modes used: UF, UFI, FA, JM, DDS 2 (`docs/OWNER_MODES.md`).
+Owner requests: U-20 (two designs), U-21 (two more), U-22 (test everything the assistant is unsure about).
+Modes used: UF, UFI, FA, JM, DDS (`docs/OWNER_MODES.md`).
 
-**Status:** two working prototypes as web pages. The Android app's builder is unchanged. The owner has not yet
-approved the requirements in section 1 or chosen a design.
+**Status:** four working prototypes and one test page, all web pages. The Android app's builder is unchanged. The owner
+has not yet approved the requirements in section 1 or chosen a design.
 
-| | A. Draw your room | B. Face each wall |
-|---|---|---|
-| Test page | https://claude.ai/artifact/QypBBNNNbu2fYvWRwyeeex | https://claude.ai/artifact/TvqsnHkPEfw9CPbLtdxgMJ |
-| Same page as a file | `docs/builder-dds/dist/draw-your-room.html` | `docs/builder-dds/dist/face-each-wall.html` |
-| Source | `docs/builder-dds/src/draw.html` | `docs/builder-dds/src/face.html` |
+| Design | Page | Same page as a file | Source |
+|---|---|---|---|
+| A. Draw your room | https://claude.ai/artifact/QypBBNNNbu2fYvWRwyeeex | `docs/builder-dds/dist/draw-your-room.html` | `src/draw.html` |
+| B. Face each wall | https://claude.ai/artifact/TvqsnHkPEfw9CPbLtdxgMJ | `docs/builder-dds/dist/face-each-wall.html` | `src/face.html` |
+| C. One thumb | https://claude.ai/artifact/WNogdnrQ3U3xcrwmQfKzjB | `docs/builder-dds/dist/one-thumb.html` | `src/thumb.html` |
+| D. From the doorway | https://claude.ai/artifact/NNxMP5YERHk9DovhurGr4E | `docs/builder-dds/dist/from-the-doorway.html` | `src/doorway.html` |
+| **Test page**, 14 small tests | https://claude.ai/artifact/AucchfKMUajYic9NNcrBAQ | `docs/builder-dds/dist/tests/` (5 files) | `src/tests.html` |
 
-Both share one set of room rules (`src/core.js`): sizes, magnets, doors and windows. Everything you see and touch was
-designed separately.
+All four share one set of room rules (`src/core.js`): sizes, magnets, doors and windows. Everything you see and touch was
+designed separately for each.
 
 ## 1. Requirements (assistant's draft, not approved)
 
@@ -73,15 +76,20 @@ come from search excerpts. The search tool cannot open Reddit, so there is no Re
 | Magnets that hold for a moment but never jump, so the place beside a magnet stays reachable | [Snap-and-go, 2005](https://www.microsoft.com/en-us/research/?p=154188); [Oh Snap, 2011](https://dl.ifip.org/hal-01591796v1): 40 % better than no snapping on a touch screen, and still good next to the magnet | A, B | Demonstrated in studies |
 | Ask only for the sizes that can't be worked out | Own calculation: 2 for a box, 4 for an L-shape | A, B | Demonstrated by test |
 | When sizes clash, show which one could be wrong and what it would become | Answers the "one edit moves other walls" complaints | A, B | Inferred |
+| Tell the room the way you walk it: which way, how long, next wall | The turtle from Logo again. Land surveyors write a boundary down the same way (general knowledge, no source looked up) | C | Inferred |
+| One wheel under the thumb changes whichever number is lit | My own idea, close to the dial on a camera (no source looked up) | C | Speculative |
+| Start where you stand: pull the floor out of the doorway into the room | My own idea | D | Speculative |
+| Number drums, like setting an alarm on a phone | A control most people know (no source looked up) | D | Inferred |
+| Carry windows, doors and pieces of floor in from the hallway | My own idea | D | Speculative |
 | Few buttons in one row | One row of buttons was fastest in a [2026 study with 120 people](https://cs.uwaterloo.ca/~dvogel/gi2026/papers/1026b.pdf). It tested choosing commands, not room apps | A, B | Partly demonstrated |
 
 The same for all ideas:
 - **Android:** possible with the drawing tools the app already uses. Inferred, not built.
-- **Cost:** no service, no account, no paid licence. Fonts Archivo, Lexend and Barlow Condensed: SIL Open Font
-  License 1.1, commercial use allowed.
+- **Cost:** no service, no account, no paid licence. Fonts Archivo, Lexend, Barlow Condensed, Spline Sans, Gabarito and
+  Atkinson Hyperlegible Next: SIL Open Font License 1.1, commercial use allowed.
 - **Privacy:** the room stays on the phone. The test pages load their fonts from Google; the app would carry them.
-- **Risk:** B takes more taps than A when a room has many corners.
-- **Smallest experiment:** each page has a test clock from the first touch to Done. One person, one real room, both pages.
+- **Risk:** B and C take more touches than A and D when a room has many corners.
+- **Smallest experiment:** the test page (section 8).
 
 ## 4. FA: what you need and what you don't
 
@@ -96,6 +104,14 @@ The same for all ideas:
 
 Removing these is a proposal. The owner decides.
 
+What C and D do with the same list:
+
+| | C. One thumb | D. From the doorway |
+|---|---|---|
+| Combine | One wheel for every number. Its arrows lay walls, walk along them and move doors. Its middle is always "next step" | L-shape, nook and bump-out are one idea: more floor or less floor |
+| Automate | The last wall closes the room. The first real size gives the drawing its scale | The first door is there from the start: you stand in it. The next question comes by itself |
+| Remove | Dragging on the plan | Typing. Sizes are spun, never typed |
+
 ## 5. Each requirement, and how it was checked
 
 "Pass" means a program did it with real touch events in a phone-sized browser. It does not mean a phone or a person.
@@ -103,50 +119,85 @@ Removing these is a proposal. The owner decides.
 | # | Check | Result |
 |---|---|---|
 | 1 | Watch a person's first 5 seconds | **Not tested.** Needs a person |
-| 2 | Random poking, room checked all the time | Pass, no broken room in the last 97 sessions |
-| 3 | 40 shaky drawings, in A | Pass, 40 of 40 with the intended corners |
+| 2 | Random poking, room checked all the time | Pass in all four: no broken room in the last sessions (section 7) |
+| 3 | Shaky drawings, in A. The others have no freehand drawing | Pass: 180 of 180 with the intended corners, on three screen sizes |
 | 4 | There is no wall thickness; every size is inside wall to inside wall | By design |
-| 5 | Typing 11 ft 4 ½ in, metres, wrong and impossible numbers | Pass |
-| 6 | 20,187 random rooms: draw badly, then type the true sizes | Pass: 0 refused, 0 wrong, 0 shown as certain but false |
-| 7 | Count the questions | Pass: 2 for a box |
-| 8 | Add, drag, type a gap, change the width | Pass |
-| 9 | Make each shape and undo it | Pass |
-| 10 | Every magnet by name, largest step per pixel, stop beside it, switch off | Pass: at most 4.3 px of movement for 1 px of finger |
-| 11 | Undo to the start and redo to the end, in every random session | Pass |
-| 12 | Close the page in the middle and open it again | Pass |
-| 13 | A whole room with taps only | Pass |
-| 14 | Touch size of every button, 5 screen sizes, distance from finger to number | Pass |
-| 15 | Count the main buttons | A: 3. B: 4, plus the answer button and a back arrow |
+| 5 | Quarter inches, metres, wrong and impossible numbers | Pass in all four |
+| 6 | 20,187 random rooms: draw badly, then set the true sizes (shared rules) | Pass: 0 refused, 0 wrong, 0 shown as certain but false |
+| 7 | Count the questions | Pass: 2 for a box. D asks a third one: where the door is |
+| 8 | Add, move, set a gap exactly, change the width | Pass in all four |
+| 9 | Make each shape and undo it | Pass in all four |
+| 10 | Every magnet by name, no jumps, stop beside it, switch off | Pass in all four |
+| 11 | Undo to the start and redo to the end, in every random session | Pass in all four |
+| 12 | Close the page in the middle and open it again | Pass in all four |
+| 13 | A whole room with taps only | Pass in all four |
+| 14 | Touch size of every button, distance from finger to number | Pass in all four |
+| 15 | Count the main buttons | A: 3. B: 4. C: 3 and the wheel. **D: 5 things to carry in, one more than the rule allows** |
 
-## 6. How the two differ
+## 6. How the four differ
 
-| | A. Draw your room | B. Face each wall |
-|---|---|---|
-| You are | above the room, looking down | in the room, looking at one wall |
-| Start | an empty page: draw around the walls with one finger, or "Start with a box instead" | a wall and a question: "How long is it?" |
-| Sizes | tap the number on a wall and type | slide the tape measure, type, or accept a guess ("It's 12 ft") |
-| Order | any order | wall by wall, clockwise, until Finish |
-| Nook | draw it, or tap a wall | "Not flat?", then "A part goes back" |
-| Look | black, white and one red-orange | a colour for each wall, wooden floor, yellow tape |
-| Touches: 12 ft 4 in × 10 ft 6 in with a door and a window | 16 taps + 2 drags | 20 taps + 1 drag |
-| Strong at | odd shapes, speed | never being lost, exact doors and windows |
-| Weak at | the first stroke: you have to dare to draw | rooms with many corners |
+| | A. Draw your room | B. Face each wall | C. One thumb | D. From the doorway |
+|---|---|---|---|---|
+| You are | above the room | in the room, facing one wall | walking along the walls | in your doorway, looking in |
+| First move | draw around the walls | answer "How long is it?" | push an arrow the way your wall goes | pull the floor into the room |
+| Sizes | tap the number and type | slide a tape measure, or type | turn the wheel, or type | spin number drums |
+| Order | any | wall by wall | wall by wall, then walk anywhere | one question at a time |
+| Door, window | press, then drag along the wall | press it on the wall you face | walk there and press | carry it in and drop it on a wall |
+| Nook | draw it, or tap a wall | "Not flat?" | "Nook", then turn the wheel | "More floor" or "Less floor" |
+| Look | black, white, one red-orange | a colour for each wall, yellow tape | deep blue, one white wheel | green tiles, dark hallway, red door |
+| Strong at | odd shapes; everything visible | one clear question | one hand; the other holds the tape | fewest touches, no empty page |
+| Weak at | the first stroke takes nerve | rooms with many corners | most touches; the wheel must be learned | no typing; "more floor, less floor" must be understood |
 
-## 7. JM: walking through both, twice
+**Touches a program needed**, same kind of room for all four, every size and place exact, no mistakes:
 
-### Tested on the final build
+| | A | B | C | D | Mix: A's shape, then B |
+|---|---|---|---|---|---|
+| Plain room, door, window | 24 | 28 | 34 | **18** | |
+| L-shaped room, door | 25 | 35 | 36 | **21** | 38 |
+| Room with a nook, door | 30 | 38 | 46 | **20** | |
+
+Few touches is not the same as fast or easy: spinning a drum takes longer than pressing a key. Only people can show
+that. These numbers replace the older ones (A 18, B 21), which did not set the places of the door and window exactly.
+
+## 7. JM: walking through all four
+
+### Tested on the final builds
+| | A | B | C | D |
+|---|---|---|---|---|
+| Journeys, all pass | 32 | 40 | 43 | 46 |
+| Random poking: sessions × pokes without a fault, final file | 20 × 45 | 10 × 45 | 15 × 40 | 33 × 45 and 5 × 40 |
+| Texts measured, light and dark, upright and sideways | 1,982 for A and B together | | 1,352 | 1,958 |
+| Time per picture, processor slowed 4 times, middle | 6.5 ms | 14.7 ms | 2.9 ms | 1.9 to 4.8 ms |
+
 - Room rules: 23 of 23 tests.
-- Journeys: A 29 of 29, B 35 of 35.
-- Random poking (taps, drags, second fingers, interruptions, reloads): 30 sessions of 45 pokes on the last two builds,
-  no faults. 67 more without faults on the builds before those. Earlier sessions did find faults; they are listed below.
-- B, 6,400 random rooms: every size is asked with "Next wall" alone, and every wall it asks about can be seen.
-- 1,982 pieces of text measured, light and dark, upright and sideways, also while sizes clash: none below the contrast
-  limit (4.5 : 1, or 3 : 1 for large text) or below 13 px. Nothing cut at 130 % text size.
+- No text below the contrast limit (4.5 : 1, or 3 : 1 for large text) or below 13 px. Nothing cut at 130 % text size.
 - No button smaller than 48 × 48 px to a finger, on three screen sizes.
-- Speed on a processor slowed 4 times: A 6.5 ms per picture in the middle, slowest 5 % from 11.7 ms. B 14.7 ms, slowest
-  5 % from 21.4 ms. A 60 Hz screen allows 16.7 ms, so B may drop a picture now and then on a slow phone.
+- C and D: 180 odd rooms, no number on another number, on a wall or off the plan. In D 25 of 1,138 numbers need a light
+  plate to be readable.
+- B, 6,400 random rooms: every size is asked with "Next wall" alone, and every wall it asks about can be seen.
+- New on 2026-12-23: all journeys and the random poking also report any tap that lands on something it did not begin on.
 
-### Defects found and fixed, most serious first
+### Faults found after the owner had the pages (2026-12-23), most serious first
+All four are repaired in the live pages. The designs themselves were not changed.
+
+1. **A: a drawn nook could vanish on the unfolded screen.** Steps were judged in plan inches, so on a large screen a step
+   drawn up to 12 mm deep counted as a wobble. Reproduce: 852 × 860 px, draw a nook 75 px deep: 0 of 2 kept. Now judged by
+   finger distance: 2 of 2 kept from 60 px (about 1 cm), and 180 of 180 shaky drawings still right (`test/depth.cjs`).
+2. **A: a tap on a number low on the plan could also type into the keypad** that opened under the finger, and give wrong
+   inches. Reproduce: 414 × 650 px, 5 of 10 places. Now 0 of 10; a journey checks it.
+3. **B: half of a nook's handles did nothing** on a screen as small as the folded phone, because the touch area of the
+   depth number lay over them. A drag there now takes the handle; a tap still opens the number. A journey on four screen
+   sizes fails without the repair and passes with it.
+4. A: a script error when zooming began in the same moment as a second touch (found by random poking).
+
+### Faults found while building C and D
+- C: a thumb resting on the wheel, or a touch between two arrows, counted as a push.
+- D: crash on a tap right after a question closed; metres with untouched numbers could not be confirmed (dead end); a door
+  or window's own number could not be tapped; in landscape OK and Undo were 28 px high; numbers lay on walls or on each
+  other in odd rooms; names of the pieces cut at 130 % text; weak contrast of guesses in the dark theme.
+- Both files had a stray block of my own script at the end (invisible). Removed; the build now refuses such a file.
+
+### Faults found in the first round (2026-12-22), A and B
 1. True sizes typed into a badly drawn room were refused (up to 7 % of T-shapes) or gave a wrong room without saying so
    (up to 25 % of Z-shapes, 13 % of L-shapes).
 2. A wall typed as 12 ft became 10 ft and still showed as set, after an angled corner was added.
@@ -156,7 +207,7 @@ Removing these is a proposal. The owner decides.
 5. The keypad could go dead in three ways: a swipe while typing, and Settings opened while typing (two forms).
 6. When sizes clashed, the question did not show the size you had typed. In A, dragging a wall meanwhile could undo the
    drag.
-7. A: only 23 of 40 shaky drawings came out right at first. Now 40 of 40.
+7. A: only 23 of 40 shaky drawings came out right at first.
 8. A: the room could be pushed off the screen, and "Fit room" was hidden behind the keypad.
 9. B: a second finger on the tape caused a script error.
 10. B: a nook added next to a door showed a 4-inch strip instead of the wall.
@@ -164,52 +215,106 @@ Removing these is a proposal. The owner decides.
 12. Smaller: weak contrast on "Next wall", touch areas of 42 px, Settings cut off sideways, an extra tap after each typed
     size in B, labels on top of each other.
 
+### Settled by a program (2026-12-23)
+- **Screen reader** (the names a reader would get, not TalkBack itself): every control has a name in all four. **Not ready
+  for blind users:** A, B and C say almost nothing after a step, the focus is lost when Settings opens (A, B, D) or the end
+  sheet opens (A), and in D several walls sound the same. On the to-build list; not repaired in the prototypes.
+- **Large text:** all four are fine at 130 %. At 150 % up to 3 labels are cut. At 200 % A, B and C break (13 to 27 cut
+  labels), D has 2 to 4.
+- **Pulling a wall can't be exact on a phone:** 1 inch is about 2 px (0.35 mm), 1 cm less than 1 px. Exact sizes need
+  typing, the wheel, the drums or the tape.
+
 ### Not tested
-- A real phone, a real child, any real person. **"Under 2 minutes" and "a 10-year-old can do it" are not proven.** My
-  estimate is 45 to 90 seconds when the sizes are already known. Measuring with a tape comes on top.
-- TalkBack, vibration, and Android's own back gesture.
+- A real phone, a real child, any real person. **"Under 2 minutes" and "a 10-year-old can do it" are not proven.**
+- TalkBack, vibration, Android's own back gesture, the phone's own font setting.
 
 ### Weak points I know of
 - A: the small arrows next to a number show which way the wall can be pulled. Someone could read them as the direction
-  of the size.
+  of the size (asked in the test "Someone who has never seen it").
+- A: on the folded phone a nook drawn less than about 6 mm deep is still taken for a wobble.
 - Angled corners are 45° only. Other angles, round walls and pillars in the middle of a room can't be made.
 - A room is one shape. Several rooms at once were left out.
 
-## 8. Where this differs from the older builder rules
+## 8. The test page: one small test for each open question
+
+| Test | Open question it answers |
+|---|---|
+| A plain room, four times | Which design is fastest and best liked for a normal room |
+| An L-shaped room | Which design copes with more corners, and if the mix of A and B is better |
+| A room with a nook | Which way of making a nook is clear |
+| Five ways to set a size | Typing, pulling, wheel, drums or tape, for exact and for rough sizes |
+| How strong the magnets are | The strength, compared blind |
+| When drawn lines go straight | While drawing or after lifting the finger |
+| Moving a wall | At once or tap first (difference 1 in section 9), and what shows that a wall can be moved |
+| Empty page or ready box | How a new room begins (difference 2 in section 9) |
+| How strong the buzz is | The length of the vibration |
+| Sizes that can't all be right | Which of the four questions is clearest |
+| Your own room | What is missing for a real room |
+| Someone who has never seen it | The 2-minute goal, with a beginner |
+| The rooms in your home | How common odd shapes are (differences 4 and 5 in section 9) |
+| What your phone does | Real screen size, picture rate, and strokes along the edge |
+
+- **How it works:** the page gives a room with its sizes, starts a copy of a design, measures time and touches, compares
+  the result with the notes and asks one or two questions. Every step can be paused, skipped or stopped and carried on
+  later.
+- **What is saved:** touches and strokes inside the tests, times, answers. No names. Only the page's owner can read or
+  change it (database rule), and the assistant can read it from the owner's chat. Nothing is sent anywhere else.
+- **The copies are made from the live designs** (`src/variants.mjs` adds the switches, `src/harness.js` the measuring). If a
+  design changes where a switch belongs, the build stops.
+- **Checked by programs:** all 14 tests from the first press to the saved result, on the folded and unfolded screen size,
+  in feet and metres; 13 things that go wrong (stopped, skipped, no saving, late saving, saving refused, a design that does
+  not load, the phone on its side); 1,813 texts and every button on four screen sizes; opened and saved once in the
+  artifact viewer.
+- **Limits:** the first design you try teaches you something for the next one, so each test uses another order. One
+  person's times are a hint, not proof. Notes with many sizes are crowded on a screen of 360 × 640; tapping them
+  opens them large.
+
+## 9. Where this differs from the older builder rules
 
 From memory, because the owner asked me not to read them again. If a design is chosen, these need the owner's yes:
-1. Older: select a wall before you can drag it. A: drag it straight away (undo is one tap).
-2. Older: start from a ready rectangle. A: start from an empty page, with the box as a button.
+1. Older: select a wall before you can drag it. A and D: drag it straight away (undo is one tap). C: no dragging.
+2. Older: start from a ready rectangle. A and C start empty (A has the box as a button). B starts with a box. In D your
+   first pull makes the box.
 3. Older: the view can be turned. New: it can't. In B the small plan turns with you.
 4. Older: any angle. New: 45° corners only.
 5. Older: ceiling height in the builder. New: a later step.
 
-## 9. Open for the owner
+## 10. Open for the owner
 
 🚩G🤷 **Which design goes on?**
-1. **A (recommended).** Fewest touches, and an L-shape or any other shape is one stroke. In B an L-shape takes several
-   steps. This comes from counting touches, not from watching people.
-2. **B.** Best if feeling lost is the bigger worry: there is always one question on the screen.
-3. **A for the shape, then B's walk along the walls for sizes, doors and windows.** Each does what it is best at. Costs a
-   second view to learn and to maintain.
-4. **Both in the app, the user picks at the start.** Costs one more choice on the first screen, and two builders to
-   maintain.
-5. Something else.
+1. **Decide after the first three tests (recommended).** They compare exactly this. Nobody, the assistant included, has seen
+   a person use any of the four.
+2. **D.** Fewest touches in all three room shapes, and never an empty page. Costs: no typing, and five things to carry
+   instead of four.
+3. **A.** Any shape is one stroke, and exact sizes are typed.
+4. **B.** Always one clear question. Best if feeling lost is the bigger worry.
+5. **C.** Best if the phone has to work in one hand while the other holds the tape.
+6. **A mix**, for example D's start with A's typing, or A's shape with B's walk along the walls.
+7. Something else.
 
-Other open items: changes to the requirements in section 1, and the five differences in section 8.
+Other open items: changes to the requirements in section 1, and the five differences in section 9.
 
-## 10. Running the checks
+## 11. Running the checks
 
 From `docs/builder-dds` (needs Node and Playwright with Chromium):
 
 ```
 node build.mjs                      # builds dist/ and test/pages/
 node --test test/core.test.cjs      # room rules
-node test/journeys-draw.cjs         # A, 29 journeys (PART=1/2 and PART=2/2 run them in two halves)
-node test/journeys-face.cjs         # B, 35 journeys
+node --test test/judge.test.cjs     # the test page's comparison of a room with the notes
+node test/journeys-draw.cjs         # A, 32 journeys (PART=1/2 and PART=2/2 run them in two halves; same for the others)
+node test/journeys-face.cjs         # B, 40
+node test/journeys-thumb.cjs        # C, 43
+node test/journeys-doorway.cjs      # D, 46
+node test/depth.cjs                 # A: how deep a nook must be drawn, by screen size
 node test/reach.cjs                 # B: every size asked, every wall visible
-node test/look.cjs                  # contrast, cut text, large text
+node test/labels.cjs                # C and D: numbers on top of each other, on walls or off the plan
+node test/look.cjs [thumb|doorway]  # contrast, cut text, large text
 node test/touch.cjs                 # touch size of every button
-node test/poke.cjs draw 1 10 45     # random poking: page, first seed, sessions, pokes
+node test/names.cjs                 # what a screen reader is told
+node test/poke.cjs draw 1 10 45     # random poking: page (draw, face, one, from), first seed, sessions, pokes
 node test/speed.cjs                 # time per picture; run it alone
+node test/tests-page.cjs [name]     # the test page: 14 tests and 13 things that go wrong (WIDE=1, METRIC=1, DARK=1, SIZE=360x640)
+node test/tests-look.cjs            # texts and buttons of the test page
+node test/notes.cjs                 # the notes: numbers that touch each other
 ```

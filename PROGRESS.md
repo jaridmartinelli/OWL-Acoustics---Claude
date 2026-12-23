@@ -1,6 +1,6 @@
 # OWL Acoustics — Progress and Readiness Dashboard
 
-Last updated: 2026-12-22 (2D builder redesign) · Capture Lab section as of 2026-12-21 · main app sections as of 2026-10-26 · Branch `claude/new-session-7qrh7s` · Revision: see the commit that contains this file
+Last updated: 2026-12-23 (2D builder: four designs and a test page) · Capture Lab section as of 2026-12-21 · main app sections as of 2026-10-26 · Branch `claude/new-session-7qrh7s` · Revision: see the commit that contains this file
 (artifact identity below is for that revision's debug APK).
 
 ## Readiness
@@ -77,15 +77,19 @@ passed; nothing is RUNTIME-TESTED (no emulator) or DEVICE-VERIFIED.
 Environment notes: Maven Central HTTP 429 through shared egress (E-001, mirror added); no `/dev/kvm`, so no
 emulator (E-002).
 
-## 2D builder redesign (U-20)
+## 2D builder redesign (U-20, U-21, U-22)
 
 | Item | Status | Notes |
 |---|---|---|
 | Requirements | WAITING ON OWNER | Assistant's draft, 15 points: `docs/BUILDER_2D_FA_JM.md` section 1. Not approved. |
-| Design A "Draw your room" | PROTOTYPE (web page) | https://claude.ai/artifact/QypBBNNNbu2fYvWRwyeeex · 29 of 29 journeys pass in a phone-sized browser. |
-| Design B "Face each wall" | PROTOTYPE (web page) | https://claude.ai/artifact/TvqsnHkPEfw9CPbLtdxgMJ · 35 of 35 journeys pass in a phone-sized browser. |
-| Try-out on a phone, by a person | WAITING ON OWNER | The goal "a 10-year-old, first time, under 2 minutes" is not proven. Each page has a test clock. |
-| Choice: A, B, a mix, or neither | WAITING ON OWNER | Options in section 9 of the document. |
+| Design A "Draw your room" | PROTOTYPE (web page) | https://claude.ai/artifact/QypBBNNNbu2fYvWRwyeeex · 32 of 32 journeys pass in a phone-sized browser. |
+| Design B "Face each wall" | PROTOTYPE (web page) | https://claude.ai/artifact/TvqsnHkPEfw9CPbLtdxgMJ · 40 of 40. |
+| Design C "One thumb" | PROTOTYPE (web page) | https://claude.ai/artifact/WNogdnrQ3U3xcrwmQfKzjB · 43 of 43. |
+| Design D "From the doorway" | PROTOTYPE (web page) | https://claude.ai/artifact/NNxMP5YERHk9DovhurGr4E · 46 of 46. |
+| Test page, 14 small tests | READY, WAITING ON OWNER | https://claude.ai/artifact/AucchfKMUajYic9NNcrBAQ · run end to end by programs. Results are saved where the assistant can read them. |
+| "A 10-year-old, first time, under 2 minutes" | NOT PROVEN | No person has tried any design. Test "Someone who has never seen it". |
+| Choice of a design, a mix, or none | WAITING ON OWNER | Options in section 10 of the document. |
+| Screen reader | NOT READY | Every control has a name, but steps are not announced. On the to-build list. |
 | Android builder | UNCHANGED | Changes only after the choice. |
 
 ## Capture Lab (separate test app, `:lab`)

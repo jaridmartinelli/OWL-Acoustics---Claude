@@ -31,6 +31,8 @@ earlier ones, as "Owner instruction/request" entries in the engineering log).
 | U-18 | 2026-12-21 | Owner: "I don't want to use pictures, I want to use live video." Capture works on the live video stream only: no photo-taking step, no photo counter, no turn-to-next-photo prompts. Any processing reads video frames continuously in the background. | Owner message |
 | U-19 | 2026-12-21 | Owner chose "Both 11 and 6": method 11 (single-frame depth on the phone's AI chip from live video, instant estimated mesh, no taps, no photos) plus the GPU server correcting it in the background from streamed video frames (measured depth, seconds behind). Still open: which free GPU option for the first test (U-16), and how the APK gets internet. | Owner message |
 | U-20 | 2026-12-22 | Redesign the 2D builder: two drastically different, polished versions (DDS 2) as artifacts for the owner to test, made with UF, UFI, FA and JM, with a second JM pass at the end. Goal, owner's words: "easy enough that a 10 year old using the app for the first time could build their room in under 2 minutes". Special attention to snapping, magnetic tuning, alignment and smart secondary buttons. No copies of what exists, and no niche functions "that only 3% of the users need" if they crowd or confuse the screen. The existing builder requirements are not used for this: "Don't read existing build requirements, make your own requirementsand show me." **Open:** the assistant's draft requirements (shown in chat 2026-12-22) are not approved yet, and no design is chosen. The Android builder stays as it is until then. JM and FA are saved in `docs/OWNER_MODES.md`. | Owner messages; `docs/BUILDER_2D_FA_JM.md` |
+| U-21 | 2026-12-23 | Owner: "I like what you came up with, give me 2 more dds versions". Two more drastically different 2D-builder designs, C "One thumb" and D "From the doorway", made the same day. A and B keep their design for comparison; only faults are repaired in them, and each repair is reported. **Open:** which design goes on. | Owner message |
+| U-22 | 2026-12-23 | Owner: "I want to test everything you are unsure about". The assistant's reading, told to the owner and not contradicted so far: the assistant settles what a program can settle, and gives the owner one small test for each other open question. Result: a test page with 14 tests that measures by itself and saves the results where the assistant can read them (`docs/BUILDER_2D_FA_JM.md` section 8). It covers the 2D builder. Not in it: method 11 (no code yet) and the free GPU server (owner's choice open). **Open:** the owner's results. | Owner message |
 
 ## 2. Routine defaults carried from the brief (BRIEF)
 
@@ -231,3 +233,12 @@ material owner decision.
   - Tested by programs in a phone-sized browser. Not tested: a phone, a person, TalkBack. The 2-minute goal is unproven.
   - They differ from the older builder rules in five points (listed in the document); each needs the owner's yes before
     the app changes.
+- E-019 (2026-12-23) **Designs C and D and the test page (U-21, U-22).** Web pages, not part of the app. Comparison, checks,
+  faults and limits: `docs/BUILDER_2D_FA_JM.md` sections 5 to 8. Source and tests: `docs/builder-dds/`.
+  - Evidence: programs with real touch events in a phone-sized browser. Journeys passed: A 32, B 40, C 43, D 46; test page
+    14 tests and 13 things that go wrong. No phone and no person yet.
+  - Four faults found in A (3) and B (1) after the owner had the pages; repaired in the live pages the same day. The most
+    serious: in A a drawn nook could vanish on the unfolded screen.
+  - Results are stored in the test page's own database. Its rule lets only the page's owner read or write. No names are
+    asked for. If the owner shares the page, other people can't save results until that rule is changed.
+  - The test page needs the internet because it is a web page. This says nothing about the app (U-14, U-16 unchanged).
