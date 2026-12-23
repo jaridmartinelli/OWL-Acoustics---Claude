@@ -630,7 +630,7 @@ function fit(now) {
 let queued = 0; const draw = () => { if (!queued) queued = requestAnimationFrame(frame); };
 function frame(now) {
   queued = 0;
-  if (camTo) { const t = Math.min(1, (now - camTo.t) / 300), e = 1 - (1 - t) ** 3; for (const k of ['s', 'x', 'y']) cam[k] = camTo.from[k] + (camTo.to[k] - camTo.from[k]) * e; if (t < 1) draw(); else camTo = null; }
+  if (camTo) { const t = C.clamp((now - camTo.t) / 300, 0, 1), e = 1 - (1 - t) ** 3; for (const k of ['s', 'x', 'y']) cam[k] = camTo.from[k] + (camTo.to[k] - camTo.from[k]) * e; if (t < 1) draw(); else camTo = null; }
   if (drawing && chain) edge();
   paint();
 }
@@ -1101,10 +1101,10 @@ addEventListener('keydown', e => {
 });
 
 /* a tap counts when the finger lifts on the button it went down on; the browser's own click gets lost right after a fast swipe */
-let touched = null, handled = -1e4;
-addEventListener('pointerdown', e => { const b = !e.button && e.pointerType !== 'mouse' && e.target.closest && e.target.closest('button'); touched = b && !b.closest('#stage') ? { b, x: e.clientX, y: e.clientY, id: e.pointerId } : null; }, true);
+let touched = null, handled = -1e4, onPlan = false;                    // a number on the plan opens the keypad as the finger lifts: the click that follows must not press a key that has just come up under it
+addEventListener('pointerdown', e => { onPlan = !!(e.target.closest && e.target.closest('#stage')); const b = !e.button && e.pointerType !== 'mouse' && e.target.closest && e.target.closest('button'); touched = b && !b.closest('#stage') ? { b, x: e.clientX, y: e.clientY, id: e.pointerId } : null; }, true);
 addEventListener('pointerup', e => { const t = touched; if (!t || t.id !== e.pointerId) return; touched = null; const over = document.elementFromPoint(e.clientX, e.clientY); if (drag || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 24 || !over || over.closest('button') !== t.b) return; handled = performance.now(); if (!t.b.disabled) t.b.click(); }, true);
-addEventListener('click', e => { if (e.isTrusted && performance.now() - handled < 500 && e.detail) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+addEventListener('click', e => { if (e.isTrusted && e.detail && (performance.now() - handled < 500 || (onPlan && !e.target.closest('#stage')))) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 
 /* ---------- first screen: a finger shows how ---------- */
 let demoOn = 0;

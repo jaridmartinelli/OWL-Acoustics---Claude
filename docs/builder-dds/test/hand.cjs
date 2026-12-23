@@ -1,8 +1,14 @@
 // A small "hand" for driving the pages with real touch events through the browser's own input pipeline.
 const { chromium } = require('playwright'); const path = require('path');
+// A tap must only ever reach the button the finger went down on. When the page changes under the finger, the browser's own click can land on
+// whatever is there now; this reports it like a script error.
+function fallThrough() {
+  const of = e => e.target && e.target.closest ? e.target.closest('button') : null, name = b => b ? JSON.stringify(b.dataset) + (b.getAttribute('aria-label') || b.id || b.textContent.trim().slice(0, 30)) : ''; let on = null, was = '';
+  addEventListener('pointerdown', e => { on = of(e); was = name(on); }, true); document.addEventListener('click', e => { const b = of(e); if (e.isTrusted && e.detail && b && b !== on && name(b) !== was) console.error('a tap fell through onto ' + name(b) + ', it began on ' + (was || 'no button')); });
+}
 async function open(page, size, opt = {}) {
   const browser = opt.browser || await chromium.launch(); const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: true, isMobile: true, deviceScaleFactor: opt.dpr || 1, colorScheme: opt.dark ? 'dark' : 'light', locale: opt.locale || 'en-US', reducedMotion: opt.calm ? 'reduce' : 'no-preference' });
-  const p = await ctx.newPage(); p.setDefaultTimeout(1500); p.setDefaultNavigationTimeout(20000); const errors = []; p.on('pageerror', e => errors.push(String(e.stack || e).split('\n').slice(0, 4).map(l => l.trim().replace(/file:\S*\//, '')).join(' < '))); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errors.push(m.text()); });
+  const p = await ctx.newPage(); await p.addInitScript(fallThrough); p.setDefaultTimeout(1500); p.setDefaultNavigationTimeout(20000); const errors = []; p.on('pageerror', e => errors.push(String(e.stack || e).split('\n').slice(0, 4).map(l => l.trim().replace(/file:\S*\//, '')).join(' < '))); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errors.push(m.text()); });
   await p.goto('file://' + path.join(__dirname, 'pages', page + '.html')); await p.waitForTimeout(250);
   const cdp = await ctx.newCDPSession(p), wait = ms => p.waitForTimeout(ms), T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i, radiusX: 12, radiusY: 12, force: 1 })) });
   const h = { browser, ctx, p, errors, wait, T,
@@ -14,4 +20,4 @@ async function open(page, size, opt = {}) {
     ev: (f, a) => p.evaluate(f, a), shot: f => p.screenshot({ path: f }) };
   return h;
 }
-module.exports = { open, chromium };
+module.exports = { open, chromium, fallThrough };

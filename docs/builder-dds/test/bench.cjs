@@ -1,6 +1,6 @@
 // Opens the test page (dist/tests) through a small local server, with real touch events, and gives a hand inside the design's frame.
 // db: 'memory' puts a stand-in for the page's database in place (what is written can be read back with h.store()), 'none' leaves it out, 'late' answers after 3 s, 'fails' refuses writes.
-const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright'); const DIR = path.join(__dirname, '../dist/tests');
+const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright'); const DIR = path.join(__dirname, '../dist/tests'), { fallThrough } = require('./hand.cjs');
 const serve = () => new Promise(ok => { const s = http.createServer((q, r) => { const f = path.join(DIR, path.normalize(decodeURIComponent(q.url.split('?')[0])).replace(/^\/$/, 'index.html')); if (!f.startsWith(DIR) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end(fs.readFileSync(f)); }).listen(0, '127.0.0.1', () => ok(s)); });
 function standIn(mode, seed) {
   const docs = new Map(Object.entries(seed || {})); window.__docs = docs; window.__writes = 0; const snap = (id, d) => ({ id, exists: d !== undefined, data: () => d === undefined ? undefined : Object.freeze(JSON.parse(d)) });
@@ -9,7 +9,7 @@ function standIn(mode, seed) {
 }
 async function bench(size, opt = {}) {
   const server = await serve(), browser = await chromium.launch(), ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: true, isMobile: true, deviceScaleFactor: opt.dpr || 1, colorScheme: opt.dark ? 'dark' : 'light', locale: opt.locale || 'en-US', reducedMotion: opt.calm ? 'reduce' : 'no-preference', permissions: ['clipboard-read', 'clipboard-write'] });
-  const kept = new Map(Object.entries(opt.seed || {})), p = await ctx.newPage(); p.setDefaultTimeout(opt.wait || 4000); const errors = []; p.on('pageerror', e => errors.push(String(e.stack || e).split('\n').slice(0, 4).map(l => l.trim()).join(' < '))); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errors.push(m.text()); });
+  const kept = new Map(Object.entries(opt.seed || {})), p = await ctx.newPage(); await p.addInitScript(fallThrough); p.setDefaultTimeout(opt.wait || 4000); const errors = []; p.on('pageerror', e => errors.push(String(e.stack || e).split('\n').slice(0, 4).map(l => l.trim()).join(' < '))); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errors.push(m.text()); });
   if (opt.db !== 'none') { await p.exposeFunction('__saved', (k, v) => { kept.set(k, v); }); await p.addInitScript(`(${standIn})(${JSON.stringify(opt.db || 'memory')}, ${JSON.stringify(Object.fromEntries(kept))})`); }
   const url = `http://127.0.0.1:${server.address().port}/`; await p.goto(url); await p.waitForTimeout(300);
   const cdp = await ctx.newCDPSession(p), wait = ms => p.waitForTimeout(ms), T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i, radiusX: 12, radiusY: 12, force: 1 })) });
