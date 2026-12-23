@@ -78,7 +78,7 @@ async function door(h, goal, o = {}) {
   const on = (i, u, d = 0) => h.inside(([i, u, d]) => { const w = __t.C.walls(__t.S.room)[i], p = __t.C.along(w, u), a = document.querySelector('#app').getBoundingClientRect(); return [__t.X(p.x) + w.nx * d + a.x, __t.Y(p.y) + w.ny * d + a.y]; }, [i, u, d]);
   const carry = async (kind, to) => { const b = await h.origin(), a = await h.mid(`[data-thing="${kind}"]`, 0, true); await h.drag([a, [a[0], a[1] - 50], [to[0] + b[0], to[1] + b[1] + 46]], { step: 14 }); await h.wait(80); };
   const answer = async sized => step(16, async () => {
-    const s = await st(); if (!s.q) return false; if (process.env.SHOW) console.log(JSON.stringify(s.q), await h.inside(() => document.querySelector('#ask').innerText), JSON.stringify(dirs(await room(h))), C.walls(await room(h)).map(w => w.id + ' ' + w.len).join(', ')); const r = await room(h), op = r.o.find(k => k.id === s.q.id); let v = null;
+    const s = await st(); if (!s.q) return false; const r = await room(h), op = r.o.find(k => k.id === s.q.id); let v = null;
     if (op) { const g = open.find(k => k.kind === op.kind); v = s.q.k === 'width' ? g.width : s.q.k === 'a' ? g.left : g.right; const w = await h.inside(() => __t.question(__t.q)); if (s.q.k !== 'width' && /left/.test(w) !== (s.q.k === 'a') && /left|right/.test(w)) v = /left/.test(w) ? (w.includes('your door') ? g.right : g.left) : (w.includes('your door') ? g.left : g.right); }
     else if (sized) v = sized(r, s.q.id); if (v !== null) await set(v); await ok();
   });

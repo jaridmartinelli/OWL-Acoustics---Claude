@@ -1,0 +1,13 @@
+// The drawings with sizes in the strip of the test page, at the sizes they really get on different screens. Every number has to be there and touch nothing.
+// node test/notes.cjs [-v]   PIC=file.png saves one screen's drawings
+const { bench } = require('./bench.cjs'), v = process.argv.includes('-v');
+(async () => {
+  let bad = 0; for (const [size, locale] of [[[414, 820]], [[414, 820], 'de-DE'], [[372, 718]], [[360, 640]], [[852, 860]], [[900, 420]], [[920, 414], 'de-DE']]) {
+    const h = await bench(size, { locale: locale || 'en-US', db: 'none' }); await h.tap('.row[data-test="box"]'); await h.wait(80); await h.tap('[data-go="start"]'); await h.wait(80); await h.tap('[data-opt="none"]'); await h.tap('[data-go="answer"]'); await h.ready();
+    const out = await h.ev(async () => {
+      const { TESTS, sketch, me } = window.__h, box = document.querySelector('#notes>div'), p = document.querySelector('#notes p'), one = p.textContent, res = [], run = { answers: { design: 'draw' }, rounds: [] };
+      for (const t of TESTS) { if (!t.rounds) continue; for (const r of t.rounds(run)) { if (!r.goal || r.plain) continue; const g = r.goal(), line = r.tasks ? r.tasks().pop() : typeof r.task === 'function' ? r.task() : r.task || ''; p.textContent = line; const w = box.clientWidth, H = box.clientHeight, px = H > 250 ? 16 : H < 112 ? 13 : 14, t0 = performance.now(); if (w < 40 || H < 30) { res.push([t.id, r.page, w, H, ['no room for the drawing']]); continue; } sketch(g, { w, h: H, px, sizes: true, gaps: r.gaps, hot: r.hot ? r.hot(g) : [], only: !!r.hot }); res.push([t.id, r.page, w, H, sketch.bad.slice(), Math.round(performance.now() - t0)]);
+        for (const [bw, bh, bp] of [[Math.min(innerWidth, 560) - 48, innerHeight - 210, innerHeight < 450 ? 15 : innerWidth > 420 ? 21 : 18]]) if (bh > 120) { sketch(g, { w: bw, h: bh, px: bp, sizes: true, gaps: r.gaps, hot: r.hot ? r.hot(g) : [], only: !!r.hot }); if (sketch.bad.length) res.push([t.id + ' large', r.page, bw, bh, sketch.bad.slice(), 0]); } } } p.textContent = one; return res; });
+    const wrong = out.filter(o => o[4].length); bad += wrong.length; const w = out.map(o => o[2]), H = out.map(o => o[3]); console.log(`${size.join(' x ')} ${locale || 'feet'}: drawing ${Math.min(...w)}-${Math.max(...w)} x ${Math.min(...H)}-${Math.max(...H)}, ${out.length} rooms, ${wrong.length} with a number that touches something, slowest ${Math.max(...out.map(o => o[5]))} ms`); if (v || wrong.length) for (const o of wrong) console.log('   ', o[0], o[1], o[2] + 'x' + o[3], o[4].join(' | ')); if (h.errors.length) { bad++; console.log(h.errors[0]); } await h.close();
+  } process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(String(e.stack).slice(0, 500)); process.exit(2); });

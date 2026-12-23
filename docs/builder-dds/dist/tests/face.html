@@ -552,6 +552,10 @@ const TEST = (() => {
   const write = (what, on) => { if (t0 && log.length < 300) log.push([clock(), what, on === undefined ? '' : String(on)]); };
   const nameOf = el => { const b = el && el.closest && el.closest('button,[role],[aria-label]'); return b ? (b.getAttribute('aria-label') || b.textContent || b.id || '').replace(/\s+/g, ' ').trim().slice(0, 40) : ''; };
 
+  /* a click without a touch on this page is the browser's late click on a sheet of the test page that has just closed above it */
+  let up = null; addEventListener('pointerup', e => { up = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
+  addEventListener('click', e => { if (hub && e.isTrusted && e.detail && !(up && performance.now() - up.t < 1000 && Math.hypot(e.clientX - up.x, e.clientY - up.y) < 24)) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+
   /* touches and frames */
   const frame = t => { if (beat) beats.push(t - beat); beat = t; if (down.size && beats.length < 6000) requestAnimationFrame(frame); };
   addEventListener('pointerdown', e => {
