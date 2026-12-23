@@ -409,11 +409,12 @@ function showOnTape() { const n = current(numbers(live, shot(live, here(live), p
 function put(ok) { const g = grab; grab = null; guide = null; const room = live; live = null; if (!ok || !room) { if (g && g.fresh) sel = null; refresh(); return; } const r = C.tidy(room), was = C.index(C.walls(S.room)), now = C.index(C.walls(r)); for (const w of S.room.w) { const k = w.set && now[w.id] && Math.abs(now[w.id].len - was[w.id].len) < .01 && r.w.find(q => q.id === w.id); if (k) k.set = true; } if (JSON.stringify(r) === JSON.stringify(S.room)) refresh(); else commit(r); }
 const fingers = new Set(); let press = null;
 scene.addEventListener('pointerdown', e => {
-  if (e.button || e.target.closest('#ruler,#bar')) return; fingers.add(e.pointerId); if (fingers.size > 1) { if (grab) put(false); press = null; return; } settle(); touch(); if (turning) { turning = null; paint(performance.now()); }
-  const [x, y] = spot(e); press = { id: e.pointerId, x, y, h: under(x, y), slop: e.pointerType === 'mouse' ? 4 : 8 }; try { scene.setPointerCapture(e.pointerId); } catch { }
+  const label = !!e.target.closest('.num'), low = label && pic && under(...spot(e)).t;      // a number can lie over a handle: a drag that begins on it takes the handle, a tap still opens the number
+  if (e.button || (e.target.closest('#ruler,#bar') && low !== 'join' && low !== 'side')) return; fingers.add(e.pointerId); if (fingers.size > 1) { if (grab) put(false); press = null; return; } settle(); touch(); if (turning) { turning = null; paint(performance.now()); }
+  const [x, y] = spot(e); press = { id: e.pointerId, x, y, label, h: under(x, y), slop: e.pointerType === 'mouse' ? 4 : 8 }; try { scene.setPointerCapture(e.pointerId); } catch { }
 });
 scene.addEventListener('pointermove', e => { if (!press || e.pointerId !== press.id) return; const [x, y] = spot(e); if (!grab) { if (press.dead || Math.hypot(x - press.x, y - press.y) < press.slop) return; if (Math.abs(x - press.x) < Math.abs(y - press.y) * .6) { if (Math.abs(y - press.y) > 24) press.dead = true; return; } grab = lift(press.h, press.x); if (!grab) { press.dead = true; if (press.h.t === 'wall') swipe(x - press.x); return; } pad = null; pick = false; note = null; paintPanel(); } carry(x); draw(); });
-const off = ok => e => { fingers.delete(e.pointerId); if (!press || e.pointerId !== press.id) return; const p = press; press = null; if (grab) return put(ok); if (!ok || p.dead) return; tapOn(p); };
+const off = ok => e => { fingers.delete(e.pointerId); if (!press || e.pointerId !== press.id) return; const p = press; press = null; if (grab) return put(ok); if (!ok || p.dead || p.label) return; tapOn(p); };
 scene.addEventListener('pointerup', off(true)); scene.addEventListener('pointercancel', off(false));
 function swipe(dx) { go(dx < 0 ? 1 : -1); }                            // a sideways swipe on a plain wall turns you, like turning your head
 function tapOn(p) {
