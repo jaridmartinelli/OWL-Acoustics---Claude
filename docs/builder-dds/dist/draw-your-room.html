@@ -774,7 +774,7 @@ function penValue(raw, from, ax, line) {                            // where thi
   if (!c.re && c.pts.length > 1 && Math.abs(c.pts[0][ax] - from) > 1) mags.push({ v: c.pts[0][ax], p: 4, label: 'In line with the start', to: c.pts[0] });
   for (const p of c.re ? S.room.v : c.pts.slice(1, -1)) if (Math.abs(p[ax] - from) > 1) mags.push({ v: p[ax], p: 3, label: 'In line', to: p });
   const g = C.pull(raw, mags, cam.s, strength()); if (g.hit) hit = g.hit;
-  const u = strength() ? unit() : 1; return { v: hit ? g.v : from + Math.round((g.v - from) / u) * u, hit };
+  const u = strength() ? !c.re && unit() * cam.s > 28 ? (S.metric ? 10 / 2.54 : 6) : unit() : 1; return { v: hit ? g.v : from + Math.round((g.v - from) / u) * u, hit };      // on a large screen a whole foot is a long way for a finger, so go in half feet there
 }
 function hitsWall(p, ax, dir) {                                     // first wall of the room straight ahead
   const r = S.room, o = other(ax); let best = null;
@@ -823,7 +823,7 @@ function finishRoom(p) {
     again = false;
     for (let i = 0; i < p.length; i++) {
       const n = p.length, a = p[C.mod(i - 1, n)], b = p[i], c = p[C.mod(i + 1, n)], d = p[C.mod(i + 2, n)], len = Math.hypot(c.x - b.x, c.y - b.y), k = Math.abs(b.x - c.x) > Math.abs(b.y - c.y) ? 'x' : 'y', m = other(k);
-      if (len > 13 || (b[m] - a[m]) * (d[m] - c[m]) < 0) continue;
+      if (len * cam.s > 31 || (b[m] - a[m]) * (d[m] - c[m]) < 0) continue;
       if (Math.abs(b[m] - a[m]) >= Math.abs(d[m] - c[m])) { c[k] = b[k]; d[k] = b[k]; } else { a[k] = c[k]; b[k] = c[k]; }
       p = C.cleanPts(p); again = true; break;
     }

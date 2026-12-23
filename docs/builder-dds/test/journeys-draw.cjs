@@ -22,14 +22,14 @@ journey('L-shape in one stroke, all sizes', async h => {
   const turn = s.room.v.reduce((q, v, i) => { const p = s.room.v[(i + 1) % 6]; return q + v.x * p.y - p.x * v.y; }, 0) / 2 / 144, shown = await h.p.locator('#size').innerText(); eq(shown, Math.round(Math.abs(turn)) + ' sq ft', 'area shown against a separate sum');
 });
 const tally = { good: 0, all: 0, miss: [] };                          // ten drawings each, side by side; the seeds change with SEED=
-for (const part of [0, 1, 2, 3]) journey(`Shaky drawings, part ${part + 1} of 4`, async h => {
+for (const [part, big] of [[0], [1], [2], [3], [4, [852, 860]], [5, [597, 860]]]) journey(`Shaky drawings, part ${part + 1} of 6${big ? ', unfolded ' + big.join(' x ') : ''}`, async h => {
   let seed = 7919 * (part + 1) + 104729 * +(process.env.SEED || 1); const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647 - .5; rnd(); let good = 0; const miss = [];
   for (let k = 0; k < 10; k++) {
-    const L = k % 2, x0 = 55 + rnd() * 20, y0 = 190 + rnd() * 40, w = 230 + rnd() * 70, hh = 230 + rnd() * 80, P = L ? [[0, 0], [w, 0], [w, hh * .5], [w * .52, hh * .5], [w * .52, hh], [0, hh], [0, 18]] : [[0, 0], [w, 0], [w, hh], [0, hh], [0, 18]], sk = rnd() * .1;
-    const path = P.map(([x, y]) => [x0 + x - y * sk + rnd() * 16, y0 + y + x * sk + rnd() * 16]); if (k % 4 > 1) path.forEach(p => { p[0] = 411 - p[0]; }); if (part % 2) path.reverse(); await h.drag(path, { wobble: 3.5, step: 8 + (k % 5) * 4 }); await h.wait(20); const s = await st(h); s.corners === (L ? 6 : 4) && !s.bad ? good++ : miss.push(`${k}${L ? 'L' : 'box'}:${s.corners}/${s.chain}`);
+    const L = k % 2, x0 = 55 + rnd() * 20, y0 = 190 + rnd() * 40, K = big ? big[0] / 411 : 1, w = (230 + rnd() * 70) * K, hh = (230 + rnd() * 80) * Math.min(K, 1.6), P = L ? [[0, 0], [w, 0], [w, hh * .5], [w * .52, hh * .5], [w * .52, hh], [0, hh], [0, 18]] : [[0, 0], [w, 0], [w, hh], [0, hh], [0, 18]], sk = rnd() * .1;
+    const path = P.map(([x, y]) => [x0 + x - y * sk + rnd() * 16, y0 + y + x * sk + rnd() * 16]); if (k % 4 > 1) path.forEach(p => { p[0] = (big ? big[0] : 411) - p[0]; }); if (part % 2) path.reverse(); await h.drag(path, { wobble: 3.5, step: 8 + (k % 5) * 4 }); await h.wait(20); const s = await st(h); s.corners === (L ? 6 : 4) && !s.bad ? good++ : miss.push(`${k}${L ? 'L' : 'box'}:${s.corners}/${s.chain}`);
     await h.ev(() => { while (__t.past.length) document.querySelector('#undo').click(); const a = document.querySelector('[data-do="again"]'); a && a.click(); }); await h.wait(20);
   } tally.good += good; tally.all += 10; tally.miss.push(...miss); yes(good >= 9, `${good} of 10 right, wrong: ${miss}`); return `${good} of 10 with the intended corners`;
-});
+}, big ? { size: big } : {});
 journey('Very fast strokes, few readings from the screen', async h => {
   const bad = []; for (const [name, n, P] of [['L', 6, [[60, 200], [345, 202], [343, 330], [215, 332], [214, 520], [62, 518], [60, 215]]], ['box', 4, [[60, 200], [345, 202], [343, 470], [62, 468], [60, 215]]], ['L backwards', 6, [[60, 200], [62, 518], [214, 520], [215, 332], [343, 330], [345, 202], [75, 200]]]]) for (const jump of [60, 100, 160]) {
     await h.drag(P, { step: jump, wobble: 0 }); await h.wait(60); const s = await st(h); if (s.corners !== n) bad.push(`${name}, ${jump} px between readings: ${s.corners}`); await h.ev(() => { while (__t.past.length) document.querySelector('#undo').click(); const a = document.querySelector('[data-do="again"]'); a && a.click(); }); await h.wait(30); } eq(bad, [], 'wrong shapes');

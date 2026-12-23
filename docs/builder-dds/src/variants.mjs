@@ -25,10 +25,9 @@ export const COPIES = {
     ['if (drawing && chain) { const p = lastOf(chain)', 'if (drawing && chain && !TEST.cfg.late) { const p = lastOf(chain)'],
     ['} else if (chain && !chain.re) chain.pts.forEach(', '} else if (chain && !chain.re && !(TEST.cfg.late && drawing)) chain.pts.forEach('],
 
-    // moving test: a wall has to be tapped before it can be pulled
-    ["{ t: 'wall', id: el.dataset.w }) : hitTest(x, y)", "{ t: 'wall', id: el.dataset.w, num: 1 }) : hitTest(x, y)"],
+    // moving test: a wall has to be tapped before it can be pulled. Its number counts as the wall
     ["if (press.h.t === 'none' || press.h.t === 'num') {", "if (press.h.t === 'none' || press.h.t === 'num' || TEST.apart(press.h)) {"],
-    ["else if (h.t === 'wall') openPad({ id: h.id, f: 'len' });", "else if (h.t === 'wall' && TEST.cfg.tapFirst && !h.num) { TEST.wall = h.id; sel = null; refresh(); tell('Now pull this wall.'); } else if (h.t === 'wall') openPad({ id: h.id, f: 'len' });"],
+    ["else if (h.t === 'wall') openPad({ id: h.id, f: 'len' });", "else if (h.t === 'wall' && TEST.cfg.tapFirst) { TEST.wall = h.id; sel = null; refresh(); tell('Now pull this wall.'); } else if (h.t === 'wall') openPad({ id: h.id, f: 'len' });"],
     ['else { sel = null; pad = null; ask = null; refresh(); }', 'else { TEST.wall = null; sel = null; pad = null; ask = null; refresh(); }'],
     ["const hot = pad && !pad.o ? [pad.id] : drag && drag.type === 'wall' ? drag.ids : [];", "const hot = pad && !pad.o ? [pad.id] : drag && drag.type === 'wall' ? drag.ids : TEST.wall ? [TEST.wall] : [];"]
   ],

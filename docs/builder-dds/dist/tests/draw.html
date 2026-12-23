@@ -850,7 +850,7 @@ function penValue(raw, from, ax, line) {                            // where thi
   if (!c.re && c.pts.length > 1 && Math.abs(c.pts[0][ax] - from) > 1) mags.push({ v: c.pts[0][ax], p: 4, label: 'In line with the start', to: c.pts[0] });
   for (const p of c.re ? S.room.v : c.pts.slice(1, -1)) if (Math.abs(p[ax] - from) > 1) mags.push({ v: p[ax], p: 3, label: 'In line', to: p });
   const g = C.pull(raw, mags, cam.s, strength()); if (g.hit) hit = g.hit;
-  const u = strength() ? unit() : 1; return { v: hit ? g.v : from + Math.round((g.v - from) / u) * u, hit };
+  const u = strength() ? !c.re && unit() * cam.s > 28 ? (S.metric ? 10 / 2.54 : 6) : unit() : 1; return { v: hit ? g.v : from + Math.round((g.v - from) / u) * u, hit };      // on a large screen a whole foot is a long way for a finger, so go in half feet there
 }
 function hitsWall(p, ax, dir) {                                     // first wall of the room straight ahead
   const r = S.room, o = other(ax); let best = null;
@@ -901,7 +901,7 @@ function finishRoom(p) {
     again = false;
     for (let i = 0; i < p.length; i++) {
       const n = p.length, a = p[C.mod(i - 1, n)], b = p[i], c = p[C.mod(i + 1, n)], d = p[C.mod(i + 2, n)], len = Math.hypot(c.x - b.x, c.y - b.y), k = Math.abs(b.x - c.x) > Math.abs(b.y - c.y) ? 'x' : 'y', m = other(k);
-      if (len > 13 || (b[m] - a[m]) * (d[m] - c[m]) < 0) continue;
+      if (len * cam.s > 31 || (b[m] - a[m]) * (d[m] - c[m]) < 0) continue;
       if (Math.abs(b[m] - a[m]) >= Math.abs(d[m] - c[m])) { c[k] = b[k]; d[k] = b[k]; } else { a[k] = c[k]; b[k] = c[k]; }
       p = C.cleanPts(p); again = true; break;
     }
@@ -1014,7 +1014,7 @@ stage.addEventListener('pointerdown', e => {
     if (S.room) { const k = S.room.v.findIndex(v => !v.cut && Math.hypot(X(v.x) - x, Y(v.y) - y) < 26); if (k >= 0) { press = { x, y, corner: k }; return; } }
     if (penDown(x, y)) { press = { x, y, pen: true }; paintTop(); paintDock(); draw(); } return;
   }
-  press = { x, y, h: el ? (el.dataset.g ? { t: 'num', g: el.dataset.g } : { t: 'wall', id: el.dataset.w, num: 1 }) : hitTest(x, y), mouse: e.pointerType === 'mouse' };
+  press = { x, y, h: el ? (el.dataset.g ? { t: 'num', g: el.dataset.g } : { t: 'wall', id: el.dataset.w }) : hitTest(x, y), mouse: e.pointerType === 'mouse' };
 });
 stage.addEventListener('pointermove', e => {
   if (!fingers.has(e.pointerId)) return; const [x, y] = local(e); fingers.set(e.pointerId, [x, y]);
@@ -1044,7 +1044,7 @@ function pickAsk(i) { const k = ask.list[i]; ask = null; tick(); commit(k.room);
 function tap(h) {
   if (ask) { const i = h.t === 'wall' ? ask.list.findIndex(k => k.id === h.id) : -1; if (i > -1) return pickAsk(i); if (h.t !== 'wall') return; }      // tap a lettered wall to choose it; a stray tap changes nothing
   if (pad && !keepPad()) return;                                    // a typed size is kept when you tap somewhere else
-  if (h.t === 'num') openPad({ o: sel, f: h.g }); else if (h.t === 'wall' && TEST.cfg.tapFirst && !h.num) { TEST.wall = h.id; sel = null; refresh(); tell('Now pull this wall.'); } else if (h.t === 'wall') openPad({ id: h.id, f: 'len' });
+  if (h.t === 'num') openPad({ o: sel, f: h.g }); else if (h.t === 'wall' && TEST.cfg.tapFirst) { TEST.wall = h.id; sel = null; refresh(); tell('Now pull this wall.'); } else if (h.t === 'wall') openPad({ id: h.id, f: 'len' });
   else if (h.t === 'open' || h.t === 'edge') { sel = h.id; pad = null; refresh(); } else { TEST.wall = null; sel = null; pad = null; ask = null; refresh(); }
 }
 function refreshSoft() { paintTop(); paintDock(); draw(); }
