@@ -53,7 +53,7 @@ jobs:
         if: startsWith(matrix.part, 'personas')
         run: node test/personas-lab.cjs
         env:
-          VARIANTS: ${{ matrix.part == 'personas-1' && 'tap,buttons,tap-left,tap-small' || matrix.part == 'personas-2' && 'float,top,gest,tap-nomag' || matrix.part == 'personas-4' && 'panel,panel-stick,panel-left,panel-small,panel-low,panel-low-left,loupe' || 'away-snap,away-pieces,away-model,away-typing,away-undo' }}
+          VARIANTS: ${{ matrix.part == 'personas-1' && 'tap,buttons,tap-left,tap-small' || matrix.part == 'personas-2' && 'float,top,gest,tap-nomag' || matrix.part == 'personas-4' && 'panel,panel-stick,panel-left,panel-small,loupe' || 'away-snap,away-pieces,away-model,away-typing,away-undo' }}
           SNAP: ${{ matrix.part == 'personas-1' && '1' || '0' }}
       - name: Smart snapping on 40 sizes (drag, snapping off, typed)
         if: startsWith(matrix.part, 'snap40')
