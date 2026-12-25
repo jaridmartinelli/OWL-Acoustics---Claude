@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, snap40]
+        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40]
     defaults:
       run:
         working-directory: docs/builder-dds
@@ -53,7 +53,7 @@ jobs:
         if: startsWith(matrix.part, 'personas')
         run: node test/personas-lab.cjs
         env:
-          VARIANTS: ${{ matrix.part == 'personas-1' && 'tap,buttons,tap-left,tap-small' || matrix.part == 'personas-2' && 'float,top,gest,tap-nomag' || 'away-snap,away-pieces,away-model,away-typing,away-undo' }}
+          VARIANTS: ${{ matrix.part == 'personas-1' && 'tap,buttons,tap-left,tap-small' || matrix.part == 'personas-2' && 'float,top,gest,tap-nomag' || matrix.part == 'personas-4' && 'panel,panel-stick,panel-left,panel-small' || 'away-snap,away-pieces,away-model,away-typing,away-undo' }}
           SNAP: ${{ matrix.part == 'personas-1' && '1' || '0' }}
       - name: Smart snapping on 40 sizes (drag, snapping off, typed)
         if: matrix.part == 'snap40'

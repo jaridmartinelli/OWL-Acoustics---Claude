@@ -9,3 +9,4 @@ local.properties
 /signing/keystore.properties
 /dist/
 __pycache__/
+docs/builder-dds/test/snap40-result.json
