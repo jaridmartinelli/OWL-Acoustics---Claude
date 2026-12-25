@@ -25,7 +25,7 @@ const CASES = [
   ['ceiling 8′', 'h', R(144, 120), 96, '8ft', { h: 108 }], ['ceiling 8′ 1 1/2″', 'h', R(144, 120), 97.5, '8ft1½', { h: 96 }], ['ceiling 24′ (church)', 'h', R(600, 400), 288, '24ft', { h: 240 }],
   ['ceiling 9′ 1/4″', 'h', R(144, 120), 108.25, '9ft¼', { h: 96 }], ['ceiling 250 cm', 'h', R(144, 120), 250 * CM, '250', { unit: 'cm', h: 240 * CM }],
   ['corner 60°', 'ang', R(120, 120), 60, '60'], ['corner 61°', 'ang', R(120, 120), 61, '61'], ['corner 117° (63° against the wall)', 'ang', R(120, 120), 117, '117'],
-  ['corner 153° (27° against the wall)', 'ang', R(120, 120), 153, '153'], ['corner 75°', 'ang', R(120, 120), 75, '75'],
+  ['corner 153° (27° against the wall)', 'ang', R(120, 120), 153, '153'], ['corner 75°', 'ang', R(120, 120), 75, '75'], ['corner 45°', 'ang', R(120, 120), 45, '45'], ['corner 90° (from 81°)', 'ang', 'P.make([[0, 0], [120, 0], [100, 120], [0, 120]])', 90, '90'],
 ];
 const T = { fast: .9, slow: 1.3, fine: 1.8, read: .4, open: .3, key: .35 };
 async function value(h, c) {
@@ -53,9 +53,10 @@ async function pull(h, c, from, to, how) {
   if (how === 'fine') { await h.T('touchStart', [from]); await h.wait(30); await h.T('touchMove', [[from[0] + Math.sign(to[0] - from[0] || 1) * 9, from[1] + Math.sign(to[1] - from[1]) * (to[1] === from[1] ? 0 : 9)]]); await h.wait(450); const D = Math.hypot(to[0] - from[0], to[1] - from[1]); if (D > 480) to = [from[0] + (to[0] - from[0]) * 480 / D, from[1] + (to[1] - from[1]) * 480 / D];   /* a thumb can't slide farther than the screen */ const steps = Math.max(1, Math.ceil(Math.min(D, 480) / 3)); for (let k = 1; k <= steps; k++) { await h.T('touchMove', [[from[0] + Math.sign(to[0] - from[0] || 1) * 9 + (to[0] - from[0]) * k / steps, from[1] + (to[1] === from[1] ? 0 : Math.sign(to[1] - from[1]) * 9) + (to[1] - from[1]) * k / steps]]); await h.wait(20); } await h.T('touchEnd', []); await h.wait(120); return; }
   await h.drag([from, to], how === 'fast' ? { step: 16, wobble: 0 } : { step: 2, wobble: 0, ms: 40 }); await h.wait(100);
 }
+const fineLog = [];
 async function fine(h, c, from) {   /* hold still, read the number, then 8 px of finger for each finest step still missing, and lift */
   const dir = c[1] === 'h' ? [0, -1] : [1, 0]; await h.T('touchStart', [from]); await h.wait(30); const v0 = await value(h, c), sgn = c[1] === 'ang' ? 0 : Math.sign(c[3] - v0) || 1, p1 = [from[0] + dir[0] * 7 * sgn, from[1] + dir[1] * 7 * sgn + (c[1] === 'ang' ? 7 : 0)];
-  await h.T('touchMove', [p1]); await h.wait(500); await h.T('touchMove', [[p1[0] + .5, p1[1]]]); await h.wait(60); const now = await value(h, c), step = await h.ev(() => __t.S.unit === 'ft' ? 1 / 16 : .1 / 2.54);
+  await h.T('touchMove', [p1]); await h.wait(500); await h.T('touchMove', [[p1[0] + .5, p1[1]]]); await h.wait(60); const on = await h.ev(() => __t.drag ? (__t.drag.fine ? 'F' : 'k:' + __t.drag.k) : 'nodrag'); fineLog.push(on); const now = await value(h, c), step = await h.ev(() => __t.S.unit === 'ft' ? 1 / 16 : .1 / 2.54);
   let to; if (c[1] === 'ang') { const aim = await angleAim(h, c[3]), cur = await at(h, 1), f = step * await h.ev(() => __t.cam.s) / 8; to = [p1[0] + (aim[0] - cur[0]) / f, p1[1] + (aim[1] - cur[1]) / f]; }
   else { const n = (c[3] - now) / step, g = c[1] === 'h' ? -1 : 1; to = [p1[0] + dir[0] * n * 8 * (c[1] === 'h' ? 0 : 1), p1[1] + (c[1] === 'h' ? -n * 8 * g * -1 : 0)]; }
   const D = Math.hypot(to[0] - p1[0], to[1] - p1[1]); if (D > 480) to = [p1[0] + (to[0] - p1[0]) * 480 / D, p1[1] + (to[1] - p1[1]) * 480 / D]; const steps = Math.max(1, Math.ceil(Math.min(D, 480) / 3));
@@ -72,7 +73,7 @@ async function run(h, c, snap) {
     const before = v; if (how === 'fine') { await fine(h, c, from); } else await pull(h, c, from, to, how); pulls++; secs += T[how] + T.read; v = await value(h, c); trail.push(+v.toFixed(4));
     if (how !== 'fine' && c[1] !== 'ang' && Math.abs(v - before) > 1e-6) { const moved = (to[0] - from[0]) * dir[0] + (to[1] - from[1]) * dir[1]; if (Math.abs(moved) > 2) gain = moved / (v - before); }
   }
-  return { exact: exact(c, v), pulls, secs: +secs.toFixed(1), off: +(v - c[3]).toFixed(4), trail };
+  const fl = fineLog.splice(0); return { exact: exact(c, v), pulls, secs: +secs.toFixed(1), off: +(v - c[3]).toFixed(4), trail, ...(fl.length && !fl.every(x => x === 'F') ? { fine: fl.join(',') } : {}) };
 }
 async function typed(h, c) {
   await setup(h, c, true); const k = c[1] === 'len' ? { k: 'len', id: (await st(h)).room.w[0].id } : c[1] === 'gap' ? null : c[1] === 'h' ? { k: 'h' } : { k: 'ang', id: (await st(h)).room.p[1].id };
@@ -86,7 +87,7 @@ async function typed(h, c) {
     i++; if ((i - 1) % part[1] !== part[0] - 1) continue; const h = await open('room-lab-e', [414, 810], { browser, calm: true }); const r = {};
     for (const [name, fn] of [['smart', () => run(h, c, true)], ['off', () => run(h, c, false)], ['typed', () => typed(h, c)]]) { try { r[name] = await fn(); } catch (e) { r[name] = { error: String(e.message).slice(0, 200) }; } }
     await h.ctx.close().catch(() => { }); out.push({ n: i, name: c[0], kind: c[1], ...r });
-    const f = x => x.error ? 'ERROR ' + x.error : `${x.exact ? 'exact' : 'NOT exact (' + x.off + ' off)'} ${x.pulls !== undefined ? 'after ' + x.pulls + ' pull' + (x.pulls === 1 ? '' : 's') + ', ' : ''}~${x.secs} s${x.trail ? '  [' + x.trail.join(' ') + ']' : ''}`;
+    const f = x => x.error ? 'ERROR ' + x.error : `${x.exact ? 'exact' : 'NOT exact (' + x.off + ' off)'} ${x.pulls !== undefined ? 'after ' + x.pulls + ' pull' + (x.pulls === 1 ? '' : 's') + ', ' : ''}~${x.secs} s${x.trail ? '  [' + x.trail.join(' ') + ']' : ''}${x.fine ? '  fine: ' + x.fine : ''}${x.hint ? '  hint: ' + x.hint : ''}`;
     console.log(`${String(i).padStart(2)}. ${c[0]}\n    smart: ${f(r.smart)}\n    off:   ${f(r.off)}\n    typed: ${f(r.typed)}`);
   }
   await browser.close();
