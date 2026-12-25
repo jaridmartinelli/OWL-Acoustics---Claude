@@ -594,6 +594,8 @@ function hintText() {
   if (sel && sel.t === 'w') return canMove(r).w.has(sel.id) ? move : 'A typed size holds this wall.'; if (sel && sel.t === 'c') return alone === sel.id ? 'It moves alone now. Slide anywhere to move it.' : canMove(r).c.has(sel.id) ? move : 'Typed sizes hold this corner.'; if (sel) return openOf(r, sel.id).pin ? 'Its place is locked.' : openOf(r, sel.id).set ? move : both;
   return { size: S.fresh ? 'Pick the shape of your room. Then type its sizes.' : 'Measure from wall to wall. Type every size with a “?”.', door: 'Where is the door? Add it, or drag it to its place.', window: 'Where is a window? Add it, or drag it to its place.', height: 'Walls, doors and windows are in. Now the ceiling.', '3d': 'Your room is done.' }[nextStep(r).do];
 }
+// a wall or corner that stops because the room has reached its largest size says so, once
+const atCap = no => { if (no && no.type === 'long' && note !== WHY.long) tell(WHY.long, true); };
 let noteT = 0; function tell(t, warn) { note = t; $('#hint').className = warn ? 'warn' : ''; clearTimeout(noteT); noteT = setTimeout(() => { note = ''; $('#hint').className = ''; hint(); }, 4600); hint(); }
 const hint = () => { const t = hintText(), q = $('#hint'); if (q.textContent !== t) q.textContent = t; }, unnote = () => { note = ''; $('#hint').className = ''; };
 function refresh() {
@@ -640,7 +642,7 @@ function key(k) {
   if (ok) t.push(k); else shake(T.key); shown();
 }
 function shake(key) { const n = pool.get(key); if (n) { n.b.classList.add('shake'); setTimeout(() => { n.b.classList.remove('shake'); }, 450); } tick(20); }
-const WHY = { short: 'That is too short.', fit: 'Then a door or window would not fit.', cross: 'That size can’t belong to this shape.', pin: 'A wall is held in place. Unlock it first.', tall: 'That goes above the ceiling.', sharp: 'That corner would be too sharp.', cut: 'There is no space for that here.', set: 'Another typed size holds it. Unlock that one first.', long: 'That is longer than any room.', few: 'A room needs at least three walls.', same: 'It is square already.' };
+const WHY = { short: 'That is too short.', fit: 'Then a door or window would not fit.', cross: 'That size can’t belong to this shape.', pin: 'A wall is held in place. Unlock it first.', tall: 'That goes above the ceiling.', sharp: 'That corner would be too sharp.', cut: 'There is no space for that here.', set: 'Another typed size holds it. Unlock that one first.', get long() { return `A room can be up to ${fmt(P.MAX)} across.`; }, few: 'A room needs at least three walls.', same: 'It is square already.' };
 function apply(f, v) {
   const r = F().room, i = f.k === 'leg' ? wallOf(r, f.id).i : f.k === 'ang' ? cornerAt(r, f.id) : 0, o = f.id && openOf(r, f.id); switch (f.k) {
     case 'len': return P.setLength(r, f.id, v, whole()); case 'leg': { const g = P.legs(r, i); return P.setLegs(r, i, f.side === 'a' ? v : g.a, f.side === 'b' ? v : g.b, f.side); } case 'ang': return P.setAngle(r, i, v); case 'h': return P.setHeight(r, v);
@@ -650,7 +652,7 @@ function apply(f, v) {
 function enter(quiet) {
   const f = typing.f, v = amount(), auto = typing.auto, on = from => { const t = P.todo(F().room, from).find(id => id !== from); sel = null; if (t) openNum('len:' + t, { k: 'len', id: t }, true); else refresh(); }; if (v === null) { stopTyping(); if (auto && !quiet && f.k === 'len') on(f.id); return true; }   // nothing typed: this one is left for later
   const no = t => { typing.wrong = true; tell(t, true); shake(typing.key); draw(); return false; }; if (f.k !== 'ang') {
-    if (v > 2400) return no(WHY.long); if (v < 2 && /len|ow|oh|^h$/.test(f.k)) return no(WHY.short); if (!typing.sure && f.k === 'len' && typing.old > 47 && v < 24) { typing.sure = true; tell(metric() ? `Is that really ${S.unit === 'm' ? 'metres' : 'centimetres'}? Tap the blue key again to keep it.` : 'Is that inches? For feet, tap ft. Or tap the blue key again.', true); shake(typing.key); return false; } }
+    if (v > P.MAX) return no(WHY.long); if (v < 2 && /len|ow|oh|^h$/.test(f.k)) return no(WHY.short); if (!typing.sure && f.k === 'len' && typing.old > 47 && v < 24) { typing.sure = true; tell(metric() ? `Is that really ${S.unit === 'm' ? 'metres' : 'centimetres'}? Tap the blue key again to keep it.` : 'Is that inches? For feet, tap ft. Or tap the blue key again.', true); shake(typing.key); return false; } }
   const got = apply(f, v); if (got.bad) return no(WHY[got.bad.type] || WHY.cross); if (got.ask) { clash = { f, v, ask: got.ask, key: typing.key }; typing = null; sel = null; tick(20); refresh(); return true; }
   typing = null; tick(10); commit(got.room); if (got.also) { const w = wallOf(got.room, got.also[0]); tell(`${sideName(w)} follows, because the room is the same width there.`); } else if (got.bent) tell('Fits. The slanted wall turned a little.');
   if (auto && !quiet && f.k === 'len') on(f.id); say('Done'); return true;
@@ -767,7 +769,7 @@ function startDrag(h, x0, y0) {
   if (mode === 'face') return startFace(h, x0, y0, r, go, show); if (!h) { if (!zoomed) return null; const { ox, oy } = cam; return go({ k: 'pan', move(x, y) { trig(cam, { ox: ox + x - x0, oy: oy + y - y0 }); draw(); } }); }
   if (h.t === 'w') {
     const w = wallOf(r, h.id), g = P.grip(r, w.i); sel = { t: 'w', id: h.id }; if (g.locked) { refresh(); return blocked(g.locked, g.id); } const mags = P.wallMags(r, g);
-    const to = clean(r, g); return go({ k: 'wall', id: h.id, pad: pads.find(k => k.id === h.id), move(x, y) { const p = toWorld(x, y), m = magnet((p.x - p0.x) * w.nx + (p.y - p0.y) * w.ny, mags, cam.s, to), q = P.slide(r, g, m.v); show(q.room, q.stop ? [] : wallGuide(q.room, h.id, m), feelOf(m)); drag.equal = m.hit && m.hit.kind === 'same' ? e => m.hit.refs.some(k => e.key === 'len:' + k) : null; } });
+    const to = clean(r, g); return go({ k: 'wall', id: h.id, pad: pads.find(k => k.id === h.id), move(x, y) { const p = toWorld(x, y), m = magnet((p.x - p0.x) * w.nx + (p.y - p0.y) * w.ny, mags, cam.s, to), q = P.slide(r, g, m.v); show(q.room, q.stop ? [] : wallGuide(q.room, h.id, m), feelOf(m)); atCap(q.stop); drag.equal = m.hit && m.hit.kind === 'same' ? e => m.hit.refs.some(k => e.key === 'len:' + k) : null; } });
   }
   if (h.t === 'c') return startCorner(h, r, p0, go, show); const o = openOf(r, h.id); sel = { t: 'o', id: o.id };
   if (h.t === 'e') {
@@ -787,14 +789,14 @@ function startCorner(h, r, p0, go, show) {
   const W = P.walls(r), n = W.length, i = cornerAt(r, h.id), a = W[P.mod(i - 1, n)], b = W[i], flat = Math.abs(a.ux * b.uy - a.uy * b.ux) < 1e-4, solo = alone === h.id; sel = { t: 'c', id: h.id };
   if (!solo && !flat && !a.odd && !b.odd) {
     const pair = [a, b].map(w => { const g = P.grip(r, w.i); return { w, g, mags: g.locked ? [] : P.wallMags(r, g), to: g.locked ? even : clean(r, g) }; }); if (pair.every(k => k.g.locked)) { refresh(); return blocked(pair[0].g.locked, pair[0].g.id); }
-    return go({ k: 'corner', id: h.id, move(x, y) { const p = toWorld(x, y); let q = r; const done = []; for (const { w, g, mags, to } of pair) { if (g.locked) continue; const m = magnet((p.x - p0.x) * w.nx + (p.y - p0.y) * w.ny, mags, cam.s, to), g2 = q === r ? g : P.grip(q, q.w.findIndex(k => k.id === w.id)); if (g2.locked) continue; const z = P.slide(q, g2, m.v); q = z.room; if (!z.stop && m.hit) done.push([w.id, m]); } show(q, done.flatMap(([id, m]) => wallGuide(q, id, m)), done.map(d => feelOf(d[1])).join()); } });
+    return go({ k: 'corner', id: h.id, move(x, y) { const p = toWorld(x, y); let q = r; const done = []; for (const { w, g, mags, to } of pair) { if (g.locked) continue; const m = magnet((p.x - p0.x) * w.nx + (p.y - p0.y) * w.ny, mags, cam.s, to), g2 = q === r ? g : P.grip(q, q.w.findIndex(k => k.id === w.id)); if (g2.locked) continue; const z = P.slide(q, g2, m.v); q = z.room; atCap(z.stop); if (!z.stop && m.hit) done.push([w.id, m]); } show(q, done.flatMap(([id, m]) => wallGuide(q, id, m)), done.map(d => feelOf(d[1])).join()); } });
   }
   const no = P.held(r, i); if (no) { refresh(); return blocked(r.w.find(w => w.id === no).pin ? 'pin' : 'set', no); } const c = r.p[i], rail = !solo && !flat && a.odd !== b.odd ? (a.odd ? b : a) : null, lg = rail && P.legs(r, a.odd ? a.i : b.i), mags = rail ? [...(lg ? [{ v: lg.a - lg.b, p: 4, kind: '45', label: '45°' }] : []), ...r.p.filter((q, k) => k !== i).map(q => ({ v: (q.x - c.x) * rail.ux + (q.y - c.y) * rail.uy, p: 4, kind: 'line', label: 'In line', at: q })).filter(m => Math.abs(m.v) > .5)] : null; let last = r;
   return go({ k: 'corner', id: h.id, move(x, y) {
     const p = toWorld(x, y), raw = { x: c.x + p.x - p0.x, y: c.y + p.y - p0.y }; let to, g = [], k = '';
     if (rail) { const k0 = a.odd ? -1 : 1, m = magnet((raw.x - c.x) * rail.ux + (raw.y - c.y) * rail.uy, mags, cam.s, (v, s) => (even(rail.len + k0 * v, s) - rail.len) / k0); to = { x: c.x + rail.ux * m.v, y: c.y + rail.uy * m.v }; k = feelOf(m); if (m.hit && m.hit.at) g = [G2(pt(to), pt(m.hit.at), m.hit.label, 'line', { dot: pt(m.hit.at) })]; else if (m.hit) { const o = r.p[a.odd ? P.mod(i - 1, n) : (i + 1) % n]; g = [G2(pt(to), pt(o), m.hit.label, 'line')]; } }
     else { to = P.cornerSnap(r, i, raw, cam.s, S.mag === 'off' ? finest() : step(), { firm: 12, soft: 6, off: 0 }[S.mag]); g = to.hits.map((q, j) => G2(pt(to), pt(q.at), j ? '' : to.label, 'line', { dot: pt(q.at) })).filter(q => q.label); k = to.hits.map(q => q.ax + q.at.id).join(); }
-    const q = P.moveCorner(r, i, to.x, to.y); if (!P.check(q)) last = q; else { g = []; k = ''; } show(last, g, k);
+    const q = P.moveCorner(r, i, to.x, to.y), no = P.check(q); if (!no) last = q; else { g = []; k = ''; atCap(no); } show(last, g, k);
   } });
 }
 function startFace(h, x0, y0, r, go, show) {
@@ -891,7 +893,7 @@ function penDone(p) {
   if (p.every((a, i) => { const b = p[(i + 1) % p.length]; return Math.abs(a.x - b.x) < .01 || Math.abs(a.y - b.y) < .01; })) for (let again = true; again && p.length > 4;) {   // a wobble of the finger is not a real step in the wall
     again = false; for (let i = 0; i < p.length; i++) { const n = p.length, a = p[P.mod(i - 1, n)], b = p[i], c = p[P.mod(i + 1, n)], d = p[P.mod(i + 2, n)], k = Math.abs(b.x - c.x) > Math.abs(b.y - c.y) ? 'x' : 'y', m = other(k); if (pxTo(b, c) > 31 || (b[m] - a[m]) * (d[m] - c[m]) < 0) continue; if (Math.abs(b[m] - a[m]) >= Math.abs(d[m] - c[m])) { c[k] = b[k]; d[k] = b[k]; } else { a[k] = c[k]; b[k] = c[k]; } p = P.cleanPts(p); again = true; break; }
   }
-  const q = P.make(p), c = pen; if (P.check(q)) { c.pts = []; c.end = null; c.drawing = false; tell('That crossed itself. Draw it once more.', true); refresh(); return; } pen = null; one = null; tick(18); fresh(q, true); tell('Your room. Now type the real sizes. The first one sets the scale.');
+  const q = P.make(p), c = pen, no = P.check(q); if (no) { c.pts = []; c.end = null; c.drawing = false; tell(no.type === 'long' ? WHY.long : 'That crossed itself. Draw it once more.', true); refresh(); return; } pen = null; one = null; tick(18); fresh(q, true); tell('Your room. Now type the real sizes. The first one sets the scale.');
 }
 function penEdge() { const c = pen; if (!c || !c.drawing) return; const A = free(), d = Math.min(c.sx - A.x0, A.x1 - c.sx, c.sy - A.y0, A.H - c.sy); if (d < 24 && cam.s > .55) { const cx = (A.x0 + A.x1) / 2, cy = (A.y0 + A.y1) / 2, k = .988; trig(cam, { ox: cx + (cam.ox - cx) * k, oy: cy + (cam.oy - cy) * k, s: cam.s * k }); c.trail = []; c.kind === 'place' ? penPlace(toWorld(c.sx, c.sy)) : penMove(c.sx, c.sy); draw(); } }
 // the wall under the finger is numbered first, on the side the finger leaves free
@@ -1007,6 +1009,7 @@ function look() { if (S.look === 'auto') delete document.documentElement.dataset
 let wide = 0, high = 0; function measure() { const w = stage.clientWidth, h = stage.clientHeight; if (w === wide && h === high) { inks(); draw(); return; } wide = w; high = h; inks(); refresh(); if (pen) return; if (mode === 'plan') { zoomed = false; refit(0, true); } else refit(0); refresh(); }
 function begin(d) {
   let v = d && d.floors ? d : null; if (!v) try { v = JSON.parse(localStorage.getItem(KEY)); } catch { } if (!/^en$|-(US|LR)$/i.test(navigator.language || 'en-US')) { S.unit = 'cm'; S.floors[0].room = stock('square'); } else F().room.stock = 'square';
+  if (v && Array.isArray(v.floors)) for (const f of v.floors) for (const q of f ? [f.room, ...(f.past || []), ...(f.next || [])] : []) if (q && q.p && P.check(q) && P.check(q).type === 'long') q.cap = Math.ceil(P.span(q));   // saved before the size limit: it keeps its size, and can only get smaller
   if (v && Array.isArray(v.floors) && v.floors.length && v.floors.every(f => f && f.room && !P.check(f.room))) for (const k in S) if (k in v) S[k] = v[k];
   S.look = { navy: 'dark', sage: 'light' }[S.look] || S.look; if (S.unit === 'in') S.unit = 'ft'; S.hand = S.hand === 'l' ? 'l' : 'r'; if (!TABS.some(t => t[0] === S.tab)) S.tab = 'shape'; S.down = false; S.step = S.step | 0; S.at = P.clamp(S.at | 0, 0, S.floors.length - 1); follow(); look(); wide = 0; measure();
 }

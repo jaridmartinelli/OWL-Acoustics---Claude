@@ -6,6 +6,11 @@
    g: pieces of one straight wall on both sides of a nook.  k: a corner the user put into a straight wall. */
 const Poly = (() => {
   const EPS = 1e-3, MIN = 1, OFF = 4e-4;
+  /* The largest room, in inches: no room is wider or longer than this, however it is made (pulled, drawn, typed, a corner moved).
+     100 ft (30.48 m) is the assistant's choice for homes, not the owner's (2026-12-25); change this one number to change it everywhere.
+     A room saved before this rule that is already larger keeps its own size as its limit (r.cap) and can only get smaller than that. */
+  const MAX = 1200;
+  const span = r => { const xs = r.p.map(p => p.x), ys = r.p.map(p => p.y); return Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)); };
   const mod = (i, n) => ((i % n) + n) % n;
   const clone = o => JSON.parse(JSON.stringify(o));
   const nid = p => p + Math.random().toString(36).slice(2, 8);
@@ -58,6 +63,7 @@ const Poly = (() => {
   function check(r) {
     const all = walls(r), W = all.filter(w => w.len >= EPS), n = W.length;             // a wall squeezed to nothing in the middle of a drag is on its way out
     if (n < 3 || area2(r.p) < 2) return { type: 'cross' };
+    if (span(r) > Math.max(MAX, r.cap || 0) + EPS) return { type: 'long' };
     for (const w of W) if (w.len < MIN - EPS) return { type: 'short', w: w.id };
     for (let i = 0; i < n; i++) { const a = W[i], b = W[(i + 1) % n]; if (a.ux * b.ux + a.uy * b.uy < -.985) return { type: 'sharp' }; }
     for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) if ((i || j < n - 1) && segGap(W[i].a, W[i].b, W[j].a, W[j].b) < .5) return { type: 'cross' };
@@ -456,7 +462,7 @@ const Poly = (() => {
   }
   const fmtArea = (v, unit = 'in') => unit === 'cm' || unit === 'm' ? (v * .00064516).toFixed(1) + ' m²' : Math.round(v / 144) + ' ft²';
 
-  return { EPS, MIN, mod, clone, clamp, nid, cleanPts, area2, make, shape, walls, wall, area, along, box, angle, meet, check, known, todo, bank, refit, holdOf, setLength, neat, grip, slide, held, moveCorner, tidy, split, slant, legs, setLegs, nook, stepOf, dropWall, dropCorner, square, setAngle,
+  return { EPS, MIN, MAX, span, mod, clone, clamp, nid, cleanPts, area2, make, shape, walls, wall, area, along, box, angle, meet, check, known, todo, bank, refit, holdOf, setLength, neat, grip, slide, held, moveCorner, tidy, split, slant, legs, setLegs, nook, stepOf, dropWall, dropCorner, square, setAngle,
     nearest, spans, into, gaps, roomiest, SIZE, addOpening, setOpening, setHeight, openingMags, wallMags, cornerSnap, firm, pull, across, fmt, fmtArea, frac16 };
 })();
 if (typeof module !== 'undefined') module.exports = Poly;

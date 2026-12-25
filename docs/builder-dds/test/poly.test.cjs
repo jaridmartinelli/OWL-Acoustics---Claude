@@ -113,7 +113,7 @@ test('3,000 random edits never leave a broken room and never change a measured s
     if (kind !== 'type') { const L = Object.fromEntries(P.walls(r).map(q => [q.id, q.len])), was = P.known(r), now = P.known(next), left = new Set(next.w.map(q => q.id)), gone = r.w.filter(q => !left.has(q.id) && was[q.id] !== 'guess').map(q => L[q.id]), sums = gone.flatMap((a, i) => [a, ...gone.slice(i + 1).map(b => a + b)]); for (const q of P.walls(next)) if (now[q.id] === 'set' && was[q.id] && was[q.id] !== 'guess' && !also.includes(q.id)) assert.ok([0, ...sums].some(s => Math.abs(q.len - L[q.id] - s) < .02), `edit ${k} (${kind}): a measured size went from ${L[q.id]} to ${q.len}`); }
     assert.equal(P.check(next), null, `edit ${k} (${kind})`); assert.ok(P.area2(next.p) > 0); assert.equal(next.p.length, next.w.length); r = next; const b = P.box(r); if (b.x1 - b.x0 > 700 || b.y1 - b.y0 > 700 || k % 150 === 149) r = rect();
   }
-  assert.ok(done > 1500, 'only ' + done); for (const k of ['type', 'pull', 'nook', 'slant', 'split', 'drop', 'open', 'edit', 'corner', 'square', 'legs', 'angle']) assert.ok(kinds[k] > 8, k + ' ' + kinds[k]);
+  assert.ok(done > 1500, 'only ' + done); for (const k of ['type', 'pull', 'nook', 'slant', 'split', 'drop', 'open', 'edit', 'corner', 'square', 'legs', 'angle']) assert.ok(kinds[k] > (k === 'angle' ? 6 : 8), k + ' ' + kinds[k]);   // angle: since the 100 ft limit (2026-12-25), 3 of these random angles are refused because they would stretch the room past 100 ft
 });
 
 /* Real rooms against badly drawn ones. The real sizes are typed in, in any order. At every step, whatever is shown as certain
@@ -135,3 +135,20 @@ function trueSizes(slanted, times, seed) {
 }
 test('true sizes are never refused, and nothing shown as certain is ever wrong: square rooms', () => { const g = trueSizes(false, 40, 4021); assert.ok(g.rooms === 320 && g.typed > 1300, JSON.stringify(g)); });
 test('the same for rooms with one slant of two different legs', () => { const g = trueSizes(true, 40, 977); assert.ok(g.rooms > 280 && g.typed > 1500 && g.bent > 100, JSON.stringify(g)); });
+test('the largest room: 100 ft across, however it is made, and a room saved larger can only get smaller', () => {
+  assert.equal(P.MAX, 1200);
+  const r = rect(); assert.equal(P.check(P.make([[0, 0], [1200, 0], [1200, 1200], [0, 1200]])), null, '100 x 100 ft is a room');
+  assert.equal(P.check(P.make([[0, 0], [1201, 0], [1201, 120], [0, 120]])).type, 'long', 'one inch more is not');
+  // pulling a wall stops at the limit, wherever the finger goes
+  for (const d of [-2000, -48000]) { const g = P.grip(r, 1), s = P.slide(r, g, d); assert.ok(Math.abs(P.span(s.room) - 1200) < .1, 'pulled ' + d + ': ' + P.span(s.room)); assert.equal(s.stop.type, 'long'); }
+  // pulling it back in is free
+  const big = P.slide(r, P.grip(r, 1), -5000).room, back = P.slide(big, P.grip(big, 1), 300); assert.ok(!back.stop); assert.ok(Math.abs(P.span(back.room) - 900) < .1);
+  // typing: a wall longer than the limit is refused, one at the limit is kept
+  assert.equal(P.setLength(r, r.w[0].id, 1300, 12).bad && P.setLength(r, r.w[0].id, 1300, 12).bad.type !== undefined, true);
+  close(len(P.setLength(r, r.w[0].id, 1200, 12).room, r.w[0].id), 1200);
+  // a corner dragged far out is not a room
+  assert.equal(P.check(P.moveCorner(r, 2, 4000, 3000)).type, 'long');
+  // saved before the rule: 4000 ft wide. It keeps its own size as its limit, can shrink, cannot grow
+  const old = P.make([[0, 0], [48000, 0], [48000, 120], [0, 120]]); assert.equal(P.check(old).type, 'long'); old.cap = Math.ceil(P.span(old)); assert.equal(P.check(old), null);
+  const g = P.grip(old, 1); assert.equal(P.slide(old, g, -500).stop.type, 'long'); const smaller = P.slide(old, g, 46000); assert.ok(!smaller.stop); assert.ok(Math.abs(P.span(smaller.room) - 2000) < .2);
+});
