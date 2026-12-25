@@ -51,6 +51,66 @@ Sources: [Capterra magicplan](https://www.capterra.com/p/210335/magicplan/review
 [Studio Acoustic Planner](https://apps.apple.com/app/id6789025443), plus `docs/BUILDER_UX_RESEARCH.md` and section 2 of
 `docs/BUILDER_2D_FA_JM.md`.
 
+## 1b. UF, round 2: competitors (read 2026-12-25)
+
+Owner, 15:28: "You NEED to research competitors before you even know what to run", and 15:30: "remember to be looking for mobile
+phone feedback for 2d builders". Hands-on: not done. The project's own browser was locked by another session's takeover for the
+whole round (three refusals), and Reddit is blocked in it; the owner's Chrome was allowed but has not connected. Once the browser was free (15:34), one hands-on try: the Sweet Home 3D online demo (no account) at 500 px wide
+loaded an empty grid with its catalog and toolbar blank, and the plan took about a third of the screen; at 1100 px the toolbar still
+did not appear, so nothing could be drawn. Floorplanner, RoomSketcher and Planner 5D need an account for their editors, and making
+one is the owner's to do, so they were not tried. The rest of this round is from the makers' help pages and store reviews. **Reddit: not read** (blocked here; waiting on the owner's Chrome).
+
+| App (platform) | Typing a size | Snapping | Angles | Doors, windows | 3D edits | Units, fractions | Source |
+|---|---|---|---|---|---|---|---|
+| magicplan (phone, tablet) | Tap the wall's number, set it on a scroll wheel or from a laser, Apply; a typed size locks itself | not documented | not documented | from an object library; exact size in a sheet swiped up from the bottom on a phone | elevation view for cabinets | units switch in the size pop-up | [help: dimensions](https://help.magicplan.app/change-dimensions-of-your-floor-plan), [lock](https://help.magicplan.app/how-to-lock-and-unlock-dimensions), [editor FAQ](https://help.magicplan.app/magicplan-floor-plan-editor-faq) |
+| RoomSketcher (web, tablet) | Click a wall end, type in boxes; inside or outside edge | not documented | a wall at a non-90° angle cannot have its length changed | a Windows mode | Live 3D beside the plan (computer) | inches or mm | [first steps](https://help.roomsketcher.com/hc/en-us/articles/360000202509), [tips](https://www.roomsketcher.com/blog/roomsketcher-drawing-tips-tricks/) |
+| Floorplanner (web) | Type a length while drawing and press Enter; click a dimension, arrows choose which wall moves | snaps to items; hold S to switch it off for one move | drag a corner | pick from a list, drag onto a wall, width and height in a side bar | rotate, cut section; a raised surface with an elevation for height changes | m or ft; no fractions mentioned | [manual 2018](https://cdn.floorplanner.com/static/brochures/Floorplanner+editor+manual+version+050718.pdf) |
+| Floor Plan Creator (Android phone) | A button at the top shows the picked wall's length; type it; lock length and position | lines snap to walls; snap distance in settings | add a corner, move it | not in FAQ | floors shown together | m or ft results | [FAQ](https://floorplancreator.net/help/faq) |
+| Houzz Pro planner | Type while drawing; click a measurement, arrows set direction; measured on the centre line | tracking lines parallel and perpendicular to other walls | drag a corner; walls stay connected | not on that page | not on that page | not on that page | [help](https://www.houzz.com/pro-help/r/how-to-create-accurate-wall-lengths-angles-and-connections) |
+| Live Home 3D (iPhone, iPad) | Exact length in the Inspector | aligns with objects, horizontal or vertical | drag a wall end | openings edited in elevation view (Pro) | select a wall in 3D to open its elevation | not on that page | [help](https://www.livehome3d.com/support/help/ios/en/working-with-objects-walls) |
+| Sweet Home 3D (desktop, web) | Enter, then type x, y, length, angle, Tab between them | "magnetism": walls turn in 15° steps; switch it off for any angle | 15° steps with magnetism, typed otherwise | catalog | 3D view | metric or imperial | [forum 2017](https://www.sweethome3d.com/support/forum/printthread_thread,7829_printall,yes) |
+| Planoplan (web) | not on that page | snap lines to edges, points and midpoints; hold Ctrl to switch off; U toggles | Shift gives 45° | not on that page | not on that page | not on that page | [help](https://planoplan.com/en/help-center/documentation/project-creation/snapline) |
+| SmartDraw (web, desktop) | coordinates | not on that page | not on that page | an alcove from any point of a wall | none | 1/16″ by default, down to 1/64″ | [what's new](https://smartdraw.com/whats-new/more-precise-floor-plans.htm) |
+| Planner 5D (phone, tablet, web) | inner or outer wall size, web only | not on that page | not on that page | catalog | 3D | metric or imperial | [blog](https://planner5d.com/blog/how-to-make-blueprints-more-accurate/) |
+| REW Room Sim (desktop, acoustics) | sizes typed with their unit: "2.5m", "8ft 2in", "98in"; no unit means the chosen one | none | rectangle only | none; only "room is sealed" | none | metric or imperial | [REW help](https://www.roomeqwizard.com/help/help_en-GB/html/modalsim.html); author on irregular rooms: measure instead ([2021-01-29](https://www.avnirvana.com/threads/slightly-irregular-room-what-to-enter-into-rew-room-sim.8125/)) |
+| Studio Acoustic Planner (iPhone, acoustics) | scan, or type the room size, or draw | not stated | not stated | add doors and windows | none | not stated | [App Store](https://apps.apple.com/app/id6789025443) |
+
+More phone-first builders (read 2026-12-25):
+
+| App (platform) | What it does that matters here | Source |
+|---|---|---|
+| RoomPlot (iPhone) | "Type a position, width, or height, or drag and read the live value"; 45° guides and snapping; edit in 2D "or directly in 3D"; undo in both; switch m or ft-in any time | [roomplot.com](https://roomplot.com/) |
+| RoughPlan (iPhone) | traces corners by tapping, with a "magnifying glass" so the finger does not hide the corner | [App Store](https://apps.apple.com/us/app/roughplan/id6756972842) |
+| CamToPlan PRO (iPhone) | dots on line ends, undo, "auto-square", inch fractions | [App Store](https://apps.apple.com/us/app/id1300697619) |
+| 4Plan (iPhone, Mac) | snapping toggle in settings; a 2023 review wishes to "edit by typing a measurement"; a 2024 Mac review found the unit setting only through Help | [App Store](https://apps.apple.com/us/app/4plan-designer/id1570446253) |
+| Chief Architect Room Planner (phone, tablet) | sizes by dragging handles or "direct entry through the keypad"; sizes from a Bluetooth laser; doors and windows dragged in from libraries (article 2015-10-13) | [Pro Remodeler](https://www.proremodeler.com/business/sales/article/55187051/enhanced-reality-a-closer-look-at-chief-architect-room-planner) |
+| Home Design 3D (iPhone, iPad) | "Manually enter the exact size of your walls" added in v5.2; reviews shown say nothing on drawing | [App Store](https://apps.apple.com/ca/app/home-design-3d/id463768717) |
+
+**What phone builders share:** a typed size reached from the wall itself (magicplan, Floor Plan Creator, RoomPlot, Chief); a live
+number while dragging; 45° and horizontal or vertical guides; doors and windows from a list or library, dragged onto a wall
+(Floorplanner, Chief, Planner 5D); typed sizes that lock (magicplan, Floor Plan Creator); a way to switch snapping off (4Plan,
+Planoplan, Floorplanner, Sweet Home 3D). **What none of them document:** full screen while editing, fractions finer than 1/16″ on a
+phone, angles typed on a phone, raised or sunken floor areas edited in 3D on a phone.
+
+## 1c. Phone feedback on 2D builders (weighted first; tablet and desktop marked)
+
+| Finding | Evidence (platform, date) | Weight |
+|---|---|---|
+| Dragging a corner scrolls the screen instead of moving it; "Doesn't work on mobile: stick to their desktop version" | Planner 5D, Android, 2025-10-18 | Phone, strong |
+| "Positioning things takes forever, it's very clunky" | Planner 5D, Android, 2025-10-18 | Phone |
+| A short wall is "too short to show its length"; doors lock onto walls and can't go on short walls | Planner 5D, iOS (device not stated), 2021-11-06, 2021-06-19 | Phone or tablet |
+| Rotate a whole room in 90° steps; copy a room | Planner 5D, iOS, 2022-10-09 | Phone or tablet |
+| Big buildings are hard on a phone screen; zoom out further; finer grid when zoomed in | DrawPlan, Android, 2022-08-10 | Phone |
+| Typed inches rounded to the next foot ("152 inches shows as 13 feet"); lines don't link; no autosave | Floor Plan App, iPhone listing, 2021-06-24, 2022-01-22 | Phone |
+| Wants to type sizes or drag points, not only measure with the camera | Floor Plan App, iPhone listing, 2019-07-07, 2020-06-13 | Phone |
+| Can't find how to add doors and windows | RoomScan Pro, iPhone and iPad, 2022-01-09 | Phone |
+| "Draw Room Manually" still starts a scan | RoomScan Pro, iPhone and iPad, 2023-03-28 | Phone |
+| Can't edit some points; editing "horrendous" | Moasure, device not stated, 2022-08-18, 2025-09-19 | Unknown |
+| Small things are hard to pick at some zoom levels, so undo matters; snapping must be switchable; slight moves make walls "wonky"; type sizes | Planit2d, iPhone and iPad (one review on an 11″ iPad), 2024-04-19, 2024-09-28 | Mixed; the snapping remark is from a tablet |
+| Irregular walls hard; controls hard to learn; a jumble on reopening | Rooms, iPhone listing, 2023-05-13, 2022-07-06 | Phone |
+| Android tablet poorly adapted | magicplan (Capterra), Android tablet, 2023-02-16 | Tablet only |
+| Tablet took getting used to versus a mouse | RoomSketcher, tablet, 2023-03-22 | Tablet only |
+
 ## 2. FA step 1: goal, platform, constraints, success
 
 - **Goal (owner):** "make the builder as simple as possible and easy to use while still allowing full screen view at any point".
@@ -135,3 +195,52 @@ Sources: [Capterra magicplan](https://www.capterra.com/p/210335/magicplan/review
 - **Features taken away, one at a time:** no magnets, no pieces (draw the shape instead), no 3D (ceiling typed elsewhere?), no
   typing (drag and fine moving only), no undo.
 - **Small phone:** 360 × 640.
+
+
+## 7. FA, round 2 (after the competitor and phone research, 2026-12-25)
+
+**Owner decisions since round 1:** floors in 3D are raised or sunken areas (stage, riser, step) with typed heights; snapping keeps
+an on/off switch and becomes smart, refined on 40 measurement cases; the side area stays, and gets a panel to drag doors, windows,
+angled walls and other pieces into the drawing, with the stick and tuner kept.
+
+**Fact checked in the code:** design E's wall lengths are the inside faces of the room (the walls are drawn outward from the room's
+outline), which is what acoustics needs. Houzz measures the centre line; RoomSketcher and Planner 5D offer inside or outside.
+
+**Feature map changes (keep, add, simplify, combine, move, remove):**
+
+| Change | Why (evidence) | Impact | How it is tested |
+|---|---|---|---|
+| Add: side panel to drag pieces in | owner; Floorplanner, Chief, Planner 5D drag doors and windows from a list | Faster adding with one thumb; must fold away for full screen | Version on the test page; timed against the Add and Shape groups |
+| Replace 6 magnet settings with smart snapping + on/off | owner; Sweet Home 3D's fixed 15° steps frustrate; Planit2d wants snapping off | Nothing to set; small corrections possible | 40 cases, drag vs typing vs fine moving |
+| Add: angle snapping in smart mode (15° when fast, whole degrees when slow) | 60°, 61°, 63°/27° asked; Sweet Home 3D's fixed steps; RoomPlot and Planoplan 45° | Angles reachable by drag | inside the 40 cases |
+| Add: floor areas in 3D with typed heights | owner choice 1; Floorplanner's raised surfaces; RoomSketcher review asks for sunken rooms and steps | New flow | Journeys; each person adds one |
+| Add (version): a magnifier while a finger drags a corner | RoughPlan; a finger hides the corner on a phone | Clearer aim; covers part of the drawing | Version; reach model and misplacement count |
+| Add (version): type a size with its unit, like 5 m or 196 in, whatever the setting | REW accepts "2.5m", "8ft 2in", "98in" | One less trip to Settings | Journey: 500 cm typed as 5 m and as cm |
+| Check: a drag never scrolls the screen instead | Planner 5D Android: corner drag scrolls | none if it holds | JM on 360 × 640 |
+| Check: every wall shows its length or shows it on a tap, short walls too | Planner 5D: short walls hide their length | none if it holds | JM label audit |
+| Check: a door fits on any wall at least as wide as the door | Planner 5D: doors can't go on short walls | none if it holds | JM |
+| Check: shown sizes never round away what was typed | Floor Plan App: 152″ shown as 13 ft | none if it holds | JM: 152″, 500 cm, every sixteenth, unit switch back and forth |
+| Check: a newcomer finds doors and windows | RoomScan: "I still don't know how to add those doors and windows" | none if it holds | JM newcomer |
+| Investigate: sizes from a Bluetooth laser | magicplan and Chief take laser readings | Large; device support varies | 🚩 choice below |
+| Proposal only: rotate the whole room 90°, copy a room | Planner 5D review | Small | not built unless asked |
+
+**Extra acceptance checks beyond the owner's 24 (E1 to E12):**
+E1 the side panel adds a door, a window, a slant and a corner by drag, both hands, 414 × 810 and 360 × 640, and folds away;
+E2 smart snapping: each of 40 cases reports exact or not, pulls and time for drag, typing and fine moving;
+E3 angles by drag: 60°, 61°, 117°, 153°, 90°, 45° each exact or not;
+E4 floor areas: a stage, a riser and a step added, heights typed in 3D, saved and reopened;
+E5 magnifier version timed and counted for misplaced corners;
+E6 a size typed with its own unit;
+E7 no drag ever scrolls the page or the view instead;
+E8 every wall's length readable or shown on a tap;
+E9 a door on a wall just wider than the door;
+E10 no shown size differs from the typed one after unit switches;
+E11 newcomer: first screen says what to do, doors and windows findable without help;
+E12 speed: a drag in the 100 ft hall stays within two frames per finger step.
+
+**Flows added (entry to exit):** side panel (open from the edge, drag a piece into the drawing, it lands where dropped or on the
+nearest wall; fold the panel; undo removes the piece); floor area (3D or plan, pick Floor area from the panel or the Shape group,
+drag its corners, face it to type its height, saved, undo); smart snapping (no settings; on or off in Snap).
+
+**Reddit:** missing. Blocked in this environment's browser; the owner's Chrome was allowed but has not connected. To be read there
+and added before the final JM report.
