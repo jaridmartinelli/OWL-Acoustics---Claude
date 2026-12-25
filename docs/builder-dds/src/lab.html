@@ -755,10 +755,10 @@ function numAt(x, y) {
 const finest = () => metric() ? .1 * CM : 1 / 16, even = (v, s) => Math.round(v / s) * s;
 /* Fine moving (owner's request for a fine-tuner, 2026-12-25): hold the finger still for a moment while dragging, and from then on every 8 px
    of finger movement is one sixteenth of an inch (one millimetre in metric), with no magnets, until the finger lifts. */
-const FINE_WAIT = 350, FINE_PX = 8;
+const FINE = { wait: 350 }, FINE_PX = 8;   // a test that reads the page between finger steps sets FINE.wait higher, as its finger is slower than any person's
 function fineDrag(x, y) {
   const d = drag, now = performance.now(), map = () => { const k = finest() * cam.s / FINE_PX; return [d.fine.x + (x - d.fine.x) * k, d.fine.y + (y - d.fine.y) * k]; }; if (d.fine) return map();
-  const held = d.last && d.moved && (now - d.last.t >= FINE_WAIT || d.rest && Math.hypot(x - d.rest.x, y - d.rest.y) <= 4 && now - d.rest.t >= FINE_WAIT);   // no movement for a moment, or only a tremble
+  const held = d.last && d.moved && (now - d.last.t >= FINE.wait || d.rest && Math.hypot(x - d.rest.x, y - d.rest.y) <= 4 && now - d.rest.t >= FINE.wait);   // no movement for a moment, or only a tremble
   if (held) { d.fine = { x: d.last.x, y: d.last.y }; tick(12); tell(metric() ? 'Fine: 8 px of your finger is 1 mm. Lift to finish.' : 'Fine: 8 px of your finger is 1/16″. Lift to finish.'); return map(); }
   if (!d.rest || Math.hypot(x - d.rest.x, y - d.rest.y) > 4) d.rest = { x, y, t: now }; d.last = { x, y, t: now }; return [x, y];
 }
@@ -1089,6 +1089,6 @@ function begin(d) {
 }
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(pack); hot && hot.ready ? hot.ready(begin) : begin(hot && hot.data || {});
 new ResizeObserver(measure).observe(stage); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { inks(); draw(); }); new MutationObserver(() => { inks(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); document.fonts && document.fonts.ready.then(() => { widths.clear(); wide = 0; measure(); });
-window.__t = { P, Fit, S, CONSULT, hit, thumb, tries, F, cam, hold3, room, act, free, nextStep, strip, canMove, get mode() { return mode; }, get mini() { return mini; }, get sel() { return sel; }, set sel(v) { choose(v); }, get lines() { return lines; }, get pads() { return pads; }, get finger() { return finger; }, get hide() { return hide; }, get stuck() { return stuck; }, get typing() { return typing; }, get clash() { return clash; }, get drag() { return drag; }, get live() { return live; }, get pen() { return pen; }, get goal() { return goal; }, get guides() { return guides; }, get note() { return note; }, get sheet() { return sheet; }, get hits() { return hits; }, get mhits() { return mhits; }, get zoomed() { return zoomed; }, get faceAt() { return faceAt; }, get carry() { return carry; }, pr, X, Y, openNum, refresh, commit, put(q) { F().room = q; sel = null; live = null; follow(); refresh(); refit(0, true); refresh(); } };
+window.__t = { P, Fit, S, CONSULT, FINE, hit, thumb, tries, F, cam, hold3, room, act, free, nextStep, strip, canMove, get mode() { return mode; }, get mini() { return mini; }, get sel() { return sel; }, set sel(v) { choose(v); }, get lines() { return lines; }, get pads() { return pads; }, get finger() { return finger; }, get hide() { return hide; }, get stuck() { return stuck; }, get typing() { return typing; }, get clash() { return clash; }, get drag() { return drag; }, get live() { return live; }, get pen() { return pen; }, get goal() { return goal; }, get guides() { return guides; }, get note() { return note; }, get sheet() { return sheet; }, get hits() { return hits; }, get mhits() { return mhits; }, get zoomed() { return zoomed; }, get faceAt() { return faceAt; }, get carry() { return carry; }, pr, X, Y, openNum, refresh, commit, put(q) { F().room = q; sel = null; live = null; follow(); refresh(); refit(0, true); refresh(); } };
 }
 </script>
