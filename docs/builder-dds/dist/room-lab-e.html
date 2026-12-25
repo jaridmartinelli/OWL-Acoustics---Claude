@@ -1311,25 +1311,25 @@ function magnet(raw, mags, px = cam.s, to = even) {
 }
 /* Smart snapping (owner, 2026-12-25: "it just snaps and works"). No settings but on and off. Rules, in order:
    1. A line the thing lines up with (same length as another wall, in line with a corner, 45°, the middle, equal gaps) holds it when
-      the finger comes within 11 px (7 px for weaker lines). Moving slowly halves that, so a slow finger can stop right beside a line.
-      Once held, it lets go 60 % farther out than it caught (no flicker at the edge).
+      the finger comes within 11 px (7 px for weaker lines). Moving slowly cuts that to a third, so a slow finger can stop right beside
+      a line. Once held, it lets go 40 % farther out than it caught (no flicker at the edge).
    2. The line the thing started on does not hold it until the finger has left it by 16 px, so a small correction is never swallowed.
-   3. Otherwise the size goes to the roundest number within reach of the finger: whole feet, half feet, 3″, whole inches, 1/2″, 1/4″,
-      1/8″, 1/16″ (metric: 1 m, 50, 10, 5, 1 cm, 5 mm, 1 mm). Within reach is 1.5 px for a slow finger and up to 9 px for a fast one,
-      and a size is only offered when its steps are at least 3 px apart on screen. So a fast pull lands on round sizes, a slow one on
-      exact ones, and zooming in reaches finer fractions.
+   3. Otherwise the size goes to the finest step that is at least 3 px apart on screen (whole inches at a normal zoom, finer when zoomed
+      in; metric down to 1 mm), and a rounder size (whole feet, half feet, 3″; 1 m, 50, 10, 5 cm) wins only when the finger is within
+      20 % of the next finer step of it, rising to 45 % on a fast pull. So a fast pull lands on round sizes and a slow one on exact ones.
    4. Holding still while dragging (fine moving) gives 1/16″ (1 mm) for every 8 px, as before. */
 const NICE = () => metric() ? [100, 50, 10, 5, 1, .5, .1].map(v => v * CM) : [12, 6, 3, 1, .5, .25, .125, .0625];
 const niceStep = (px, sp) => { const tol = P.clamp(1.5 + (sp || 0) * .02, 1.5, 9), U = NICE(); let u = U[U.length - 1]; for (const k of U) if (k * px >= 3) u = k; return { u, tol, U }; };
 function smart(raw, mags, px, to, d) {
-  const sp = d && d.speed || 0, slow = sp < 60, reach = m => (m.p > 2 ? 11 : 7) * (slow ? .55 : 1);
+  const sp = d && d.speed || 0, slow = sp < 60, reach = m => (m.p > 2 ? 11 : 7) * (slow ? .35 : 1);
   if (d) { if (d.raw0 === undefined) d.raw0 = raw; if (!d.left && Math.abs(raw - d.raw0) * px > 16) d.left = true; }
   const home = m => d && !d.left && Math.abs(m.v - d.raw0) * px < 12;
-  let hit = d && d.held && Math.abs(raw - d.held.v) * px < reach(d.held) * 1.6 ? d.held : null;
+  let hit = d && d.held && Math.abs(raw - d.held.v) * px < reach(d.held) * 1.4 ? d.held : null;
   if (!hit) { let bd = Infinity; for (const m of mags || []) { if (!isFinite(m.v) || home(m)) continue; const k = Math.abs(m.v - raw) * px; if (k < reach(m) && k < bd) { bd = k; hit = m; } } }
   if (d) d.held = hit; if (hit) return { v: hit.v, hit };
-  const { tol, U } = niceStep(px, sp); for (const u of U) { if (u * px < 3) break; const c = to(raw, u); if (Math.abs(c - raw) * px <= tol) return { v: c, hit: null }; }
-  const fine = U.filter(u => u * px >= 3).pop() || U[0]; return { v: to(raw, fine), hit: null };
+  const { tol, U } = niceStep(px, sp), A = U.filter(u => u * px >= 3), f = P.clamp(sp / 400, .2, .45);   /* a rounder size wins only within part of the next finer step: a little when slow, a lot when fast */
+  for (let k = 0; k < A.length - 1; k++) { const c = to(raw, A[k]); if (Math.abs(c - raw) * px <= Math.min(tol, f * A[k + 1] * px)) return { v: c, hit: null }; }
+  return { v: to(raw, A.length ? A[A.length - 1] : U[0]), hit: null };
 }
 /* Smart snapping of a corner's angle: when no line holds the corner, its angle goes to 15° steps on a fast move, or to a whole degree
    on a slow one (only where one degree is at least 3 px of movement), within the same reach as sizes. The corner slides onto the arc of
