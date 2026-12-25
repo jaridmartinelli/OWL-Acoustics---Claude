@@ -349,3 +349,24 @@ try side buttons or scrollers like a laptop pointing stick. Made from `claude/ne
   there). Face it and Face a wall are gone from the plan; the 3D view keeps Face a wall, and typing the ceiling height goes through
   3D. Tests: journeys for each; the oval journeys are removed; `test/handles-lab.cjs` now checks dots and walls. CI now also checks
   that every page's scripts parse (a comment once cut off the end of a function and the page did not run).
+- **U-29, same day (tap to edit).** The next-step button ("Type the left wall"), Done and the walk row with the picked thing's
+  name are gone; a tap on an empty spot ends a pick. A second tap on the picked wall, corner, door or window types it, and a picked
+  corner always shows its angle. The tray keeps only what a tap cannot do (Delete; Turn and Copy for a door; Copy for a window;
+  Move alone or Make square for a corner). Corner and Slant stay under Shape; the ceiling is typed in 3D. The older layout stays as
+  Settings > Layout (test) > With buttons. The dock keeps its fixed height (U-24/U-25), so the freed space is not yet the drawing's.
+
+### 12.1 Three simulated people (UF, FA, JM; 2026-12-25)
+
+All results here are **simulated**: a script drives real touch events in Chromium in GitHub Actions at 414 × 810, with modelled
+times (tap 0.3 s, drag 0.9 s, look 0.3 s). Nobody used a real phone or a real thumb. Script: `test/personas-lab.cjs`, run in CI as
+`personas`, in three layouts: tap (tap to edit, right hand), buttons (the older layout), tap-left (tap to edit, left hand).
+
+- **Church planner:** T shape, a 72 ft nave wall, stepped front, a 60° corner, a cut corner meeting its walls at 63° and 27°,
+  a 24 ft ceiling in 3D, a wall length edited in 3D, floor and ceiling hidden and shown, a balcony as a second floor, Share.
+- **Guitarist's small bedroom:** 135″ typed and shown as 11′ 3″, every sixteenth from 1/16 to 15/16, a closet cubby 24″ deep,
+  a 61° corner, a door and a window, an 8′ 1 1/2″ ceiling in 3D, the side tuner, left hand and dark canvas, undo and redo of
+  every step, close and reopen.
+- **Apartment owner (cm):** L shape, a 500 cm wall, a mistake refused and fixed, the buttons hidden while dragging, full screen with
+  a wall picked, a wall length edited in 3D, a second unit as another floor, Export.
+- **Snapping:** a simulated hand pulls a wall to 135″, 141 1/2″, 144 1/8″ and 150 5/16″ on firm and soft magnets with steps of
+  1/2″, 1″ and 1/8″, with magnets off, with fine moving (hold still), and typed.
