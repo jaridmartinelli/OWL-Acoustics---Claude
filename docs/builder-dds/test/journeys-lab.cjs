@@ -240,6 +240,11 @@ journey('Audit: every button has a name and is at least 44 px on its short side,
   for (const t of ['shape', 'add', 'view', 'snap', 'more']) { await show(h, t); await look(t); } await h.tapAt(...await on(h, 0)); await look('wall picked'); await h.tapAt(...await on(h, 0)); await h.wait(100); await look('keys open');
   eq([...noname], [], 'every button has a name'); return `under 44 px: ${small.size ? [...small].join('; ') : 'none'}`;
 }, { tap: true });
+journey('JM newcomer: a first visit says what to do first, shows the sizes still to type, and the buttons can be swiped away', async h => {
+  await h.ev(() => localStorage.clear()); await h.p.reload(); await h.wait(500); let s = await st(h); const asks = await h.ev(() => __t.lines.filter(e => /ask/.test(e.cls)).length), hint = s.hint, grab = await h.ev(() => getComputedStyle(document.querySelector('#dock'), '::before').width);
+  yes(!!hint && hint.length > 5, 'a first hint: ' + hint); yes(asks > 0, `sizes still to type are marked: ${asks}`); yes(grab !== 'auto' && parseFloat(grab) > 20, 'a grab bar on the buttons shows they can be swiped: ' + grab); await ok(h, 'first visit');
+  return `hint "${hint}", ${asks} sizes marked to type`;
+}, { tap: true });
 journey('U-29 tap to edit: no next-step button, no Done, no walk row; the groups stay; a picked thing offers only what a tap cannot do', async h => {
   await load(h, SQ, { set: false, o: [['door', 0, 30], ['window', 2, 40]] }); let s = await st(h); eq(s.row, ['Undo (off)', 'Redo (off)'], 'only undo and redo above the groups: ' + s.row); yes(s.tabs.length >= 4, 'groups: ' + s.tabs); await ok(h, 'idle');
   await h.tapAt(...await on(h, 1)); s = await st(h); eq([s.sel, s.row, s.tray.map(t => t.replace(' (off)', ''))], ['w', ['Undo (off)', 'Redo (off)'], ['Delete']], 'a wall: ' + s.tray);   /* a box keeps its four walls, so Delete is greyed */ yes(s.tabs.length >= 4 && !s.name, 'the groups stay, no walk row'); yes(/Tap it again/.test(s.hint), s.hint); await ok(h, 'wall picked');
