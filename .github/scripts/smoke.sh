@@ -17,7 +17,12 @@ check() { # $1 package, $2 step, $3 out dir
     echo "- **$2**: app was not running afterwards" >> smoke/summary.md
     return 1
   fi
-  echo "- **$2**: ok" >> smoke/summary.md
+  local top; top=$(adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -o "$1/[^ }]*")
+  if [ -z "$top" ]; then
+    echo "- **$2**: app was running but not on screen" >> smoke/summary.md
+    return 1
+  fi
+  echo "- **$2**: ok (on screen: ${top#*/})" >> smoke/summary.md
 }
 
 launch() { adb shell monkey -p "$1" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; }
@@ -55,7 +60,18 @@ smoke() { # $1 name, $2 package, $3 apk
   return $ok
 }
 
+control() { # proves the crash detector works: a forced crash must be reported as a failure
+  local out="smoke/control"; mkdir -p "$out"
+  echo "### control (forced crash must be caught)" >> smoke/summary.md
+  adb logcat -c; launch "$1"; sleep 8; adb shell am crash "$1"; sleep 4
+  if check "$1" "forced crash" "$out" >/dev/null; then
+    echo "- **FAIL**: a forced crash was not detected, so the results above can't be trusted" >> smoke/summary.md; return 1
+  fi
+  echo "- detector caught the forced crash, as it should" >> smoke/summary.md
+}
+
 for apk in apks/app/build/outputs/apk/debug/*.apk; do smoke app com.owlacoustics.roomplanner.dev "$apk" || failed=1; done
 for apk in apks/lab/build/outputs/apk/debug/*.apk; do smoke lab com.owlacoustics.capturelab.dev "$apk" || failed=1; done
+control com.owlacoustics.roomplanner.dev || failed=1
 cat smoke/summary.md
 exit $failed
