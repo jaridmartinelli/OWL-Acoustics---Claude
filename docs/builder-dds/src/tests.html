@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Room builder tests</title>
+<meta name="claude:search" content="Fourteen small hands-on tests for a phone tool that makes a floor plan of one room. Four designs are compared with the same rooms, then details such as magnet strength, typing or pulling a size, and drawing straight lines. Each test measures time and touches by itself and saves the result. Also called a usability test or prototype comparison.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9edf0,#14171a);--card:light-dark(#ffffff,#1f2428);--ink:light-dark(#15191c,#f1f4f6);--soft:light-dark(#4d575e,#aeb8bf);--line:light-dark(#c9d1d6,#3a434a);
+--main:light-dark(#ab1f55,#ff93b8);--on:light-dark(#ffffff,#2b0716);--tint:light-dark(#fbe6ee,#3d2030);--good:light-dark(#1c6b3b,#7fd6a0);--sun:light-dark(#ffe9a8,#5a4708)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:450 17px/1.45 "Atkinson Hyperlegible Next","Segoe UI",Arial,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}h1{font-size:28px;line-height:1.15;font-weight:760;letter-spacing:-.01em;text-wrap:balance}h2{font-size:20px;line-height:1.25;font-weight:740}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;border:0;background:none;padding:0;text-align:left}
+button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--main);outline-offset:2px}h1:focus,h2:focus{outline:0}
+.page{max-width:660px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));display:grid;gap:18px}
+.soft{color:var(--soft)}.small{font-size:15px;line-height:1.4}
+.go{display:flex;align-items:center;justify-content:center;gap:12px;min-height:58px;width:100%;padding:12px 20px;border-radius:14px;background:var(--main);color:var(--on);font-weight:720;font-size:18px;line-height:1.25;text-align:center}
+.go:active,.btn:active,.row:active,.opt:active{filter:brightness(.93)}.go[disabled]{background:var(--line);color:var(--soft);cursor:default}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 18px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:650;text-align:center}
+.back{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:48px;margin:-6px 0 -8px -8px;padding:0 12px 0 8px;font-weight:650;color:var(--main)}
+svg{display:block}.badge{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;font-weight:800;font-size:16px;line-height:1}
+.bA{background:#ff4b2b;color:#1a0400}.bB{background:#5d3a78;color:#fff}.bC{background:#10207a;color:#ffb3d1}.bD{background:#a9d9c0;color:#0d3a32}
+
+/* the list of tests */
+.next{display:grid;gap:3px;justify-content:start;justify-items:start;text-align:left;padding:16px 20px}.next span{font-weight:560;font-size:16px;opacity:.94}
+.parts{display:grid;gap:22px}.part>h2{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.part>h2 small{font-weight:500;font-size:15px;color:var(--soft)}
+.rows{background:var(--card);border-radius:16px;overflow:hidden}.row{display:grid;grid-template-columns:30px 1fr auto;gap:2px 12px;align-items:center;width:100%;min-height:68px;padding:11px 16px 12px 14px}.row+.row{border-top:1px solid var(--line)}
+.row b{font-weight:680}.row small{grid-column:2/4;font-size:15px;line-height:1.35;color:var(--soft)}.row i{font-style:normal;font-size:15px;color:var(--soft);white-space:nowrap}.row svg{grid-row:1/3;align-self:start;margin-top:1px}
+.set{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;padding:12px 16px}.set+.set{border-top:1px solid var(--line)}.set p{flex:1 1 90px}.set p:has(br){flex-basis:190px}
+.seg{display:flex;gap:6px}.seg button{min-width:52px;min-height:48px;padding:0 14px;border-radius:11px;background:var(--bg);font-weight:650;text-align:center}.seg button[aria-pressed=true]{background:var(--main);color:var(--on)}
+
+/* one test: what to do, questions, results */
+.steps{list-style:none;counter-reset:n;display:grid;gap:14px}.steps li{counter-increment:n;display:grid;grid-template-columns:32px 1fr;gap:12px}.steps li::before{content:counter(n);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--tint);color:var(--main);font-weight:760}
+.sheet{background:var(--card);border-radius:18px;padding:18px;display:grid;gap:16px}
+.opts{display:grid;gap:8px}.opt{display:grid;grid-template-columns:26px 1fr;gap:2px 12px;align-items:center;width:100%;min-height:56px;padding:10px 14px;border-radius:13px;background:var(--bg);font-weight:620}
+.opt.has{grid-template-columns:26px 28px 1fr}.opt small{grid-column:2;font-weight:480;font-size:15px;color:var(--soft)}.opt.has small{grid-column:3}.opt[aria-pressed=true]{background:var(--tint);box-shadow:inset 0 0 0 2.5px var(--main)}
+.dot{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--soft)}.many .dot{border-radius:7px}[aria-pressed=true]>.dot{box-shadow:none;background:var(--main) no-repeat center/16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 13 5 5 9-11'/%3E%3C/svg%3E")}
+.pics{grid-template-columns:repeat(3,1fr)}.pics .opt{grid-template-columns:1fr;justify-items:center;text-align:center;align-content:start;padding:10px 8px 14px}.pics .dot{order:2}.pics svg{width:100%;height:auto}
+textarea{width:100%;min-height:76px;padding:12px 14px;border-radius:13px;border:1.5px solid var(--line);background:var(--card);resize:vertical;user-select:text;-webkit-user-select:text}label{display:grid;gap:7px;font-weight:620}label .soft{font-weight:450}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{text-align:left;font-weight:560;font-size:15px;color:var(--soft);padding:0 6px 6px 0}td{padding:10px 6px 10px 0;border-top:1px solid var(--line);vertical-align:top}td:first-child{font-weight:650}td .badge{vertical-align:-7px;margin-right:4px}.one{white-space:nowrap}
+
+/* a round: the notes and the design */
+#round{position:fixed;inset:0;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);background:var(--bg);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#strip{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:0 6px;height:clamp(118px,100dvh - 568px,172px);padding:6px 10px 8px 6px;background:var(--card);border-bottom:2px solid var(--line)}
+#notes{display:grid;grid-template-rows:auto minmax(0,1fr);width:100%;height:100%;border-radius:10px;overflow:hidden}#notes p{padding:4px 4px 0 6px;font-weight:660;font-size:16px;line-height:1.25}#notes p:empty{display:none}#notes>div{grid-row:2;position:relative;overflow:hidden}#notes svg{position:absolute;inset:0}
+#side{display:grid;align-content:space-between;gap:4px}#who{display:flex;align-items:center;gap:7px;font-size:15px;line-height:1.15;font-weight:650;min-height:30px;white-space:nowrap}#who:empty{display:none}#who .badge{width:26px;height:26px;font-size:15px}#side .btn{min-height:48px;padding:0 6px;background:var(--bg);box-shadow:none;font-size:16px;line-height:1.15}
+#frame{position:relative;min-height:0}#frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:var(--card)}
+@media (min-width:700px),(max-height:520px){#round{grid-template:minmax(0,1fr)/clamp(190px,30vw,270px) minmax(0,1fr)}#strip{height:auto;grid-template:minmax(120px,1fr) auto/1fr;border-bottom:0;border-right:2px solid var(--line);padding:12px 10px}#notes{max-height:min(380px,100%)}#side{gap:8px}}
+.over{position:fixed;inset:0;z-index:5;display:grid;align-items:end;justify-items:center;background:light-dark(rgb(20 30 36/.42),rgb(0 0 0/.6));overflow:auto;padding:24px 10px calc(10px + env(safe-area-inset-bottom))}
+.over>div{width:min(560px,100%);background:var(--card);border-radius:22px;padding:20px 18px 18px;display:grid;gap:14px;animation:rise .22s ease-out}@keyframes rise{from{transform:translateY(26px);opacity:0}}@media (prefers-reduced-motion:reduce){.over>div{animation:none}}
+.feel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.feel button{min-height:58px;border-radius:13px;background:var(--bg);font-weight:680;text-align:center}.feel button[aria-pressed=true]{background:var(--main);color:var(--on)}
+.said{display:grid;gap:3px}.said li{list-style:none}.flash{animation:flash 1s}@keyframes flash{0%,45%{background:var(--sun)}}
+.big{align-items:center}.big>div{height:min(560px,86dvh);grid-template-rows:auto minmax(0,1fr) auto}.big .draw{position:relative;overflow:hidden}.big .draw svg{position:absolute;inset:0}
+.sk{fill:none;stroke:var(--ink);stroke-linejoin:miter;stroke-linecap:square}.skf{fill:var(--bg)}.skt{fill:var(--ink);font-family:"Atkinson Hyperlegible Next","Segoe UI",Arial,sans-serif;font-weight:640;text-anchor:middle}.skw{font-weight:480;fill:var(--soft)}.skd{stroke:var(--soft);stroke-width:1.3;fill:none}.skm{fill:var(--sun)}
+
+/* tests with a page of their own */
+.count{display:grid;grid-template-columns:52px 1fr auto;gap:6px 14px;align-items:center;padding:12px 14px}.count+.count{border-top:1px solid var(--line)}.count>svg{width:52px;height:44px}.step{display:flex;align-items:center;gap:2px}.step button{width:48px;height:48px;border-radius:12px;background:var(--bg);display:grid;place-items:center}.step output{min-width:34px;text-align:center;font-weight:720;font-size:20px;font-variant-numeric:tabular-nums}
+.rail{position:relative;height:112px;border-radius:16px;background:var(--card);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}.rail svg{width:100%;height:100%}.edges{position:relative;height:320px;border-radius:16px;background:var(--card);touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}.edges p{position:absolute;inset:0;display:grid;place-items:center;padding:0 60px;text-align:center;font-weight:620;pointer-events:none}.edges svg{position:absolute;inset:0;width:100%;height:100%}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 18px}.facts dt{color:var(--soft)}.facts dd{margin:0;font-weight:640}.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;padding:13px 20px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:640;max-width:calc(100vw - 32px)}
+@media (min-width:820px){.page.wide{max-width:1040px}.wide .parts{grid-template-columns:1fr 1fr;align-items:start}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="more"></div>
+<p id="toast" class="toast" role="status" hidden></p>
+<script>
+/*CORE*/
+/*JUDGE*/
+</script>
+<script>
+{
+const C = Core, $ = (s, r = document) => r.querySelector(s), app = $('#app'), more = $('#more'), esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const DESIGN = { draw: ['A', 'Draw your room'], face: ['B', 'Face each wall'], thumb: ['C', 'One thumb'], door: ['D', 'From the doorway'] }, PAGES = Object.keys(DESIGN);
+const badge = p => `<span class="badge b${DESIGN[p][0]}">${DESIGN[p][0]}</span>`, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const I = (d, z = 24, w = 2.4) => `<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const icon = { back: I('<path d="m15 5-7 7 7 7"/>'), plus: I('<path d="M12 5v14M5 12h14"/>'), minus: I('<path d="M5 12h14"/>') };
+const mark = s => s === 'done' ? `<svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="var(--good)"/><path d="m8 14.500 4 4 8-9" fill="none" stroke="var(--card)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>` : `<svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="var(--${s ? 'main' : 'line'})" stroke-width="2.500"/>${s ? '<path d="M14 6.500a7.500 7.500 0 0 1 0 15z" fill="var(--main)"/>' : ''}</svg>`;
+const span = ms => { const s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`; }, many = (n, w) => `${n} ${w}${n === 1 ? '' : /(sh|ch)$/.test(w) ? 'es' : 's'}`, shuffle = l => { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- what is kept ----------
+   Every run of a test is one document in the page's own database: runs/<id>. The newest run of a test counts. */
+const me = { units: /^en$|-(US|LR)$/i.test(navigator.language || 'en-US') ? 'ft' : 'm', drop: [] }, runs = new Map(), waiting = new Map(), BOX = 'owl-builder-tests';
+let fresh = null, db = null, where = 'wait', turn = Promise.resolve(), retry = 0;
+const metric = () => me.units === 'm', f = v => C.fmt(v, metric()), whole = v => metric() ? Math.round(v * 2.54) / 2.54 : v, SLACK = () => metric() ? '3 cm' : '1 inch', offBy = k => { const v = Math.max(0, ...(k.stats.offs || [])); return v < .4 ? '' : `, ${metric() ? Math.round(v * 2.54) + ' cm' : Math.round(v) + ' in'} off`; };
+const local = { read() { try { return JSON.parse(localStorage.getItem(BOX)) || {}; } catch { return {}; } }, write() { try { localStorage.setItem(BOX, JSON.stringify({ me, runs: Object.fromEntries(runs) })); } catch { } } };
+function keep(path, data) { waiting.set(path, data); local.write(); turn = turn.then(flush); }
+async function flush() {
+  if (!db) return; clearTimeout(retry);
+  for (const [path, data] of [...waiting]) try { await db.doc(path).set(JSON.parse(JSON.stringify(data()))); if (waiting.get(path) === data) waiting.delete(path); } catch { retry = setTimeout(() => { turn = turn.then(flush); }, 9000); break; }
+  saved();
+}
+const saveRun = r => { r.changed = Date.now(); runs.set(r.id, r); const now = JSON.stringify(r); keep('runs/' + r.id, () => JSON.parse(now)); }, saveMe = () => { fresh = null; keep('settings/me', () => ({ units: me.units, drop: me.drop })); };
+const last = test => { let b = null; for (const r of runs.values()) if (r.test === test && (!b || r.at > b.at)) b = r; return b; };
+const status = t => { const r = last(t.id); return !r ? '' : r.done ? 'done' : 'part'; };
+function saved() { const e = $('#saved'); if (e) e.textContent = where === 'wait' ? 'Looking for your saved results.' : where === 'none' ? 'Saving is not available here. Use “Copy my results” when you are finished.' : waiting.size ? 'Some results are not saved yet. The page keeps trying.' : 'Everything is saved.'; }
+async function connect() {
+  const old = local.read(); if (old.me) Object.assign(me, old.me); for (const id in old.runs || {}) runs.set(id, old.runs[id]); if (view === 'home') home();
+  const slow = setTimeout(() => { if (where === 'wait') { where = 'none'; saved(); } }, 10000); let d = null; try { d = window.claude && claude.use ? await claude.use('db') : null; } catch { }
+  if (!d) { clearTimeout(slow); where = 'none'; return saved(); }
+  try { const [s, l] = await Promise.all([d.doc('settings/me').get(), d.collection('runs').get()]); if (s.exists && !waiting.has('settings/me')) { const v = s.data(); fresh = () => { if (v.units) me.units = v.units; me.drop = [...(v.drop || [])]; fresh = null; }; } for (const q of l.docs) { const v = JSON.parse(JSON.stringify(q.data())), mine = runs.get(q.id); if (!mine || (v.changed || 0) > (mine.changed || 0)) runs.set(q.id, { ...v, id: q.id }); } } catch { }
+  clearTimeout(slow); db = d; where = 'ready'; turn = turn.then(flush); saved(); if (view === 'home') idle(home);
+}
+const idle = f => { if (touched) setTimeout(() => idle(f), 60); else if (view === 'home') f(); };      // the list is not redrawn under a finger
+let toastT = 0; function toast(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { e.hidden = true; }, 3600); }
+
+/* ---------- the rooms in the notes ----------
+   gap: distance of a door or window from the left corner, or from the upper corner on a side wall, as you see it on the plan. */
+const BOXY = (w, h) => [[0, 0], [w, 0], [w, h], [0, h]];
+const ELL = (w, h, a, b, right) => right ? [[0, 0], [w - a, 0], [w - a, b], [w, b], [w, h], [0, h]] : [[0, b], [a, b], [a, 0], [w, 0], [w, h], [0, h]];
+const NOOK = (w, h, x, a, b) => [[0, 0], [x, 0], [x, -b], [x + a, -b], [x + a, 0], [w, 0], [w, h], [0, h]];
+const usual = (page, kind) => metric() && page === 'door' ? (kind === 'door' ? 80 : 120) / 2.54 : kind === 'door' ? 32 : 48;      // the width each design begins with, so that nobody has to change it
+function make(pts, open = [], set, page) {
+  let r = C.make(pts.map(p => p.map(whole))); const ws = C.walls(r), side = { bottom: w => w.ux < 0, top: w => w.ux > 0, right: w => w.uy > 0, left: w => w.uy < 0 };
+  for (const [kind, on, gap, width] of open) { const w = ws.filter(side[on]).sort((a, b) => b.len - a.len)[0], wd = whole(width || usual(page, kind)), g = whole(gap); r = C.addOpening(r, kind, wd, w.id, on === 'bottom' || on === 'left' ? w.len - wd - g : g).room; }
+  if (set) { r.w.forEach(w => { w.set = true; }); r.o.forEach(o => { o.sure = true; }); } return r;
+}
+const wallOf = (room, on) => { const k = { bottom: w => w.ux < 0, top: w => w.ux > 0, right: w => w.uy > 0, left: w => w.uy < 0 }[on]; return C.walls(room).filter(k).sort((a, b) => b.len - a.len)[0]; };
+
+/* a hand sketch with sizes, like the notes you make while measuring */
+const pen = document.createElement('canvas').getContext('2d');
+function sketch(room, o) {
+  const { w: W, h: H, px = 14, sizes = true, hot = [] } = o, ws = C.walls(room), b = C.box(room), th = Math.max(3, px * .28), LH = px * 1.2, lab = [], told = [];
+  const long = (t, wt = 640) => { pen.font = `${wt} ${px}px "Atkinson Hyperlegible Next","Segoe UI",Arial,sans-serif`; return pen.measureText(t).width; }, flat = w => Math.abs(w.ux) > .5, back = w => w.ux < -.5 || w.uy < -.5;
+  const fresh = w => { if (told.some(q => q[0] === flat(w) && Math.abs(q[1] - w.len) < .1)) return false; told.push([flat(w), w.len]); return true; };      // walls that are equal are written down once
+  if (sizes) for (const w of ws) {
+    const own = room.o.filter(q => q.wall === w.id); if (o.only && !hot.includes(w.id)) continue; if (hot.includes(w.id) || fresh(w)) lab.push({ t: f(w.len), w, u: w.len / 2, out: !own.length, all: own.length > 0, hot: hot.includes(w.id) });
+    for (const q of own) { const g = back(w) ? [q.pos + q.width, w.len] : [0, q.pos]; if (o.gaps !== false) { lab.push({ t: f(g[1] - g[0]), w, u: (g[0] + g[1]) / 2, out: true, gap: g }); lab.push({ t: f(q.width), w, u: q.pos + q.width / 2, out: true, wide: true }); } lab.push({ t: q.kind, w, u: q.pos + q.width / 2, out: false, word: true }); }
+  }
+  const side = k => lab.filter(l => l.out && (k === 'top' ? l.w.ux > .5 : k === 'bottom' ? l.w.ux < -.5 : k === 'right' ? l.w.uy > .5 : l.w.uy < -.5)), wide = k => Math.max(0, ...side(k).map(l => long(l.t))), rows = k => side(k).length ? LH * (k === 'bottom' && side(k).length > 1 ? 1.2 : 1) + 9 : 9;
+  const Tp = sizes ? rows('top') : 9, B = sizes ? rows('bottom') : 9, out = [wide('left'), wide('right')]; for (const l of lab) l.wd = long(l.t, l.word ? 480 : 640) + 5; lab.sort((c, d) => (c.word ? 1 : 0) - (d.word ? 1 : 0) || c.w.len - d.w.len);
+  /* Numbers of the side walls stand beside the room, or inside it where the space is narrow and tall: the better drawing wins. */
+  let win = null; for (const [l, r] of [[1, 1], [1, 0], [0, 1], [0, 0]]) { if ((!l && !out[0]) || (!r && !out[1])) continue; const d = lay(l && out[0] ? out[0] + 13 : 12, r && out[1] ? out[1] + 13 : 12); if (d && (!win || d.q < win.q)) win = d; }
+  function lay(L, R) {
+    const s = Math.min((W - L - R) / (b.x1 - b.x0), (H - Tp - B) / (b.y1 - b.y0)); if (s <= 0) return null; const most = Math.min((W - 24) / (b.x1 - b.x0), (H - Tp - B) / (b.y1 - b.y0));
+    const ox = L + (W - L - R - (b.x1 - b.x0) * s) / 2 - b.x0 * s, oy = Tp + (H - Tp - B - (b.y1 - b.y0) * s) / 2 - b.y0 * s, X = p => p.x * s + ox, Y = p => p.y * s + oy, P = p => `${X(p).toFixed(1)} ${Y(p).toFixed(1)}`, ink = [], at = new Map();
+    const line = (x0, y0, x1, y1) => { const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 5)); for (let i = 0; i <= n; i++) ink.push([x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n]); };
+    let h = `<path class="skf" d="M${C.outline(room).map(P).join('L')}Z"/>`;
+    for (const w of ws) {
+      const own = room.o.filter(q => q.wall === w.id).sort((c, d) => c.pos - d.pos), seg = []; let u = 0; for (const q of own) { seg.push([u, q.pos]); u = q.pos + q.width; } seg.push([u, w.len]);
+      for (const [c, d] of seg) if (d > c) h += `<path class="sk" stroke-width="${th}" d="M${P(C.along(w, c))}L${P(C.along(w, d))}"/>`; line(X(w.a), Y(w.a), X(w.b), Y(w.b));
+      for (const q of own) {
+        const c = C.along(w, q.pos), d = C.along(w, q.pos + q.width);
+        if (q.kind === 'window') for (const k of [-.75, .75]) h += `<path class="sk" stroke-width="1.500" d="M${X(c) + w.nx * k * th} ${Y(c) + w.ny * k * th}L${X(d) + w.nx * k * th} ${Y(d) + w.ny * k * th}"/>`;
+        else { const r = q.width * s, tx = X(d) + w.nx * r, ty = Y(d) + w.ny * r; h += `<path class="sk" stroke-width="2" d="M${P(d)}L${tx} ${ty}"/><path class="skd" stroke-dasharray="2 3" d="M${tx} ${ty}A${r} ${r} 0 0 0 ${P(c)}"/>`; line(X(d), Y(d), tx, ty); }
+      }
+    }
+    /* Each number goes where it touches nothing and stays nearest to its own wall. All are placed in turn, then moved again while that helps. A number that stands far off gets a thin line to its wall. */
+    const inBox = (l, x, y, p) => Math.abs(p[0] - x) < l.wd / 2 + 1 && Math.abs(p[1] - y) < LH / 2 + 1;
+    const lead = (l, x, y, ax, ay, dir) => { const g = (l.gap ? 8 : 4) * -dir * (l.out ? -1 : 1), ex = ax + l.w.nx * g * -1, ey = ay + l.w.ny * g * -1, dx = ex - x, dy = ey - y, k = Math.min(Math.abs((l.wd / 2 + 1) / (dx || 1e-6)), Math.abs((LH / 2) / (dy || 1e-6))); if (k > .8) return null; const n = Math.ceil(Math.hypot(dx, dy) * (1 - k) / 4), pts = []; for (let i = 0; i <= n; i++) { const z = k + (1 - k) * i / Math.max(1, n); pts.push([x + dx * z, y + dy * z]); } return pts; };
+    const spot = l => {
+      const { w } = l, c = C.along(w, l.u), ax = X(c), ay = Y(c), wd = l.wd, d0 = th / 2 + (l.gap ? 5 : 2) + (flat(w) ? LH / 2 : wd / 2); let best = null;
+      for (const dir of [1, -1]) for (const k of l.word ? [0, .35, .7, 1.1] : [0, .35, .7, 1.1, 1.6, 2.2, 3]) for (let m = l.word ? -4 : -8; m <= (l.word ? 4 : 8); m++) {
+        const off = (d0 + k * LH) * dir * (l.out ? -1 : 1), x = ax + w.nx * off + (flat(w) ? m * wd * .2 : 0), y = ay + w.ny * off + (flat(w) ? 0 : m * LH * .3); if (x - wd / 2 < 1 || x + wd / 2 > W - 1 || y - LH / 2 < 0 || y + LH / 2 > H) continue;
+        let q = (dir > 0 ? 0 : l.gap || l.wide || l.all ? 60 : 24) + k * 13 + Math.abs(m) * (flat(w) ? wd * .11 : LH * .2); if (best && q >= best.q) continue;
+        const far = k > 1 || Math.abs(m) * .2 > (l.wide ? 1.1 : .85), line = far && !l.word ? lead(l, x, y, ax, ay, dir) : null; if (line) q += 12;
+        for (const [p, v] of at) if (p !== l) { const ex = (p.wd + wd) / 2 + 3 - Math.abs(v.x - x), ey = LH + .5 - Math.abs(v.y - y); if (ex > 0 && ey > 0) q += 400 + ex * ey * 3; if (line && line.some(z => inBox(p, v.x, v.y, z))) q += 500; if (v.line && v.line.some(z => inBox(l, x, y, z))) q += 500; }
+        for (const p of ink) if (Math.abs(p[0] - x) < wd / 2 + 1 && Math.abs(p[1] - y) < LH / 2) q += 90; if (line) for (const p of ink) if (line.some(z => Math.hypot(z[0] - p[0], z[1] - p[1]) < 2.6)) q += 9;
+        const mine = Math.abs(off) - (flat(w) ? LH : wd) / 2; for (const v of ws) if (v !== w) { const u = C.clamp((x - X(v.a)) * v.ux + (y - Y(v.a)) * v.uy, 0, v.len * s), dx = Math.max(0, Math.abs(x - X(v.a) - v.ux * u) - wd / 2), dy = Math.max(0, Math.abs(y - Y(v.a) - v.uy * u) - LH / 2); if (Math.hypot(dx, dy) < mine - 1) q += 16; }
+        if (!best || q < best.q - 1e-6) best = { q, x, y, line };
+      }
+      if (best) at.set(l, best); else at.delete(l);
+    };
+    for (let k = 0, was = ''; k < 4; k++) { lab.forEach(spot); const now = lab.map(l => at.has(l) ? at.get(l).x + ' ' + at.get(l).y : '').join(); if (now === was) break; was = now; } let sum = 0; const bad = [];
+    for (const l of lab) {
+      const v = at.get(l), { w } = l; if (!v || (l.word && v.q > 60)) { if (!l.word) { sum += 5000; bad.push(l.t); } continue; } sum += l.word ? 0 : v.q; if (!l.word && v.q > 300) bad.push(l.t);              // no space for the word: the drawing says it too
+      if (l.gap) { const z = th / 2 + 3.5, e = l.gap.map(u => C.along(w, u)), Q = (p, k) => `${(X(p) - w.nx * k).toFixed(1)} ${(Y(p) - w.ny * k).toFixed(1)}`; h += `<path class="skd" d="M${e.map(p => Q(p, z)).join('L')}${e.map(p => `M${Q(p, z - 3)}L${Q(p, z + 3)}`).join('')}"/>`; }
+      if (v.line) h += `<path class="skd" d="M${v.line[0].map(z => z.toFixed(1)).join(' ')}L${v.line[v.line.length - 1].map(z => z.toFixed(1)).join(' ')}"/>`;
+      if (l.hot) h += `<rect class="skm" x="${v.x - l.wd / 2 - 2}" y="${v.y - LH / 2}" width="${l.wd + 4}" height="${LH + 1}" rx="5"/>`; h += `<text class="skt${l.word ? ' skw' : ''}" style="font-size:${px}px" x="${v.x.toFixed(1)}" y="${(v.y + px * .35).toFixed(1)}">${esc(l.t)}</text>`;
+    }
+    return { q: sum + 90 * (most / s - 1), h, bad };
+  }
+  sketch.bad = win ? win.bad : ['nothing fits']; return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${win ? win.h : ''}</svg>`;
+}
+const spoken = room => { const ws = C.walls(room), side = w => w.ux > .5 ? 'top' : w.ux < -.5 ? 'bottom' : w.uy > .5 ? 'right' : 'left'; return ws.map(w => `${side(w)} wall ${f(w.len)}`).join(', ') + room.o.map(o => { const w = ws.find(k => k.id === o.wall), back = w.ux < -.5 || w.uy < -.5; return `, ${o.kind} ${f(o.width)} wide in the ${side(w)} wall, ${f(back ? w.len - o.pos - o.width : o.pos)} from the ${Math.abs(w.ux) > .5 ? 'left' : 'upper'} corner`; }).join(''); };
+
+/* ---------- the tests ---------- */
+const use = list => { const l = list.filter(r => !me.drop.includes(r.page)); return l.length ? l : list; }, FEEL = ['Good', 'So-so', 'Bad'];
+const box = (page, w, h, d, n) => ({ page, goal: () => make(BOXY(w, h), [['door', 'bottom', d], ['window', 'top', n]], 0, page) }), ell = (page, w, h, a, b, right, d) => ({ page, goal: () => make(ELL(w, h, a, b, right), [['door', 'bottom', d]], 0, page) }), nook = (page, w, h, x, a, b, d) => ({ page, goal: () => make(NOOK(w, h, x, a, b), [['door', 'bottom', d]], 0, page) });
+const designs = (more = []) => [...PAGES.map(p => [p, DESIGN[p][1], p]), ...more], NOT = ['?', 'Not sure yet'], SAME = ['same', 'No difference for me'];
+const sized = (page, way, w, h, cfg) => ({ page, way, sizesOnly: true, name: { pull: 'Pull the walls', wheel: 'Turn the wheel', keys: 'Type on the number keys', drums: 'Spin the drums', tape: 'Slide the tape' }[way], task: { pull: `Pull the walls until both sizes are right. ${SLACK()} off is fine.`, wheel: 'Turn the wheel until each size is right.', keys: 'Tap a size and type it.', drums: 'Spin the drums to the right size, then OK.', tape: 'Slide the tape to the right size. Then the next wall.' }[way], cfg: { ...cfg }, begin: () => make(BOXY(144, 120), page === 'door' ? [['door', 'bottom', 40]] : [], false), goal: () => make(BOXY(w, h)), ends: (r, g) => [{ walls: { [wallOf(r, 'top').id]: wallOf(g, 'top').len, [wallOf(r, 'right').id]: wallOf(g, 'right').len }, tol: way === 'pull' ? 1.2 : 0 }] });      // on a phone 1 inch is about 2 px of pulling: too fine for a finger to hit every time
+const WAYS = [['pull', 'Pulling the walls', 'draw'], ['keys', 'Number keys', 'draw'], ['tape', 'The tape', 'face'], ['wheel', 'The wheel', 'thumb'], ['drums', 'The drums', 'door']];
+const magnet = (pull, left) => ({ page: 'draw', way: { .6: 'light', 1: 'normal', 1.6: 'strong' }[pull], blind: true, cfg: { pull, noKeys: true }, begin: () => make(BOXY(170, 126), [['window', 'top', 20]], true), tasks: () => ['Drag the window to the middle of its wall.', `Now drag it until ${f(whole(left))} are left on its left side. ${SLACK()} off is fine.`], ends: r => { const o = r.o[0]; return [{ open: { id: o.id, wall: o.wall, middle: true } }, { open: { id: o.id, wall: o.wall, left: whole(left) }, tol: 1.2 }]; } });
+const penned = (late, right) => ({ page: 'draw', way: late ? 'late' : 'live', name: late ? 'Straight after you lift the finger' : 'Straight while you draw', task: 'Draw this shape. Sizes do not matter.', plain: true, cfg: { late, ink: true }, goal: () => make(ELL(180, 150, 70, 58, right)), ends: () => [{ closed: true }] });
+const easy = v => metric() ? Math.round(v * 2.54 / 25) * 25 / 2.54 : v;      // a size a magnet helps with
+const grab = tapFirst => ({ page: 'draw', way: tapFirst ? 'tap' : 'once', name: tapFirst ? 'Tap the wall first, then pull' : 'A wall moves as soon as you pull it', cfg: { tapFirst, noKeys: true }, begin: () => make(BOXY(144, 120)), tasks: () => [`${tapFirst ? 'Tap the right wall. Then pull it' : 'Pull the right wall'} until the room is ${f(easy(168))} wide.`, `${tapFirst ? 'Now the bottom wall, the same way,' : 'Now pull the bottom wall'} until ${f(easy(144))} are reached.`], ends: r => [{ walls: { [wallOf(r, 'top').id]: easy(168) } }, { walls: { [wallOf(r, 'right').id]: easy(144) } }] });
+const opened = (ready, w, h, d) => ({ page: 'draw', way: ready ? 'box' : 'empty', name: ready ? 'A box is already there' : 'Empty page', begin: ready ? () => make(BOXY(144, 120)) : null, goal: () => make(BOXY(w, h), [['door', 'bottom', d]]) });
+const clash = (page, w, h, a, b, right, wNew) => { const begin = () => make(ELL(w, h, a, b, right), [['door', 'bottom', 50]], true, page), goal = () => make(ELL(wNew, h, a, b, right), [['door', 'bottom', 50]], 0, page); return { page, begin, goal, gaps: false, hot: g => [wallOf(g, 'bottom').id, wallOf(g, 'top').id], task: 'Two sizes are new. Put in the bottom one first.', ends: (r, g) => [{ walls: { [wallOf(r, 'bottom').id]: wallOf(g, 'bottom').len } }] }; };
+const TESTS = [
+  { id: 'box', part: 0, name: 'A plain room, four times', min: 8, why: 'which design you keep', say: ['You get the sizes of a room, as if you had just measured it. They stay on the screen.', 'Put the room into each design: walls, door, window. Press Done at the end.', 'The clock starts at your first touch. There is no need to hurry.'],
+    first: { id: 'tried', q: 'Which ones have you tried before?', many: designs([['none', 'None of them']]) }, rounds: () => use([box('draw', 170, 126, 37, 62), box('face', 163, 139, 29, 55), box('door', 175, 129, 41, 67), box('thumb', 158, 134, 34, 58)]),
+    ask: r => [{ id: 'keep', q: 'Which design would you keep?', one: [...designs().filter(d => r.rounds.some(k => k.page === d[0])), ['none', 'None of them'], NOT], facts: true }, { id: 'drop', q: 'Leave any of them out of the next tests?', many: designs().filter(d => r.rounds.some(k => k.page === d[0])), none: 'Keep them all in' }, { id: 'because', q: 'What decided it for you?', text: true }] },
+  { id: 'ell', part: 0, name: 'An L-shaped room', min: 10, why: 'which design copes with more corners, and if A and B are better together', say: ['The same as the plain room, but with six walls and only a door.', 'The last round is a mix: you draw the shape in A, then set the sizes in B.'],
+    rounds: () => [...use([ell('face', 196, 151, 74, 53, true, 43), ell('thumb', 189, 158, 67, 57, false, 38), ell('draw', 201, 146, 77, 50, true, 46), ell('door', 193, 154, 71, 55, false, 41)]), ...(me.drop.includes('draw') && me.drop.includes('face') ? [] : [{ ...ell('draw', 199, 149, 69, 58, true, 44), then: 'face', name: 'Mix: draw in A, then sizes in B', way: 'mix', cfg: { loose: true }, tasks: () => ['Draw the shape and put in the door, no sizes yet. Then Done.', 'Now set the sizes, wall by wall.'] }])],
+    ask: r => [{ id: 'keep', q: 'Which one is best for this shape?', one: [...designs().filter(d => r.rounds.some(k => k.page === d[0] && k.way !== 'mix')), ...(r.rounds.some(k => k.way === 'mix') ? [['mix', 'The mix of A and B']] : []), NOT], facts: true }, ...(r.rounds.some(k => k.way === 'mix') ? [{ id: 'mix', q: 'Would you want the mix as the app?', one: [['yes', 'Yes'], ['maybe', 'Maybe'], ['no', 'No, one design from start to end']] }] : [])] },
+  { id: 'nook', part: 0, name: 'A room with a nook', min: 10, why: 'how a nook is made', say: ['One wall has a part that goes back. Build the room with this nook and the door.'],
+    rounds: () => use([nook('thumb', 187, 141, 53, 62, 19, 40), nook('door', 182, 146, 58, 57, 23, 35), nook('face', 191, 138, 50, 65, 20, 43), nook('draw', 185, 143, 55, 59, 22, 38)]), ask: r => [{ id: 'keep', q: 'Where was the nook easiest?', one: [...designs().filter(d => r.rounds.some(k => k.page === d[0])), ['same', 'The same in all'], NOT], facts: true }] },
+  { id: 'dial', part: 1, name: 'Five ways to set a size', min: 5, why: 'if you type sizes, pull walls or turn something', say: ['A plain room is there, but its two sizes are wrong. Make them match the notes.', 'Each round lets you use one way only. It ends by itself when both sizes are right.', 'If a way is too fiddly, press Pause and skip it. That is a result too.'],
+    rounds: () => [sized('draw', 'pull', 161, 110, { noKeys: true }), sized('thumb', 'wheel', 127, 130, { noKeys: true }), sized('draw', 'keys', 163, 109, { noPull: true }), sized('door', 'drums', 125, 131), sized('face', 'tape', 162, 129, { noKeys: true })],
+    ask: () => [{ id: 'exact', q: 'Best way for a size you have measured?', one: [...WAYS, NOT], facts: true }, { id: 'rough', q: 'Best way for a rough size, without measuring?', one: [...WAYS, NOT] }] },
+  { id: 'magnets', part: 1, name: 'How strong the magnets are', min: 3, why: 'how hard things snap into place', say: ['Drag a window to two places on its wall. The round ends by itself.', 'Three rounds with three strengths. You see which was which at the end.'], quick: true,
+    rounds: () => { const l = [44, 32, 52]; return shuffle([.6, 1, 1.6]).map((p, i) => ({ ...magnet(p, l[i]), name: `Round ${i + 1}` })); }, ask: r => [{ id: 'best', q: 'Which round felt best?', one: [...r.rounds.map((k, i) => [k.way, `Round ${i + 1}`]), SAME], facts: true }, { id: 'fight', q: 'Did a magnet ever get in your way?', one: [['no', 'No'], ['once', 'Once or twice'], ['often', 'Often']] }] },
+  { id: 'pen', part: 1, name: 'When drawn lines go straight', min: 2, why: 'if lines straighten while you draw or after', say: ['Draw the shape from the notes with one finger, twice.', 'Once the lines go straight while you draw. Once only when you lift the finger.'], quick: true,
+    rounds: () => { const a = shuffle([true, false]); return [penned(a[0], true), penned(a[1], false)]; }, ask: () => [{ id: 'best', q: 'Which one felt better?', one: [['live', 'Straight while I draw'], ['late', 'Straight after I lift the finger'], SAME], facts: true }] },
+  { id: 'grab', part: 1, name: 'Moving a wall', min: 3, why: 'if a wall moves at once, and what shows that it can', say: ['Make the room bigger by pulling two walls. The round ends by itself.', 'Once a wall moves as soon as you pull it. Once you have to tap it first.'], quick: true,
+    rounds: () => shuffle([false, true]).map(grab), ask: () => [{ id: 'best', q: 'Which one do you want?', one: [['once', 'A wall moves at once'], ['tap', 'Tap it first'], SAME], facts: true }, { id: 'sign', q: 'What shows you best that a wall can be moved?', one: [['arrows', 'Arrows next to the number'], ['handle', 'A handle on the wall'], ['none', 'Nothing, I just try it']], pics: ['arrows', 'handle', 'none'] }] },
+  { id: 'empty', part: 1, name: 'Empty page or ready box', min: 3, why: 'how a new room begins', say: ['The same kind of plain room with a door, twice. Press Done at the end.', 'Once you begin on an empty page. Once a box is already there.'], quick: true,
+    rounds: () => shuffle([opened(false, 173, 117, 31), opened(true, 166, 125, 35)]), ask: () => [{ id: 'best', q: 'How should a new room begin?', one: [['empty', 'Empty page'], ['box', 'A box is already there'], SAME], facts: true }] },
+  { id: 'buzz', part: 1, name: 'How strong the buzz is', min: 1, why: 'how it feels when something snaps', say: ['Drag the square along the line. The phone should buzz at each mark.', 'Try all four, then choose.'], own: 'buzz' },
+  { id: 'clash', part: 1, name: 'Sizes that can’t all be right', min: 4, why: 'if the question the app asks is clear', say: ['The room is finished. Then you measure two walls again, and they are different.', 'Put in the new bottom size first. The app then asks which other wall must change. The answer is in the notes. All other sizes stay.'], feel: { q: 'Did you understand what the app asked?', a: ['Yes', 'Half', 'No'] },
+    rounds: () => use([clash('door', 180, 150, 72, 54, true, 193), clash('draw', 174, 146, 69, 57, false, 187), clash('thumb', 186, 152, 75, 52, true, 173), clash('face', 177, 148, 70, 56, false, 164)]), ask: r => [{ id: 'clear', q: 'Which one asked it most clearly?', one: [...designs().filter(d => r.rounds.some(k => k.page === d[0])), SAME, ['none', 'None of them']], facts: true }] },
+  { id: 'own', part: 2, name: 'Your own room', min: 10, why: 'what is missing for a real room', needs: 'tape measure', say: ['Stand in a real room with your tape measure or laser.', 'Put it into the design you pick. It saves as you go, so you can stop and carry on later.', 'Press Finish next to the notes when the room is done, or when you have had enough.'], first: { id: 'design', q: 'Which design do you want to use?', one: () => designs().filter(d => !me.drop.includes(d[0])) },
+    rounds: r => [{ page: r.answers.design || 'draw', free: true, name: 'Your own room', task: 'Your own room, with your own tape measure.' }],
+    ask: () => [{ id: 'match', q: 'Does the plan look like your room?', one: [['yes', 'Yes'], ['nearly', 'Nearly'], ['no', 'No']] }, { id: 'missing', q: 'What could you not put in?', many: [['angle', 'A slanted wall that is not 45°'], ['round', 'A round wall'], ['pillar', 'A pillar or chimney'], ['other', 'Something else']], none: 'Nothing was missing' }, { id: 'turn', q: 'Did you want to turn the plan round?', one: [['no', 'No'], ['some', 'Once or twice'], ['often', 'Often']] }, { id: 'height', q: 'When would you enter the ceiling height?', one: [['first', 'Before the walls'], ['after', 'Right after the walls'], ['end', 'At the very end'], ['later', 'Not in the 2D builder']] }, { id: 'because', q: 'What annoyed you, or what was missing?', text: true }] },
+  { id: 'other', part: 2, name: 'Someone who has never seen it', min: 5, why: 'if a beginner needs less than 2 minutes', needs: 'another person', say: ['Give the phone to someone who has not seen these designs. A child is ideal.', 'Say only: “Put this room into the app.” Do not help, not even when they get stuck.', 'Take the phone back when it says so.'], first: [{ id: 'age', q: 'How old is this person?', one: [['0-7', 'Under 8'], ['8-12', '8 to 12'], ['13-17', '13 to 17'], ['18-59', '18 to 59'], ['60+', '60 or older']] }, { id: 'design', q: 'Which design do they get?', one: () => designs().filter(d => !me.drop.includes(d[0])) }], hand: true,
+    rounds: r => [{ ...box(r.answers.design || 'draw', 166, 131, 39, 60), name: 'Put this room into the app', task: 'Put this room into the app.' }],
+    ask: r => [{ id: 'help', q: 'Did they need help?', one: [['no', 'No'], ['once', 'Once'], ['more', 'More than once']] }, ...(r.answers.design === 'draw' ? [{ id: 'arrows', q: 'Ask them: what do the small arrows next to a number mean? They said:', one: [['pull', 'You can pull it'], ['else', 'Something else'], ['no', 'They did not know'], ['unseen', 'They never noticed them']] }] : []), { id: 'hard', q: 'Ask them: what was the hardest part?', text: true }] },
+  { id: 'count', part: 2, name: 'The rooms in your home', min: 3, why: 'which odd shapes are worth building', say: ['Walk through your home, or do it from memory.', 'Count how many rooms have each of these. A room can count more than once.'], own: 'count' },
+  { id: 'phone', part: 3, name: 'What your phone does', min: 1, why: 'how big buttons and numbers can be', say: ['The page measures your screen, folded and unfolded.', 'Then you draw two strokes along the edge, to see if Android takes them away.'], own: 'phone' }
+];
+const PARTS = ['Which design', 'Details', 'Real life', 'Your phone'], byId = id => TESTS.find(t => t.id === id);
+
+/* ---------- pages ---------- */
+let view = '', run = null, test = null;
+function show(v, html, wide) { view = v; more.innerHTML = ''; document.documentElement.style.overflow = ''; app.innerHTML = `<div class="page${wide ? ' wide' : ''}">${html}</div>`; scrollTo(0, 0); const h = $('h1', app); if (h && v !== 'home') { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+const toHome = '<button class="back" data-go="home">' + icon.back + 'All tests</button>';
+const nameOf = r => r.name || DESIGN[r.page][1], answerOf = t => { const r = last(t.id), a = r && r.done && (r.answers.keep || r.answers.best || r.answers.exact || r.answers.clear), q = a && t.ask && t.ask(r).find(k => r.answers[k.id] === a && k.one), o = q && q.one.find(k => k[0] === a); return o ? `You chose: ${DESIGN[o[0]] ? DESIGN[o[0]][0] + ', ' : ''}${o[1]}` : ''; };
+function home() {
+  if (fresh) fresh();                                                    // settings from another device: never in the middle of a test
+  const next = TESTS.find(t => status(t) === 'part') || TESTS.find(t => !status(t)), n = TESTS.filter(t => status(t) === 'done').length, part = next && status(next) === 'part' && last(next.id), of = part && part.plan;
+  show('home', `<header style="display:grid;gap:8px"><h1>Room builder tests</h1><p>${n === TESTS.length ? 'All 14 tests are done. Write “done” in the chat, then Claude reads the results.' : '14 small tests, one for each thing Claude is not sure about. Do them in any order and stop whenever you like.'}</p></header>
+  ${next ? `<button class="go next" data-test="${next.id}">${part ? 'Carry on' : n ? 'Next' : 'Start'}: ${esc(next.name)}<span>${part && of > 1 ? `${part.rounds.length} of ${of} rounds done` : `About ${next.min} min${next.needs ? `, needs ${/^[aeiou]/.test(next.needs) ? next.needs : 'a ' + next.needs}` : ''}`}</span></button>` : ''}
+  <div class="parts">${PARTS.map((p, k) => { const l = TESTS.filter(t => t.part === k); return `<section class="part"><h2>${p}<small>${l.filter(t => status(t) === 'done').length} of ${l.length} done</small></h2><div class="rows">${l.map(t => `<button class="row" data-test="${t.id}">${mark(status(t))}<b>${esc(t.name)}</b><i>${t.min} min</i><small>${answerOf(t) || `Decides ${esc(t.why)}.${t.needs ? ` Needs ${/^[aeiou]/.test(t.needs) ? t.needs : 'a ' + t.needs}.` : ''}`}</small></button>`).join('')}</div></section>`; }).join('')}</div>
+  <section class="part"><h2>Settings</h2><div class="rows"><div class="set"><p>Units</p><div class="seg" role="group" aria-label="Units"><button data-units="ft" aria-pressed="${!metric()}">Feet</button><button data-units="m" aria-pressed="${metric()}">Metres</button></div></div>
+  <div class="set"><p>Designs in the tests<br><span class="soft small">Switch one off to leave it out.</span></p><div class="seg" role="group" aria-label="Designs in the tests">${PAGES.map(p => `<button data-keep="${p}" aria-pressed="${!me.drop.includes(p)}" aria-label="${DESIGN[p].join(', ')}">${DESIGN[p][0]}</button>`).join('')}</div></div>
+  <div class="set"><p id="saved" class="soft small" role="status"></p><button class="btn" data-go="copy">Copy my results</button></div></div></section>
+  <p class="soft small">When you want Claude to look at the results, write “done” in the chat. It does not have to be all 14.</p>
+  <p class="soft small">What is saved with this page: your touches and strokes inside the tests, the times, and your answers. No names, nothing else from the phone. Claude can read it from our chat.</p>`, true); saved();
+}
+function intro(t) {
+  test = t; const old = last(t.id); if (old && !old.done && !t.own && old.rounds.length + (old.draft ? 1 : 0) > 0) { run = old; return nextRound(); }
+  const seen = old && old.done, list = t.rounds && !t.first ? t.rounds({ answers: {} }) : null;
+  show('intro', `${toHome}<header style="display:grid;gap:8px"><h1>${esc(t.name)}</h1><p class="soft">Decides ${esc(t.why)}. About ${t.min} min.</p></header>${seen ? `<div class="sheet"><p>You did this one on ${new Date(old.at).toLocaleDateString()}. ${esc(answerOf(t))}</p><button class="btn" data-go="results">See the results</button></div>` : ''}<ol class="steps">${t.say.map(s => `<li><p>${s}</p></li>`).join('')}</ol><button class="go" data-go="start">${seen ? 'Do it again' : 'Start'}${list && list[0].page && !t.quick && t.part === 0 ? `, first ${DESIGN[list[0].page][0]}` : ''}</button>`);
+}
+function start() {
+  run = { v: 1, id: `${test.id}-${Date.now().toString(36)}`, test: test.id, at: new Date().toISOString(), units: me.units, dropped: me.drop.slice(), screen: { w: innerWidth, h: innerHeight, dpr: devicePixelRatio }, answers: {}, rounds: [], done: false };
+  const firsts = [].concat(test.first || []); if (test.own) return OWN[test.own](); questions(firsts, () => { const l = test.rounds(run); run.plan = l.length; run.order = l.map(r => r.way || r.page); rounds = l; nextRound(); }, 'first');
+}
+
+/* questions, one at a time */
+let asking = null;
+function questions(list, then, kind) { asking = { list: list.map(q => ({ ...q, one: typeof q.one === 'function' ? q.one() : q.one })), k: 0, then, kind }; question(); }
+function question() {
+  const a = asking, q = a.list[a.k]; if (!q) { asking = null; return a.then(); } const v = run.answers[q.id], list = q.one || q.many, on = k => q.many ? (v || []).includes(k) : v === k;
+  const facts = k => { const r = q.facts && run.rounds.find(x => (x.way || x.page) === k); return r ? `<small>${r.gaveUp ? 'Stopped early' : `${span(r.stats.total)}, ${many(r.stats.taps + r.stats.drags, 'touch')}${offBy(r)}`}</small>` : ''; };
+  show('ask', `${a.kind === 'first' && !a.k ? toHome : a.k ? `<button class="back" data-go="prev">${icon.back}Back</button>` : `<p class="soft">${esc(test.name)}</p>`}<h1>${esc(q.q)}</h1>${q.text ? `<label><span class="soft">You can leave this empty.</span><textarea id="text" maxlength="1500">${esc(v || '')}</textarea></label>` : `<div class="opts ${q.many ? 'many' : ''} ${q.pics ? 'pics' : ''}">${list.map(([k, t, p], i) => `<button class="opt ${p && !q.pics && DESIGN[p] && k === p ? 'has' : ''}" data-opt="${esc(k)}" aria-pressed="${on(k)}">${q.pics ? PICS[q.pics[i]] : ''}<span class="dot"></span>${p && !q.pics && DESIGN[p] && k === p ? badge(p) : ''}<span>${esc(t)}</span>${facts(k)}</button>`).join('')}${q.none ? `<button class="opt" data-opt="" aria-pressed="${Array.isArray(v) && !v.length}"><span class="dot"></span><span>${esc(q.none)}</span></button>` : ''}</div>`}<button class="go" data-go="answer" ${q.text || v !== undefined ? '' : 'disabled'}>${a.k + 1 < a.list.length || a.kind === 'first' ? 'Next' : 'Finish this test'}</button>`);
+}
+function pick(k) { const q = asking.list[asking.k], a = run.answers; if (q.many) { const l = Array.isArray(a[q.id]) ? a[q.id].slice() : [], none = k === '' || k === 'none'; a[q.id] = none ? (k ? [k] : []) : l.includes(k) ? l.filter(x => x !== k) : [...l.filter(x => x !== 'none'), k]; if (!none && !a[q.id].length && !q.none) delete a[q.id]; } else a[q.id] = k; const y = scrollY; question(); scrollTo(0, y); const b = app.querySelector(`[data-opt="${k}"]`); if (b) b.focus({ preventScroll: true }); }
+function answered() { const q = asking.list[asking.k]; if (q.text) run.answers[q.id] = $('#text').value.trim(); if (q.id === 'drop') { me.drop = [...new Set([...me.drop, ...run.answers.drop])]; if (me.drop.length === PAGES.length) me.drop = []; saveMe(); } if (asking.kind !== 'first') saveRun(run); asking.k++; question(); }
+const LINE = (x, k = 0) => `<path d="M12 74h${x - 12}" stroke="var(--ink)" stroke-width="9" fill="none"/>${k ? `<rect x="40" y="60" width="40" height="28" rx="14" fill="var(--card)" stroke="var(--main)" stroke-width="4"/><path d="M53 69v10M60 69v10M67 69v10" stroke="var(--main)" stroke-width="3" stroke-linecap="round"/>` : ''}`;
+const PICS = { arrows: `<svg viewBox="0 0 120 96" aria-hidden="true">${LINE(108)}<rect x="17" y="14" width="86" height="36" rx="9" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><path d="m27 27 5-6 5 6M27 37l5 6 5-6M32 22v20" stroke="var(--main)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="70" y="39" class="skt" style="font-size:19px">12 ft</text></svg>`, handle: `<svg viewBox="0 0 120 96" aria-hidden="true">${LINE(108, 1)}<text x="60" y="39" class="skt" style="font-size:19px">12 ft</text></svg>`, none: `<svg viewBox="0 0 120 96" aria-hidden="true">${LINE(108)}<text x="60" y="39" class="skt" style="font-size:19px">12 ft</text></svg>` };
+
+/* ---------- a round: the notes on one side, the design on the other ---------- */
+let rounds = [], live = null;
+function nextRound() {
+  const k = run.rounds.length; if (!rounds.length || rounds.test !== run.id) { const l = test.rounds(run); if (run.order && l.length > 1) l.sort((a, b) => run.order.indexOf(a.way || a.page) - run.order.indexOf(b.way || b.page)); rounds = l.filter(r => !run.order || run.order.includes(r.way || r.page)); rounds.test = run.id; run.plan = rounds.length; rounds.forEach((r, i) => { if (r.blind) r.name = `Round ${i + 1}`; }); }
+  if (k >= rounds.length) return over(); test.hand && !run.draft && !k ? handOver() : open(rounds[k], k);
+}
+function handOver() { show('hand', `<h1>Give the phone to the other person now</h1><p>Say: “Put this room into the app.” Then watch, and do not help.</p><button class="go" data-go="handed">I am ready, start</button>`); }
+function open(r, k) {
+  view = 'round'; const goal = r.goal ? r.goal() : null, room = run.draft && run.draft.room ? run.draft.room : r.begin ? r.begin() : null, cfg = { ...r.cfg, metric: metric(), room }; if (r.ends) cfg.goals = r.ends(room, goal);
+  live = { r, k, goal, cfg, page: r.page, state: 'load', step: 0, past: null, tasks: r.tasks ? r.tasks() : [typeof r.task === 'function' ? r.task() : r.task || ''] }; document.documentElement.style.overflow = 'hidden'; more.innerHTML = '';
+  app.innerHTML = `<section id="round" aria-label="${esc(nameOf(r))}"><div id="strip"><${goal ? `button data-go="big" aria-label="${esc(r.plain ? live.tasks[0] : 'Your notes: ' + spoken(goal) + '. Tap to enlarge.')}"` : 'div'} id="notes"><p></p><div></div></${goal ? 'button' : 'div'}><div id="side"><p id="who">${test.hand || r.blind || r.free ? '' : badge(r.page)}${count(k)}</p>${r.free ? '<button class="btn" data-go="finish">Finish</button>' : ''}<button class="btn" data-go="pause">Pause</button></div></div><div id="frame"></div></section>`;
+  taskLine(); notes(); new ResizeObserver(() => notes()).observe($('#notes>div')); load();
+}
+const count = k => rounds.length > 1 ? `<span aria-label="Round ${k + 1} of ${rounds.length}">${k + 1} / ${rounds.length}</span>` : '';
+function taskLine(flash) { const e = $('#notes p'); if (!e) return; e.textContent = live.tasks[Math.min(live.step, live.tasks.length - 1)] || ''; if (flash) { e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash'); } }
+const drawn = (px, w, h) => { const l = live, r = l.r, g = l.goal, bare = r.plain || (r.then && !l.past); return sketch(g, { w, h, px, sizes: !bare, gaps: r.gaps, hot: r.hot ? r.hot(g) : [], only: !!r.hot }); };
+function notes(e) { const box = $('#notes>div'); if (!box || !live) return; const w = box.clientWidth, h = box.clientHeight, k = [w, h, live.k, live.step, e === 'font'].join(); if (!live.goal || w < 40 || h < 30) { box.innerHTML = ''; live.drawn = ''; return; } if (live.drawn === k) return; live.drawn = k; box.innerHTML = drawn(h > 250 ? 16 : h < 112 ? 13 : 14, w, h); }
+function load() {
+  const box = $('#frame'); box.innerHTML = ''; const fr = document.createElement('iframe'); fr.title = nameOf(live.r); fr.src = `${live.page}.html`; live.frame = fr; live.state = 'load'; box.append(fr); clearTimeout(live.wait); const l = live;
+  live.wait = setTimeout(() => { if (live === l && l.state === 'load') sheet(`<h2>This design did not load.</h2><p>Check the connection, then try again.</p><button class="go" data-go="reload">Try again</button><button class="btn" data-go="leave">Back to all tests</button>`); }, 12000);
+}
+const post = (owl, x) => live && live.frame && live.frame.contentWindow && live.frame.contentWindow.postMessage({ owl, ...x }, '*');
+addEventListener('message', e => {
+  if (!live || !live.frame || e.source !== live.frame.contentWindow || !e.data || typeof e.data.owl !== 'string') return; const m = e.data, l = live;
+  if (m.owl === 'ready' && l.state === 'load') { clearTimeout(l.wait); if (more.firstChild) more.innerHTML = ''; l.state = 'on'; post('start', { cfg: l.cfg }); if (document.hidden || flat.matches) pause(); }
+  else if (m.owl === 'step') { l.step = m.step + (l.past ? 1 : 0); if (l.step < l.tasks.length) { taskLine(true); notes(); } }
+  else if (m.owl === 'change') { l.room = m.room; if (l.r.free && m.room) { run.draft = { room: m.room, page: l.page }; clearTimeout(l.save); l.save = setTimeout(() => { if (run && run.draft) saveRun(run); }, 1500); } }
+  else if (m.owl === 'done') finished(m);
+});
+function finished(m) {
+  const l = live, r = l.r, s = m.stats; if (l.state === 'over') return;
+  if (r.then && l.page !== r.then && !l.quit && m.room) { l.past = s; l.page = r.then; l.cfg = { metric: metric(), room: m.room }; l.step = 1; taskLine(true); notes(); $('#who').innerHTML = badge(l.page) + count(l.k); return load(); }
+  l.state = 'over'; const sum = l.past ? { ...s, first: l.past.first, total: s.total + l.past.total, taps: s.taps + l.past.taps, drags: s.drags + l.past.drags, lost: s.lost + l.past.lost, undos: s.undos + l.past.undos, asked: s.asked + l.past.asked, parts: [l.past.total, s.total] } : s;
+  const score = l.goal && m.room && !r.plain && !r.sizesOnly ? Judge.compare(l.goal, m.room) : null, rec = { page: r.page, way: r.way || '', units: me.units, cfg: { ...r.cfg }, goal: l.goal, room: m.room, left: m.left, score, stats: { ...sum, log: JSON.stringify([...(l.past ? l.past.log : []), ...s.log]), ink: JSON.stringify(s.ink) }, frame: [$('#frame').clientWidth, $('#frame').clientHeight] }; if (l.quit) rec.gaveUp = l.quit;
+  delete run.draft; run.rounds.push(rec); saveRun(run); post('stop'); after(rec);
+}
+function lines(k) {                                                    // what is different from the notes, in words
+  if (!k || k.none) return []; if (k.right) return ['Everything matches your notes.']; if (k.shape) return [`The shape is different: ${many(k.shape[1], 'wall')}, the notes have ${k.shape[0]}.`]; const out = []; if (k.mirrored) out.push('The room is the wrong way round, like in a mirror.');
+  for (const s of k.sizes.slice(0, 3)) out.push(`One wall is ${f(s.got)}, the notes say ${f(s.want)}.`); if (k.sizes.length > 3) out.push(`${k.sizes.length - 3} more walls are different.`); for (const o of k.open) if (o.gone) out.push(`The ${o.kind} is missing.`); else if (o.wall) out.push(`The ${o.kind} is in another wall.`); else { if (o.off) out.push(`The ${o.kind} is ${f(o.off)} off.`); if (o.wide) out.push(`The ${o.kind} is ${f(Math.abs(o.wide))} too ${o.wide > 0 ? 'wide' : 'narrow'}.`); } if (k.extra.length) out.push(`There is one ${k.extra[0]} too many.`); return out;
+}
+const sheet = (html, cls = '') => { more.innerHTML = `<div class="over ${cls}" role="dialog" aria-modal="true"><div>${html}</div></div>`; const h = $('h2', more); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); more.firstChild.setAttribute('aria-label', h.textContent); } };
+function after(rec) {
+  const q = test.quick ? null : test.feel || { q: 'How was that?', a: FEEL }, next = rounds[run.rounds.length], say = next ? (test.quick || next.blind || next.way ? `Next: ${nameOf(next)}` : `Next: ${DESIGN[next.page][0]}, ${DESIGN[next.page][1]}`) : test.hand ? 'The phone goes back now' : 'To the questions';
+  const n = rec.stats.taps + rec.stats.drags; sheet(`<h2>${rec.gaveUp ? 'Stopped' : test.hand ? 'Done, thank you' : `Done in ${span(rec.stats.total)}`}</h2>${test.hand && !rec.gaveUp ? '' : `<ul class="said">${(rec.gaveUp ? [] : rec.score ? lines(rec.score) : offBy(rec) ? [`At most ${offBy(rec).slice(2)}.`] : []).map(t => `<li>${esc(t)}</li>`).join('')}<li class="soft">${many(n, 'touch')}${rec.stats.undos ? `, ${rec.stats.undos} undone` : ''}</li></ul>`}${q && !(test.hand) && !rec.gaveUp ? `<p style="font-weight:640">${q.q}</p><div class="feel">${q.a.map(t => `<button data-feel="${t}" aria-pressed="false">${t}</button>`).join('')}</div><label><span>Anything that bothered you? <span class="soft">(optional)</span></span><textarea id="note" maxlength="1000"></textarea></label>` : ''}<button class="go" data-go="on" ${q && !test.hand && !rec.gaveUp ? 'disabled' : ''}>${esc(say)}</button>`);
+}
+function on() { const t = $('#note'), rec = run.rounds[run.rounds.length - 1]; if (t && t.value.trim()) rec.note = t.value.trim(); saveRun(run); live = null; more.innerHTML = ''; nextRound(); }
+// a small phone on its side has no room for the notes and a design next to each other: every design would be squeezed, and the test unfair
+const flat = matchMedia('(orientation:landscape) and (max-height:480px) and (max-width:870px)');
+flat.addEventListener('change', () => { if (!live) return; if (flat.matches) { if (live.state === 'on') pause(); else if (live.state === 'held') tipped(); } else if (live.state === 'held') { if (live.tipped) resume(); else held(); } });
+const tipped = () => sheet('<h2>Turn the phone upright</h2><p>On its side there is no room for your notes and the design together. The clock has stopped.</p><button class="btn" data-go="leave">Stop here, the rest later</button>');
+const held = () => sheet(`<h2>Paused</h2><p>The clock has stopped.</p><button class="go" data-go="resume">Carry on</button>${live.r.free ? '' : '<button class="btn" data-go="stuck">I’m stuck, or want to skip this</button>'}<button class="btn" data-go="again">Start this round again</button><button class="btn" data-go="leave">Stop here, the rest later</button>`);
+function pause() { if (!live || live.state !== 'on') return; live.state = 'held'; post('pause'); live.tipped = flat.matches; if (live.tipped) tipped(); else held(); }
+function stuck() { if (!live || live.state !== 'held') return; sheet(`<h2>What stopped you?</h2><div class="opts">${[['lost', 'I don’t know what to do next'], ['wrong', 'It does something I don’t want'], ['slow', 'It takes too long'], ['broken', 'Something is broken'], ['skip', 'I just want to skip this one']].map(([k, t]) => `<button class="opt" data-quit="${k}"><span class="dot"></span><span>${t}</span></button>`).join('')}</div><button class="go" data-go="resume">Go back to the room</button>`); }
+function resume() { if (!live) return; if (flat.matches) return tipped(); more.innerHTML = ''; live.state = 'on'; post('resume'); }
+function leave() { if (live && live.r.free && live.room) { run.draft = { room: live.room, page: live.page }; saveRun(run); } if (live) clearTimeout(live.wait); live = null; home(); }
+const hold = () => { if (live && live.r.free && run && run.draft) { clearTimeout(live.save); saveRun(run); } };      // a half-finished room is kept at once when the page is left
+document.addEventListener('visibilitychange', () => { if (document.hidden) { hold(); pause(); } }); addEventListener('pagehide', hold);
+function bigNotes() { if (!live || live.state === 'over') return; const g = live.goal; if (!g) return; sheet(`<h2>${live.r.plain ? 'The shape' : 'Your notes'}</h2><div class="draw"></div><button class="go" data-go="small">Back to the room</button>`, 'big'); const d = $('.draw', more), w = d.clientWidth, h = d.clientHeight; d.innerHTML = drawn(h < 240 ? 15 : w > 420 ? 21 : 18, w, h); }
+
+/* the end of a test: questions, then what was measured */
+function over() { live = null; const l = test.ask ? test.ask(run) : []; if (test.hand) return show('hand', `<h1>Take the phone back</h1><p>Say thank you. A few questions for you now.</p><button class="go" data-go="back">Next</button>`); questions(l, finishTest, 'end'); }
+function finishTest() { run.done = true; saveRun(run); results(run); }
+function results(r) {
+  const t = byId(r.test), l = r.rounds, ok = l.filter(k => !k.gaveUp), best = (fn, w) => { if (ok.length < 2) return ''; const s = ok.slice().sort((a, b) => fn(a) - fn(b)); return fn(s[0]) < fn(s[1]) ? `${w}: ${label(s[0], l.indexOf(s[0]), t)}. ` : ''; };
+  show('results', `${toHome}<h1>${esc(t.name)}: your results</h1>${l.length ? `<div class="sheet"><table><thead><tr><th scope="col">Round</th><th scope="col">Time</th><th scope="col">Touches</th><th scope="col">Result</th></tr></thead><tbody>${l.map((k, i) => `<tr><td>${k.way ? '' : badge(k.page)}${esc(label(k, i, t))}</td><td class="one">${span(k.stats.total)}</td><td>${k.stats.taps + k.stats.drags}</td><td>${k.gaveUp ? 'Stopped' : k.score ? k.score.right ? 'Right' : k.score.shape ? 'Other shape' : k.score.mirrored ? 'Mirrored' : `${k.score.bad} wrong` : 'Done' + offBy(k)}${k.feel ? `, <span class="one">${esc(k.feel.toLowerCase())}</span>` : ''}</td></tr>`).join('')}</tbody></table>${ok.length > 1 ? `<p>${best(k => k.stats.total, 'Fastest')}${best(k => k.stats.taps + k.stats.drags, 'Fewest touches')}</p><p class="soft small">This is one person and one try each. It shows what works for you, not what is best for everyone.</p>` : t.hand && ok.length ? `<p>${ok[0].stats.total <= 120000 ? 'That is under 2 minutes, the goal you set.' : 'That is over the 2 minutes you set as the goal.'}</p>` : ''}</div>` : r.facts ? `<div class="sheet"><dl class="facts">${r.facts.map(q => `<dt>${esc(q.n)}</dt><dd>${esc(q.v)}</dd>`).join('')}</dl></div>` : ''}${answerOf(t) ? `<p>${esc(answerOf(t))}.</p>` : ''}${nextUp()}<button class="btn" data-go="home">Back to all tests</button>`);
+}
+const label = (k, i, t) => t.id === 'magnets' ? `${i + 1}, ${k.way}` : k.way === 'mix' ? 'Mix of A and B' : t.id === 'dial' ? WAYS.find(w => w[0] === k.way)[1] : k.way ? { live: 'While drawing', late: 'After lifting', once: 'At once', tap: 'Tap first', box: 'Ready box', empty: 'Empty page' }[k.way] : ` ${DESIGN[k.page][1]}`;
+function nextUp() { const n = TESTS.find(t => !status(t)); return n ? `<button class="go next" data-test="${n.id}">Next: ${esc(n.name)}<span>About ${n.min} min${n.needs ? `, needs ${/^[aeiou]/.test(n.needs) ? n.needs : 'a ' + n.needs}` : ''}</span></button>` : '<p>That was the last one. Write “done” in the chat.</p>'; }
+
+/* ---------- tests with a page of their own ---------- */
+const pairs = l => l.map(([n, v]) => ({ n, v: String(v) }));                // the page's database takes no list inside a list
+const OWN = {
+  buzz() {
+    const ms = [8, 15, 25, 40], order = shuffle(ms); let at = 0, x = 0, hit = -1; run.answers.order = order; const tried = new Set();
+    show('buzz', `${toHome}<h1>Drag the square along the line</h1><div class="seg" role="group" aria-label="Strength">${order.map((_, i) => `<button data-buzz="${i}" aria-pressed="${!i}" style="flex:1">${i + 1}</button>`).join('')}</div><div class="rail" id="rail"><svg aria-hidden="true"></svg></div><p class="soft small">Your phone should buzz when the square jumps to a mark. Try 1, 2, 3 and 4.</p><h2>Which one do you want?</h2><div class="opts">${order.map((_, i) => `<button class="opt" data-one="${i}" aria-pressed="false"><span class="dot"></span><span>Number ${i + 1}</span></button>`).join('')}<button class="opt" data-one="none" aria-pressed="false"><span class="dot"></span><span>No buzz at all</span></button><button class="opt" data-one="nothing" aria-pressed="false"><span class="dot"></span><span>I feel nothing at any of them</span></button></div><button class="go" data-go="ownDone" disabled>Finish this test</button>`);
+    const rail = $('#rail'), svg = $('svg', rail), pad = 34, paint = () => { const w = rail.clientWidth, n = 5, X = i => pad + (w - 2 * pad) * i / n; svg.setAttribute('viewBox', `0 0 ${w} 112`); svg.innerHTML = `<path d="M${pad} 56H${w - pad}" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>${[...Array(n + 1)].map((_, i) => `<path d="M${X(i)} 38v36" stroke="var(--soft)" stroke-width="4" stroke-linecap="round"/>`).join('')}<rect x="${(hit >= 0 ? X(hit) : x) - 23}" y="33" width="46" height="46" rx="11" fill="var(--main)"/>`; };
+    const move = e => { const w = rail.clientWidth, n = 5, g = (w - 2 * pad) / n; x = C.clamp(e.clientX - rail.getBoundingClientRect().left, pad, w - pad); const i = Math.round((x - pad) / g), near = Math.abs(x - pad - i * g) < 15; if (near && hit !== i) { hit = i; tried.add(order[at]); try { navigator.vibrate && navigator.vibrate(order[at]); } catch { } } else if (!near) hit = -1; paint(); };
+    x = pad; hit = 0; paint(); new ResizeObserver(paint).observe(rail); rail.addEventListener('pointerdown', e => { try { rail.setPointerCapture(e.pointerId); } catch { } hit = -1; move(e); }); rail.addEventListener('pointermove', e => { if (e.buttons || e.pressure) move(e); });
+    app.firstElementChild.addEventListener('click', e => { const b = e.target.closest('[data-buzz],[data-one]'); if (!b || view !== 'buzz') return; const pressed = (s, k) => app.querySelectorAll(s).forEach(q => q.setAttribute('aria-pressed', q === k)); if (b.dataset.buzz) { at = +b.dataset.buzz; pressed('[data-buzz]', b); } else { const k = b.dataset.one; run.answers.best = /^\d$/.test(k) ? order[+k] : k; run.answers.tried = [...tried]; run.facts = pairs([['You chose', /^\d$/.test(k) ? `${order[+k]} thousandths of a second` : k === 'none' ? 'No buzz' : 'You felt nothing'], ['Tried', tried.size ? [...tried].sort((a, c) => a - c).join(', ') + ' ms' : 'none of them'], ['Phone says it can buzz', navigator.vibrate ? 'yes' : 'no']]); pressed('[data-one]', b); $('[data-go=ownDone]').disabled = false; } });
+  },
+  count() {
+    const S = 'fill="none" stroke="var(--ink)" stroke-width="3.500" stroke-linejoin="round"', L = [['total', 'Rooms altogether', '<path d="M6 6h40v32H6zM26 6v32M26 22h20"/>'], ['square', 'Only square corners', '<path d="M6 6h40v14H30v18H6z"/>'], ['cut', 'A corner cut off at 45°', '<path d="M6 6h28l12 12v20H6z"/>'], ['angle', 'A wall at some other angle', '<path d="M6 6h40l-9 32H6z"/>'], ['round', 'A round wall or round bay', '<path d="M6 6h26a16 16 0 0 1 0 32H6z"/>'], ['pillar', 'A pillar or chimney in the room', '<path d="M6 6h40v32H6zM20 16h10v10H20z"/>'], ['slope', 'A sloped or uneven ceiling', '<path d="M6 38V22L26 6h20v32z"/>']], n = Object.fromEntries(L.map(l => [l[0], 0]));
+    show('count', `${toHome}<h1>How many rooms have this?</h1><p class="soft">Count every room you can think of, bathroom and hallway too.</p><div class="rows">${L.map(([k, t, d]) => `<div class="count"><svg viewBox="0 0 52 44" aria-hidden="true"><g ${S}>${d}</g></svg><p>${t}</p><div class="step"><button data-n="${k}:-1" aria-label="One less: ${t}">${icon.minus}</button><output id="n-${k}">0</output><button data-n="${k}:1" aria-label="One more: ${t}">${icon.plus}</button></div></div>`).join('')}</div><button class="go" data-go="ownDone" disabled>Finish this test</button>`);
+    app.firstElementChild.addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b || view !== 'count') return; const [k, d] = b.dataset.n.split(':'); n[k] = Math.max(0, n[k] + +d); $('#n-' + k).textContent = n[k]; run.answers.count = { ...n }; run.facts = pairs(L.map(l => [l[1], n[l[0]]])); $('[data-go=ownDone]').disabled = !n.total; });
+  },
+  phone() {
+    const shots = run.answers.screens = [], cuts = run.answers.edge = []; let hz = 0;
+    const size = async () => { const s = { w: innerWidth, h: innerHeight, dpr: +devicePixelRatio.toFixed(3), screen: [screen.width, screen.height], text: 0, touch: navigator.maxTouchPoints, chrome: (navigator.userAgent.match(/Chrome\/(\d+)/) || [])[1] || '', wv: /; wv\)/.test(navigator.userAgent), top: $('#safe') ? $('#safe').offsetHeight : 0 }; const p = document.createElement('p'); p.style.cssText = 'position:absolute;visibility:hidden;font:100px/1 serif;width:max-content'; p.textContent = 'M'; document.body.append(p); s.text = Math.round(parseFloat(getComputedStyle(p).fontSize)); p.remove();
+      hz = await new Promise(ok => { const t = []; const go = x => { t.push(x); if (t.length < 50) requestAnimationFrame(go); else { const d = t.slice(1).map((v, i) => v - t[i]).sort((a, b) => a - b); ok(Math.round(1000 / d[25])); } }; requestAnimationFrame(go); setTimeout(() => ok(0), 3000); }); s.hz = hz; return s; };
+    const paint = () => { if (view !== 'phone') return; const e = $('#shots'); e.innerHTML = shots.map((s, i) => `<dt>Screen ${i + 1}</dt><dd>${s.w} × ${s.h}, ${s.hz || '?'} pictures a second</dd>`).join(''); run.facts = pairs([...shots.map((s, i) => [`Screen ${i + 1}`, `${s.w} × ${s.h} at ${s.dpr}, ${s.hz || '?'} pictures a second`]), ['Buzz', navigator.vibrate ? 'the browser offers it' : 'not offered'], ['Edge strokes', cuts.length ? `${cuts.filter(c => !c.ok).length} of ${cuts.length} were cut off` : 'not tried']]); $('[data-go=ownDone]').disabled = !shots.length; };
+    show('phone', `${toHome}<div id="safe" style="position:absolute;height:env(safe-area-inset-top);width:0"></div><h1>Your screen</h1><div class="sheet"><dl class="facts" id="shots"></dl><p>Now unfold the phone (or fold it) and press the button again.</p><button class="btn" data-m="size">Measure again</button></div><h2>Two strokes along the edge</h2><p>1. Draw down the left edge, slowly.<br>2. Draw from the left edge to the middle.</p><div class="edges" id="edges"><svg aria-hidden="true"></svg><p>Draw here</p></div><button class="go" data-go="ownDone" disabled>Finish this test</button>`);
+    size().then(s => { shots.push(s); paint(); }); app.firstElementChild.addEventListener('click', async e => { if (view !== 'phone' || !e.target.closest('[data-m]')) return; const s = await size(); if (shots.length < 6) shots.push(s); paint(); });
+    const box = $('#edges'), svg = $('svg', box); let l = null; const at = e => { const r = box.getBoundingClientRect(); return [Math.round(e.clientX - r.left), Math.round(e.clientY - r.top)]; };
+    box.addEventListener('pointerdown', e => { try { box.setPointerCapture(e.pointerId); } catch { } l = { p: [at(e)], x: Math.round(e.clientX) }; $('p', box).hidden = true; }); box.addEventListener('pointermove', e => { if (!l) return; l.p.push(at(e)); svg.innerHTML = `<path d="M${l.p.map(q => q.join(' ')).join('L')}" stroke="var(--main)" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`; });
+    for (const [n, ok] of [['pointerup', true], ['pointercancel', false]]) box.addEventListener(n, () => { if (!l) return; if (cuts.length < 12) cuts.push({ ok, from: l.x, n: l.p.length }); const t = $('p', box); t.hidden = false; t.textContent = ok ? `Stroke ${cuts.length}: the page got all of it.` : `Stroke ${cuts.length}: the phone took it away.`; l = null; paint(); });
+  }
+};
+const copyText = () => JSON.stringify([...runs.values()].map(r => ({ ...r, rounds: (r.rounds || []).map(k => ({ ...k, goal: undefined, room: undefined, stats: { ...k.stats, log: undefined, ink: undefined } })) })));
+async function copy() { const t = copyText(); try { await navigator.clipboard.writeText(t); toast('Copied. Paste it into the chat.'); } catch { sheet(`<h2>Copy this text into the chat</h2><textarea readonly style="min-height:220px">${esc(t)}</textarea><button class="go" data-go="small">Close</button>`); const a = $('textarea', more); a.focus(); a.select(); } }
+
+/* ---------- buttons ---------- */
+const go = {
+  home, start, copy, pause, stuck, resume, leave, on, big: bigNotes, small: () => { more.innerHTML = ''; }, prev: () => { asking.k--; question(); }, answer: answered, results: () => results(last(test.id)), handed: () => open(rounds[run.rounds.length], run.rounds.length), back: () => questions(test.ask(run), finishTest, 'end'), reload: () => { more.innerHTML = ''; load(); },
+  again: () => { more.innerHTML = ''; delete run.draft; const k = live.k; live = null; open(rounds[k], k); }, finish: () => { if (live.state !== 'on') return; post('stop'); }, ownDone: () => { run.done = true; saveRun(run); results(run); }
+};
+/* a tap counts when the finger lifts on the button it went down on; the browser's own click gets lost right after a fast swipe. A tap that stops a rolling page presses nothing. */
+let touched = null, handled = -1e4, rolled = -1e4, rolling = false;                             // rolling: a finger scrolled the page. When the page scrolls itself, a tap is a tap
+addEventListener('scroll', () => { if (rolling) rolled = performance.now(); }, { capture: true, passive: true });
+addEventListener('pointerdown', e => { const still = performance.now() - rolled > 150; if (still) rolling = false; const b = !e.button && e.pointerType !== 'mouse' && still && e.target.closest && e.target.closest('button'); touched = b ? { b, x: e.clientX, y: e.clientY, id: e.pointerId } : null; }, true);
+addEventListener('pointercancel', () => { touched = null; rolling = true; }, true);
+addEventListener('pointerup', e => { const t = touched; touched = null; if (!t || t.id !== e.pointerId || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 16) return; const over = document.elementFromPoint(e.clientX, e.clientY); if (!over || over.closest('button') !== t.b) return; handled = performance.now(); if (!t.b.disabled) t.b.click(); }, true);
+addEventListener('click', e => { if (e.isTrusted && e.detail && performance.now() - handled < 500) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
+  if (d.test) return intro(byId(d.test)); if (d.go) return go[d.go](); if (d.opt !== undefined && asking) return pick(d.opt); if (d.quit) { live.quit = d.quit; live.state = 'on'; more.innerHTML = ''; return post('stop'); }
+  if (d.feel) { run.rounds[run.rounds.length - 1].feel = d.feel; more.querySelectorAll('[data-feel]').forEach(q => q.setAttribute('aria-pressed', q === b)); $('[data-go=on]', more).disabled = false; saveRun(run); return; }
+  if (d.units) { me.units = d.units; saveMe(); return home(); } if (d.keep) { me.drop = me.drop.includes(d.keep) ? me.drop.filter(k => k !== d.keep) : [...me.drop, d.keep]; if (me.drop.length === PAGES.length) { me.drop = me.drop.filter(k => k !== d.keep); toast('One design has to stay in.'); } saveMe(); const y = scrollY; home(); scrollTo(0, y); }
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && live && more.firstChild) { if (live.state === 'held') resume(); else if (live.state === 'on') more.innerHTML = ''; } });
+document.fonts && document.fonts.ready.then(() => notes('font'));
+home(); connect();
+window.__h = { me, runs, TESTS, make, sketch, wallOf, C, get live() { return live; }, get run() { return run; }, get view() { return view; }, get rounds() { return rounds; }, get waiting() { return waiting; }, get where() { return where; }, get asking() { return asking && asking.list[asking.k] && asking.list[asking.k].id; } };
+}
+</script>
+</body>
+</html>

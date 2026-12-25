@@ -1,0 +1,483 @@
+{
+  "model": "/home/user/vggt-work/phone/vggt_w8_pair.onnx",
+  "load_s": 3.9,
+  "cases": [
+    {
+      "case": "ai_007_002:cam_00",
+      "truth": {
+        "ceiling_height": 2.9945702455661376,
+        "camera_height": 1.1123410213686333,
+        "room_finder": {
+          "length_x": 8.62657202499787,
+          "length_y": 5.899278268649747,
+          "ceiling_minus_floor": 2.9945287451075067,
+          "error": null
+        }
+      },
+      "pairs": {
+        "model": {
+          "floor_found": true,
+          "ceiling_found": true,
+          "ceiling_minus_floor": 0.8840277294740683,
+          "camera_above_floor": 0.25529807788103553,
+          "length_x": null,
+          "length_y": null,
+          "error": null
+        },
+        "geometry_check": {
+          "pairs": 23271,
+          "residual_median_rel": 0.2852441466762686,
+          "horizontal_distance_ratio": 0.9289184790466836,
+          "vertical_distance_ratio": 0.9690583197798359,
+          "ceiling_scale_vs_best_scale": 0.7690688506497331
+        },
+        "not_compared": "walls not found on both sides",
+        "warnings": []
+      },
+      "full8": {
+        "model": {
+          "floor_found": true,
+          "ceiling_found": true,
+          "ceiling_minus_floor": 0.5410564558954455,
+          "camera_above_floor": 0.19666134236817967,
+          "length_x": 1.5558411720219143,
+          "length_y": 0.9662783652618576,
+          "error": null
+        },
+        "geometry_check": {
+          "pairs": 55918,
+          "residual_median_rel": 0.03499404740990565,
+          "horizontal_distance_ratio": 0.9986136130061056,
+          "vertical_distance_ratio": 1.0012258228920068,
+          "ceiling_scale_vs_best_scale": 0.9888913148079778
+        },
+        "walls_true": [
+          5.899278268649747,
+          8.62657202499787
+        ],
+        "walls_model": [
+          5.348034220862542,
+          8.611071228884658
+        ],
+        "error_pct": [
+          -9.34426251286797,
+          -0.179686624864364
+        ]
+      },
+      "seconds": 201
+    },
+    {
+      "case": "ai_023_001:cam_00",
+      "truth": {
+        "ceiling_height": null,
+        "camera_height": 1.702966257986482,
+        "room_finder": {
+          "length_x": null,
+          "length_y": 11.215518041178766,
+          "ceiling_minus_floor": 7.47291843901523,
+          "error": null
+        }
+      },
+      "pairs": {
+        "model": {
+          "floor_found": true,
+          "ceiling_found": true,
+          "ceiling_minus_floor": 0.4997632100249506,
+          "camera_above_floor": 0.11636872437972688,
+          "length_x": null,
+          "length_y": 0.5495086192041314,
+          "error": null
+        },
+        "geometry_check": {
+          "pairs": 23327,
+          "residual_median_rel": 0.09880674683354808,
+          "horizontal_distance_ratio": 0.9883053363897458,
+          "vertical_distance_ratio": 0.9994305066831194
+        },
+        "not_compared": "true ceiling not in view",
+        "warnings": []
+      },
+      "full8": {
+        "model": {
+          "floor_found": true,
+          "ceiling_found": true,
+          "ceiling_minus_floor": 0.5075479595713801,
+          "camera_above_floor": 0.11442956384357507,
+          "length_x": null,
+          "length_y": 0.621680192868943,
+          "error": null
+        },
+        "geometry_check": {
+          "pairs": 56146,
+          "residual_median_rel": 0.02890220263648126,
+          "horizontal_distance_ratio": 0.9978896284211949,
+          "vertical_distance_ratio": 1.0065810791060206
+        },
+        "not_compared": "true ceiling not in view"
+      },
+      "seconds": 184
+    },
+    {
+      "case": "ai_023_001:cam_01",
+      "truth": {
+        "ceiling_height": null,
+        "camera_height": 1.4182759043108766,
+        "room_finder": {
+          "length_x": 11.708267352875234,
+          "length_y": 11.163278165520016,
+          "ceiling_minus_floor": null,
+          "error": null
+        }
+      },
+      "pairs": {
+        "model": {
+          "floor_found": true,
+          "ceiling_found": false,
+          "ceiling_minus_floor": null,
+          "camera_above_floor": 0.20743752034221205,
+          "length_x": 1.5689409301490995,
+          "length_y": 0.9200695483038936,
+          "error": null
+        },
+        "geometry_check": {
+          "pairs": 23127,
+          "residual_median_rel": 0.17898441026237966,
+          "horizontal_distance_ratio": 1.0006918381705427,
+          "vertical_distance_ratio": 0.9830646315754386
+        },
+        "not_compared": "true ceiling not in view",
+        "warnings": []
+      },
+      "full8": {
+        "model": {
+          "floor_found": true,
+          "ceiling_found": false,
+          "ceiling_minus_floor": null,
+          "camera_above_floor": 0.21741420224865637,
+          "length_x": 1.7854482203990596,
+          "length_y": null,
+          "error": null
+        },
+        "geometry_check": {
+          "pairs": 55928,
+          "residual_median_rel": 0.056798990500854026,
+          "horizontal_distance_ratio": 1.0092197012518183,
+          "vertical_distance_ratio": 1.0125170481690602
+        },
+        "not_compared": "true ceiling not in view"
+      },
+      "seconds": 214
+    },
+    {
+      "case": "ai_043_008:cam_00",
+      "truth": {
+        "ceiling_height": null,
+        "camera_height": null,
+        "room_finder": {
+          "length_x": 7.2207029245635646,
+          "length_y": 4.467378273997925,
+          "ceiling_minus_floor": 2.733545689309445,
+          "error": null
+        }
+      },
+      "pairs": {
+        "model": {
+          "floor_found": true,
+          "ceiling_found": true,
+          "ceiling_minus_floor": 0.5386600372551577,
+          "camera_above_floor": 0.26453682401893,
+          "length_x": 1.3879516768370759,
+          "length_y": null,
+          "error": null
+        },
+        "geometry_check": {
+          "pairs": 23152,
+          "residual_median_rel": 0.2505390472039113,
+          "horizontal_distance_ratio": 0.9622430411841303,
+          "vertical_distance_ratio": 1.1012112800790486
+        },
+        "not_compared": "true ceiling not in view",
+        "warnings": []
+      },
+      "full8": {
+        "model": {
+          "floor_found": true,
+          "ceiling_found": true,
+          "ceiling_minus_floor": 0.46254284935010026,
+          "camera_above_floor": 0.21515489667202084,
+          "length_x": 1.2403709112152803,
+          "length_y": 0.7594219737558114,
+          "error": null
+        },
+        "geometry_check": {
+          "pairs": 55915,
+          "residual_median_rel": 0.030341137451784815,
+          "horizontal_distance_ratio": 1.000389343420854,
+          "vertical_distance_ratio": 0.9985943330988818
+        },
+        "not_compared": "true ceiling not in view"
+      },
+      "seconds": 180
+    },
+    {
+      "case": "ai_043_008:cam_01",
+      "truth": {
+        "ceiling_height": null,
+        "camera_height": null,
+        "room_finder": {
+          "length_x": 7.020372079275339,
+          "length_y": 4.4676585410845515,
+          "ceiling_minus_floor": 2.735448838196576,
+          "error": null
+        }
+      },
+      "pairs": {
+        "model": {
+          "floor_found": true,
+          "ceiling_found": true,
+          "ceiling_minus_floor": 1.2649158479985414,
+          "camera_above_floor": 0.5615676947633504,
+          "length_x": null,
+          "length_y": 1.5521418622779692,
+          "error": null
+        },
+        "geometry_check": {
+          "pairs": 23183,
+          "residual_median_rel": 0.12325391306948,
+          "horizontal_distance_ratio": 0.9798589904386339,
+          "vertical_distance_ratio": 0.9955285720373209
+        },
+        "not_compared": "true ceiling not in view",
+        "warnings": []
+      },
+      "full8": {
+        "model": {
+          "floor_found": true,
+          "ceiling_found": true,
+          "ceiling_minus_floor": 0.9616171710627582,
+          "camera_above_floor": 0.44182442428617924,
+          "length_x": null,
+          "length_y": 1.5347487528601875,
+          "error": null
+        },
+        "geometry_check": {
+          "pairs": 55958,
+          "residual_median_rel": 0.04463958996656806,
+          "horizontal_distance_ratio": 0.9995833722253675,
+          "vertical_distance_ratio": 1.011707678004988
+        },
+        "not_compared": "true ceiling not in view"
+      },
+      "seconds": 194
+    },
+    {
+      "case": "ai_034_005:cam_00",
+      "truth": {
+        "ceiling_height": null,
+        "camera_height": 122.46734122538851,
+        "room_finder": {
+          "length_x": 911.91977070999,
+          "length_y": 964.0729108891394,
+          "ceiling_minus_floor": 469.8002052973102,
+          "error": null
+        }
+      },
+      "pairs": {
+        "model": {
+          "floor_found": true,
+          "ceiling_found": false,
+          "ceiling_minus_floor": null,
+          "camera_above_floor": 0.10247124782357946,
+          "length_x": 0.660427280748325,
+          "length_y": 0.41664326641659366,
+          "error": null
+        },
+        "geometry_check": {
+          "pairs": 20566,
+          "residual_median_rel": 0.21216384641875938,
+          "horizontal_distance_ratio": 0.9596086167123601,
+          "vertical_distance_ratio": 0.9591247636066059
+        },
+        "not_compared": "true ceiling not in view",
+        "warnings": []
+      },
+      "full8": {
+        "model": {
+          "floor_found": true,
+          "ceiling_found": false,
+          "ceiling_minus_floor": null,
+          "camera_above_floor": 0.19464586421800284,
+          "length_x": 1.3858523443168806,
+          "length_y": 0.8431933907910549,
+          "error": null
+        },
+        "geometry_check": {
+          "pairs": 52244,
+          "residual_median_rel": 0.07535140374343281,
+          "horizontal_distance_ratio": 0.9721656628543107,
+          "vertical_distance_ratio": 0.9656937648455092
+        },
+        "not_compared": "true ceiling not in view"
+      },
+      "seconds": 199
+    },
+    {
+      "case": "ai_034_005:cam_01",
+      "truth": {
+        "ceiling_height": null,
+        "camera_height": 144.6134737282191,
+        "room_finder": {
+          "length_x": 823.31509291202,
+          "length_y": null,
+          "ceiling_minus_floor": null,
+          "error": null
+        }
+      },
+      "pairs": {
+        "model": {
+          "floor_found": null,
+          "ceiling_found": null,
+          "ceiling_minus_floor": null,
+          "camera_above_floor": null,
+          "length_x": null,
+          "length_y": null,
+          "error": "too few wall points near the ceiling"
+        },
+        "geometry_check": {
+          "pairs": 20264,
+          "residual_median_rel": 0.223512187939128,
+          "horizontal_distance_ratio": 0.9192211061126081,
+          "vertical_distance_ratio": 1.0024371455860508
+        },
+        "not_compared": "true ceiling not in view",
+        "warnings": []
+      },
+      "full8": {
+        "model": {
+          "floor_found": true,
+          "ceiling_found": true,
+          "ceiling_minus_floor": 0.30103273053318924,
+          "camera_above_floor": 0.12737354439343582,
+          "length_x": null,
+          "length_y": null,
+          "error": null
+        },
+        "geometry_check": {
+          "pairs": 56400,
+          "residual_median_rel": 0.7148134419534604,
+          "horizontal_distance_ratio": 0.6253061804502571,
+          "vertical_distance_ratio": 0.18631882224049964
+        },
+        "not_compared": "true ceiling not in view"
+      },
+      "seconds": 145
+    },
+    {
+      "case": "ai_011_005:cam_01",
+      "truth": {
+        "ceiling_height": null,
+        "camera_height": 79.87314987122815,
+        "room_finder": {
+          "length_x": 172.82200543283295,
+          "length_y": null,
+          "ceiling_minus_floor": null,
+          "error": null
+        }
+      },
+      "pairs": {
+        "model": {
+          "floor_found": true,
+          "ceiling_found": false,
+          "ceiling_minus_floor": null,
+          "camera_above_floor": 1.5890539441458886,
+          "length_x": 4.845178143603509,
+          "length_y": null,
+          "error": null
+        },
+        "geometry_check": {
+          "pairs": 19275,
+          "residual_median_rel": 0.2677180841714479,
+          "horizontal_distance_ratio": 1.0568759196788728,
+          "vertical_distance_ratio": 0.9931270306859521
+        },
+        "not_compared": "true ceiling not in view",
+        "warnings": []
+      },
+      "full8": {
+        "model": {
+          "floor_found": true,
+          "ceiling_found": false,
+          "ceiling_minus_floor": null,
+          "camera_above_floor": 0.5752440087248958,
+          "length_x": 5.5335515855112085,
+          "length_y": 2.237282249556493,
+          "error": null
+        },
+        "geometry_check": {
+          "pairs": 42972,
+          "residual_median_rel": 0.4312556328989283,
+          "horizontal_distance_ratio": 0.9476274138915192,
+          "vertical_distance_ratio": 1.014185339527197
+        },
+        "not_compared": "true ceiling not in view"
+      },
+      "seconds": 175
+    },
+    {
+      "case": "ai_009_004:cam_00",
+      "truth": {
+        "ceiling_height": 118.65625,
+        "camera_height": 53.970619090466016,
+        "room_finder": {
+          "length_x": null,
+          "length_y": null,
+          "ceiling_minus_floor": 118.79443297611346,
+          "error": null
+        }
+      },
+      "pairs": {
+        "model": {
+          "floor_found": true,
+          "ceiling_found": true,
+          "ceiling_minus_floor": 0.5453605908962438,
+          "camera_above_floor": 0.2576221282517085,
+          "length_x": null,
+          "length_y": null,
+          "error": null
+        },
+        "geometry_check": {
+          "pairs": 23189,
+          "residual_median_rel": 0.3238782202796549,
+          "horizontal_distance_ratio": 0.927447459534239,
+          "vertical_distance_ratio": 0.9023739536866436,
+          "ceiling_scale_vs_best_scale": 1.003201374950831
+        },
+        "not_compared": "walls not found on both sides",
+        "warnings": []
+      },
+      "full8": {
+        "model": {
+          "floor_found": true,
+          "ceiling_found": true,
+          "ceiling_minus_floor": 0.5036302800238373,
+          "camera_above_floor": 0.22817249600565095,
+          "length_x": null,
+          "length_y": null,
+          "error": null
+        },
+        "geometry_check": {
+          "pairs": 55710,
+          "residual_median_rel": 0.03857875213864626,
+          "horizontal_distance_ratio": 1.0018945362596798,
+          "vertical_distance_ratio": 0.9983093478168942,
+          "ceiling_scale_vs_best_scale": 1.0070659173689152
+        },
+        "not_compared": "walls not found on both sides"
+      },
+      "seconds": 166
+    }
+  ],
+  "window_seconds_median": 18.906634092330933,
+  "peak_rss_mb": 3901.9921875,
+  "rss_before_model_mb": 109.18359375
+}

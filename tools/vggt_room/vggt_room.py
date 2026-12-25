@@ -349,7 +349,12 @@ def room_from_points(pts, conf, cols, extr, keep_frac=0.55, seed=0):
         Rr = max(right, key=lambda i: hist[i]) if right else None
         top = max([hist[i] for i in pk] or [1])
         others = [float(mids[i]) for i in pk if hist[i] > 0.2 * top and i not in (L, Rr)]
-        return (float(mids[L]) if L is not None else None), (float(mids[Rr]) if Rr is not None else None), others
+        def refine(i):  # median of wall points near the peak: a tiny point shift cannot jump a whole bin
+            if i is None:
+                return None
+            near = vals[np.abs(vals - mids[i]) <= 1.5 * b]
+            return float(np.median(near)) if len(near) else float(mids[i])
+        return refine(L), refine(Rr), others
 
     xl, xr, xo = peaks(x, np.abs(nx) > 0.85, cx)
     yb, yt, yo = peaks(y, np.abs(ny) > 0.85, cy)
@@ -367,7 +372,7 @@ def room_from_points(pts, conf, cols, extr, keep_frac=0.55, seed=0):
     return res, draw
 
 
-def scaled(res, tape_m, metres_per_unit=None, note=""):
+def scaled(res, tape_m, metres_per_unit=None, note="", ceiling_m=8 * FT, ceiling_typed=False):
     out = {}
     lx, ly = res.get("length_x"), res.get("length_y")
     H = res.get("ceiling_minus_floor")
@@ -384,7 +389,11 @@ def scaled(res, tape_m, metres_per_unit=None, note=""):
     if tape_m and lx and ly:
         out["from_tape"] = block(tape_m / max(lx, ly), f"longest wall = your tape {fmt_ft(tape_m)}")
     if H:
-        out["from_8ft_ceiling"] = block(8 * FT / H, "ceiling assumed 8' 0\"")
+        key = "from_typed_ceiling" if ceiling_typed else "from_8ft_ceiling"
+        what = "typed" if ceiling_typed else "assumed"
+        out[key] = block(ceiling_m / H, f"ceiling {what} {fmt_ft(ceiling_m)}")
+    else:
+        out["no_ceiling_scale"] = "ceiling not found in the points: film the ceiling line or enter a wall length (--tape)"
     if metres_per_unit:
         out["from_mapanything"] = block(metres_per_unit, "real-world size from MapAnything" + note)
     return out
@@ -441,6 +450,7 @@ def main():
     ap.add_argument("--weights", default=os.environ.get("VGGT_WEIGHTS", os.path.expanduser("~/vggt-work/weights")),
                     help="folder with config.json + model.safetensors (VGGT-1B-Commercial); or set VGGT_WEIGHTS")
     ap.add_argument("--frames", type=int, default=20)
+    ap.add_argument("--ceiling", help="ceiling height you measured, e.g. \"8 1 1/2\"; default 8' 0\" assumed")
     ap.add_argument("--tape", help="tape length of the longest wall, e.g. \"15 0 1/8\"")
     ap.add_argument("--out", default=None)
     ap.add_argument("--mapanything", action="append", default=None, metavar="[LABEL=]DIR",
@@ -463,6 +473,7 @@ def main():
     print(f"VGGT on CPU: {t2 - t1:.0f}s", flush=True)
     res, draw = room_from_points(pts, conf, cols, extr)
     tape_m = parse_feet(a.tape) if a.tape else None
+    ceil_m = parse_feet(a.ceiling) if a.ceiling else 8 * FT
     seconds = {"frames": round(t1 - t0), "vggt": round(t2 - t1), "geometry": round(time.time() - t2)}
     mpu = None; ma_report = None; note = ""
     checkpoints = parse_checkpoints(a.mapanything or ([os.environ["MAPANYTHING_WEIGHTS"]] if os.environ.get("MAPANYTHING_WEIGHTS") else []))
@@ -486,7 +497,7 @@ def main():
             mpu, spread = r["depth_scale"]
             note = f" (depth ratio spread x{spread:.2f})"
         ma_report = {"metres": r["metres"], "in_feet": scaled(r["metres"], tape_m, 1.0, " (its own room, no VGGT)") if r["ok"] else {}}
-    in_feet = scaled(res, tape_m, mpu, note) if draw else {}
+    in_feet = scaled(res, tape_m, mpu, note, ceil_m, bool(a.ceiling)) if draw else {}
     if len(runs) > 1:
         ma_report = {}
         for r in runs:
@@ -512,7 +523,7 @@ def main():
         elif tape_m and res.get("length_x") and res.get("length_y"):
             k = tape_m / max(res["length_x"], res["length_y"])
         elif res.get("ceiling_minus_floor"):
-            k = 8 * FT / res["ceiling_minus_floor"]
+            k = ceil_m / res["ceiling_minus_floor"]
         draw_plan(draw, os.path.join(out, "plan.png"), k)
     print(json.dumps(report["in_feet"], indent=2))
     if ma_report and len(runs) == 1:

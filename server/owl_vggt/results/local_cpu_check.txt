@@ -1,0 +1,21 @@
+OWL VGGT service, end-to-end check on this computer (2026-12-07). CPU only (x86, 4 cores, no GPU), so the times below
+are NOT what a GPU gives; they only show that the whole path works.
+Service: owl_vggt_server.py, VGGT-1B-Commercial full precision (float32 on CPU), local weights, 127.0.0.1:8765.
+Photos: Hypersim ai_007_002 cam_00 frames (PNG copies), cropped to 392 x 518 like method 9, sent as JPEG quality 92.
+
+1. Python client (try_service.py --count 3 --jpeg)
+   photo 1: upload 47 KB in 0.10 s; live result 1 x 130 x 98 (99 KB) in 9.5 s, model 9.535 s
+   photo 2: upload 47 KB in 0.01 s; live result 2 x 130 x 98 (199 KB) in 12.7 s, model 12.678 s
+   photo 3: upload 35 KB in 0.01 s; live result 3 x 130 x 98 (298 KB) in 20.7 s, model 20.656 s
+   full result 3 x 518 x 392 (4759 KB) in 0.0 s (cached run)
+   deleted 204; after delete 404 {"error":"unknown scan (deleted, or idle too long)"}
+   wrong key 401 {"error":"missing or wrong access key"}
+   service memory 5.4 GB
+
+2. App client code (vggtremote VggtServiceCheck: VggtInput.packTo + JPEG + VggtRemote + RawRun + RoomFinder)
+   SERVICE health: loaded=true device=cpu gpu=null
+   SERVICE photo 1: 47 KB sent; live result 1 x 130 x 98 (99 KB), model 6.7 s, round trip 6.8 s
+   SERVICE photo 2: 46 KB sent; live result 2 x 130 x 98 (199 KB), model 14.9 s, round trip 14.9 s
+   SERVICE final 2 x 518 x 392 (3172 KB); room finder: floor=true ceiling=true error=null
+
+Not shown here: GPU speed (no GPU on this computer), the phone screen (not written yet), any hosted option.

@@ -12,7 +12,7 @@ import java.nio.FloatBuffer
  */
 class DepthEstimator(context: Context) : AutoCloseable {
     companion object { const val W = 252; const val H = 336 } // multiples of 14, portrait 3:4
-    private val env = OrtEnvironment.getEnvironment()
+    private val env: OrtEnvironment = OrtEnv.env
     private val session: OrtSession = env.createSession(
         context.assets.open("depth_anything_v2_small_q8.onnx").use { it.readBytes() }, OrtSession.SessionOptions())
     private val mean = floatArrayOf(0.485f, 0.456f, 0.406f); private val std = floatArrayOf(0.229f, 0.224f, 0.225f)

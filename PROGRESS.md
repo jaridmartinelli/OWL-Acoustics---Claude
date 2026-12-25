@@ -1,6 +1,6 @@
 # OWL Acoustics — Progress and Readiness Dashboard
 
-Last updated: 2026-11-10 (Capture Lab section) · main app sections as of 2026-10-26 · Branch `claude/new-session-7qrh7s` · Revision: see the commit that contains this file
+Last updated: 2026-12-23 (2D builder: four designs and a test page) · Capture Lab section as of 2026-12-21 · main app sections as of 2026-10-26 · Branch `claude/new-session-7qrh7s` · Revision: see the commit that contains this file
 (artifact identity below is for that revision's debug APK).
 
 ## Readiness
@@ -77,6 +77,21 @@ passed; nothing is RUNTIME-TESTED (no emulator) or DEVICE-VERIFIED.
 Environment notes: Maven Central HTTP 429 through shared egress (E-001, mirror added); no `/dev/kvm`, so no
 emulator (E-002).
 
+## 2D builder redesign (U-20, U-21, U-22)
+
+| Item | Status | Notes |
+|---|---|---|
+| Requirements | WAITING ON OWNER | Assistant's draft, 15 points: `docs/BUILDER_2D_FA_JM.md` section 1. Not approved. |
+| Design A "Draw your room" | PROTOTYPE (web page) | https://claude.ai/artifact/QypBBNNNbu2fYvWRwyeeex · 32 of 32 journeys pass in a phone-sized browser. |
+| Design B "Face each wall" | PROTOTYPE (web page) | https://claude.ai/artifact/TvqsnHkPEfw9CPbLtdxgMJ · 40 of 40. |
+| Design C "One thumb" | PROTOTYPE (web page) | https://claude.ai/artifact/WNogdnrQ3U3xcrwmQfKzjB · 43 of 43. |
+| Design D "From the doorway" | PROTOTYPE (web page) | https://claude.ai/artifact/NNxMP5YERHk9DovhurGr4E · 46 of 46. |
+| Test page, 14 small tests | READY, WAITING ON OWNER | https://claude.ai/artifact/AucchfKMUajYic9NNcrBAQ · run end to end by programs. Results are saved where the assistant can read them. |
+| "A 10-year-old, first time, under 2 minutes" | NOT PROVEN | No person has tried any design. Test "Someone who has never seen it". |
+| Choice of a design, a mix, or none | WAITING ON OWNER | Options in section 10 of the document. |
+| Screen reader | NOT READY | Every control has a name, but steps are not announced. On the to-build list. |
+| Android builder | UNCHANGED | Changes only after the choice. |
+
 ## Capture Lab (separate test app, `:lab`)
 
 Not part of the main app's acceptance rows. It exists so the owner can compare camera capture methods on a phone.
@@ -89,8 +104,39 @@ Not part of the main app's acceptance rows. It exists so the owner can compare c
 | Method 8 · door/window heights | BLOCKED | Owner decision U-06 not answered. |
 | Method 8 · hand-off to the main app's 2D builder | PLANNED | The lab saves to its own scorecard only. |
 | Method 3 · server video analysis | EXCLUDED-DEFERRED | Paused by the owner. |
+| Method 9 · VGGT scan (2026-11-30, U-11–U-14) | IMPLEMENTED | 8 photos → 8-bit VGGT-1B-Commercial on the phone (ONNX Runtime CPU) → RoomFinder (floor/ceiling/walls) → size from the typed ceiling height (8' 0" pre-filled), or one typed wall if no ceiling is found. Model imported with a file picker (1.81 GB, private Hugging Face repo). Pose decoding, room finder (rectangle, L-shape, alcove) and raw-file format BUILD-TESTED (JVM); result panel BUILD-TESTED rendered (Robolectric); model accuracy vs full precision measured on a computer (depth 0.13 %, camera 0.06°). **Never run on a phone; no tape-measure comparison yet.** |
+| Method 10A · ARCore live + VGGT (2026-12-06, U-15) | IMPLEMENTED | ARCore's tracked planes drawn live (green walls, white floor/ceiling) while the person turns; 8 photos taken automatically (one per 45° of turn, only while turning ≤ 15°/s) from ARCore's camera image with ARCore's lens values; VGGT after the turn; size from the typed ceiling, plus ARCore's metres from its tracked camera positions shown as a cross-check when the phone moved ≥ 10 cm. Auto-capture, picture conversion and scale check BUILD-TESTED (JVM). Uses ARCore's main camera (narrower than the 0.6× lens used by 9/10B), so neighbouring photos overlap less. **Never run on a phone.** |
+| Method 10B · Live mesh + VGGT (2026-12-06, U-15) | IMPLEMENTED | Method 8's live floor/wall/ceiling mesh while the person turns; 8 photos taken automatically from the same camera feed (0.6× lens); VGGT after the turn. Photo orientation and scaling BUILD-TESTED rendered (Robolectric). **Never run on a phone.** |
+| Method 10C · VGGT builds the mesh, 2 photos at a time (2026-12-07, U-15, E-015) | IMPLEMENTED | Photos taken automatically as in 10B (0.6× lens); after each new photo the 2-photo VGGT (252 × 336, same 8-bit weights, graph bundled in the APK) runs on the last two photos and the wire mesh over the camera grows; the closing pair (photo 8, photo 1) spreads the drift; size from the typed ceiling; the full 8-photo VGGT can then run on the same photos for comparison. Joining BUILD-TESTED (JVM, synthetic room) and equal to the Python copy on 9 real runs; app model code equal to Python on a computer; photo packing BUILD-TESTED rendered (Robolectric). On Hypersim the 2-photo steps had 10–32 % 3D error vs 3–8 % for the 8-photo model (`tools/vggt_room/results/pair_eval_hypersim.md`). The 10C screen has no rendered test. **Never run on a phone.** |
+| Method 10D · VGGT on a GPU server (U-15, U-16, E-016) | PARTIAL | Internet allowed for 10D (U-16). Service (`server/owl_vggt`: full-precision VGGT-1B-Commercial on all photos so far, access key, photos in memory only) and the phone-side client (`:vggtremote`, not yet in the lab APK) IMPLEMENTED and BUILD-TESTED end to end on this computer's CPU (`server/owl_vggt/results/local_cpu_check.txt`; client protocol 5 JVM tests). Not written yet: the 10D screen, the hosting start files. Waits on the owner: which free test option, and how the APK gets internet. No GPU run yet. On hold since 2026-12-21 while the owner chooses an instant-mesh option (U-17, E-017). |
 
-Lab artifact (2026-11-11): `dist/OWL-Capture-Lab-0.3.2-lab-debug.apk` (not committed) · package
+Lab artifact (2026-12-07): `owl-capture-lab-0.5.2.apk` (sent to the owner; not committed) · package
+`com.owlacoustics.capturelab.dev` · versionCode 15 · versionName 0.5.2-lab · debug-signed, same certificate as 0.4.6
+(SHA-256 `9de7fc5252e5a9e74437aedafd09760fea1f1577cf9ce793ecb90bd6a91681a0`), so it installs over 0.5.1 and keeps the
+imported model · 103,043,311 bytes · APK SHA-256 `0add78be126f3d1f3bc81ddeb18deff42cf2c3b9086ed7f13077daf3edfc8468`.
+Permissions: camera only (U-14). Adds method 10C (U-15, E-015) with the 2-photo graph (27.5 MB) and the VGGT licence text
+inside the APK; built with `owl.pairGraph` set (see `tools/vggt_room/README.md`). Checks at this revision: domain 157
+tests (2 skipped: a phone run; real 2-photo output, run separately on 9 cases, passed), vggtrun 9 (2 skipped: need the
+model files; run separately, passed), lab 6 (rendered); lint 0 errors in lab; no-network check passed. Not run on Android.
+
+Previous lab artifact (2026-12-06): `owl-capture-lab-0.5.1.apk` (sent to the owner; not committed) · package
+`com.owlacoustics.capturelab.dev` · versionCode 14 · versionName 0.5.1-lab · debug-signed, same certificate as 0.4.6
+(SHA-256 `9de7fc5252e5a9e74437aedafd09760fea1f1577cf9ce793ecb90bd6a91681a0`), so it installs over 0.4.6 and keeps the
+imported model · APK SHA-256 `106a883d962d2365f49976e9087926373f1a2ade6e1c41318e5a074f997e1caf`. Permissions: camera
+only (U-14). Adds methods 10A and 10B (U-15). Checks at this revision: domain 147 tests (1 skipped: needs a phone run),
+vggtrun 8 (1 skipped: needs the model), lab 5 (rendered); lint 0 errors in lab. Not run on Android.
+
+Previous lab artifact (2026-12-06): `owl-capture-lab-0.4.6.apk` (sent to the owner; not committed) · package
+`com.owlacoustics.capturelab.dev` · versionCode 12 · versionName 0.4.6-lab · debug-signed (certificate SHA-256
+`9de7fc5252e5a9e74437aedafd09760fea1f1577cf9ce793ecb90bd6a91681a0`; cannot update 0.3.x in place) · APK SHA-256
+`3c067ca4f10dcee5b9a2f6ee7b1a6ebbefbb931c68c4d149433f3a3f93acbd49`. Permissions: camera only (U-14). Method 9: phone lens
+values (E-014), right-angle outline, top view, Share run; Import accepts the weights whole or in 4 parts and checks
+SHA-256. Model code moved to `:vggtrun` (no Android) and run with the real 1.81 GB phone model on a computer:
+identical output to the Python run (`tools/vggt_room/results/app_code_real_model_check.txt`). Checks at this revision:
+domain 140 tests (1 skipped: needs a phone run), vggtrun 6 (1 skipped: needs the model; run separately, passed), lab 3
+rendered tests, app 7; lint 0 errors in lab and app. Not run on Android.
+
+Previous lab artifact (2026-11-11): `dist/OWL-Capture-Lab-0.3.2-lab-debug.apk` (not committed) · package
 `com.owlacoustics.capturelab.dev` · versionCode 5 · versionName 0.3.2-lab · arm64-v8a · debug-signed (same key as before) ·
 APK SHA-256 `854d49cb5ea59ae39373512f7c0c60cd84dc795ba5077dccfb9d99b385d975e1` (rebuilding gives different bytes). Built from the revision that contains this file.
 Checks at that revision: domain tests passing, lab lint 0 errors; the lab has no rendered tests.

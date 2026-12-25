@@ -34,6 +34,15 @@ committed. Byte-identical rebuilds are not configured or claimed.
 `:app:connectedDebugAndroidTest` is not used: there are no instrumented cases yet and no emulator/device was
 available in the build container (no KVM).
 
+## Phone model for Capture Lab method 9 (VGGT)
+
+Not part of the Gradle build. Scripts in `tools/vggt_room/` (Python 3.13, torch, onnx, onnxruntime; VGGT-1B-Commercial
+weights from Hugging Face, gated). Order: `export_onnx.py` (float32 ONNX + check) → `quant_w8a8.py --calib-only --save-calib`
+(QuantVGGT smoothing/rotation statistics) → `quantize_onnx.py --act per-token --calib … --fp16-rest` (8-bit + check) →
+`pack_onnx.py` (two phone files) → `phone_sim.py` (runs the phone path on a computer and writes the app's raw format).
+Results of each check are in `tools/vggt_room/results/`. Needs about 12 GB RAM; the 4.7 GB float32 export and the
+calibration take about 30 min on 4 CPU cores.
+
 ## Identity and signing
 
 - Application ID `com.owlacoustics.roomplanner.dev` (D-12, reversible development ID), label "OWL Acoustics (Dev)",

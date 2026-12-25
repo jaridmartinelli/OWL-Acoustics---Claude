@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Method 9 runs (raw model output + the 8 photos) can be shared by the owner for checking on a computer. -->
+<paths>
+    <external-files-path name="runs" path="runs/" />
+</paths>

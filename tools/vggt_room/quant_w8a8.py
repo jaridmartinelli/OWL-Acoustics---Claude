@@ -153,12 +153,14 @@ def quantise_blocks(model, ql, wbits, abits, rotate):
     cfg.lwc = cfg.lac = cfg.rv = False
 
     layers = []
-    for blocks in (model.aggregator.frame_blocks, model.aggregator.global_blocks):
-        for blk in blocks:
-            for parent in (blk.attn, blk.mlp):
+    for kind in ("frame_blocks", "global_blocks"):
+        for bi, blk in enumerate(getattr(model.aggregator, kind)):
+            for pname in ("attn", "mlp"):
+                parent = getattr(blk, pname)
                 for name, child in list(parent.named_children()):
                     if isinstance(child, nn.Linear):
                         q = ql.SmoothRotQuantizedLinear(cfg, child)
+                        q.owl_name = f"aggregator.{kind}.{bi}.{pname}.{name}"
                         setattr(parent, name, q)
                         layers.append(q)
     return layers
@@ -193,6 +195,8 @@ def main():
     ap.add_argument("--long-side", type=int, default=518)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--save-calib", help="write smoothing scales + Hadamard matrices (npz) for the phone file")
+    ap.add_argument("--calib-only", action="store_true", help="only collect statistics (with --save-calib)")
     a = ap.parse_args()
 
     import torch
@@ -208,7 +212,7 @@ def main():
     model.track_head = None  # OWL does not use point tracking
 
     evals = []
-    for folder in a.eval:
+    for folder in ([] if a.calib_only else a.eval):
         for paths in frame_sets(folder, a.frames, 1):
             evals.append((folder, paths, load_images(paths, a.long_side)))
     full = []
@@ -228,6 +232,18 @@ def main():
                 log("calibration statistics:", folder, len(paths), "frames")
     finish_smoothing(layers, a.code_smooth)
     log("weights quantised")
+    if a.save_calib:
+        blob = {"alpha": np.array(0.5), "rotation": np.array(not a.no_rotation)}
+        for m in layers:
+            blob["s:" + m.owl_name] = m.channel_wise_scale.detach().reshape(-1).numpy().astype(np.float32)
+            if not m.not_rot:
+                key = f"H:{m.rotation_matrix.shape[0]}"
+                if key not in blob:
+                    blob[key] = m.rotation_matrix.detach().numpy().astype(np.float32)
+        np.savez(a.save_calib, **blob)
+        log("calibration saved", a.save_calib, f"({len(layers)} layers)")
+        if a.calib_only:
+            return
 
     results = []
     for (folder, paths, img), f in zip(evals, full):

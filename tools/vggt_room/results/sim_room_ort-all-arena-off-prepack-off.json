@@ -1,0 +1,26 @@
+{
+  "level": "all",
+  "threads": 4,
+  "arena": "off",
+  "this_setting_vs_full_precision": {
+    "depth_rel_diff_median": 0.0007448127726092935,
+    "depth_rel_diff_p90": 0.0014944456052035093,
+    "camera_rotation_diff_deg_max": 0.1938265711069107
+  },
+  "optimisation_off_vs_full_precision": {
+    "depth_rel_diff_median": 0.001821737503632903,
+    "depth_rel_diff_p90": 0.0023923716507852077,
+    "camera_rotation_diff_deg_max": 0.16312935948371887
+  },
+  "session_seconds": 6.1,
+  "run_seconds": 202.1,
+  "peak_rss_gb": 8.38,
+  "rss_after_session_gb": 4.68,
+  "prepack": "off",
+  "vs_optimisation_off": {
+    "depth_rel_diff_median": 0.00112564442679286,
+    "depth_rel_diff_max": 0.008326037786900997,
+    "camera_rotation_diff_deg_max": 0.18557481467723846,
+    "pose_abs_diff_max": 0.0034997016191482544
+  }
+}

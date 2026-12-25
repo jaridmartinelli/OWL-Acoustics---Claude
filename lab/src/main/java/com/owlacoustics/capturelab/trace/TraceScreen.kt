@@ -131,7 +131,9 @@ fun resultOf(c: TraceController, startedMs: Long): LabResult? {
 }
 
 @Composable
-fun TraceContent(c: TraceController, feed: TraceFeed, onClose: () -> Unit, onSave: () -> Unit) {
+fun TraceContent(c: TraceController, feed: TraceFeed, onClose: () -> Unit, onSave: () -> Unit,
+                 /** Sees every live frame first (main thread; retain a frame to keep it), e.g. VGGT auto-capture. */
+                 tap: ((TraceFrame) -> Unit)? = null) {
     val ctx = LocalContext.current
     val view = LocalView.current
     val owner = LocalLifecycleOwner.current
@@ -143,7 +145,7 @@ fun TraceContent(c: TraceController, feed: TraceFeed, onClose: () -> Unit, onSav
     DisposableEffect(feed) {
         val det = AutoDetector(ctx.applicationContext)
         c.detector = det
-        feed.onFrame = { c.onLiveFrame(it) }
+        feed.onFrame = { tap?.invoke(it); c.onLiveFrame(it) }
         feed.onProblem = { c.problem = it }
         feed.start(ctx, owner)
         view.keepScreenOn = true

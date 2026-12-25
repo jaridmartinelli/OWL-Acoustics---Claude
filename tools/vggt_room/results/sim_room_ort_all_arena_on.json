@@ -1,0 +1,13 @@
+{
+  "level": "all",
+  "threads": 4,
+  "session_seconds": 18.0,
+  "run_seconds": 198.6,
+  "peak_rss_gb": 9.03,
+  "vs_optimisation_off": {
+    "depth_rel_diff_median": 0.0014702312182635069,
+    "depth_rel_diff_max": 0.01233671884983778,
+    "camera_rotation_diff_deg_max": 0.15825873613357544,
+    "pose_abs_diff_max": 0.003082443028688431
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "level": "all",
+  "rss_before_run_gb": 4.67,
+  "peak_rss_gb": 8.46,
+  "peak_at_seconds": 175.3,
+  "timeline": [
+    {
+      "seconds": 9.0,
+      "rss_gb": 6.05,
+      "running": [
+        "/aggregator/patch_embed/blocks.11/attn/qkv/MatMul/MatMulAddFusion"
+      ]
+    },
+    {
+      "seconds": 18.3,
+      "rss_gb": 6.05,
+      "running": [
+        "/aggregator/patch_embed/blocks.23/attn/qkv/MatMul/MatMulAddFusion"
+      ]
+    },
+    {
+      "seconds": 27.5,
+      "rss_gb": 7.7,
+      "running": [
+        "aggregator_frame_blocks.1_mlp_fc1_MatMul_mmi"
+      ]
+    },
+    {
+      "seconds": 36.7,
+      "rss_gb": 7.73,
+      "running": [
+        "/aggregator/global_blocks.2/attn/MatMul_14/MatmulTransposeFusion//MatMulScaleFusion/"
+      ]
+    },
+    {
+      "seconds": 46.1,
+      "rss_gb": 7.76,
+      "running": [
+        "aggregator_global_blocks.3_mlp_fc2_MatMul_mmi"
+      ]
+    },
+    {
+      "seconds": 55.3,
+      "rss_gb": 7.83,
+      "running": [
+        "aggregator_frame_blocks.5_mlp_fc2_MatMul_rot"
+      ]
+    },
+    {
+      "seconds": 64.6,
+      "rss_gb": 7.9,
+      "running": [
+        "aggregator_global_blocks.6_attn_proj_MatMul_mmi"
+      ]
+    },
+    {
+      "seconds": 71.6,
+      "rss_gb": 8.01,
+      "running": [
+        "BiasGelu_token_2138"
+      ]
+    },
+    {
+      "seconds": 83.0,
+      "rss_gb": 7.98,
+      "running": [
+        "/aggregator/global_blocks.9/attn/MatMul_15"
+      ]
+    },
+    {
+      "seconds": 92.4,
+      "rss_gb": 8.01,
+      "running": [
+        "aggregator_global_blocks.10_mlp_fc2_MatMul_mmi"
+      ]
+    },
+    {
+      "seconds": 101.7,
+      "rss_gb": 8.08,
+      "running": [
+        "aggregator_frame_blocks.12_mlp_fc2_MatMul_mmi"
+      ]
+    },
+    {
+      "seconds": 107.5,
+      "rss_gb": 8.27,
+      "running": [
+        "aggregator_frame_blocks.13_mlp_fc2_MatMul_rot"
+      ]
+    },
+    {
+      "seconds": 117.7,
+      "rss_gb": 8.31,
+      "running": [
+        "aggregator_global_blocks.14_mlp_fc2_MatMul_rot"
+      ]
+    },
+    {
+      "seconds": 120.7,
+      "rss_gb": 8.27,
+      "running": [
+        "BiasGelu_token_2153"
+      ]
+    },
+    {
+      "seconds": 138.4,
+      "rss_gb": 8.26,
+      "running": [
+        "aggregator_global_blocks.17_mlp_fc2_MatMul_rot"
+      ]
+    },
+    {
+      "seconds": 148.2,
+      "rss_gb": 8.36,
+      "running": [
+        "aggregator_frame_blocks.19_mlp_fc1_MatMul_mmi"
+      ]
+    },
+    {
+      "seconds": 157.4,
+      "rss_gb": 8.4,
+      "running": [
+        "/aggregator/global_blocks.20/attn/Softmax_7"
+      ]
+    },
+    {
+      "seconds": 166.4,
+      "rss_gb": 8.43,
+      "running": [
+        "aggregator_global_blocks.21_mlp_fc2_MatMul_rot"
+      ]
+    },
+    {
+      "seconds": 175.3,
+      "rss_gb": 8.46,
+      "running": [
+        "aggregator_frame_blocks.23_attn_qkv_MatMul_mmi"
+      ]
+    },
+    {
+      "seconds": 176.5,
+      "rss_gb": 7.48,
+      "running": [
+        "aggregator_frame_blocks.23_mlp_fc2_MatMul_rot"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,679 @@
+<title>Draw your room</title>
+<meta name="claude:search" content="A phone tool for making the floor plan of one room by drawing around its walls with a finger. The lines straighten and close as you draw, then you type the real sizes and drag in doors and windows with magnets. Black walls on white with a red-orange accent. Also called a room builder, floor plan maker or room sketch tool.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--paper:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#f4f4f4);--soft:light-dark(#5f5f5f,#adadad);
+--dot:light-dark(#cdcdcd,#3f3f3f);--floor:light-dark(#f4f2ee,#1d1d1d);--tile:light-dark(#e4e1da,#2b2b2b);--glass:light-dark(#ffffff,#121212);
+--hot:light-dark(#ff4b2b,#ff6647);--hotink:light-dark(#bf2d0d,#ff8a70);--slab:light-dark(#111111,#242424);--key:light-dark(#2c2c2c,#363636);--key2:light-dark(#3d3d3d,#4a4a4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--paper);color:var(--ink);font:500 16px/1.35 Archivo,"Helvetica Neue",Arial,sans-serif;user-select:none;-webkit-user-select:none}
+button{position:relative;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button::after{content:"";position:absolute;inset:-3px -2px}      /* a finger needs 48 px, also where the button looks smaller */
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+#app{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;inset:0;touch-action:none}
+#plan{position:absolute;inset:0;width:100%;height:100%;display:block}
+.walls{fill:none;stroke:var(--ink);stroke-linejoin:miter;stroke-miterlimit:8}
+.floor{fill:var(--floor)}.hotwall{fill:none;stroke:var(--hot)}
+.gap{fill:var(--paper)}.glass{fill:var(--glass);stroke:var(--ink);stroke-width:2}.leaf{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round}.arc{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 4}
+.on .glass,.on .leaf,.on .arc{stroke:var(--hot)}
+.grab{fill:var(--paper);stroke:var(--hot);stroke-width:4}
+.guide{stroke:var(--hot);stroke-width:2;stroke-dasharray:7 5}.dim{stroke:var(--hot);stroke-width:2}
+.ghost{fill:none;stroke:var(--soft);stroke-width:3;stroke-dasharray:2 9;stroke-linecap:round}
+.pen{fill:none;stroke:var(--ink);stroke-width:12;stroke-linejoin:miter;stroke-linecap:square}
+.show{fill:none;stroke:var(--hot);stroke-width:5;stroke-dasharray:1 9;stroke-linecap:round}.tip{fill:var(--hot)}.ring{fill:none;stroke:var(--hot);stroke-width:3}.start{fill:var(--paper);stroke:var(--ink);stroke-width:4}
+.corner{fill:var(--paper);stroke:var(--hot);stroke-width:4}
+.tag{font:700 14px Archivo,Arial,sans-serif;fill:var(--hotink);paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round;text-anchor:middle}
+@keyframes beat{50%{transform:scale(1.35)}}.beat{animation:beat 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+
+.pill{position:absolute;left:0;top:0;height:34px;padding:0 11px;border-radius:17px;white-space:nowrap;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px;background:var(--paper);color:var(--ink);border:2px dashed var(--soft);touch-action:none}
+.pill::after{inset:-11px -5px}
+.pill.set{border:2px solid var(--ink);background:var(--ink);color:var(--paper)}
+.pill.on{border:2px solid var(--hot);background:var(--hot);color:#111}
+.pill.gapnum{border:2px solid var(--hot);background:var(--paper);color:var(--ink);height:30px;font-size:14px}
+.pill.changing{border-color:var(--hot);color:var(--hotink);background:var(--paper)}
+.pill.still{pointer-events:none}
+.pill svg{width:13px;height:13px;flex:none}
+@keyframes shake{25%{translate:-5px}75%{translate:5px}}.shake{animation:shake .12s 3}
+#live{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:var(--paper);border-radius:14px;padding:7px 14px;font-weight:800;font-size:26px;line-height:1.1;font-stretch:108%;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+#live small{display:block;font-size:13px;font-weight:700;font-stretch:100%;color:light-dark(#ff8468,#b62a0b)}
+
+#top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 6px) max(10px,env(safe-area-inset-right,0px)) 6px max(10px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:2px;pointer-events:none}
+#top>*{pointer-events:auto}
+.ico{width:48px;height:48px;display:grid;place-items:center;border-radius:24px}
+.ico svg{width:25px;height:25px}.ico:active{background:var(--tile)}.ico:disabled{opacity:.28;cursor:default}
+#size{flex:1;text-align:center;white-space:nowrap;font-weight:700;font-size:clamp(13px,3.7vw,17px);font-variant-numeric:tabular-nums;pointer-events:none}
+#done{height:44px;padding:0 20px;border-radius:22px;font-weight:700;border:2px solid var(--ink)}
+#done::after{inset:-5px -4px}
+#done.ready{background:var(--hot);border-color:var(--hot);color:#111}
+#fit{position:absolute;right:max(12px,env(safe-area-inset-right,0px));width:auto;padding:0 16px;height:44px;border-radius:22px;background:var(--paper);border:2px solid var(--ink);font-weight:700}
+
+#hello{position:absolute;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top,0px) + 74px) max(6vw,22px) calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;flex-direction:column}
+#hello h1{margin:0;font-size:clamp(42px,12.5vw,76px);line-height:.94;font-weight:800;font-stretch:112%;letter-spacing:-.025em}
+#hello h1,#hello p{background:var(--paper);box-shadow:0 0 0 10px var(--paper)}#hello p{margin:14px 0 0;font-size:18px;max-width:21em;color:var(--soft)}
+#hello svg{flex:1;min-height:0;width:100%;margin:10px 0}
+#hello button{pointer-events:auto;align-self:center;height:54px;padding:0 24px;border:2px solid var(--ink);border-radius:27px;font-weight:700;background:var(--paper)}
+
+#dock{position:absolute;left:0;right:0;bottom:0;background:var(--slab);color:#fff;border-radius:24px 24px 0 0;padding:14px max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(14px,env(safe-area-inset-left,0px))}
+.next{margin:0 4px 12px;display:flex;align-items:center;gap:10px;min-height:24px;font-size:16px}
+.next::before{content:"";width:10px;height:10px;border-radius:5px;background:var(--hot);flex:none}
+.next span{flex:1}.next b{font-weight:700;color:light-dark(#ff9a83,#ff9a83);white-space:nowrap}
+.next:has(button){margin-bottom:15px}.next button{height:42px;margin:-8px 0;padding:0 14px;border-radius:20px;background:var(--key2);font-weight:700}
+.sub{margin:-6px 4px 12px 24px;color:#c4c4c4;font-size:15px}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tools button{height:68px;border-radius:16px;background:var(--key);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-weight:700;font-size:15px;touch-action:none}
+.tools button:active,.acts button:active,.keys button:active{background:var(--key2)}
+.tools svg{width:28px;height:28px}
+.acts{display:flex;gap:7px}.acts button{flex:1;padding:0 4px;height:58px;border-radius:16px;background:var(--key);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:700;font-size:14px}
+.acts svg{width:22px;height:22px}.acts .wide{flex:1.7}.acts.piece{flex-wrap:wrap}.acts.piece button{flex:1.15;min-width:max-content}.acts.piece .ar{flex:0 0 50px}.acts.piece .wide{flex:1.5}.acts .num{font-size:16px;font-variant-numeric:tabular-nums}
+.acts small{font-size:13px;font-weight:500;color:#c4c4c4}
+.main{background:var(--hot)!important;color:#111}
+.padtop{display:flex;align-items:center;gap:8px;margin:0 0 10px 4px}
+.shut{width:44px;height:48px;flex:none;border-radius:14px;margin:0 -4px 0 -8px;display:grid;place-items:center}.shut svg{width:24px;height:24px}.padtop p{margin:0;flex:1;font-weight:700;font-size:16px;line-height:1.2}.padtop p small{display:block;font-weight:500;font-size:14px;color:#c4c4c4}.padtop p small.bad{color:#ff9a83;font-weight:700}
+.box{height:52px;min-width:66px;padding:0 10px;border-radius:14px;background:var(--key);display:flex;align-items:baseline;justify-content:center;gap:4px;font-size:15px;line-height:52px}
+.box b{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}.box.on{box-shadow:inset 0 0 0 3px var(--hot)}.box.old b{opacity:.5}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.keys button{height:52px;border-radius:14px;background:var(--key);font-size:23px;font-weight:700;display:grid;place-items:center}
+.keys .t{font-size:16px}.keys svg{width:26px;height:26px}.keys button:disabled{opacity:.3}
+.extra{display:flex;gap:8px;margin-top:8px}.extra button{flex:1;height:46px;border-radius:14px;background:var(--key);font-weight:700;font-size:15px}
+.choices{display:grid;gap:8px}.choices button{min-height:54px;border-radius:16px;background:var(--key);display:flex;align-items:center;gap:12px;padding:6px 14px;text-align:left;font-weight:700}
+.choices i{font-style:normal;width:30px;height:30px;border-radius:15px;background:var(--hot);color:#111;display:grid;place-items:center;flex:none}
+#veil{position:absolute;inset:0;background:rgb(0 0 0/.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--paper);color:var(--ink);width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:24px max(22px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(22px,env(safe-area-inset-left,0px));max-height:100%;overflow:auto}
+.sheet h2{margin:0;font-size:52px;line-height:1;font-weight:800;font-stretch:112%;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sheet h2.s{font-size:28px;margin-bottom:6px}
+.sheet p{margin:10px 0 0}.sheet .test{color:var(--soft);font-size:15px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--tile);font-weight:700}
+.seg{display:flex;background:var(--floor);border-radius:22px;padding:3px}.seg button{height:42px;padding:0 15px;border-radius:21px;font-weight:700;font-size:15px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.big{display:flex;gap:10px;margin-top:20px}.big button{flex:1;height:54px;border-radius:27px;border:2px solid var(--ink);font-weight:700}.big .main{border-color:var(--hot)}
+.warn{display:flex;align-items:center;gap:12px;margin-top:14px;padding:8px 8px 8px 16px;border-radius:18px;background:var(--floor);font-weight:700}.warn span{flex:1}.warn button{height:44px;padding:0 16px;border-radius:22px;background:var(--ink);color:var(--paper);font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:700px) and (min-height:561px){#dock{left:50%;right:auto;translate:-50%;width:560px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);border-radius:26px;padding-bottom:14px}#veil{align-items:center}.sheet{border-radius:26px}}
+@media(orientation:landscape) and (max-height:560px){.sheet:has(.s){max-width:760px;display:grid;grid-template-columns:1fr 1fr;column-gap:28px;padding-top:14px;padding-bottom:12px}.sheet:has(.s)>:is(h2,.test,.big){grid-column:1/-1}.sheet:has(.s) .test{margin-top:4px}.sheet:has(.s) .big{margin-top:8px}#dock{left:auto;top:0;width:min(320px,42vw);border-radius:24px 0 0 24px;display:flex;flex-direction:column;justify-content:flex-end;overflow:auto}.docked #top{right:min(320px,42vw)}.keys button{height:44px}.box{height:46px;line-height:46px}#hello{padding-top:62px;padding-right:46vw}#hello h1{font-size:40px}#hello svg{position:absolute;right:16px;top:20px;width:42vw;height:calc(100% - 40px)}#hello button{align-self:flex-start;margin-top:auto}.tools button{height:62px}.acts.piece{flex-wrap:wrap}.acts.piece button{flex:1 1 29%}.acts.piece .ar{flex:0 0 44px}.acts.piece .wide{flex:1 1 40%}.acts button{height:52px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<main id="app">
+  <div id="stage"><svg id="plan" aria-hidden="true"></svg><div id="pills"></div><output id="live" hidden></output></div>
+  <section id="hello" hidden>
+    <h1>Draw your room</h1>
+    <p>Start in a corner and follow the walls with one finger. The lines straighten themselves.</p>
+    <svg id="demo" viewBox="0 0 320 250" aria-hidden="true"></svg>
+    <button id="boxed">Start with a box instead</button>
+  </section>
+  <header id="top">
+    <button class="ico" id="undo" aria-label="Undo"></button><button class="ico" id="redo" aria-label="Redo"></button>
+    <div id="size"></div>
+    <button class="ico" id="more" aria-label="Settings"></button><button id="done" hidden>Done</button>
+  </header>
+  <button id="fit" hidden>Fit room</button>
+  <section id="dock" aria-label="What you can do now" hidden></section>
+  <div id="veil" hidden></div>
+  <p id="say" class="sr" role="status"></p>
+</main>
+<script>
+/*CORE*/
+</script>
+<script>
+{
+const C = Core, $ = s => document.querySelector(s), stage = $('#stage'), dockEl = $('#dock'), pillsEl = $('#pills'), liveEl = $('#live');
+const I = (d, w = 2.2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const icon = {
+  undo: I('<path d="M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/>'), redo: I('<path d="m16 5 4 4-4 4M20 9H10a6 6 0 0 0 0 12h3"/>'),
+  more: I('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>'),
+  shape: I('<path d="M3 20V8h7V4h11v16z"/>'), door: I('<path d="M3 20h4M21 20h0M7 20V6M7 6a14 14 0 0 1 14 14"/>'), window: I('<path d="M2 9h20v6H2zM2 12h20"/>'),
+  flip: I('<path d="M12 3v18M8 8l-4 4 4 4M16 8l4 4-4 4"/>'), bin: I('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'), left: I('<path d="m14 6-6 6 6 6"/>', 3), right: I('<path d="m10 6 6 6-6 6"/>', 3),
+  back: I('<path d="M9 6h12v12H9l-6-6zM12.500 9.500l5 5M17.500 9.500l-5 5"/>'), ew: I('<path d="m7 7-5 5 5 5M17 7l5 5-5 5M2 12h20"/>', 3), ns: I('<path d="m7 7 5-5 5 5M7 17l5 5 5-5M12 2v20"/>', 3), shut: I('<path d="M6 6l12 12M18 6 6 18"/>', 2.6)
+};
+$('#undo').innerHTML = icon.undo; $('#redo').innerHTML = icon.redo; $('#more').innerHTML = icon.more;
+
+/* ---------- state ---------- */
+const S = { room: null, metric: false, magnets: true, pull: 1, t0: 0, t1: 0, shaped: 0 };
+let past = [], next = [], live = null, chain = null, sel = null, mode = 'move', pad = null, ask = null, drag = null, drawing = false, guide = null, note = null, sheet = null, loose = false;
+const KEY = 'owl-draw-your-room', pack = () => ({ ...S, past: past.slice(-30), next: next.slice(-30) });
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch { } };
+const cam = { s: 2, x: 0, y: 0 }; let camTo = null;
+const X = x => x * cam.s + cam.x, Y = y => y * cam.s + cam.y, W = (sx, sy) => ({ x: (sx - cam.x) / cam.s, y: (sy - cam.y) / cam.s });
+const view = () => live || S.room, f = v => C.fmt(v, S.metric), unit = () => S.metric ? 25 / 2.54 : 12, strength = () => S.magnets ? S.pull : 0, tenth = () => S.metric ? 10 / 2.54 : 12;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const tick = (n = 8) => { try { navigator.vibrate && navigator.vibrate(n); } catch { } };
+const say = t => { $('#say').textContent = t; };
+const WIDTH = { door: 32, window: 48 }, NAME = { door: 'Door', window: 'Window' };
+let noteTimer = 0;
+function tell(text, act) { note = { text, act }; clearTimeout(noteTimer); noteTimer = setTimeout(() => { note = null; paintDock(); }, 4200); say(text); paintDock(); }
+
+function commit(room) {
+  past.push(JSON.stringify(S.room)); if (past.length > 100) past.shift(); next = [];
+  S.room = room; live = null; note = ask = null; save(); refresh();
+}
+function travel(a, b) {
+  if (!a.length) return; b.push(JSON.stringify(S.room)); S.room = JSON.parse(a.pop());
+  live = chain = pad = ask = sel = guide = note = null; mode = 'move'; loose = false; if (!S.room) home(); save(); refresh();
+}
+function refresh() { if (sel && !(S.room && S.room.o.some(o => o.id === sel))) sel = null; paintTop(); paintDock(); if (pad) loose = false; if (loose) { keep(); showFit(); } else fit(); draw(); }
+
+/* ---------- camera ---------- */
+function free() {
+  const a = stage.getBoundingClientRect(), t = $('#top').getBoundingClientRect(); let r = { x0: 50, y0: t.bottom + 24, x1: a.width - 50, y1: a.height - 34 };
+  if (!dockEl.hidden) { const d = dockEl.getBoundingClientRect(); if (d.height > a.height * .9 && d.width < a.width * .7) r.x1 = d.left - 50; else r.y1 = d.top - 34; }
+  return r;
+}
+const snug = (r, b) => Math.max(.3, Math.min((r.x1 - r.x0) / (b.x1 - b.x0), (r.y1 - r.y0) / (b.y1 - b.y0), Math.min(stage.clientWidth, stage.clientHeight) > 700 ? 5.2 : 3.4));
+function keep() {                                                     // you can move the page and zoom, but the room never leaves the screen
+  if (!S.room || drag) return; const r = free(), b = C.box(view()), s = C.clamp(cam.s, snug(r, b) * .6, 9), k = s / cam.s, mx = (r.x0 + r.x1) / 2, my = (r.y0 + r.y1) / 2, a = Math.min(110, (b.x1 - b.x0) * s), c = Math.min(110, (b.y1 - b.y0) * s);
+  cam.x = C.clamp(mx - (mx - cam.x) * k, r.x0 + a - b.x1 * s, r.x1 - a - b.x0 * s); cam.y = C.clamp(my - (my - cam.y) * k, r.y0 + c - b.y1 * s, r.y1 - c - b.y0 * s); cam.s = s;
+}
+function fit(now) {
+  if (!S.room || drag) return; const r = free(), b = C.box(view()), w = b.x1 - b.x0, h = b.y1 - b.y0, s = snug(r, b);
+  const to = { s, x: (r.x0 + r.x1) / 2 - (b.x0 + w / 2) * s, y: (r.y0 + r.y1) / 2 - (b.y0 + h / 2) * s };
+  if (now || calm) { Object.assign(cam, to); camTo = null; } else camTo = { from: { ...cam }, to, t: performance.now() };
+  loose = false; $('#fit').hidden = true; draw();
+}
+let queued = 0; const draw = () => { if (!queued) queued = requestAnimationFrame(frame); };
+function frame(now) {
+  queued = 0;
+  if (camTo) { const t = C.clamp((now - camTo.t) / 300, 0, 1), e = 1 - (1 - t) ** 3; for (const k of ['s', 'x', 'y']) cam[k] = camTo.from[k] + (camTo.to[k] - camTo.from[k]) * e; if (t < 1) draw(); else camTo = null; }
+  if (drawing && chain) edge();
+  paint();
+}
+
+/* ---------- drawing the plan ---------- */
+const T = 11;
+const pt = p => `${X(p.x).toFixed(1)} ${Y(p.y).toFixed(1)}`;
+function opening(room, o, w, on) {
+  const a = C.along(w, o.pos), b = C.along(w, o.pos + o.width), ax = X(a.x), ay = Y(a.y), bx = X(b.x), by = Y(b.y), ox = -w.nx * (T + 1), oy = -w.ny * (T + 1);
+  const quad = (k, l) => `M${ax + ox * k} ${ay + oy * k}L${bx + ox * k} ${by + oy * k}L${bx + ox * l} ${by + oy * l}L${ax + ox * l} ${ay + oy * l}Z`;
+  let h = `<path class="gap" d="${quad(-.06, 1.1)}"/>`;
+  if (o.kind === 'window') h += `<path class="glass" d="${quad(0, .92)}"/><path class="glass" d="M${ax + ox * .46} ${ay + oy * .46}L${bx + ox * .46} ${by + oy * .46}"/>`;
+  else {
+    const L = o.width * cam.s, hb = o.flip & 1, out = o.flip & 2 ? -1 : 1, hx = hb ? bx : ax, hy = hb ? by : ay, jx = hb ? ax : bx, jy = hb ? ay : by, lx = hx + w.nx * L * out, ly = hy + w.ny * L * out;
+    const sweep = (lx - hx) * (jy - hy) - (ly - hy) * (jx - hx) > 0 ? 1 : 0;
+    h += `<path class="arc" d="M${lx} ${ly}A${L} ${L} 0 0 ${sweep} ${jx} ${jy}"/><path class="leaf" d="M${hx} ${hy}L${lx} ${ly}"/>`;
+  }
+  if (on) { const m = T / 2; h += `<circle class="grab" cx="${ax - w.nx * m}" cy="${ay - w.ny * m}" r="9"/><circle class="grab" cx="${bx - w.nx * m}" cy="${by - w.ny * m}" r="9"/>`; }
+  return `<g class="${on ? 'on' : ''}">${h}</g>`;
+}
+function showHow(room) {
+  const at = C.roomiest(room, 24), w = at && C.wall(room, at.wall); if (!w) return ''; const wd = Math.min(at.slack + 12, w.len * .5, 60), a = at.pos + 12 - wd / 2, dp = Math.min(30, wd * .55), t = calm ? 1 : performance.now() / 2600 % 1.3;
+  const P = [[a, 0], [a, dp], [a + wd, dp], [a + wd, 0]].map(([u, v]) => { const q = C.along(w, u); return { x: q.x + w.nx * v, y: q.y + w.ny * v }; }), L = [dp, wd, dp], all = dp * 2 + wd; let left = Math.min(1, t) * all, d = 'M' + pt(P[0]), tip = P[0];
+  for (let k = 0; k < 3 && left > 0; k++) { const q = Math.min(1, left / L[k]); tip = { x: P[k].x + (P[k + 1].x - P[k].x) * q, y: P[k].y + (P[k + 1].y - P[k].y) * q }; d += 'L' + pt(tip); left -= L[k]; } if (!calm) setTimeout(draw, 30);
+  return `<path class="show" d="${d}"/><circle class="tip" cx="${X(tip.x)}" cy="${Y(tip.y)}" r="9"/><circle class="ring" cx="${X(tip.x)}" cy="${Y(tip.y)}" r="20"/>`;
+}
+const poly = room => 'M' + C.outline(room).map(pt).join('L') + 'Z';
+function paint() {
+  const room = view(), g = unit() * (S.metric ? 2 : 1) * cam.s; let h = '';
+  const dots = !room || mode === 'shape';
+  h += `<defs><pattern id="d" width="${g}" height="${g}" patternUnits="userSpaceOnUse" patternTransform="translate(${cam.x - g / 2} ${cam.y - g / 2})"><circle cx="${g / 2}" cy="${g / 2}" r="1.6" style="fill:var(--dot)"/></pattern>`;
+  if (room) { const b = C.box(room); h += `<pattern id="t" width="${g}" height="${g}" patternUnits="userSpaceOnUse" patternTransform="translate(${X(b.x0)} ${Y(b.y0)})"><path d="M0 .5H${g}M.5 0V${g}" style="stroke:var(--tile);fill:none"/></pattern>`; }
+  h += '</defs>'; if (dots) h += '<rect width="100%" height="100%" fill="url(#d)"/>';
+  const known = room ? C.known(room) : {}, ws = room ? C.walls(room) : [], at = C.index(ws);
+  if (room) {
+    const d = poly(room); h += `<path class="walls" stroke-width="${T * 2}" d="${d}"/><path class="floor" d="${d}"/><path d="${d}" fill="url(#t)"/>`;
+    const hot = pad && !pad.o ? [pad.id] : drag && drag.type === 'wall' ? drag.ids : [];
+    for (const id of hot) { const w = at[id]; if (w) h += `<path class="hotwall" stroke-width="${T}" d="M${X(w.a.x) - w.nx * T / 2} ${Y(w.a.y) - w.ny * T / 2}L${X(w.b.x) - w.nx * T / 2} ${Y(w.b.y) - w.ny * T / 2}"/>`; }
+    for (const o of room.o) if (at[o.wall]) h += opening(room, o, at[o.wall], o.id === sel);
+    if (guide) h += guides(room, at);
+    if (mode === 'shape' && !chain && !S.shaped) h += showHow(room);
+    if (mode === 'shape' && !chain) for (const v of room.v) if (!v.cut) h += `<circle class="corner" cx="${X(v.x)}" cy="${Y(v.y)}" r="10"/>`;
+  }
+  if (chain) h += penInk();
+  $('#plan').innerHTML = h; pills(room, ws, at, known); liveNumber();
+}
+function guides(room, at) {
+  const g = guide; let h = ''; const L = (a, b, c = 'guide') => `<path class="${c}" d="M${pt(a)}L${pt(b)}"/>`;
+  if (g.t === 'open') {
+    const o = room.o.find(k => k.id === g.id), w = o && at[o.wall]; if (!w) return ''; const c = C.along(w, o.pos + o.width / 2), far = q => ({ x: c.x + w.nx * q, y: c.y + w.ny * q });
+    if (g.hit.kind === 'across') { const k = room.o.find(q => q.id === g.hit.ref), kw = at[k.wall], e = C.along(kw, k.pos + k.width / 2); h += L(c, e); }
+    else if (g.hit.kind === 'middle') h += L(far(-30 / cam.s), far((o.kind === 'door' && !(o.flip & 2) ? o.width * cam.s : 44) / cam.s));
+    const flat = Math.abs(w.ux) > .5, deep = o.kind === 'door' && !(o.flip & 2) ? o.width * cam.s : 0, reachIn = Math.max(deep, 44) + (flat ? 20 : 12 + g.hit.label.length * 4), p = far(reachIn / cam.s); if (g.hit.label) h += `<text class="tag" x="${C.clamp(X(p.x), 54, stage.clientWidth - 54)}" y="${Y(p.y) + 5}">${g.hit.label}</text>`;
+  } else if (g.t === 'wall') {
+    const b = C.box(room), m = 40 / cam.s; if (g.v !== undefined) h += g.axis === 'x' ? L({ x: g.v, y: b.y0 - m }, { x: g.v, y: b.y1 + m }) : L({ x: b.x0 - m, y: g.v }, { x: b.x1 + m, y: g.v });
+    const p = g.axis === 'x' ? [X(g.v), Y((b.y0 + b.y1) / 2) - 40] : [X((b.x0 + b.x1) / 2), Y(g.v) + 46]; h += `<text class="tag" x="${C.clamp(p[0], 60, stage.clientWidth - 60)}" y="${p[1]}">${g.label}</text>`;
+  }
+  return h;
+}
+const SIDE = w => w.cut ? 'Angled' : Math.abs(w.ux) > .5 ? (w.ny > 0 ? 'Top' : 'Bottom') : w.nx < 0 ? 'Right' : 'Left';
+const pool = new Map();
+function pill(key, x, y, text, cls, label, data) {
+  let e = pool.get(key); if (!e) { e = document.createElement('button'); pillsEl.append(e); pool.set(key, e); }
+  e.live = true; if (e.className !== 'pill ' + cls) e.className = 'pill ' + cls; if (e.last !== text) { e.innerHTML = text; e.last = text; } if (e.getAttribute('aria-label') !== label) e.setAttribute('aria-label', label);
+  Object.assign(e.dataset, data); e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; return e;
+}
+function pills(room, ws, at, known) {
+  for (const e of pool.values()) e.live = false;
+  if (room && !drawing && mode !== 'shape') {
+    const so = sel && room.o.find(o => o.id === sel), taken = [], hits = (x, y, w, h) => taken.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 + 3 && Math.abs(b[1] - y) < (b[3] + h) / 2 + 3);
+    if (so && at[so.wall]) {
+      const w = at[so.wall], g = C.gaps(room, w, so), flat = Math.abs(w.ux) > .5;
+      for (const [k, a, b] of [['left', g.from, so.pos], ['right', so.pos + so.width, g.to]]) {
+        const d = b - a; if (d < .5) continue; const c = C.along(w, (a + b) / 2), t = f(d), wd = t.length * 7.6 + 26, inn = flat ? 27 : wd / 2 + 10; let x = X(c.x) + w.nx * inn, y = Y(c.y) + w.ny * inn;
+        if (hits(x, y, wd, 30)) { x += w.nx * (flat ? 0 : 0); y += flat ? w.ny * 34 : (k === 'left' ? -1 : 1) * w.uy * 34; }
+        taken.push([x, y, wd, 30]); pill('g' + k, x, y, t, 'gapnum' + (pad && pad.f === k ? ' on' : ''), `${t} ${k === 'left' ? 'to its left' : 'to its right'}. Tap to type.`, { g: k, w: '' });
+      }
+    }
+    const fr = free(), clear = { y0: $('#top').offsetHeight - 4, y1: fr.y1 + 34, x1: fr.x1 + 50 }, ink = []; for (const w of ws) { const n = Math.ceil(w.len * cam.s / 9); for (let i = 0; i <= n; i++) { const c = C.along(w, w.len * i / n); ink.push([X(c.x) - w.nx * T / 2, Y(c.y) - w.ny * T / 2, w.id]); } }
+    const inkUnder = (x, y, wd, ht, id) => { let n = 0; for (const p of ink) if (p[2] !== id && Math.abs(p[0] - x) < wd / 2 && Math.abs(p[1] - y) < ht / 2) n++; return n; };
+    for (const w of ws.slice().sort((a, b) => b.len - a.len)) {
+      if (so && so.wall === w.id) continue;
+      const asked = ask && ask.id === w.id, px = w.len * cam.s, t = f(asked ? ask.v : w.len), st = known[w.id], flat = Math.abs(w.ux) > .5, on = pad && !pad.o && pad.id === w.id, ch = drag && drag.type === 'wall' && drag.changing.includes(w.id);
+      const letter = ask && ask.list.findIndex(k => k.id === w.id), own = room.o.filter(o => o.wall === w.id).sort((a, b) => a.pos - b.pos), roomy = flat ? Math.max(...[...own, { pos: w.len }].map((o, i) => o.pos - (i ? own[i - 1].pos + own[i - 1].width : 0))) * cam.s : px, arrow = st === 'guess' && px > 70 && roomy > t.length * 8 + 52 && !w.cut ? (flat ? icon.ns : icon.ew) : '';
+      const wd = t.length * 8 + 26 + (arrow ? 19 : 0) + (letter > -1 && ask ? 18 : 0), ht = 34, spots = [];
+      const os = room.o.filter(o => o.wall === w.id).sort((a, b) => a.pos - b.pos), gaps = []; let from = 0; for (const o of os) { gaps.push([from, o.pos]); from = o.pos + o.width; } gaps.push([from, w.len]);
+      gaps.sort((a, b) => (b[1] - b[0]) - (a[1] - a[0])); if (!os.length || (gaps[0][1] - gaps[0][0]) * cam.s > (flat ? wd : ht) + 6) spots.push([(gaps[0][0] + gaps[0][1]) / 2, -T / 2]);
+      const off = (flat ? ht : wd) / 2 + (w.cut ? 20 : 4), half = (flat ? wd : ht) / 2 / cam.s; if (px < (flat ? wd : ht) + 8) spots.shift();
+      for (const o of [-T - off, off, -T - off - 34, off + 34]) for (const s of [0, -half, half]) spots.push([w.len / 2 + s, o]);
+      let best = null, cost = Infinity; spots.forEach(([s, o], i) => { const c = C.along(w, s), x = C.clamp(X(c.x) + w.nx * o, wd / 2 + 4, stage.clientWidth - wd / 2 - 4), y = Y(c.y) + w.ny * o; let q = i * 12 + inkUnder(x, y, wd, ht, w.id) * 26 + (y - ht / 2 < clear.y0 || y + ht / 2 > clear.y1 || x + wd / 2 > clear.x1 ? 4000 : 0); for (const b of taken) q += Math.max(0, (b[2] + wd) / 2 + 3 - Math.abs(b[0] - x)) * Math.max(0, (b[3] + ht) / 2 + 3 - Math.abs(b[1] - y)); if (q < cost) { cost = q; best = [x, y]; } });
+      taken.push([...best, wd, ht]);
+      pill(w.id, ...best, (ask && letter > -1 ? 'AB CDEF'.replace(' ', '')[letter] + ' · ' : '') + arrow + t, (on || (ask && letter > -1) ? 'on' : ch || asked ? 'changing' : st === 'guess' ? 'guess' : 'set'), `${SIDE(w)} wall, ${t}${st === 'guess' ? ', a guess' : ''}. Tap to type the size.`, { w: w.id, g: '' });
+    }
+  } else if (chain && !chain.re) chain.pts.forEach((p, i) => { const q = chain.pts[i + 1]; if (!q) return; const t = f(Math.hypot(q.x - p.x, q.y - p.y)); pill('c' + i, X((p.x + q.x) / 2), Y((p.y + q.y) / 2), t, 'guess still', t, {}); });
+  for (const [k, e] of pool) if (!e.live) { e.remove(); pool.delete(k); }
+}
+
+/* ---------- the pen: one finger, straight walls ---------- */
+const other = a => a === 'x' ? 'y' : 'x', lastOf = c => c.pts[c.pts.length - 1];
+function penInk() {
+  const c = chain, e = c.end, st = c.pts[0]; let h = '';
+  if (!drawing && !c.re && c.pts.length > 1) { const g = c.axis === 'x' ? { x: e.x, y: st.y } : { x: st.x, y: e.y }; h += `<path class="ghost" d="M${pt(e)}L${pt(g)}L${pt(st)}"/>`; }
+  if (c.hit && c.hit.to) h += `<path class="guide" d="M${pt(c.hit.to)}L${pt(e)}"/>`;
+  h += `<path class="pen" d="M${c.pts.map(pt).join('L')}L${pt(e)}"/><circle class="start" cx="${X(st.x)}" cy="${Y(st.y)}" r="9"/>`;
+  h += `<circle class="ring" cx="${X(e.x)}" cy="${Y(e.y)}" r="${drawing ? 38 : 24}"/><circle class="tip ${drawing ? '' : 'beat'}" cx="${X(e.x)}" cy="${Y(e.y)}" r="11"/>`;
+  return h;
+}
+function liveNumber() {
+  let t = '', s = '', x = 0, y = 0;
+  if (drawing && chain) { const p = lastOf(chain), d = Math.hypot(chain.end.x - p.x, chain.end.y - p.y); if (d * cam.s > 6) { t = f(d); s = chain.hit ? chain.hit.label : ''; x = X(chain.end.x); y = Y(chain.end.y); } }
+  else if (drag && drag.type === 'edge') { const o = view().o.find(k => k.id === drag.id); t = f(o.width); s = guide && guide.hit ? guide.hit.label || '' : ''; x = drag.sx; y = drag.sy; }
+  liveEl.hidden = !t; if (!t) return;
+  const html = t + (s ? `<small>${s}</small>` : ''); if (liveEl.last !== html) { liveEl.innerHTML = html; liveEl.last = html; }
+  const up = y > 190; liveEl.style.transform = `translate(${C.clamp(up ? x : x + (x < stage.clientWidth / 2 ? 110 : -110), 74, stage.clientWidth - 74)}px,${up ? y - 92 : y + 10}px) translate(-50%,-50%)`;
+}
+function penDown(sx, sy) {
+  const F = W(sx, sy);
+  if (!S.room) {
+    if (!chain) { const g = unit() * (S.metric ? 2 : 1), p = { x: Math.round(F.x / g) * g, y: Math.round(F.y / g) * g }; chain = { pts: [p], axis: null, end: { ...p }, trail: [], from: F }; if (!S.t0) S.t0 = Date.now(); }
+    else {
+      const d = p => Math.hypot(F.x - p.x, F.y - p.y) * cam.s;
+      if (d(chain.end) > 76) { if (d(chain.pts[0]) < 60 && chain.pts.length > 1) { const p = [chain.end, ...chain.pts.slice(1).reverse()], e = chain.pts[0]; chain = { pts: p, end: { ...e }, axis: Math.abs(p[p.length - 1].x - e.x) > Math.abs(p[p.length - 1].y - e.y) ? 'x' : 'y', trail: [] }; } else { tell('Start from the dot to carry on.'); return false; } }
+      chain.trail = [];
+    }
+  } else {
+    const h = C.nearest(S.room, F, 36 / cam.s); if (!h) { tell('Start on a wall.'); return false; }
+    chain = { re: true, wall: h.i, pts: [{ x: h.x, y: h.y }], end: { x: h.x, y: h.y }, axis: null, trail: [], out: false }; slideStart(F);
+  }
+  chain.sx = sx; chain.sy = sy; drawing = true; return true;
+}
+function slideStart(F) {                                            // before it leaves the wall, the start can still move along it
+  const r = S.room, i = chain.wall, a = r.v[i], b = r.v[C.mod(i + 1, r.v.length)], L = Math.hypot(b.x - a.x, b.y - a.y), ux = (b.x - a.x) / L, uy = (b.y - a.y) / L;
+  let t = C.clamp((F.x - a.x) * ux + (F.y - a.y) * uy, 0, L); const m = [{ v: 0, p: 5 }, { v: L, p: 5 }, { v: L / 2, p: 3 }]; const g = C.pull(t, m, cam.s, strength());
+  if (g.hit) t = g.v; else { const u = strength() ? unit() : 1; t = g.v < L / 2 ? Math.round(g.v / u) * u : L - Math.round((L - g.v) / u) * u; }
+  chain.a = t; chain.pts[0] = { x: a.x + ux * t, y: a.y + uy * t }; chain.end = { ...chain.pts[0] };
+  return Math.abs((F.x - a.x) * -uy + (F.y - a.y) * ux) * cam.s;
+}
+function penTo(sx, sy) { const c = chain, x = c.sx, y = c.sy, n = Math.ceil(Math.hypot(sx - x, sy - y) / 12); for (let i = 1; i <= n && drawing && chain === c; i++) penMove(x + (sx - x) * i / n, y + (sy - y) * i / n); }
+function penValue(raw, from, ax, line) {                            // where this wall ends: magnets first, then whole feet
+  const c = chain, mags = []; let hit = null;
+  if (!c.re && c.pts.length > 1 && Math.abs(c.pts[0][ax] - from) > 1) mags.push({ v: c.pts[0][ax], p: 4, label: 'In line with the start', to: c.pts[0] });
+  for (const p of c.re ? S.room.v : c.pts.slice(1, -1)) if (Math.abs(p[ax] - from) > 1) mags.push({ v: p[ax], p: 3, label: 'In line', to: p });
+  const g = C.pull(raw, mags, cam.s, strength()); if (g.hit) hit = g.hit;
+  const u = strength() ? !c.re && unit() * cam.s > 28 ? (S.metric ? 10 / 2.54 : 6) : unit() : 1; return { v: hit ? g.v : from + Math.round((g.v - from) / u) * u, hit };      // on a large screen a whole foot is a long way for a finger, so go in half feet there
+}
+function hitsWall(p, ax, dir) {                                     // first wall of the room straight ahead
+  const r = S.room, o = other(ax); let best = null;
+  r.v.forEach((a, i) => { const b = r.v[C.mod(i + 1, r.v.length)]; if (Math.abs(a[ax] - b[ax]) > .01) return; const d = (a[ax] - p[ax]) * dir; if (d < 1 || p[o] < Math.min(a[o], b[o]) - .01 || p[o] > Math.max(a[o], b[o]) + .01) return; if (!best || d < best.d) best = { d, i, v: a[ax], b: Math.abs(p[o] - a[o]) }; });
+  return best;
+}
+function penMove(sx, sy) {
+  const c = chain, F = W(sx, sy), s = cam.s, q = { x: sx, y: sy }; c.sx = sx; c.sy = sy;
+  c.trail.push(q); let run = 0; for (let i = c.trail.length - 1; i > 0; i--) { run += Math.hypot(c.trail[i].x - c.trail[i - 1].x, c.trail[i].y - c.trail[i - 1].y); if (run > 44) { c.trail.splice(0, i); break; } }
+  if (c.re && !c.out) { if (slideStart(F) < 16) return; c.out = true; c.axis = C.across(S.room, c.wall) ? 'y' : 'x'; }
+  let L = lastOf(c); const dx = Math.abs(F.x - L.x) * s, dy = Math.abs(F.y - L.y) * s;
+  if (!c.axis || (!c.re && c.pts.length === 1 && Math.max(dx, dy) < 46)) { if (Math.max(dx, dy) < 12) return; c.axis = dx >= dy ? 'x' : 'y'; }
+  let ax = c.axis, o = other(ax); const t = c.trail[0], dp = Math.abs(q[o] - t[o]), da = Math.abs(q[ax] - t[ax]);
+  if (dp > 20 && dp > 1.35 * da && Math.abs(F[o] - L[o]) * s > 16) {
+    if (Math.abs(c.end[ax] - L[ax]) * s >= 16) { c.pts.push({ ...c.end }); c.axis = o; c.soft = true; c.trail = [q]; tick(); }
+    else if (c.pts.length > 1) { c.pts.pop(); c.axis = o; c.soft = false; }
+    else if (!c.re) c.axis = o;
+    L = lastOf(c); ax = c.axis; o = other(ax);
+  }
+  if (c.soft) { const p = c.pts[c.pts.length - 2]; if (Math.abs(F[ax] - L[ax]) * s > 32) c.soft = false; else if (p) L[o] = penValue(F[o], p[o], o).v; }
+  const g = penValue(F[ax], L[ax], ax); if (g.hit && (!c.hit || c.hit.v !== g.hit.v)) tick(); c.hit = g.hit; c.end = { [ax]: g.v, [o]: L[o] };
+  c.re ? closeOnWall(F, ax) : closeOnSelf(F, ax, o);
+}
+function closeOnWall(F, ax) {
+  const c = chain, L = lastOf(c), dir = Math.sign(F[ax] - L[ax]) || 1, h = hitsWall(L, ax, dir); if (!h || (F[ax] - h.v) * dir * cam.s < -11) return;
+  finishShape([...c.pts, { ...L, [ax]: h.v }], h);
+}
+function finishShape(path, h) {
+  const c = chain, got = C.reshape(S.room, path, c.wall, c.a, h.i, h.b); drawing = false; chain = null; mode = 'move';
+  if (got.bad) { tell('That way round does not make a room. Try again.'); refresh(); return; }
+  tick(16); S.shaped = 1; commit(got.room); const n = C.todo(S.room).length; if (got.lost.length) tell('A door or window lost its wall and was removed.', 'undo'); else say(`Shape changed. ${n} sizes to measure.`);
+}
+const nearStart = F => { const c = chain, st = c.pts[0], d = (a, b) => b ? Math.hypot(a.x - b.x, a.y - b.y) * cam.s : 1e9; return Math.min(d(F, st), d(c.end, st), d(F, c.from)); };
+function closeOnSelf(F, ax, o) {
+  const c = chain, st = c.pts[0], n = c.pts.length; if (n < 3) return; const L = lastOf(c), s = cam.s;
+  const big = p => { const k = C.cleanPts(p); return k.length >= 4 && Math.abs(C.area2(k)) > 1100 ? k : null; };
+  if (nearStart(F) < 30) { const p = c.pts.map(q => ({ ...q })); p[n - 1][o] = st[o]; const k = big(p); if (k) return finishRoom(k); }
+  for (let i = 0; i < n - 2; i++) {
+    const a = c.pts[i], b = c.pts[i + 1]; if (Math.abs(a[ax] - b[ax]) > .01) continue; const v = a[ax], lo = Math.min(a[o], b[o]), hi = Math.max(a[o], b[o]);
+    if (L[o] < lo - .01 || L[o] > hi + .01 || (v - L[ax]) * (c.end[ax] - v) < 0 || Math.abs(v - L[ax]) < 1) continue;
+    const k = big([{ [ax]: v, [o]: L[o] }, ...c.pts.slice(i + 1)]); if (k) return finishRoom(k);
+  }
+}
+function finishRoom(p) {
+  for (let again = true; again && p.length > 4;) {                  // a wobble of the finger is not a real step in the wall
+    again = false;
+    for (let i = 0; i < p.length; i++) {
+      const n = p.length, a = p[C.mod(i - 1, n)], b = p[i], c = p[C.mod(i + 1, n)], d = p[C.mod(i + 2, n)], len = Math.hypot(c.x - b.x, c.y - b.y), k = Math.abs(b.x - c.x) > Math.abs(b.y - c.y) ? 'x' : 'y', m = other(k);
+      if (len * cam.s > 31 || (b[m] - a[m]) * (d[m] - c[m]) < 0) continue;
+      if (Math.abs(b[m] - a[m]) >= Math.abs(d[m] - c[m])) { c[k] = b[k]; d[k] = b[k]; } else { a[k] = c[k]; b[k] = c[k]; }
+      p = C.cleanPts(p); again = true; break;
+    }
+  }
+  drawing = false; chain = null; const room = C.make(p); if (C.check(room)) { tell('That was too small to be a room. Draw it bigger.'); refresh(); return; }
+  room.free = 1; tick(18); commit(room); say(`Room closed. ${C.areaOf(room, S.metric)}. Tap a number to type its real size.`);
+}
+function penUp() {
+  const c = chain; drawing = false; if (!c) return; const L = lastOf(c), d = Math.hypot(c.end.x - L.x, c.end.y - L.y) * cam.s;
+  if (c.re) {
+    if (!c.out) { chain = null; return nook(c); }
+    if (d < 12 && c.pts.length > 1) { c.end = c.pts.pop(); c.axis = other(c.axis); }
+    if (c.pts.length > 1) { const o = other(c.axis), a = c.pts[0]; for (const dir of [Math.sign(a[o] - c.end[o]) || 1]) { const h = hitsWall(c.end, o, dir); if (h) return finishShape([...c.pts, c.end, { ...c.end, [o]: h.v }], h); } }
+    chain = null; tell('Go out, across, and back to a wall.'); refresh(); return;
+  }
+  if (c.pts.length === 1 && d < 12) { chain = null; S.t0 = 0; tell('Keep your finger down and pull.'); refresh(); $('#hello h1').classList.add('shake'); setTimeout(() => $('#hello h1').classList.remove('shake'), 500); return; }
+  if (d < 12) { c.end = c.pts.pop(); c.axis = other(c.axis); }
+  if (c.pts.length > 2 && c.sx !== undefined && nearStart(W(c.sx, c.sy)) < 72) { const o = other(c.axis), p = c.pts.map(q => ({ ...q })), n = p.length; if (Math.abs(p[n - 1][o] - c.pts[0][o]) * cam.s < 72) { p[n - 1][o] = c.pts[0][o]; const k = C.cleanPts(p); if (k.length >= 4 && Math.abs(C.area2(k)) > 1100 && !C.check(C.make(k))) return finishRoom(k); } }
+  c.hit = null; refresh();
+}
+function closeForMe() {
+  const c = chain, st = c.pts[0], e = c.end, g = c.axis === 'x' ? { x: e.x, y: st.y } : { x: st.x, y: e.y }, p = C.cleanPts([...c.pts, e, g]);
+  if (p.length < 4 || C.check(C.make(p))) { tell('Draw one more wall first.'); return; } finishRoom(p);
+}
+function edge() {                                                   // near the edge of the screen the page zooms out, so long walls fit
+  const c = chain, r = stage.getBoundingClientRect(); if (c.sx === undefined || c.re) return;
+  const d = Math.min(c.sx, r.width - c.sx, c.sy - $('#top').offsetHeight + 14, r.height - c.sy); if (d > 26 || cam.s < .75) return;
+  const cx = r.width / 2, cy = r.height / 2, k = .988; cam.x = cx + (cam.x - cx) * k; cam.y = cy + (cam.y - cy) * k; cam.s *= k; c.trail = []; penMove(c.sx, c.sy); draw();
+}
+function nook(c) {
+  const r = S.room, i = c.wall, n = r.v.length, a = r.v[i], b = r.v[C.mod(i + 1, n)], L = Math.hypot(b.x - a.x, b.y - a.y), wd = Math.min(48, Math.round(L * .6)), w = C.wall(r, r.w[i].id); mode = 'move';
+  const pos = C.into(C.spans(r, w, wd), c.a - a.cut - wd / 2), got = pos === null ? { bad: 1 } : C.addStep(r, i, pos + a.cut, wd, 24);
+  if (got.bad) { tell('No free space for a nook here.'); refresh(); return; } tick(16); commit(got.room); tell('Nook added. Pull its walls or tap its numbers.', 'undo');
+}
+function slice(k) {
+  mode = 'move'; let got = null; for (const leg of [24, 16, 10, 6]) { got = C.setCut(S.room, k, leg); if (got.room) break; }
+  if (!got.room) { tell('A door or window is too close to that corner.'); refresh(); return; }
+  tick(16); commit(got.room); openPad({ id: 'c' + S.room.v[k].id, f: 'len' });
+}
+
+/* ---------- moving walls, doors and windows ---------- */
+function hitTest(sx, sy) {
+  const r = S.room, F = W(sx, sy), at = C.index(C.walls(r)), s = cam.s, order = r.o.slice().sort((a, b) => (b.id === sel) - (a.id === sel)); let best = null;
+  for (const o of order) {
+    const w = at[o.wall], u = ((F.x - w.a.x) * w.ux + (F.y - w.a.y) * w.uy - o.pos) * s, v = ((F.x - w.a.x) * w.nx + (F.y - w.a.y) * w.ny) * s, wd = o.width * s;
+    if (o.id === sel && v > -34 && v < 30) { if (Math.abs(u) < 22 && u < wd * .3) return { t: 'edge', id: o.id, end: 'a' }; if (Math.abs(u - wd) < 22 && u > wd * .7) return { t: 'edge', id: o.id, end: 'b' }; }
+    const deep = o.kind === 'door' ? (o.flip & 2 ? [-wd, 28] : [-30, wd]) : [-30, 28]; if (u > -8 && u < wd + 8 && v > deep[0] && v < deep[1] && (!best || Math.abs(v) < best.v)) best = { t: 'open', id: o.id, v: Math.abs(v) };
+  }
+  if (best) return best;
+  let w0 = null; for (const w of Object.values(at)) { const u = C.clamp((F.x - w.a.x) * w.ux + (F.y - w.a.y) * w.uy, 0, w.len), d = Math.hypot(F.x - w.a.x - w.ux * u, F.y - w.a.y - w.uy * u) * s; if (d < 30 && (!w0 || d < w0.d)) w0 = { t: 'wall', id: w.id, d }; }
+  return w0 || { t: 'none' };
+}
+function beginDrag(h, sx, sy) {
+  const r = S.room, F = W(sx, sy); note = null;
+  if (h.t === 'open' || h.t === 'edge') { const o = r.o.find(k => k.id === h.id), w = C.wall(r, o.wall), u = (F.x - w.a.x) * w.ux + (F.y - w.a.y) * w.uy; sel = o.id; pad = null; paintDock(); return { type: h.t, id: o.id, end: h.end, room0: r, wall: w.id, grab: h.t === 'edge' ? u - (h.end === 'a' ? o.pos : o.pos + o.width) : u - o.pos - o.width / 2 }; }
+  if (h.t === 'wall') {
+    if (h.id[0] === 'c') return null; const i = r.w.findIndex(w => w.id === h.id), g = C.grip(r, i), n = r.w.length;
+    if (g.locked) { tell('That size is set. Tap its number to change it.'); for (const k of [i - 1, i + 1]) { const e = pool.get(r.w[C.mod(k, n)].id); if (e) { e.classList.add('shake'); setTimeout(() => e.classList.remove('shake'), 400); } } return null; }
+    const moves = []; for (let k = C.mod(i + 1, 2); k < n; k += 2) if (g.nodes.has(C.mod(k - 1, n)) !== g.nodes.has(C.mod(k + 1, n))) moves.push(k);
+    const ref = [C.mod(i + 1, n), C.mod(i - 1, n)].find(k => moves.includes(k)) ?? moves[0], sig = C.sense(r, ref) * (g.nodes.has(C.mod(ref + 1, n)) ? 1 : -1), L0 = Math.abs(C.run(r, ref));
+    const flat = C.sense(r, C.mod(ref - 1, n)) === C.sense(r, C.mod(ref + 1, n)), key = C.across(r, i) ? 'y' : 'x', here = C.at(r, i), mags = [];
+    if (flat) mags.push({ v: 0, p: 5, label: 'Flat' });
+    for (let k = C.mod(i, 2); k < n; k += 2) if (!g.nodes.has(k) && C.sense(r, k) === C.sense(r, i) && !(flat && Math.abs((C.at(r, k) - here) * sig + L0) < .1)) mags.push({ v: L0 + (C.at(r, k) - here) * sig, p: 4, label: 'In line' });
+    if (n > 4) for (let k = C.mod(i + 1, 2); k < n; k += 2) if (!moves.includes(k) && Math.abs(C.run(r, k)) > 11) mags.push({ v: Math.abs(C.run(r, k)), p: 3, label: 'Same length' });
+    const u = unit(); for (let v = u; v < L0 + 400; v += u) mags.push({ v, p: 1 }, ...(flat ? [{ v: -v, p: 1 }] : []));
+    pad = null; sel = null; paintDock(); return { type: 'wall', i, nodes: g.nodes, ids: [...g.nodes].map(k => r.w[k].id), changing: moves.map(k => r.w[k].id), ref, sig, L0, flat, key, here, mags, room0: r, from: F[key] };
+  }
+  return null;
+}
+const named = (mags, v) => strength() ? mags.filter(m => m.label && Math.abs(m.v - v) < .02).sort((a, b) => b.p - a.p)[0] : null;
+function moveDrag(sx, sy) {
+  const d = drag, F = W(sx, sy), r0 = d.room0; d.sx = sx; d.sy = sy; const had = guide && guide.hit && guide.hit.v; guide = null;
+  if (d.type === 'wall') {
+    const raw = d.L0 + (F[d.key] - d.from) * d.sig, g = C.pull(raw, d.mags, cam.s, strength()); let v = g.hit ? g.v : C.snapTo(g.v, S.metric);
+    if (Math.abs(v) < C.MIN) v = d.flat ? (Math.abs(v) < C.MIN / 2 ? 0 : Math.sign(v) * C.MIN) : C.MIN; if (!d.flat && v < C.MIN) v = C.MIN;
+    const got = C.slide(r0, d.nodes, (v - d.L0) * d.sig); live = got.room; if (got.stop && d.stop !== got.stop.type) tick(20); d.stop = got.stop && got.stop.type;
+    const on = named(d.mags, v); if (on && !got.stop) guide = { t: 'wall', axis: d.key, v: d.here + got.d, label: on.label, hit: on };
+  } else if (d.type === 'open') {
+    const o0 = r0.o.find(o => o.id === d.id) || d.fresh, room = C.clone(r0), ws = C.walls(room); let best = null; room.o = room.o.filter(o => o.id !== d.id);
+    for (const w of ws) { if (!C.spans(room, w, o0.width).length) continue; const u = C.clamp((F.x - w.a.x) * w.ux + (F.y - w.a.y) * w.uy, 0, w.len), q = Math.hypot(F.x - w.a.x - w.ux * u, F.y - w.a.y - w.uy * u) * cam.s - (w.id === d.wall ? 14 : 0); if (!best || q < best.q) best = { q, w }; }
+    if (!best) return; const w = best.w; if (w.id !== d.wall) { d.wall = w.id; d.grab = 0; tick(); }
+    const o = { ...o0, wall: w.id }, raw = (F.x - w.a.x) * w.ux + (F.y - w.a.y) * w.uy - d.grab - o.width / 2, mags = C.openingMags(room, w, o, unit()), g = C.pull(raw, mags, cam.s, strength());
+    const want = g.hit ? g.v : C.snapTo(g.v, S.metric); o.pos = C.into(C.spans(room, w, o.width), want); o.hold = C.holdOf(w, o); room.o.push(o); live = room;
+    const on = named(mags, o.pos); if (on) guide = { t: 'open', id: o.id, hit: on };
+  } else if (d.type === 'edge') {
+    const room = C.clone(r0), o = room.o.find(k => k.id === d.id), w = C.wall(room, o.wall), g0 = C.gaps(room, w, o), u = (F.x - w.a.x) * w.ux + (F.y - w.a.y) * w.uy - d.grab, end = o.pos + o.width;
+    const max = d.end === 'a' ? end - g0.from : g0.to - o.pos, mags = [...new Set(o.kind === 'door' ? [24, 28, 30, 32, 36, 60, 72] : [24, 36, 48, 60, 72, 96])].map(v => ({ v, p: 2, label: '' }));
+    for (const k of room.o) if (k.id !== o.id && k.kind === o.kind) mags.push({ v: k.width, p: 3, label: 'Same width' }); mags.push({ v: max, p: 4, label: 'Up to the corner' });
+    const g = C.pull(d.end === 'a' ? end - u : u - o.pos, mags, cam.s, strength()), wd = C.clamp(g.hit ? g.v : C.snapTo(g.v, S.metric), Math.min(12, max), max);
+    if (d.end === 'a') o.pos = end - wd; o.width = wd; o.hold = C.holdOf(w, o); live = room; if (g.hit) guide = { t: 'edge', hit: g.hit };
+  }
+  if (guide && guide.hit && guide.hit.v !== had && guide.hit.label) { tick(); say(guide.hit.label); }
+}
+function endDrag(keep) {
+  const d = drag; drag = null; guide = null; if (!keep || !live) { live = null; if (d && d.fresh) sel = null; refresh(); return; }
+  const room = C.tidy(live); live = null; if (d.type === 'wall') delete room.free; if (JSON.stringify(room) === JSON.stringify(S.room)) return refresh(); commit(room);
+}
+
+/* ---------- fingers ---------- */
+const fingers = new Map(); let press = null, pinch = null, tapped = 0;
+const local = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+function dropAll() { if (drawing && chain) { drawing = false; if (chain.re) chain = null; else if (chain.pts.length === 1) { chain = null; } else { chain.end = { ...lastOf(chain) }; chain.pts.pop(); chain.axis = other(chain.axis); } } if (drag) endDrag(false); press = null; }
+stage.addEventListener('pointerdown', e => {
+  if (e.button || sheet) return; const [x, y] = local(e); fingers.set(e.pointerId, [x, y]); try { stage.setPointerCapture(e.pointerId); } catch { }
+  if (fingers.size === 2) { dropAll(); const [a, b] = [...fingers.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], cam: { ...cam } }; camTo = null; refreshSoft(); return; }
+  if (fingers.size > 2) return; camTo = null;
+  const el = e.target.closest && e.target.closest('.pill');
+  if (!S.room || (mode === 'shape' && !el)) {
+    if (S.room) { const k = S.room.v.findIndex(v => !v.cut && Math.hypot(X(v.x) - x, Y(v.y) - y) < 26); if (k >= 0) { press = { x, y, corner: k }; return; } }
+    if (penDown(x, y)) { press = { x, y, pen: true }; paintTop(); paintDock(); draw(); } return;
+  }
+  press = { x, y, h: el ? (el.dataset.g ? { t: 'num', g: el.dataset.g } : { t: 'wall', id: el.dataset.w }) : hitTest(x, y), mouse: e.pointerType === 'mouse' };
+});
+stage.addEventListener('pointermove', e => {
+  if (!fingers.has(e.pointerId)) return; const [x, y] = local(e); fingers.set(e.pointerId, [x, y]);
+  if (pinch) { if (fingers.size < 2) return; const [a, b] = [...fingers.values()], k = C.clamp(pinch.cam.s * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d, .4, 9) / pinch.cam.s, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; cam.s = pinch.cam.s * k; cam.x = m[0] - (pinch.m[0] - pinch.cam.x) * k; cam.y = m[1] - (pinch.m[1] - pinch.cam.y) * k; if (S.room) { loose = true; keep(); showFit(); } draw(); return; }
+  if (!press) return;
+  if (press.pen) { if (drawing) { for (const q of e.getCoalescedEvents ? e.getCoalescedEvents() : [e]) if (drawing) penTo(...local(q)); if (!drawing) press = null; draw(); } return; }
+  const far = Math.hypot(x - press.x, y - press.y);
+  if (drag) { moveDrag(x, y); draw(); return; }
+  if (press.pan) { cam.x += x - press.lx; cam.y += y - press.ly; press.lx = x; press.ly = y; loose = true; keep(); showFit(); draw(); return; }
+  if (far < (press.mouse ? 4 : 8) || press.dead) return;
+  if (press.corner !== undefined) { const c = press; if (penDown(c.x, c.y)) { press = { x, y, pen: true }; penTo(x, y); paintDock(); draw(); } return; }
+  if (press.h.t === 'none' || press.h.t === 'num') { if (press.h.t === 'num') { press.dead = true; return; } press.pan = true; press.lx = x; press.ly = y; return; }
+  drag = beginDrag(press.h, press.x, press.y); if (!drag) { press.dead = true; draw(); return; } moveDrag(x, y); draw();
+});
+function up(e, ok) {
+  if (!fingers.delete(e.pointerId)) return; if (pinch) { if (!fingers.size) pinch = null; return; } const p = press; press = null; if (!p) return;
+  if (!ok) { press = p; dropAll(); refresh(); return; }
+  if (p.pen) { if (drawing) penUp(); paintDock(); draw(); return; }
+  if (drag) { endDrag(true); return; }
+  if (p.pan || p.dead) return; tapped = performance.now();
+  if (p.corner !== undefined) return slice(p.corner); tap(p.h);
+}
+stage.addEventListener('pointerup', e => up(e, true)); stage.addEventListener('pointercancel', e => up(e, false));
+pillsEl.addEventListener('click', e => { const b = e.target.closest('.pill'); if (!b || performance.now() - tapped < 600) return; tap(b.dataset.g ? { t: 'num', g: b.dataset.g } : { t: 'wall', id: b.dataset.w }); });
+stage.addEventListener('wheel', e => { e.preventDefault(); if (!S.room) return; const [x, y] = local(e), k = C.clamp(cam.s * Math.exp(-e.deltaY * .0015), .4, 9) / cam.s; cam.x = x - (x - cam.x) * k; cam.y = y - (y - cam.y) * k; cam.s *= k; loose = true; keep(); showFit(); draw(); }, { passive: false });
+function pickAsk(i) { const k = ask.list[i]; ask = null; tick(); commit(k.room); }
+function tap(h) {
+  if (ask) { const i = h.t === 'wall' ? ask.list.findIndex(k => k.id === h.id) : -1; if (i > -1) return pickAsk(i); if (h.t !== 'wall') return; }      // tap a lettered wall to choose it; a stray tap changes nothing
+  if (pad && !keepPad()) return;                                    // a typed size is kept when you tap somewhere else
+  if (h.t === 'num') openPad({ o: sel, f: h.g }); else if (h.t === 'wall') openPad({ id: h.id, f: 'len' });
+  else if (h.t === 'open' || h.t === 'edge') { sel = h.id; pad = null; refresh(); } else { sel = null; pad = null; ask = null; refresh(); }
+}
+function refreshSoft() { paintTop(); paintDock(); draw(); }
+function showFit() { const e = $('#fit'), side = free().x1 < stage.clientWidth - 60; e.hidden = false; e.style.right = side ? stage.clientWidth - dockEl.offsetLeft + 12 + 'px' : ''; e.style.top = (side || dockEl.hidden ? stage.clientHeight - 60 : dockEl.offsetTop - 56) + 'px'; }
+
+/* ---------- typing a size ---------- */
+function openPad(p) {
+  ask = null; const r = S.room;
+  if (p.o) { const o = r.o.find(k => k.id === p.o), w = C.wall(r, o.wall), g = C.gaps(r, w, o); p.now = p.f === 'width' ? o.width : g[p.f]; p.max = p.f === 'width' ? g.to - g.from : g.to - g.from - o.width; p.name = p.f === 'width' ? NAME[o.kind] + ' width' : `${p.f === 'left' ? 'Left' : 'Right'} of the ${o.kind}`; }
+  else { const w = C.wall(r, p.id); if (!w) return; sel = null; p.now = w.len; p.max = 588; p.name = w.cut ? 'Angled wall' : r.v.length > 4 ? 'This wall' : SIDE(w) + ' wall'; p.was = C.known(r)[p.id]; }
+  pad = { ft: '', in: '', q: 0, on: 'ft', fresh: true, bad: '', ...p }; refresh();
+}
+function padSize() {
+  if (pad.fresh) return pad.now; if (!pad.ft && !pad.in && !pad.q) return NaN; if (S.metric) { const m = parseFloat(pad.ft); return isFinite(m) ? m * 100 / 2.54 : NaN; }
+  return (+pad.ft || 0) * 12 + (+pad.in || 0) + pad.q / 4;
+}
+function key(k) {
+  const p = pad; p.bad = '';
+  if (p.fresh && k !== 'set' && k !== 'swap') { p.fresh = false; p.ft = p.in = ''; p.q = 0; if (k === 'del') { p.on = 'ft'; return paintDock(); } }
+  if (k === 'swap') { if (p.fresh) { p.fresh = false; const c = C.parts(p.now); p.ft = '' + c.ft; p.in = ''; p.q = 0; p.on = 'in'; } else p.on = p.on === 'ft' ? 'in' : 'ft'; }
+  else if (k === 'del') { if (S.metric) p.ft = p.ft.slice(0, -1); else if (p.on === 'in') { if (p.q) p.q = 0; else if (p.in) p.in = p.in.slice(0, -1); else { p.on = 'ft'; p.ft = p.ft.slice(0, -1); } } else p.ft = p.ft.slice(0, -1); }
+  else if (k[0] === 'q') { p.on = 'in'; p.q = p.q === +k[1] ? 0 : +k[1]; }
+  else if (S.metric) { if (k === '.' ? !p.ft.includes('.') : p.ft.length < 5) p.ft += k; }
+  else if (p.on === 'ft') { if (p.ft && +(p.ft + k) * 12 > p.max) { p.on = 'in'; p.in = k; } else { p.ft = (p.ft + k).slice(0, 2); if (p.ft.length === 2 || +p.ft * 10 > (p.own ? p.max / 12 : Math.min(29, p.max / 12))) p.on = 'in'; } }
+  else { const v = p.in + k; if (p.ft && +v > 11) p.bad = 'Inches go up to 11.'; else p.in = v.slice(0, 3); }
+  paintDock();
+}
+const WHY = { short: 'Too short for a wall.', fit: 'A door or window needs that space.', cross: 'That does not fit the other sizes.', cut: 'No space left beside the angled corner.' };
+function setSize() {
+  const p = pad, v = padSize(), r = S.room; if (!(v >= 0)) { p.bad = 'Type a size first.'; paintDock(); return false; }
+  if (p.o) {
+    const room = C.clone(r), o = room.o.find(k => k.id === p.o), w = C.wall(room, o.wall), g = C.gaps(room, w, o);
+    if (v > p.max + .01 || (p.f === 'width' && v < 12)) { p.bad = p.f === 'width' && v < 12 ? 'Too narrow.' : `Only ${f(p.max)} free here.`; paintDock(); return false; }
+    if (p.f === 'left') { o.pos = g.from + v; o.hold = 'a'; } else if (p.f === 'right') { o.pos = g.to - v - o.width; o.hold = 'b'; }
+    else { const c = o.kind === 'window' ? o.pos + o.width / 2 - v / 2 : o.flip & 1 ? o.pos + o.width - v : o.pos; o.width = v; o.pos = C.clamp(c, g.from, g.to - v); o.hold = C.holdOf(w, o); }
+    pad = null; if (JSON.stringify(room) !== JSON.stringify(r)) { tick(); commit(room); } else refresh(); return true;
+  }
+  const got = C.setLength(r, p.id, v, tenth());
+  if (got.bad) { p.bad = WHY[got.bad.type]; paintDock(); tick(30); return false; }
+  if (got.ask) { ask = { id: p.id, v, list: got.ask }; pad = null; refresh(); return false; }
+  tick(); pad = null; const same = JSON.stringify(got.room) === JSON.stringify(r); if (!same) commit(got.room);
+  if (got.also && p.was !== 'guess') tell('The wall across from it is the same length, so it changed too.');
+  const more = p.was === 'guess' ? C.todo(S.room, p.id) : []; if (more.length) openPad({ id: more[0], f: 'len' }); else refresh(); return true;
+}
+function keepPad() { if (!pad || pad.fresh || pad.bad || !padSize()) { pad = null; refresh(); return true; } const p = pad, ok = setSize(); if (ok) { pad = null; refresh(); } else if (pad === p) return false; return ok; }
+
+/* ---------- the dock ---------- */
+function hint() {
+  const r = S.room, n = C.todo(r).length, has = k => r.o.some(o => o.kind === k);
+  if (n) return ['Tap a number and type the real size.', n + ' to go']; if (!has('door')) return ['Sizes done. Now add the door.', '']; if (!has('window')) return ['Any windows? Add them, or tap Done.', '']; return ['Looks complete. Tap Done.', ''];
+}
+const nextLine = (a, b) => `<p class="next"><span>${a}</span>${b ? `<b>${b}</b>` : ''}</p>`;
+const noteLine = () => `<p class="next"><span>${note.text}</span>${note.act ? '<button data-do="undo">Undo</button>' : ''}</p>`;
+let lastDock = '';
+function paintDock() {
+  let h = ''; const r = S.room, o = sel && r && r.o.find(k => k.id === sel);
+  if (pad) {
+    const p = pad, v = C.parts(p.now), old = p.fresh, sub = p.bad ? `<small class="bad" role="alert">${p.bad}</small>` : !p.o && p.was === 'guess' ? `<small>${old ? `Now a guess: ${f(p.now)}` : 'Inside, wall to wall'}</small>` : `<small>Inside, wall to wall</small>`;
+    const boxes = S.metric ? `<span class="box on ${old ? 'old' : ''}"><b>${old ? (p.now * .0254).toFixed(2) : p.ft || '0'}</b>m</span>` : `<button class="box ${p.on === 'ft' ? 'on' : ''} ${old ? 'old' : ''}" data-box="ft" aria-label="Feet"><b>${old ? v.ft : p.ft || '0'}</b>ft</button><button class="box ${p.on === 'in' ? 'on' : ''} ${old ? 'old' : ''}" data-box="in" aria-label="Inches"><b>${old ? v.inch + ['', '¼', '½', '¾'][v.q] : (p.in || (p.q ? '' : '0')) + ['', '¼', '½', '¾'][p.q]}</b>in</button>`;
+    const K = (k, t, c = '', l = '') => `<button class="${c}" data-key="${k}"${l ? ` aria-label="${l}"` : ''}>${t}</button>`, fr = i => S.metric ? ['<i></i>', '<i></i>', '<i></i>'][i] : K('q' + (i + 1), ['¼', '½', '¾'][i], '', ['a quarter', 'a half', 'three quarters'][i]);
+    h = `<div class="padtop"><button class="shut" data-do="nopad" aria-label="Close without changing">${icon.shut}</button><p>${p.name}${sub}</p>${boxes}</div><div class="keys">${K(1, 1)}${K(2, 2)}${K(3, 3)}${fr(0)}${K(4, 4)}${K(5, 5)}${K(6, 6)}${fr(1)}${K(7, 7)}${K(8, 8)}${K(9, 9)}${fr(2)}${S.metric ? K('.', '.') : K('swap', p.on === 'ft' ? 'ft → in' : 'in → ft', 't', 'Switch between feet and inches')}${K(0, 0)}${K('del', icon.back, '', 'Delete')}<button class="main t" data-key="set">Set</button></div>`;
+    if (!p.o) { const cut = p.id[0] === 'c', i = r.w.findIndex(w => w.id === p.id), st = !cut && C.stepOf(r, i); if (cut) h += '<div class="extra"><button data-do="square">Make it a square corner</button></div>'; else if (st && (st.mid || Math.abs(C.run(r, i)) < Math.abs(C.run(r, st.ref)))) h += '<div class="extra"><button data-do="flat">Make this part flat again</button></div>'; }
+  } else if (ask) h = nextLine(`If this wall is ${f(ask.v)}, one of these has to change:`) + `<div class="choices">${ask.list.map((k, i) => `<button data-ask="${i}" aria-label="${SIDE(C.wall(r, k.id))} wall: ${f(k.from)} becomes ${f(k.to)}"><i>${'ABCDEF'[i]}</i>${f(k.from)} becomes ${f(k.to)}</button>`).join('')}<button data-do="noask">Leave everything as it was</button></div>`;
+  else if (mode === 'shape') h = (note ? noteLine() : nextLine('Draw from a wall, around the new part, and back to a wall.')) + '<p class="sub">Or tap a wall for a nook, or a corner to slice it off.</p><div class="acts"><button data-do="cancel">Cancel</button></div>';
+  else if (o) h = (note ? noteLine() : `<p class="next"><span>${NAME[o.kind]}: drag it along the walls.</span><button data-do="ok">OK</button></p>`) + `<div class="acts piece"><button class="ar" data-do="nl" aria-label="Move left a little">${icon.left}</button><button class="ar" data-do="nr" aria-label="Move right a little">${icon.right}</button><button class="wide" data-do="width"><small>Width</small><span class="num">${f(o.width)}</span></button>${o.kind === 'door' ? `<button data-do="flip">${icon.flip}Flip</button>` : ''}<button data-do="del">${icon.bin}Remove</button></div>`;
+  else if (r) { const [a, b] = hint(); h = (note ? noteLine() : nextLine(a, b)) + `<div class="tools"><button data-tool="door">${icon.door}Door</button><button data-tool="window">${icon.window}Window</button><button data-do="shape">${icon.shape}Change shape</button></div>`; }
+  else if (chain && !drawing) h = (note ? noteLine() : nextLine('Carry on from the dot.')) + `<div class="acts"><button data-do="again">Start again</button><button class="main wide" data-do="close">${chain.pts.length > 1 ? 'Close it for me' : 'Make it a box'}</button></div>`;
+  else if (note && !r && !drawing) h = '';
+  dockEl.hidden = !h; $('#app').classList.toggle('docked', !!h); if (h !== lastDock) { const was = document.activeElement && dockEl.contains(document.activeElement) ? document.activeElement.dataset : null, k = was && ['key', 'do', 'tool', 'box'].find(n => was[n]); dockEl.innerHTML = lastDock = h; if (k) { const b = dockEl.querySelector(`[data-${k}="${was[k]}"]`); b && b.focus({ preventScroll: true }); } }
+}
+function paintTop() {
+  $('#undo').disabled = !past.length; $('#redo').disabled = !next.length; const r = S.room; $('#done').hidden = !r; $('#size').textContent = r ? C.areaOf(r, S.metric) : '';
+  $('#done').classList.toggle('ready', !!r && !C.todo(r).length && r.o.some(o => o.kind === 'door')); $('#hello').hidden = !!(r || chain); if (!$('#hello').hidden) demo();
+}
+function newOpening(kind) {
+  const r = S.room, w = WIDTH[kind], bare = C.walls(r).filter(k => !k.cut && !r.o.some(o => o.wall === k.id)).map(k => k.id); let at = (bare.length && C.roomiest(r, w, bare)) || C.roomiest(r, w), wd = w;
+  for (const k of [28, 24, 18]) if (!at) { at = C.roomiest(r, k); wd = k; } if (!at) { tell(`No wall has space for a ${kind}.`); return null; } return C.addOpening(r, kind, wd, at.wall, at.pos);
+}
+const acts = {
+  undo: () => travel(past, next), nopad: () => { pad = null; refresh(); }, ok: () => { sel = null; note = null; refresh(); }, shape: () => { mode = 'shape'; sel = null; note = null; refresh(); }, cancel: () => { mode = 'move'; chain = null; refresh(); },
+  close: () => chain.pts.length > 1 ? closeForMe() : (() => { const a = chain.pts[0], b = chain.end, w = Math.hypot(b.x - a.x, b.y - a.y), h = Math.max(48, Math.round(w * .8 / 12) * 12); finishRoom(C.cleanPts(chain.axis === 'x' ? [a, b, { x: b.x, y: b.y + h }, { x: a.x, y: a.y + h }] : [a, b, { x: b.x + h, y: b.y }, { x: a.x + h, y: a.y }])); })(),
+  again: () => { chain = null; S.t0 = 0; home(); refresh(); }, noask: () => { ask = null; refresh(); }, width: () => openPad({ o: sel, f: 'width' }),
+  flip: () => edit(o => { o.flip = (o.flip + 1) % 4; }), del: () => { const r = C.clone(S.room), o = r.o.find(k => k.id === sel); r.o = r.o.filter(k => k.id !== sel); sel = null; commit(r); tell(NAME[o.kind] + ' removed.', 'undo'); },
+  nl: () => nudge(-1), nr: () => nudge(1),
+  flat: () => { const i = S.room.w.findIndex(w => w.id === pad.id), g = C.flatten(S.room, i); if (g.bad) { pad.bad = WHY[g.bad.type]; return paintDock(); } pad = null; commit(g.room); tell(g.lost && g.lost.length ? 'Flat again. A door or window lost its wall.' : 'That part is flat again.', 'undo'); },
+  square: () => { const k = S.room.v.findIndex(v => 'c' + v.id === pad.id), g = C.setCut(S.room, k, 0); if (g.bad) { pad.bad = WHY[g.bad.type]; return paintDock(); } pad = null; commit(g.room); }
+};
+function edit(fn) { const r = C.clone(S.room), o = r.o.find(k => k.id === sel); fn(o, r); commit(r); }
+function nudge(d) {                                                 // left and right as seen on the screen
+  const r = S.room, o = r.o.find(k => k.id === sel), w = C.wall(r, o.wall), dir = (Math.abs(w.ux) > .3 ? Math.sign(w.ux) : -Math.sign(w.uy)) * d, st = S.metric ? 1 / 2.54 : 1, p = C.into(C.spans(r, w, o.width, o.id), o.pos + dir * st);
+  if (Math.abs(p - o.pos) < .01) { tick(20); tell('It can’t go further that way.'); return; } edit(q => { q.pos = p; q.hold = C.holdOf(w, q); }); say(f(p) + ' from the corner');
+}
+dockEl.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.key) d.key === 'set' ? setSize() : key(d.key); else if (d.box) { if (pad.on !== d.box || pad.fresh) { if (pad.fresh) { pad.fresh = false; const c = C.parts(pad.now); pad.ft = d.box === 'ft' ? '' : '' + c.ft; pad.in = d.box === 'in' ? '' : c.inch ? '' + c.inch : ''; pad.q = d.box === 'in' ? 0 : c.q; } pad.on = d.box; pad.own = d.box === 'ft'; paintDock(); } }
+  else if (d.ask) pickAsk(+d.ask); else if (d.do) acts[d.do]();
+  else if (d.tool && performance.now() - dropped > 500) { const g = newOpening(d.tool); if (g) { sel = g.id; tick(); commit(g.room); } }
+});
+/* a door or window can also be pulled straight out of the dock onto a wall */
+let pullOut = null, dropped = 0;
+dockEl.addEventListener('pointerdown', e => { const b = e.target.closest('[data-tool]'); if (b && !e.button) pullOut = { k: b.dataset.tool, x: e.clientX, y: e.clientY, id: e.pointerId }; });
+addEventListener('pointermove', e => {
+  if (!pullOut || e.pointerId !== pullOut.id) return; const [x, y] = local(e);
+  if (!drag) { if (Math.hypot(e.clientX - pullOut.x, e.clientY - pullOut.y) < 12) return; const g = newOpening(pullOut.k); if (!g) { pullOut = null; return; } const o = g.room.o[g.room.o.length - 1]; sel = o.id; drag = { type: 'open', id: o.id, fresh: o, room0: S.room, wall: '', grab: 0 }; }
+  moveDrag(x, y); draw();
+});
+const letGo = ok => e => { if (!pullOut || e.pointerId !== pullOut.id) return; pullOut = null; if (drag) { dropped = performance.now(); endDrag(ok); } };
+addEventListener('pointerup', letGo(true)); addEventListener('pointercancel', letGo(false));
+$('#undo').onclick = () => travel(past, next); $('#redo').onclick = () => travel(next, past); $('#fit').onclick = () => fit();
+$('#boxed').onclick = () => { if (!S.t0) S.t0 = Date.now(); commit(C.make([[0, 0], [144, 0], [144, 120], [0, 120]])); };
+$('#done').onclick = () => { if (pad && !keepPad()) return; mode = 'move'; chain = null; ask = null; refresh(); if (!S.t1) S.t1 = Date.now(); save(); sheet = 'done'; paintSheet(); };
+$('#more').onclick = () => { if (pad && !keepPad()) return; if (mode === 'shape') { mode = 'move'; chain = null; refresh(); } sheet = 'more'; paintSheet(); };
+const clock = () => { if (!S.t0) return 'not started'; const s = Math.round(((S.t1 || Date.now()) - S.t0) / 1000); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`; };
+function paintSheet() {
+  const v = $('#veil'); v.hidden = !sheet; if (!sheet) { v.innerHTML = ''; return; } const r = S.room, seg = (n, on, list) => `<div class="seg" role="group" aria-label="${n}">${list.map(([k, t]) => `<button data-s="${n}:${k}" aria-pressed="${k === on}">${t}</button>`).join('')}</div>`; let h;
+  if (sheet === 'done') {
+    const n = C.todo(r).length, c = k => r.o.filter(o => o.kind === k).length, pl = (q, w) => `${q} ${w}${q === 1 ? '' : 's'}`;
+    h = `<h2>${C.areaOf(r, S.metric)}</h2><p>${pl(C.walls(r).length, 'wall')}, ${pl(c('door'), 'door')}, ${pl(c('window'), 'window')}. ${n ? '' : 'Every size is set.'}</p>${n ? `<div class="warn"><span>${n === 1 ? '1 size is still a guess.' : n + ' sizes are still guesses.'}</span><button data-s="sizes">Set ${n === 1 ? 'it' : 'them'}</button></div>` : ''}<p class="test">Test clock: ${clock()} from first touch to Done.</p><div class="big"><button data-s="new">New room</button><button class="main" data-s="close">Back to my room</button></div>`;
+  } else h = `<h2 class="s">Settings</h2><div class="line">Units${seg('units', S.metric ? 'm' : 'ft', [['ft', 'Feet'], ['m', 'Metres']])}</div><div class="line">Magnets${seg('magnets', S.magnets ? 'on' : 'off', [['on', 'On'], ['off', 'Off']])}</div>${r ? '<div class="line">Start with an empty page<div class="seg"><button data-s="new">Start over</button></div></div>' : ''}<p class="test">For this test only, not part of the app</p><div class="line">Magnet pull${seg('pull', '' + S.pull, [['0.6', 'Light'], ['1', 'Normal'], ['1.6', 'Strong']])}</div><div class="line">Clock: ${clock()}<div class="seg"><button data-s="clock">Reset</button></div></div><div class="big"><button class="main" data-s="close">Close</button></div>`;
+  v.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${sheet === 'done' ? 'Your room' : 'Settings'}">${h}</div>`; const b = v.querySelector('.big .main'); b && b.focus({ preventScroll: true });
+}
+$('#veil').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) { if (e.target === $('#veil')) { sheet = null; paintSheet(); } return; } const [a, v] = b.dataset.s.split(':');
+  if (a === 'units') S.metric = v === 'm'; else if (a === 'magnets') S.magnets = v === 'on'; else if (a === 'pull') S.pull = +v; else if (a === 'clock') { S.t0 = Date.now(); S.t1 = 0; }
+  else { sheet = null; paintSheet(); if (a === 'new') { S.t0 = S.t1 = 0; sel = pad = ask = null; mode = 'move'; home(); commit(null); } else if (a === 'sizes') openPad({ id: C.todo(S.room)[0], f: 'len' }); return; }
+  save(); paintSheet(); refresh();
+});
+addEventListener('keydown', e => {
+  const z = e.key.toLowerCase(); if ((e.ctrlKey || e.metaKey) && (z === 'z' || z === 'y')) { e.preventDefault(); (z === 'y' || e.shiftKey ? $('#redo') : $('#undo')).click(); return; }
+  if (e.key === 'Escape') { if (sheet) { sheet = null; paintSheet(); } else { pad = ask = sel = null; mode = 'move'; refresh(); } return; } if (sheet) return;
+  if (pad) { if (/^\d$/.test(e.key)) key(e.key); else if (e.key === 'Backspace') { e.preventDefault(); key('del'); } else if (e.key === 'Enter' && !(document.activeElement && document.activeElement.dataset.key)) { e.preventDefault(); setSize(); } else if (e.key === '.' && S.metric) key('.'); return; }
+  if (sel && !e.target.closest('#dock')) { if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nudge(-1); else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nudge(1); else if (e.key === 'Delete') acts.del(); }
+});
+
+/* a tap counts when the finger lifts on the button it went down on; the browser's own click gets lost right after a fast swipe */
+let touched = null, handled = -1e4, onPlan = false;                    // a number on the plan opens the keypad as the finger lifts: the click that follows must not press a key that has just come up under it
+addEventListener('pointerdown', e => { onPlan = !!(e.target.closest && e.target.closest('#stage')); const b = !e.button && e.pointerType !== 'mouse' && e.target.closest && e.target.closest('button'); touched = b && !b.closest('#stage') ? { b, x: e.clientX, y: e.clientY, id: e.pointerId } : null; }, true);
+addEventListener('pointerup', e => { const t = touched; if (!t || t.id !== e.pointerId) return; touched = null; const over = document.elementFromPoint(e.clientX, e.clientY); if (drag || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 24 || !over || over.closest('button') !== t.b) return; handled = performance.now(); if (!t.b.disabled) t.b.click(); }, true);
+addEventListener('click', e => { if (e.isTrusted && e.detail && (performance.now() - handled < 500 || (onPlan && !e.target.closest('#stage')))) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+
+/* ---------- first screen: a finger shows how ---------- */
+let demoOn = 0;
+function demo() {
+  if (demoOn) return; demoOn = 1; const P = [[40, 40], [270, 40], [270, 130], [190, 130], [190, 205], [40, 205]], n = P.length, L = P.map((p, i) => Math.hypot(P[(i + 1) % n][0] - p[0], P[(i + 1) % n][1] - p[1])), all = L.reduce((a, b) => a + b), el = $('#demo'), t0 = performance.now();
+  const step = now => {
+    if ($('#hello').hidden) { demoOn = 0; return; } const t = calm ? .71 : ((now - t0) / 5200) % 1.25, d = Math.min(1, t) * all; let left = d, path = `M${P[0]}`, tip = P[0], k = 0;
+    for (; k < n && left > 0; k++) { const a = P[k], b = P[(k + 1) % n], q = Math.min(1, left / L[k]); tip = [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q]; path += `L${tip}`; left -= L[k]; } const shut = t >= 1, flat = P[C.mod(k - 1, n)][1] === P[k % n][1], ft = Math.round((L[k - 1] || 0) * Math.min(1, (left + (L[k - 1] || 0)) / (L[k - 1] || 1)) / 19);
+    el.innerHTML = `${shut ? `<path class="floor" d="${path}Z"/>` : ''}<path class="pen" d="${path}${shut ? 'Z' : ''}"/><circle class="start" cx="${P[0][0]}" cy="${P[0][1]}" r="8"/>${shut ? '' : `<circle class="ring" cx="${tip[0]}" cy="${tip[1]}" r="24"/><circle class="tip" cx="${tip[0]}" cy="${tip[1]}" r="11"/><text class="tag" style="font-size:22px;font-weight:800" x="${tip[0] + (flat ? 0 : tip[0] > 100 ? -56 : 60)}" y="${tip[1] + (flat ? (tip[1] > 100 ? -36 : 52) : 8)}">${ft} ft</text>`}`;
+    if (calm) { demoOn = 0; return; } requestAnimationFrame(step);
+  }; requestAnimationFrame(step);
+}
+
+function home() { const w = stage.clientWidth, h = stage.clientHeight; cam.s = Math.min(w, h) / (16 * 12); cam.x = w / 2; cam.y = h / 2; camTo = null; }
+let lastW = 0; new ResizeObserver(() => { const w = stage.clientWidth; if (!S.room && !chain && w !== lastW) home(); lastW = w; if (S.room) { fit(true); } draw(); }).observe(stage);
+function start(d) {
+  let v = d && d.past ? d : null; if (!v) try { v = JSON.parse(localStorage.getItem(KEY)); } catch { }
+  S.metric = !/^en$|-(US|LR)$/i.test(navigator.language || 'en-US'); if (v && v.past) { past = v.past; next = v.next || []; for (const k in S) if (k in v) S[k] = v[k]; if (S.room && C.check(S.room)) { S.room = null; past = []; next = []; } }
+  home(); refresh(); if (S.room) fit(true);
+}
+const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(pack);
+hot && hot.ready ? hot.ready(start) : start(hot && hot.data || {});
+document.fonts && document.fonts.ready.then(draw);
+window.__t = { S, C, cam, get chain() { return chain; }, get sel() { return sel; }, get pad() { return pad; }, get mode() { return mode; }, get ask() { return ask; }, get guide() { return guide; }, get live() { return live; }, get past() { return past; } };
+}
+</script>

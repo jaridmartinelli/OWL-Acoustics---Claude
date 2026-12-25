@@ -1,0 +1,5 @@
+RawRunTest.realRunParity on /home/user/vggt-work/sim/room_w8.bin (phone_sim.py, phone model, VGGT example "room" photos,
+landscape photos centre-cropped to portrait, so most of each photo is cut off; ceiling not visible enough to be found):
+KOTLIN floor=true ceiling=false H=null cam=0.6903420834774787 lx=1.7407065626406442 ly=1.5642970076986027 wallPoints=87240 error=null
+PYTHON lx=1.7486134921510128 ly=1.5621852057480603 H=null  (room_from_points, Open3D)
+Difference: lx 0.45 %, ly 0.13 %, camera height 1.0 %. Kotlin room finder time on the JVM (x86, 4 cores): 3.5 s.
