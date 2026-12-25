@@ -23,7 +23,7 @@ tap_text() { # $1 text to find (exact), $2 optional text whose row to match (tap
 import re, sys, subprocess
 want, near = sys.argv[1], sys.argv[2]
 s = open("smoke/ui.xml").read()
-nodes = [(t, tuple(map(int, b))) for t, b in re.findall(r'text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s)]
+nodes = [(m[0], tuple(map(int, m[1:]))) for m in re.findall(r'text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s)]
 c = [(t, b) for t, b in nodes if t == want]
 if not c: print("NOT FOUND: " + want); sys.exit(1)
 if near:
@@ -60,7 +60,7 @@ echo "home rows: $(texts | grep -o '11 · Live shape')"
 tap_text "Scan" "11 · Live shape"; check open-method-11
 # expected: the ARCore check (no ARCore on this emulator image) or the screen itself
 t=$(texts)
-if echo "$t" | grep -q "Live shape\|ARCore\|Google Play Services for AR"; then echo "- **method 11 reached**: ok" >> $S; else echo "- **method 11 reached**: FAIL ($t)" >> $S; failed=1; fi
+if echo "$t" | grep -q "Hold shape\|isn't available on this phone\|Google Play Services for AR\|Checking ARCore\|ARCore could not start"; then echo "- **method 11 reached**: ok" >> $S; else echo "- **method 11 reached**: FAIL ($t)" >> $S; failed=1; fi
 # leave it the way the screen offers
 tap_text "Back" || tap_text "Close" || true; check back-home
 tap_text "Scan" "11 · Live shape"; check open-again

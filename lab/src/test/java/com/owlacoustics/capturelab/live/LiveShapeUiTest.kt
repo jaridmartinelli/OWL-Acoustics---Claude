@@ -10,12 +10,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -43,7 +42,7 @@ import java.io.File
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w400dp-h860dp-xhdpi")
 class LiveShapeUiTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
 
     private val rect = listOf(Vec2(-1.8, -2.5), Vec2(2.4, -2.5), Vec2(2.4, 0.8), Vec2(-1.8, 0.8))
     private val closed = LiveRoom(-1.4, 1.05, rect, listOf(rect + rect.first()), true, 360, Vec2(0.0, -0.6), 4)
@@ -61,8 +60,17 @@ class LiveShapeUiTest {
         MaterialTheme { LiveShapeUi(s, camera(), a) { Box(Modifier.fillMaxSize().background(Color(0xFF505050))) } }
     }
 
+    /** Draws the whole screen the way the phone would (captureToImage hangs under Robolectric). */
+    private fun draw(): Bitmap {
+        rule.waitForIdle()
+        val view = rule.activity.window.decorView
+        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        rule.runOnUiThread { view.draw(android.graphics.Canvas(bmp)) }
+        return bmp
+    }
+
     private fun save(name: String): Bitmap {
-        val bmp = rule.onNodeWithTag("liveOverlay").captureToImage().asAndroidBitmap()
+        val bmp = draw()
         val dir = File("build/live-shape-stills"); dir.mkdirs()
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         return bmp
@@ -124,9 +132,9 @@ class LiveShapeUiTest {
         rule.onNodeWithText("3D preview").assertIsDisplayed()
         rule.onNodeWithText("Preview · capture paused", substring = true).assertIsDisplayed()
         rule.onNodeWithTag("room3d").performTouchInput { swipeLeft() }   // turning the model must not crash or place anything
-        val img = rule.onNodeWithTag("room3d").captureToImage().asAndroidBitmap()
-        File("build/live-shape-stills").mkdirs()
-        File("build/live-shape-stills/3d.png").outputStream().use { img.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val sh = shares(save("3d"))
+        println("3D preview colour shares: $sh")
+        assertTrue("3D model drawn", sh["floor"]!! + sh["wall"]!! > 0.02)
         rule.onNodeWithText("Close 3D").performClick()
         rule.onNodeWithText("3D preview").assertDoesNotExist()
         assertEquals(listOf(true, false), pauses)    // paused while open, back to running after
@@ -154,6 +162,25 @@ class LiveShapeUiTest {
         rule.onNodeWithText("Done").performClick()
         assertEquals(listOf(ShapeDepth.AI_ONLY), modes)
         assertFalse(squares.isNotEmpty())
+    }
+
+    @Test fun leavingAnUnsavedShapeAsksFirst() {
+        var closes = 0
+        show(LiveUiState(room = closed, tracking = true, frames = 12), LiveActions(onClose = { closes++ }))
+        rule.onNodeWithText("Close").performClick()
+        rule.onNodeWithText("Leave without saving?").assertIsDisplayed()
+        rule.onNodeWithText("Stay").performClick()
+        assertEquals(0, closes)
+        rule.onNodeWithText("Save").performClick()          // saved: closing no longer asks
+        rule.onNodeWithText("Close").performClick()
+        assertEquals(1, closes)
+    }
+
+    @Test fun leavingWithNothingFoundDoesNotAsk() {
+        var closes = 0
+        show(LiveUiState(tracking = true), LiveActions(onClose = { closes++ }))
+        rule.onNodeWithText("Close").performClick()
+        assertEquals(1, closes)
     }
 
     @Test fun pausedStateOffersResume() {

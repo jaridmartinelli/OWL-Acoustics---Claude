@@ -187,7 +187,7 @@ fun ArGate(onBack: () -> Unit, content: @Composable () -> Unit) {
             TextButton(onBack) { Text("Back") }
         }
         else -> Column(Modifier.padding(16.dp)) {
-            Text(if (avail.isTransient) "Checking ARCore…" else "ARCore isn't available on this phone ($avail). Methods 1 and 5 can't run here; the others still work.")
+            Text(if (avail.isTransient) "Checking ARCore…" else "ARCore isn't available on this phone ($avail). The ARCore methods (1, 5, 10A and 11) can't run here; the others still work.")
             TextButton(onBack) { Text("Back") }
         }
     }

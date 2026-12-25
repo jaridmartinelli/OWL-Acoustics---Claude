@@ -1,5 +1,6 @@
 package com.owlacoustics.capturelab.live
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -32,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -127,6 +129,12 @@ fun LiveShapeUi(state: LiveUiState, camera: CameraMats?, actions: LiveActions, c
     var askRestart by remember { mutableStateOf(false) }
     var showSwitches by remember { mutableStateOf(false) }
     var savedNote by remember { mutableStateOf(false) }
+    var savedAtFrame by remember { mutableIntStateOf(-1) }
+    var askLeave by remember { mutableStateOf(false) }
+    // leaving loses the shape; ask first when there is something not saved
+    val unsaved = state.room.wallCount > 0 && state.frames != savedAtFrame
+    val leave = { if (unsaved) askLeave = true else actions.onClose() }
+    BackHandler(enabled = unsaved) { askLeave = true }
     val scene = remember(state.room) { LiveSurfaces.build(state.room) }
     val corners = state.room.outline
     LaunchedEffect(savedNote) { if (savedNote) { delay(3000); savedNote = false } }
@@ -143,7 +151,7 @@ fun LiveShapeUi(state: LiveUiState, camera: CameraMats?, actions: LiveActions, c
                 Spacer(Modifier.weight(1f))
                 TextButton({ showSwitches = true }) { Text("Test", color = Color.White) }
                 OutlinedButton({ askRestart = true }, contentPadding = ButtonDefaults.TextButtonContentPadding) { Text("Restart", color = Color.White) }
-                TextButton(actions.onClose) { Text("Close", color = Color.White) }
+                TextButton(leave) { Text("Close", color = Color.White) }
             }
             Column(Modifier.fillMaxWidth().background(Color(0x99000000)).padding(horizontal = 12.dp, vertical = 6.dp)) {
                 Text(if (show3d) "Preview · capture paused. Close 3D to continue." else hint(state), color = Color.White, fontSize = 15.sp, modifier = Modifier.testTag("hint"))
@@ -176,7 +184,7 @@ fun LiveShapeUi(state: LiveUiState, camera: CameraMats?, actions: LiveActions, c
                 colors = ButtonDefaults.buttonColors(containerColor = if (show3d) WallColor else Color(0xFF3A3A3A), contentColor = if (show3d) Color.Black else Color.White)) {
                 Text("3D")
             }
-            Button({ actions.onSave(corners); savedNote = true }, Modifier.weight(1f).height(52.dp), enabled = state.room.closed,
+            Button({ actions.onSave(corners); savedNote = true; savedAtFrame = state.frames }, Modifier.weight(1f).height(52.dp), enabled = state.room.closed,
                 colors = ButtonDefaults.buttonColors(containerColor = WallColor, contentColor = Color.Black)) { Text("Save") }
         }
     }
@@ -187,6 +195,13 @@ fun LiveShapeUi(state: LiveUiState, camera: CameraMats?, actions: LiveActions, c
         text = { Text("The floor, walls and ceiling found so far are cleared. Saved results stay.") },
         confirmButton = { TextButton({ askRestart = false; show3d = false; actions.onRestart() }) { Text("Start again") } },
         dismissButton = { TextButton({ askRestart = false }) { Text("Keep it") } },
+    )
+    if (askLeave) AlertDialog(
+        onDismissRequest = { askLeave = false },
+        title = { Text("Leave without saving?") },
+        text = { Text("The shape found so far is lost when you leave.") },
+        confirmButton = { TextButton({ askLeave = false; actions.onClose() }) { Text("Leave") } },
+        dismissButton = { TextButton({ askLeave = false }) { Text("Stay") } },
     )
     if (showSwitches) AlertDialog(
         onDismissRequest = { showSwitches = false },
