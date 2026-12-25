@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger]
+        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas]
     defaults:
       run:
         working-directory: docs/builder-dds
@@ -47,6 +47,9 @@ jobs:
       - name: A changing number is never under the thumb
         if: matrix.part == 'finger'
         run: node test/finger-lab.cjs list
+      - name: Three simulated people, and snapping timed (JM)
+        if: matrix.part == 'personas'
+        run: node test/personas-lab.cjs
       - name: Pictures of failed journeys
         if: failure() && startsWith(matrix.part, 'journeys')
         uses: actions/upload-artifact@v4
