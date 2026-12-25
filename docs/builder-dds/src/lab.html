@@ -406,9 +406,10 @@ function paintLines(g, L) {
 // a dashed line shows what something lines up with; its name stands on that line, clear of the finger and of the numbers that change
 function paintGuides(g) {
   for (const q of guides) {
+    if (![q.a.x, q.a.y, q.b.x, q.b.y].every(isFinite)) continue;   /* a guide whose ends are not on the screen is not drawn (the thumb test found one) */
     const col = q.kind === 'same' || q.kind === 'even' ? ink.equal : ink.line; let to = q.b; const rule = () => { g.strokeStyle = col; g.lineWidth = 1.8; g.setLineDash([6, 4]); g.beginPath(); line(g, q.a, to); g.stroke(); g.setLineDash([]); if (q.dot) { g.beginPath(); g.arc(q.dot.x, q.dot.y, 5, 0, 7); g.fillStyle = col; g.fill(); } }; if (!q.label) { rule(); continue; }
     g.font = `700 15px ${FONT}`; const w = g.measureText(q.label).width + 18, A = free(), want = q.at ?? .5, L = Math.hypot(q.b.x - q.a.x, q.b.y - q.a.y) || 1; let best = null, low = 1e9;
-    for (const t of [want, .5, .25, .75, 0, 1, 1 + 34 / L, 1 + 68 / L, 1 + 102 / L]) { const x = P.clamp(q.a.x + (q.b.x - q.a.x) * t + (q.in || 0) * (w / 2 - 6), A.x0 + w / 2, A.x1 - w / 2), y = P.clamp(q.a.y + (q.b.y - q.a.y) * t, A.y0 + 14, A.y1 - 14), box = [x - w / 2, y - 14, x + w / 2, y + 14]; let c = t === want ? 0 : 5 + Math.max(0, t - 1) * 3; for (const o of hide) c += hitArea(box, o) * .05; for (const e of lines) c += hitArea(box, around(e)) * (e.live ? .1 : .05); if (c < low) { low = c; best = { x, y, t }; } } if (best.t > 1) to = best; rule();
+    for (const t of [want, .5, .25, .75, 0, 1, 1 + 34 / L, 1 + 68 / L, 1 + 102 / L]) { const x = P.clamp(q.a.x + (q.b.x - q.a.x) * t + (q.in || 0) * (w / 2 - 6), A.x0 + w / 2, A.x1 - w / 2), y = P.clamp(q.a.y + (q.b.y - q.a.y) * t, A.y0 + 14, A.y1 - 14), box = [x - w / 2, y - 14, x + w / 2, y + 14]; let c = t === want ? 0 : 5 + Math.max(0, t - 1) * 3; for (const o of hide) c += hitArea(box, o) * .05; for (const e of lines) c += hitArea(box, around(e)) * (e.live ? .1 : .05); if (!(c >= low)) { low = c; best = { x, y, t }; } } if (best.t > 1) to = best; rule();
     g.beginPath(); g.roundRect(best.x - w / 2, best.y - 14, w, 28, 9); g.fillStyle = ink.bg; g.fill(); g.lineWidth = 1.6; g.stroke(); g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(q.label, best.x, best.y + 1);
   }
 }
@@ -836,10 +837,10 @@ function smart(raw, mags, px, to, d) {
    points that see its two neighbours at that angle, so the neighbours stay where they are. */
 function angleSnap(r, i, raw, to, sp) {
   const n = r.p.length, p = r.p[P.mod(i - 1, n)], q = r.p[(i + 1) % n], c = { x: to.x, y: to.y }, ang = (cc) => { const ax = cc.x - p.x, ay = cc.y - p.y, bx = q.x - cc.x, by = q.y - cc.y, la = Math.hypot(ax, ay), lb = Math.hypot(bx, by); if (la < 1e-6 || lb < 1e-6) return null; return P.mod(180 - Math.atan2((ax * by - ay * bx) / la / lb, (ax * bx + ay * by) / la / lb) * 180 / Math.PI, 360); };
-  const a = ang(c); if (a === null || a <= 1 || a >= 179) return null; const L = Math.hypot(q.x - p.x, q.y - p.y), m = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }; let nx = -(q.y - p.y) / L, ny = (q.x - p.x) / L; if ((c.x - m.x) * nx + (c.y - m.y) * ny < 0) { nx = -nx; ny = -ny; }
+  const a = ang(c); if (a === null || a <= 1 || a >= 179) return null; const L = Math.hypot(q.x - p.x, q.y - p.y), m = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }; if (!(L > 1e-6)) return null; let nx = -(q.y - p.y) / L, ny = (q.x - p.x) / L; if ((c.x - m.x) * nx + (c.y - m.y) * ny < 0) { nx = -nx; ny = -ny; }
   const onArc = th => { const t = th * Math.PI / 180, R = L / (2 * Math.sin(t)), d = L / (2 * Math.tan(t)), O = { x: m.x + nx * d, y: m.y + ny * d }, v = Math.hypot(c.x - O.x, c.y - O.y) || 1; return { x: O.x + (c.x - O.x) * R / v, y: O.y + (c.y - O.y) * R / v }; };
   const px = cam.s, tol = P.clamp(1.5 + (sp || 0) * .02, 1.5, 9), tries = (sp || 0) >= 60 ? [15, 1] : [1];
-  for (const u of tries) { const th = Math.round(a / u) * u; if (th <= 1 || th >= 179) continue; const c1 = onArc(th); if (u === 1) { const c2 = onArc(th + (th < 178 ? 1 : -1)); if (Math.hypot(c2.x - c1.x, c2.y - c1.y) * px < 3) continue; } if (Math.hypot(c1.x - c.x, c1.y - c.y) * px <= tol) return { x: c1.x, y: c1.y, hits: [], label: '', deg: th }; }
+  for (const u of tries) { const th = Math.round(a / u) * u; if (th <= 1 || th >= 179) continue; const c1 = onArc(th); if (u === 1) { const c2 = onArc(th + (th < 178 ? 1 : -1)); if (Math.hypot(c2.x - c1.x, c2.y - c1.y) * px < 3) continue; } if (isFinite(c1.x) && isFinite(c1.y) && Math.hypot(c1.x - c.x, c1.y - c.y) * px <= tol) return { x: c1.x, y: c1.y, hits: [], label: '', deg: th }; }
   return null;
 }
 // a pulled wall stops where the wall beside it gets a clean size, also when it is slanted
