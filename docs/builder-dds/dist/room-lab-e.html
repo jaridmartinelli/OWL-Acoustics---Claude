@@ -37,6 +37,7 @@ i{font-style:normal;font-feature-settings:"frac";font-size:1.2em;line-height:0;m
 .num.live{height:42px;line-height:42px;padding:0 12px;border-radius:13px;font-size:22px;font-weight:700;background:var(--hot);color:var(--hotInk);z-index:2}.num.live.equal{background:var(--equal);color:light-dark(#fff,#1a0b33)}
 .num.clash{padding:0 11px;background:var(--warn);color:light-dark(#fff,#2a1700);z-index:3}
 .num.on{z-index:4;height:44px;line-height:44px;min-width:76px;padding:0 13px;border-radius:13px;font-size:22px;font-weight:700;text-align:center;background:var(--floor);color:var(--ink);box-shadow:inset 0 0 0 2.500px var(--hot),0 4px 18px var(--shade)}.num.on b{font-weight:500;color:var(--ink2)}
+.num.on small{position:absolute;left:50%;top:calc(100% - 4px);translate:-50% 0;height:27px;line-height:27px;padding:0 11px;border-radius:0 0 11px 11px;background:var(--hot);color:var(--hotInk);font-size:16px;font-weight:700}.num.on.high small{top:auto;bottom:calc(100% - 4px);border-radius:11px 11px 0 0}
 .num.on u{display:inline-block;width:2px;height:23px;margin:0 1px -4px 2px;background:var(--hot);animation:blink 1.1s steps(2,jump-none) infinite}@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
 .num.still{pointer-events:none}.num.area{background:none;color:var(--ink2);font-weight:500}
 .shake{animation:shake .42s}@keyframes shake{20%{margin-left:-7px}40%{margin-left:6px}60%{margin-left:-4px}80%{margin-left:3px}}
@@ -57,7 +58,7 @@ i{font-style:normal;font-feature-settings:"frac";font-size:1.2em;line-height:0;m
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border-radius:16px;background:var(--tile);font-weight:600;font-size:15px;line-height:1;text-align:center}.tile svg{width:28px;height:28px;flex:none}.tile b{font-size:19px;line-height:28px;font-weight:700}
 #tray.few .tile{font-size:17px;gap:9px}#tray.few .tile svg{width:34px;height:34px}#tray.two .tile{flex-direction:row;gap:12px;font-size:17px}
 .tile[aria-pressed=true]{background:var(--hotSoft);color:var(--hot)}.tile.red svg{color:var(--red)}.tile .dot{width:26px;height:26px;border-radius:9px;border:2px solid var(--dim)}.tile[aria-pressed=false] .dot{background:none!important}
-:is(.tile,.k,.tab,#rowA button):active{background:var(--press)}:is(#rowA .go,.k.ok):active{background:var(--hot);filter:brightness(.9)}[aria-disabled=true]{opacity:.38}
+:is(.tile,.k,.tab,#rowA button,#tabs.walk button,.big,.seg button).lit{background:var(--press)}:is(#rowA .go,.k.ok,.num).lit{background:var(--hot);filter:brightness(.88)}[aria-disabled=true]{opacity:.38}
 #tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;font-weight:600;font-size:14px;line-height:1.1;color:var(--ink2)}.tab span{width:58px;height:30px;border-radius:15px;display:grid;place-items:center}.tab svg{width:25px;height:25px}
 .tab[aria-selected=true]{color:var(--ink)}.tab[aria-selected=true] span{background:var(--hotSoft);color:var(--hot)}
@@ -73,7 +74,7 @@ i{font-style:normal;font-feature-settings:"frac";font-size:1.2em;line-height:0;m
 #veil{position:absolute;inset:0;z-index:8;background:rgb(8 11 15/.5);display:grid;place-items:end center}
 .sheet{width:100%;max-width:560px;max-height:100%;overflow:auto;touch-action:pan-y;background:var(--dock);border-radius:24px 24px 0 0;padding:8px max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(14px,env(safe-area-inset-left,0px))}.sheet button{touch-action:manipulation}
 .sheet header{display:flex;align-items:center;justify-content:space-between}.sheet h2{margin:0 0 0 4px;font-size:22px;font-weight:700}.sheet header button{width:56px;height:56px;display:grid;place-items:center;margin-right:-8px}.sheet header svg{width:26px;height:26px}
-.sheet h3{margin:12px 4px 7px;font-size:16px;font-weight:600;color:var(--ink2)}.sheet p{margin:8px 4px;font-size:16px;line-height:1.35}.sheet dl{margin:4px;display:grid;grid-template-columns:auto 1fr;gap:10px 14px;font-size:16px;line-height:1.32}.sheet dt{font-weight:700}.sheet dd{margin:0}
+.sheet p.fine{font-size:15px;line-height:1.3;color:var(--ink2);margin:7px 4px 0}.sheet h3{margin:12px 4px 7px;font-size:16px;font-weight:600;color:var(--ink2)}.sheet p{margin:8px 4px;font-size:16px;line-height:1.35}.sheet dl{margin:4px;display:grid;grid-template-columns:auto 1fr;gap:10px 14px;font-size:16px;line-height:1.32}.sheet dt{font-weight:700}.sheet dd{margin:0}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--gap)}.seg button,.big{min-height:58px;padding:4px 8px;border-radius:16px;background:var(--tile);font-weight:600;font-size:17px}.seg button[aria-pressed=true],.big[aria-current=true]{background:var(--hotSoft);color:var(--hot)}.big{display:flex;align-items:center;gap:14px;width:100%;margin-top:8px;padding:4px 16px;text-align:left}.big svg{width:26px;height:26px;flex:none}.big small{margin-left:auto;font-size:16px;font-weight:500;color:var(--ink2)}
 .floor{display:flex;gap:var(--gap)}.floor .big{flex:1}.floor .bin{flex:none;width:58px;margin-top:8px;border-radius:16px;background:var(--tile);display:grid;place-items:center;color:var(--red)}.floor .bin svg{width:26px;height:26px}
 .sheet pre{margin:8px 0 0;padding:14px;border-radius:16px;background:var(--tile);font:inherit;font-size:16px;line-height:1.45;white-space:pre-wrap;user-select:text;-webkit-user-select:text;max-height:34vh;overflow:auto}
@@ -570,21 +571,73 @@ const Poly = (() => {
   return { EPS, MIN, mod, clone, clamp, nid, cleanPts, area2, make, shape, walls, wall, area, along, box, angle, meet, check, known, todo, bank, refit, holdOf, setLength, neat, grip, slide, held, moveCorner, tidy, split, slant, legs, setLegs, nook, stepOf, dropWall, dropCorner, square, setAngle,
     nearest, spans, into, gaps, roomiest, SIZE, addOpening, setOpening, setHeight, openingMags, wallMags, cornerSnap, firm, pull, across, fmt, fmtArea, frac16 };
 })();
+/* Learns how a thumb touches: where it comes from, how it lies, how large it is and where it lands. Numbers in, numbers out.
+   A screen cannot see a thumb print. It tells the place of a touch, on many phones its size, on some its angle; the bend of a slide tells the rest.
+   Places are px on the page, y down. An angle points from the touched spot to where the thumb comes from: 0 is from the right, 90 degrees
+   (pi / 2) from straight below, 180 degrees from the left. It is kept in radians. */
+const Fit = (() => {
+  const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), MOST = 48, FADE = .94, ALL = .5, OWN = .5, NEAR = 24000;   // ALL and OWN: how much the first guess still counts, in tries
+  const down = a => ((a % PI) + PI) % PI, turn = a => a - PI * Math.round(a / PI);          // the lower end of an axis; the way between two axes, at most 90 degrees
+  // where the base of a thumb is before anything is known: beside the lower part of the phone, a little outside of it
+  const start = (hand, w, h, wide) => ({ x: hand === 'l' ? -60 : w + 60, y: wide ? h * .72 : h - 180 });
+
+  // what a phone tells about one touch. Below a few px it tells nothing; an angle of exactly 0 or 90 means that it does not know it.
+  function contact(rx, ry, deg) {
+    const long = 2 * Math.max(rx, ry), short = 2 * Math.min(rx, ry); if (!(short > 8) || long > 220) return null; const e = long / short, told = e > 1.08 && Math.abs(Math.sin(deg * PI / 90)) > .03;
+    return { long, short, a: told ? down((rx >= ry ? deg : deg + 90) * PI / 180) : null, w: told ? clamp((e - 1.05) / .2, .2, 1) : 0 };
+  }
+  /* What a slide tells. A thumb turns around its base, so a slide across it bends around that point: the middle of the bend is where the thumb
+     comes from. A slide that runs off the way it should go (`want`) follows the thumb a little; a straight one tells nothing. */
+  function slide(path, guess, want) {
+    const n = path.length; if (n < 5) return null; const p = path[0], q = path[n - 1], c = Math.hypot(q.x - p.x, q.y - p.y); if (c < 48) return null;
+    const ux = (q.x - p.x) / c, uy = (q.y - p.y) / c; let area = 0, last = [0, 0]; const off = path.map(k => [(k.x - p.x) * ux + (k.y - p.y) * uy, (k.y - p.y) * ux - (k.x - p.x) * uy]);
+    for (const k of off) { area += (k[0] - last[0]) * (k[1] + last[1]) / 2; last = k; }
+    const s = 1.5 * area / c, bend = Math.abs(s); let miss = 0; for (const [t, d] of off) miss += (d - s * (1 - (2 * t / c - 1) ** 2)) ** 2; if (Math.sqrt(miss / n) > 2 + .4 * bend) return null;   // not one bow
+    if (bend > 2) {
+      const R = c * c / (8 * bend) + bend / 2; if (R > 90 && R < 1000) { const k = Math.sign(s) * (R - bend), mx = (p.x + q.x) / 2 + uy * k, my = (p.y + q.y) / 2 - ux * k, a = Math.atan2(my - (p.y + q.y) / 2 - ux * s, mx - (p.x + q.x) / 2 + uy * s); if (Math.sin(a) > -.1 && Math.abs(turn(a - guess)) < 1.2) return { a: down(a), w: clamp((bend - 1.5) / 7, .1, .8) }; }
+      return null;
+    }
+    if (want === null || want === undefined || Math.abs(turn(Math.atan2(uy, ux) - want)) < .1) return null; const a = Math.atan2(uy, ux), b = [a, a + PI / 2].sort((k, l) => Math.abs(turn(k - guess)) - Math.abs(turn(l - guess)))[0]; return Math.abs(turn(b - guess)) < .44 ? { a: down(b), w: .2 * clamp(c / 120, .4, 1) } : null;
+  }
+
+  /* One try: { x, y, id, a, w, long, short, dx, dy }: the place, the handle, the angle and how sure it is, the size, and how far beside the
+     middle of the handle it landed. Whatever is not known is left out. */
+  const r1 = v => Math.round(v * 10) / 10;
+  function learn(list, t) {
+    const k = { x: r1(t.x), y: r1(t.y) }; if (t.id) k.id = t.id; if (t.w > 0 && t.a !== null && t.a !== undefined) { k.a = Math.round(t.a * 1000) / 1000; k.w = Math.round(t.w * 100) / 100; } if (t.long) { k.long = r1(t.long); k.short = r1(t.short); } if (t.dx !== undefined && Math.hypot(t.dx, t.dy) < 60) { k.dx = r1(t.dx); k.dy = r1(t.dy); }
+    list.push(k); if (list.length > MOST) list.splice(0, list.length - MOST); return list;
+  }
+  /* The thumb at one place: its angle, the size of its touch, and how far beside its target it lands. Every try turns the whole hand a little; the
+     tries made close by, and those with the same handle, count most, so each point gets its own fit. Old tries fade: a new grip soon wins. */
+  function at(list, p0, x, y, id) {
+    const to = (u, v) => Math.atan2(Math.max(p0.y - v, 12), p0.x - u), n = list.length; let G = 0, g = 0, f = 1; for (let i = n - 1; i >= 0; i--, f *= FADE) { const t = list[i]; if (t.a !== undefined) { g += f * t.w; G += f * t.w * turn(t.a - to(t.x, t.y)); } } G /= g + ALL;
+    let S = 0, R = 0, L = 1.5 * 46, H = 1.5 * 36, W = 1.5, dx = 0, dy = 0, V = 2, q = 2 * 25, m = 2; f = 1;
+    for (let i = n - 1; i >= 0; i--, f *= FADE) {
+      const t = list[i], d2 = (t.x - x) ** 2 + (t.y - y) ** 2, own = id && t.id === id ? .7 : 0; if (t.a !== undefined) { const k = f * t.w * Math.max(own, Math.exp(-d2 / NEAR)); S += k; R += k * turn(t.a - to(t.x, t.y) - G); }
+      if (t.long) { const k = f * Math.max(own, .35 + .65 * Math.exp(-d2 / 28800)); W += k; L += k * t.long; H += k * t.short; } if (t.dx !== undefined) { const k = f * Math.max(own, .25 + .75 * Math.exp(-d2 / 28800)); V += k; dx += k * t.dx; dy += k * t.dy; }
+    }
+    dx /= V; dy /= V; for (const t of list) if (t.dx !== undefined) { m++; q += ((t.dx - dx) ** 2 + (t.dy - dy) ** 2) / 2; } const far = Math.hypot(dx, dy), k = far > 14 ? 14 / far : 1;
+    return { a: clamp(to(x, y) + G + R / (S + OWN), .14, PI - .14), long: L / W, short: H / W, dx: dx * k, dy: dy * k, wide: clamp(8 + .9 * Math.sqrt(q / m), 11, 18) };
+  }
+  // the handle that suits a touch: as large as the thumb on the glass and a rim around it
+  const handle = t => ({ l: clamp(t.long * 1.2 + 16, 62, 92), h: clamp(t.short * 1.2 + 8, 46, 70) });
+  return { start, contact, slide, learn, at, handle, turn, MOST };
+})();
 
 </script>
 <script>
 {
 const P = Poly, $ = s => document.querySelector(s), app = $('#app'), stage = $('#stage'), cv = $('#cv'), G = cv.getContext('2d'), nums = $('#nums'), dock = $('#dock');
 // most of these icons come from the owner's own room lab page
-const PATHS = { square: 'M4 4h16v16H4z', l: 'M4 4h7v9h9v7H4z', u: 'M3 4h5v10h8V4h5v16H3z', t: 'M2 4h20v5h-7v12H9V9H2z', pen: 'm4 16 11-11 4 4L8 20l-5 1zM13 7l4 4', door: 'M3 20h4V5l13 5v10h2M7 20a13 13 0 0 0 13-10', window: 'M2 6h20v12H2zM4 10h16M4 14h16', slant: 'M4 20V4h9l7 7v9zM13 4h7v7', nook: 'M2 18V9h6V4h8v5h6v9', menu: 'M4 6h16M4 12h16M4 18h16', down: 'm5 9 7 7 7-7', side: 'm9 4 8 8-8 8', del: 'M3 6h18M8 6V3h8v3M6 6l1 15h10l1-15M10 9v8m4-8v8', corner: 'M5 4v15h15M3 17h4v4H3z', lock: 'M6 10h12v11H6zM8 10V7a4 4 0 0 1 8 0v3', open: 'M6 10h12v11H6zM8 10V7a4 4 0 0 1 7.500-2', length: 'M3 7v10m18-10v10M3 12h18', position: 'M12 2v20M2 12h20M9 5l3-3 3 3m-6 14 3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3', undo: 'm8 5-5 5 5 5M4 10h10a6 6 0 0 1 0 12', redo: 'm16 5 5 5-5 5m4-5H10a6 6 0 0 0 0 12', paste: 'M8 5H5v16h14V5h-3M9 3h6v5H9z', copy: 'M8 8h12v13H8zM4 16V3h12', cube: 'm12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10', share: 'M7 13l9 5m-9-7 9-5M3 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M16 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0m0 14a2 2 0 1 0 4 0 2 2 0 1 0-4 0', export: 'M4 12v8h16v-8m-8 3V3m-4 4 4-4 4 4', floors: 'm2 8 10-5 10 5-10 5zM3 13l9 5 9-5m-18 5 9 4 9-4', fit: 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6', plus: 'M12 4v16M4 12h16', hand: 'M6 13V8a1.500 1.500 0 0 1 3 0v4-7a1.500 1.500 0 0 1 3 0v7-8a1.500 1.500 0 0 1 3 0v8-6a1.500 1.500 0 0 1 3 0v8l3-3 1 2-4 7c-2 3-8 3-10 0l-5-6 1-2z', close: 'm5 5 14 14M19 5 5 19', snap: 'M5 3v9a7 7 0 0 0 14 0V3h-4v9a3 3 0 0 1-6 0V3zM5 7h4m6 0h4', soft: 'M5 3v9a7 7 0 0 0 14 0V3h-4v9a3 3 0 0 1-6 0V3z', off: 'M5 3v9a7 7 0 0 0 11 5.700M19 12V3h-4v7M9 9v3M3 3l18 18', reset: 'M4 10a8 8 0 1 1 0 6M4 4v6h6', check: 'm4 12 5 5L20 6', turn: 'M5 10a7 7 0 1 1 0 6M4 4v6h6', face: 'M3 4h18v12H3zM12 16v5m-4 0h8M9 16V9h4v7', back: 'M20 12H4m7-7-7 7 7 7', left: 'M20 12H4m7-7-7 7 7 7', prev: 'm15 4-8 8 8 8', post: 'm9 4 8 8-8 8', right: 'M4 12h16m-7-7 7 7-7 7', up: 'M12 20V4m-7 7 7-7 7 7', dn: 'M12 4v16m-7-7 7 7 7-7', next: 'M4 5l8 7-8 7zM16 5v14', erase: 'M9 5h12v14H9l-7-7zM12 9l6 6m0-6-6 6', free: 'M5 4v15h15M9 15l9-9m-5 0h5v5', only: 'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6', keys: 'M2 6h20v12H2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8', more: 'M4 12a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0M10.500 12a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0M17 12a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0', settings: 'M3 7h9m6 0h3M3 17h3m6 0h9M12 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M6 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0', small: 'M3 3h18v18H3zM12 5l4 2v4l-4 2-4-2V7zM8 7l4 2 4-2m-4 2v4M3 16h18', chev: 'm5 15 7-7 7 7' };
+const PATHS = { square: 'M4 4h16v16H4z', l: 'M4 4h7v9h9v7H4z', u: 'M3 4h5v10h8V4h5v16H3z', t: 'M2 4h20v5h-7v12H9V9H2z', pen: 'm4 16 11-11 4 4L8 20l-5 1zM13 7l4 4', door: 'M3 20h4V5l13 5v10h2M7 20a13 13 0 0 0 13-10', window: 'M2 6h20v12H2zM4 10h16M4 14h16', slant: 'M4 20V4h9l7 7v9zM13 4h7v7', nook: 'M2 18V9h6V4h8v5h6v9', menu: 'M4 6h16M4 12h16M4 18h16', down: 'm5 9 7 7 7-7', side: 'm9 4 8 8-8 8', del: 'M3 6h18M8 6V3h8v3M6 6l1 15h10l1-15M10 9v8m4-8v8', corner: 'M5 4v15h15M3 17h4v4H3z', lock: 'M6 10h12v11H6zM8 10V7a4 4 0 0 1 8 0v3', open: 'M6 10h12v11H6zM8 10V7a4 4 0 0 1 7.500-2', length: 'M3 7v10m18-10v10M3 12h18', position: 'M12 2v20M2 12h20M9 5l3-3 3 3m-6 14 3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3', undo: 'm8 5-5 5 5 5M4 10h10a6 6 0 0 1 0 12', redo: 'm16 5 5 5-5 5m4-5H10a6 6 0 0 0 0 12', paste: 'M8 5H5v16h14V5h-3M9 3h6v5H9z', copy: 'M8 8h12v13H8zM4 16V3h12', cube: 'm12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10', share: 'M7 13l9 5m-9-7 9-5M3 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M16 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0m0 14a2 2 0 1 0 4 0 2 2 0 1 0-4 0', export: 'M4 12v8h16v-8m-8 3V3m-4 4 4-4 4 4', floors: 'm2 8 10-5 10 5-10 5zM3 13l9 5 9-5m-18 5 9 4 9-4', fit: 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6', plus: 'M12 4v16M4 12h16', hand: 'M6 13V8a1.500 1.500 0 0 1 3 0v4-7a1.500 1.500 0 0 1 3 0v7-8a1.500 1.500 0 0 1 3 0v8-6a1.500 1.500 0 0 1 3 0v8l3-3 1 2-4 7c-2 3-8 3-10 0l-5-6 1-2z', close: 'm5 5 14 14M19 5 5 19', snap: 'M5 3v9a7 7 0 0 0 14 0V3h-4v9a3 3 0 0 1-6 0V3zM5 7h4m6 0h4', soft: 'M5 3v9a7 7 0 0 0 14 0V3h-4v9a3 3 0 0 1-6 0V3z', off: 'M5 3v9a7 7 0 0 0 11 5.700M19 12V3h-4v7M9 9v3M3 3l18 18', reset: 'M4 10a8 8 0 1 1 0 6M4 4v6h6', check: 'm4 12 5 5L20 6', turn: 'M5 10a7 7 0 1 1 0 6M4 4v6h6', face: 'M3 4h18v12H3zM12 16v5m-4 0h8M9 16V9h4v7', back: 'M20 12H4m7-7-7 7 7 7', left: 'M20 12H4m7-7-7 7 7 7', prev: 'm15 4-8 8 8 8', post: 'm9 4 8 8-8 8', right: 'M4 12h16m-7-7 7 7-7 7', up: 'M12 20V4m-7 7 7-7 7 7', dn: 'M12 4v16m-7-7 7 7 7-7', next: 'M4 5l8 7-8 7zM16 5v14', erase: 'M9 5h12v14H9l-7-7zM12 9l6 6m0-6-6 6', free: 'M5 4v15h15M9 15l9-9m-5 0h5v5', only: 'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6', keys: 'M2 6h20v12H2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8', more: 'M4 12a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0M10.500 12a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0M17 12a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0', settings: 'M3 7h9m6 0h3M3 17h3m6 0h9M12 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M6 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0', small: 'M3 3h18v18H3zM12 5l4 2v4l-4 2-4-2V7zM8 7l4 2 4-2m-4 2v4M3 16h18', chev: 'm5 15 7-7 7 7', thumb: 'M12 21c-4 0-6-3-6-8.500S8 3 12 3s6 4 6 9.500S16 21 12 21zM9.500 9.500a2.500 2.500 0 0 1 5 0M9.500 14a2.500 2.500 0 0 0 5 0' };
 const ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
 // "147 5/16″" with a real fraction in it
 const frac = t => t.replace(/(^| )(\d+\/\d+)/g, (m, s, f, i) => (s && t[i - 1] === '′' ? ' ' : '') + `<i>${f}</i>`), esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 /* ---------- what is remembered ---------- */
 const KEY = 'room-lab-e', FLOORS = ['Main floor', 'Basement', '2nd floor', '3rd floor', 'Attic'], newFloor = (name, room) => ({ id: P.nid('f'), name, room, past: [], next: [], noDoor: false, noWindow: false });
-const S = { floors: [newFloor(FLOORS[0], P.shape('square'))], at: 0, unit: 'in', mag: 'firm', step: 0, look: 'auto', hand: 'r', tab: 'shape', down: false, see: { floor: true, wall: true, ceil: true }, clip: null, fresh: true };
-let mode = 'plan', mini = false, sel = null, live = null, typing = null, clash = null, stuck = null, drag = null, pen = null, carry = null, note = '', sheet = '', guides = [], buzzed = '', zoomed = false, faceAt = null, alone = '', came = 'plan', lines = [], pads = [], dots = [], linesAt = '', sideWas = new Map();
+const S = { floors: [newFloor(FLOORS[0], P.shape('square'))], at: 0, unit: 'ft', mag: 'firm', step: 0, look: 'auto', hand: 'r', tab: 'shape', down: false, see: { floor: true, wall: true, ceil: true }, clip: null, fresh: true, fit: { on: true, told: false, at: {} } };
+let mode = 'plan', mini = false, sel = null, live = null, typing = null, clash = null, stuck = null, drag = null, pen = null, carry = null, note = '', sheet = '', guides = [], buzzed = '', zoomed = false, faceAt = null, alone = '', came = 'plan', lines = [], pads = [], linesAt = '', sideWas = new Map();
 const stock = kind => { const q = metric() ? P.shape(kind, 420 * CM, 330 * CM, 30 * CM) : P.shape(kind); q.stock = kind; return q; };
 const F = () => S.floors[S.at], room = () => live || F().room, metric = () => S.unit === 'cm' || S.unit === 'm', CM = 1 / 2.54, whole = () => metric() ? 10 * CM : 12;
 const STEPS = () => metric() ? [1 * CM, 5 * CM, .5 * CM] : [.5, 1, .125], stepName = v => metric() ? +(v / CM).toFixed(1) + ' cm' : P.fmt(v, 'in'), step = () => STEPS()[S.step] || STEPS()[0];
@@ -618,12 +671,15 @@ function miniBox() {                                                 // above th
   const m = P.clamp(Math.round(h * .33), 112, 220); return h - m > 236 ? { side: '', x: 8, y: top, w: w - 16, h: m } : null;
 }
 
-/* ---------- the finger ----------
-   A finger hides a strip of the screen: from a little above the spot it touches, down to the corner the hand comes from. While something
-   moves, the numbers and angles that change are larger, and they stay out of that strip. */
-const THUMB = 50; let finger = null, hide = [];
-const thumbWay = () => ({ x: S.hand === 'l' ? -.5 : .5, y: .866 });
-function strip() { if (!finger) return []; const t = thumbWay(), out = []; for (let k = 0; k < 14; k++) { const x = finger.x + t.x * k * 40, y = finger.y + t.y * k * 40; if (y - THUMB > stage.clientHeight) break; out.push([x - THUMB, y - THUMB, x + THUMB, y + THUMB]); } return out; }
+/* ---------- the thumb ----------
+   Every touch that moves or picks something teaches a little: where the thumb comes from, how large it is, where it lands (see fit.js). It is
+   kept for each hand, and apart for a wide screen, where the thumb comes from another place. The handles take their angle, shape and place from it. */
+const beside = () => app.clientWidth > stage.clientWidth + 40, tries = () => S.fit[S.hand + (beside() ? 'w' : '')] ||= [], thumb0 = () => Fit.start(S.hand, app.clientWidth, app.clientHeight, beside());
+const thumb = (x, y, id) => Fit.at(S.fit.on ? tries() : [], thumb0(), x + stage.offsetLeft, y + stage.offsetTop, id), aim = q => { const t = thumb(q.x, q.y); return { x: q.x - t.dx, y: q.y - t.dy }; };
+/* A thumb hides a strip of the screen: from a little above the spot it touches, down to where it comes from. While something moves, the numbers
+   and angles that change are larger, and they stay out of that strip. */
+let finger = null, hide = [];
+function strip() { if (!finger) return []; const t = thumb(finger.x, finger.y), w = P.clamp(50 + (t.short - 36) * .6, 44, 66), ux = Math.cos(t.a), uy = Math.sin(t.a), out = []; for (let k = 0; k < 16; k++) { const x = finger.x + ux * k * 40, y = finger.y + uy * k * 40; if (y - w > stage.clientHeight || x - w > stage.clientWidth || x + w < 0) break; out.push([x - w, y - w, x + w, y + w]); } return out; }
 
 /* ---------- numbers: each one sits on the line it measures ----------
    A line has its two true ends (p, q), is moved off the wall by `off`, and is never shorter than its number needs (then its ends are
@@ -735,38 +791,49 @@ function floorSpot(r, W, c, L) {                                    // the floor
 }
 
 
-/* ---------- the large handles ----------
-   Every wall that can move has one, inside the room. It looks for a free spot along its wall, clear of doors, numbers and other handles.
-   A wall that cannot move, because a typed size holds it, has none: a room with all its sizes in looks finished. */
-const freed = new WeakMap(), PAD = [84, 40], PICK = [96, 46];
+/* ---------- the handles ----------
+   A handle is a place for the thumb: an oval as large as the thumb on the glass, turned the way the thumb lies there. Every wall that can move has
+   one inside the room, at a free spot along it, or where you last took hold of that wall. A corner, a door or a window that is picked gets one
+   beside it, so the thumb does not cover it. What a typed size holds has none: a room with all its sizes in looks finished. */
+const freed = new WeakMap(), SCALE = [1, .84, .68];
 function canMove(r) {                                                // worked out once for every state of the room
   let m = freed.get(r); if (m) return m; const W = P.walls(r), n = W.length; m = { w: new Set(r.w.filter((w, i) => !P.grip(r, i).locked).map(w => w.id)), c: new Set() };
   r.p.forEach((p, i) => { const a = W[P.mod(i - 1, n)], b = W[i], flat = Math.abs(a.ux * b.uy - a.uy * b.ux) < 1e-4; if (!a.odd && !b.odd && !flat ? m.w.has(a.id) || m.w.has(b.id) : !P.held(r, i)) m.c.add(p.id); }); freed.set(r, m); return m;
 }
-const turned = (x, y, l, h, a) => { const c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)), X2 = (l * c + h * s) / 2, Y2 = (l * s + h * c) / 2; return [x - X2, y - Y2, x + X2, y + Y2]; };
+// how far an oval reaches in the direction d, and the box around it
+const reach = (l, h, a, d) => Math.hypot(l / 2 * Math.cos(a - d), h / 2 * Math.sin(a - d)), boxAt = (x, y, l, h, a, m = 0) => { const X2 = reach(l, h, a, 0) + m, Y2 = reach(l, h, a, Math.PI / 2) + m; return [x - X2, y - Y2, x + X2, y + Y2]; };
+// the handle for one place: turned and shaped for the thumb, or, when that is switched off, the same everywhere
+function shape(x, y, id, wall, big = 1) { if (!S.fit.on) return { l: 80 * big, h: 44 * big, a: wall, wide: 12 }; const t = thumb(x, y, id), q = Fit.handle(t); return { l: q.l * big, h: q.h * big, a: t.a, wide: t.wide }; }
+const beyond = (b, A) => (Math.max(0, 3 - b[0]) + Math.max(0, b[2] - A.W + 3) + Math.max(0, 3 - b[1]) + Math.max(0, b[3] - A.H + 3)) * 20;
 function padSpots(r, c, L) {
-  if (pen || carry || typing || clash || S.down) return []; const A = free(), W = P.walls(r), T = Tk(c), at = p => ({ x: c.ox + (p.x - c.px) * c.s, y: c.oy + (p.y - c.py) * c.s }), out = [];
-  if (drag) {                                                        // while a wall moves, only its own handle is left, where it was on the wall
-    const k = drag.pad, w = k && W.find(w => w.id === k.id); if (!w) return []; const p = at(P.along(w, w.len * k.u, k.side * (8 + (k.side > 0 ? T : 0) + k.h / 2) / c.s)); return [{ ...k, x: p.x, y: p.y, a: Math.atan2(w.uy, w.ux), box: turned(p.x, p.y, k.l, k.h, Math.atan2(w.uy, w.ux)) }];
+  if (pen || carry || typing || clash || S.down) return []; const A = free(), W = P.walls(r), T = Tk(c), at = p => ({ x: c.ox + (p.x - c.px) * c.s, y: c.oy + (p.y - c.py) * c.s }), out = [], stand = (w, u, side, deep) => at(P.along(w, u, side * (7 + (side > 0 ? T : 0) + deep) / c.s));
+  if (drag) { const k = drag.pad, w = k && W.find(w => w.id === k.id); if (!w) return []; const p = stand(w, w.len * k.u, k.side, k.deep); return [{ ...k, x: p.x, y: p.y, box: boxAt(p.x, p.y, k.l, k.h, k.a) }]; }   // while a wall moves, only its own handle is left, where it was on the wall
+  const can = canMove(r), pick = sel && sel.t === 'w' ? sel.id : '', so = sel && sel.t === 'o' ? sel.id : '', bands = boxesOf(W, T, at, c.s), nums3 = L.map(around), corners = W.map(w => at(w.a)).map(p => [p.x - 15, p.y - 15, p.x + 15, p.y + 15]);
+  const zones = r.o.map(o => { const w = W.find(w => w.id === o.wall), d = o.kind === 'door' && !(o.flip & 2) ? o.width : 0, q = [P.along(w, o.pos, 0), P.along(w, o.pos + o.width, -d - 6 / c.s)].map(at); return { id: o.id, b: [Math.min(q[0].x, q[1].x), Math.min(q[0].y, q[1].y), Math.max(q[0].x, q[1].x), Math.max(q[0].y, q[1].y)] }; });
+  const cost = box => { let v = beyond(box, A); for (const k of nums3) v += hitArea(box, k) * .3; for (const k of zones) v += hitArea(box, k.b) * (k.id === so ? .3 : .06); for (const k of bands) v += hitArea(box, k) * .5; for (const k of corners) v += hitArea(box, k) * .1; for (const k of out) v += hitArea(box, k.box) * .6; return v; };
+  if (sel && (sel.t === 'c' ? can.c.has(sel.id) : so && !openOf(r, so).pin)) {   // beside a picked corner, door or window, towards the thumb
+    const p = pt3(sel), z = shape(p.x, p.y, sel.id, 0, 1.06), o = so && openOf(r, so), w = o && W.find(w => w.id === o.wall); let best = null, low = 1e9;
+    for (const far of [22, 38, 58, 84]) for (const e of [0, .3, -.3, .6, -.6, .95, -.95, 1.35, -1.35, 1.8, -1.8, 2.4, -2.4, Math.PI]) { const d = z.a + e, R = far + reach(z.l, z.h, z.a, d) + (o ? 4 : 0), x = p.x + Math.cos(d) * R, y = p.y + Math.sin(d) * R, v = cost(boxAt(x, y, z.l, z.h, z.a, -3)) + Math.abs(e) * 16 + far * .3; if (v < low) { low = v; best = { t: sel.t, id: sel.id, ...z, x, y, m: w ? Math.atan2(w.uy, w.ux) : null, on: true, leash: w && o.kind === 'door' && !(o.flip & 2) ? at(P.along(w, o.pos + o.width / 2, -o.width * .6)) : p, box: boxAt(x, y, z.l, z.h, z.a) }; } }
+    if (best && low < 220) out.push(best);
   }
-  const can = canMove(r), pick = sel && sel.t === 'w' ? sel.id : '', bands = boxesOf(W, T, at, c.s), nums3 = L.map(around), corners = W.map(w => at(w.a)).map(p => [p.x - 13, p.y - 13, p.x + 13, p.y + 13]);
-  const zones = r.o.map(o => { const w = W.find(w => w.id === o.wall), d = o.kind === 'door' && !(o.flip & 2) ? o.width : 0, q = [P.along(w, o.pos, 0), P.along(w, o.pos + o.width, -d - 6 / c.s)].map(at); return { id: o.id, b: [Math.min(q[0].x, q[1].x), Math.min(q[0].y, q[1].y), Math.max(q[0].x, q[1].x), Math.max(q[0].y, q[1].y)] }; }), so = sel && sel.t === 'o' ? sel.id : '';
   for (const w of W.filter(w => can.w.has(w.id) || w.id === pick).sort((a, b) => (b.id === pick) - (a.id === pick) || b.len - a.len)) {
-    const len = w.len * c.s, on = w.id === pick, [big, h] = on ? PICK : PAD, a = Math.atan2(w.uy, w.ux); if (len < 30) continue; let best = null, low = 1e9;
-    for (const l of [big, 64, 44]) {
-      if (l > 44 && l > len - 26) continue; const room = Math.max(0, (len - l) / 2 - 14);
-      for (const side of on ? [-1, 1] : [-1]) for (let t = 0; t <= room; t += 9) for (const s of t ? [t, -t] : [0]) {
-        const u = w.len / 2 + s / c.s, p = at(P.along(w, u, side * (8 + (side > 0 ? T : 0) + h / 2) / c.s)), box = turned(p.x, p.y, l, h, a); let v = s * s * .004 + (big - l) * .5 + (side > 0 ? 25 : 0) + (Math.max(0, 4 - box[0]) + Math.max(0, box[2] - A.W + 4) + Math.max(0, 4 - box[1]) + Math.max(0, box[3] - A.H + 4)) * 20; for (const k of nums3) v += hitArea(box, k) * .3; for (const k of zones) v += hitArea(box, k.b) * (k.id === so ? .3 : .06); for (const k of bands) v += hitArea(box, k) * .5; for (const k of corners) v += hitArea(box, k) * .1; for (const k of out) v += hitArea(box, k.box) * .6; if (v < low) { low = v; best = { t: 'w', id: w.id, x: p.x, y: p.y, l, h, a, u: u / w.len, side, box, on, shut: !can.w.has(w.id) }; }
-      } if (low < 30) break;
+    const len = w.len * c.s, on = w.id === pick; if (len < 34) continue; const wa = Math.atan2(w.uy, w.ux), s0 = ((S.fit.on && S.fit.at[w.id] || .5) - .5) * len, m0 = stand(w, w.len / 2 + s0 / c.s, -1, 26), z = shape(m0.x, m0.y, w.id, wa, on ? 1.1 : 1); let best = null, low = 1e9;
+    for (const k of SCALE) {
+      const l = z.l * k, h = z.h * k, deep = reach(l, h, z.a, wa + Math.PI / 2), room = len / 2 - reach(l, h, z.a, wa) - 11; if (room < 0 && k > .7) continue; const lim = Math.max(0, room), mid = P.clamp(s0, -lim, lim);
+      for (const side of on ? [-1, 1] : [-1]) for (let t = 0; t <= 2 * lim; t += 9) for (const e of t ? [t, -t] : [0]) { const s = mid + e; if (Math.abs(s) > lim + .1) continue; const u = w.len / 2 + s / c.s, p = stand(w, u, side, deep), v = cost(boxAt(p.x, p.y, l, h, z.a, -3)) + e * e * .004 + (1 - k) * 60 + (side > 0 ? 25 : 0); if (v < low) { low = v; best = { t: 'w', id: w.id, x: p.x, y: p.y, l, h, a: z.a, m: wa + Math.PI / 2, wide: z.wide, u: u / w.len, side, deep, box: boxAt(p.x, p.y, l, h, z.a), on, shut: !can.w.has(w.id) }; } }
+      if (low < 30) break;
     }
-    if (best && low < (on ? 260 : 130)) out.push(best);
+    if (best && low < (on ? 260 : 150)) out.push(best);
   }
   return out;
 }
+// after a touch has taught something, the handles turn to their new shape instead of jumping
+let swing = null; const padKey = k => k.t + (k.id || '') + (k.end || '');
+function swung() { if (!swing) return; const f = (performance.now() - swing.at) / 320; if (f >= 1 || calm()) { swing = null; return; } const e = 1 - (1 - f) ** 3; for (const k of pads) { const o = swing.was.get(padKey(k)); if (!o || k.dot || drag) continue; k.a = o.a + Fit.turn(k.a - o.a) * e; k.l = o.l + (k.l - o.l) * e; k.h = o.h + (k.h - o.h) * e; } draw(); }
 // the arrows on a handle point the way it moves; a lock when it does not
 function paintPad(g, k) {
-  g.save(); g.translate(k.x, k.y); g.rotate(k.a); g.beginPath(); g.roundRect(-k.l / 2, -k.h / 2, k.l, k.h, 15); g.fillStyle = k.shut ? ink.grip : k.on ? ink.hot : ink.grip; g.fill(); g.strokeStyle = k.on && !k.shut ? ink.hotInk : ink.ink2; g.lineWidth = 2.6; g.lineCap = g.lineJoin = 'round';
-  if (k.shut) { g.rotate(-k.a); g.scale(.95, .95); g.translate(-12, -13); g.stroke(new Path2D(PATHS.lock)); } else { g.beginPath(); for (const s of [-1, 1]) { g.moveTo(-7, s * 5); g.lineTo(0, s * 12); g.lineTo(7, s * 5); } g.stroke(); } g.restore();
+  const hot = k.on && !k.shut; if (k.leash && Math.hypot(k.x - k.leash.x, k.y - k.leash.y) > reach(k.l, k.h, k.a, Math.atan2(k.y - k.leash.y, k.x - k.leash.x)) + 6) { g.beginPath(); line(g, k.leash, k); g.strokeStyle = ink.hot; g.lineWidth = 2.5; g.stroke(); } g.save(); g.translate(k.x, k.y); g.save(); g.rotate(k.a); g.beginPath(); g.ellipse(0, 0, k.l / 2, k.h / 2, 0, 0, 7); g.restore(); g.fillStyle = hot ? ink.hot : ink.grip; g.fill();
+  g.strokeStyle = hot ? ink.hotInk : ink.ink2; g.lineWidth = 2.8; g.lineCap = g.lineJoin = 'round'; if (k.shut) { g.scale(.95, .95); g.translate(-12, -13); g.stroke(new Path2D(PATHS.lock)); } else { const q = Math.min(1, k.h / 46), any = k.m === null, [a, b, w] = (any ? [9.5, 15, 5] : [6, 13, 7]).map(v => v * q); g.beginPath(); for (const d of any ? [0, 1, 2, 3].map(i => i * Math.PI / 2) : [k.m, k.m + Math.PI]) { const x = Math.cos(d), y = Math.sin(d); if (any) { g.moveTo(0, 0); g.lineTo(x * b, y * b); } g.moveTo(x * a - y * w, y * a + x * w); g.lineTo(x * b, y * b); g.lineTo(x * a + y * w, y * a - x * w); } g.stroke(); } g.restore();
 }
 
 /* ---------- fitting the plan ----------
@@ -809,12 +876,12 @@ function paintPlan(g, r) {
   for (const w of W) { if (w.len < .05) continue; poly(g, [w.a, w.b, outside(W, (w.i + 1) % n, t), outside(W, w.i, t)].map(pt)); g.fillStyle = w.id === lit ? ink.hot : ink.wall; g.fill(); g.strokeStyle = g.fillStyle; g.lineWidth = .7; g.stroke(); }
   if (picked('w')) { const i = W.findIndex(w => w.id === sel.id), l = i >= 0 && (r.w[i].sl || W[i].odd) && P.legs(r, i); if (l) { g.beginPath(); line(g, pt(W[i].a), pt(l.x)); line(g, pt(l.x), pt(W[i].b)); g.setLineDash([4, 4]); g.strokeStyle = ink.dim; g.lineWidth = 1.5; g.stroke(); g.setLineDash([]); } }
   for (const o of r.o) { const w = W.find(k => k.id === o.wall); if (w) paintOpening(g, w, o, t, T); }
-  for (const k of pads) paintPad(g, k); const so = sel && sel.t === 'o' && openOf(r, sel.id);
+  const so = sel && sel.t === 'o' && openOf(r, sel.id);
   if (so && !typing) paintEnds(g, W, so, t);
-  if (!quiet && !drag) { const can = canMove(r); r.p.forEach((p, i) => { const on = picked('c') && sel.id === p.id; if (on || can.c.has(p.id)) dot(g, pt(outside(W, i, t / 2)), on ? 15 : 8.5, on ? ink.hot : ink.wall, on ? 5 : 2.6); }); } else if (picked('c') && !typing) { const i = cornerAt(r, sel.id); if (i >= 0) dot(g, pt(outside(W, i, t / 2)), 15, ink.hot, 5); }
+  if (!quiet && !drag) { const can = canMove(r); r.p.forEach((p, i) => { const on = picked('c') && sel.id === p.id; if (on || can.c.has(p.id)) dot(g, pt(outside(W, i, t / 2)), on ? 13 : 10.5, on ? ink.hot : ink.wall, on ? 5 : 3); }); } else if (picked('c') && !typing) { const i = cornerAt(r, sel.id); if (i >= 0) dot(g, pt(outside(W, i, t / 2)), 13, ink.hot, 5); }
 }
 const dot = (g, p, r, col, w) => { g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.fillStyle = ink.floor; g.fill(); g.strokeStyle = col; g.lineWidth = w; g.stroke(); };
-function paintEnds(g, W, o, t) { const w = W.find(w => w.id === o.wall); if (w && !o.set) for (const d of [o.pos, o.pos + o.width]) dot(g, pt(P.along(w, d, t / 2)), 10, ink.hot, 4); }
+function paintEnds(g, W, o, t) { const w = W.find(w => w.id === o.wall); if (w && !o.set) for (const d of [o.pos, o.pos + o.width]) dot(g, pt(P.along(w, d, t / 2)), 11, ink.hot, 4); }
 function paintOpening(g, w, o, t, T) {
   const on = sel && sel.t === 'o' && sel.id === o.id || carry && carry.got === o.id, q = (d, out) => pt(P.along(w, d, out)), a = o.pos, b = o.pos + o.width; poly(g, [q(a, -.6 / cam.s), q(b, -.6 / cam.s), q(b, t + .6 / cam.s), q(a, t + .6 / cam.s)]);
   if (o.kind === 'window') { g.fillStyle = ink.win; g.fill(); g.strokeStyle = on ? ink.hot : ink.winEdge; g.lineWidth = on ? 2.5 : 1.5; g.stroke(); g.beginPath(); line(g, q(a, t / 2), q(b, t / 2)); g.lineWidth = 1; g.strokeStyle = ink.winEdge; g.stroke(); }
@@ -928,16 +995,19 @@ function faceLines(r, c, safe) {
 // the handles of a wall you face: its two ends, its top, and the edges of the chosen opening
 function facePads(r, c) {
   if (typing || clash || goal || S.down) return []; const w = P.walls(r)[faceIndex(r)], n = r.w.length, h = r.h.v, at = (d, z) => { const p = P.along(w, d); return pr(c, p.x, p.y, z); }, a = at(0, h), b = at(w.len, 0), can = canMove(F().room), o = sel && sel.t === 'o' && openOf(r, sel.id), out = [], os = r.o.filter(o => o.wall === w.id).map(o => { const p = at(o.pos, o.up + o.tall), q = at(o.pos + o.width, o.up); return [p.x, p.y, q.x, q.y]; });
-  const spot = (k, xs, ys, l, hh, turn) => { let best = null, low = 1e9; for (const x of xs) for (const y of ys) { const box = turned(x, y, l, hh, turn); let v = 0; for (const q of os) v += hitArea(box, q); for (const q of out) v += hitArea(box, q.box) * 3; if (v < low) { low = v; best = { ...k, x, y, l, h: hh, a: turn, box }; } } if (low < 500) out.push(best); }, W2 = b.x - a.x, H2 = b.y - a.y, mid = (p, q, fs) => fs.map(f => p + (q - p) * f), l = Math.min(84, H2 * .5), lt = Math.min(84, W2 * .4);
-  if (drag) return []; if (can.w.has(r.w[P.mod(w.i - 1, n)].id)) spot({ t: 'side', end: 'a' }, [a.x + 27], mid(a.y, b.y, [.5, .7, .3]), l, 40, Math.PI / 2); if (can.w.has(r.w[(w.i + 1) % n].id)) spot({ t: 'side', end: 'b' }, [b.x - 27], mid(a.y, b.y, [.5, .7, .3]), l, 40, Math.PI / 2); if (!r.h.set) spot({ t: 'ceil' }, mid(a.x, b.x, [.5, .7, .3]), [a.y + 27], lt, 40, 0);
+  const spot = (k, m, along, place) => {                             // the handle for one edge of the wall: `place` gives the point at a share of the edge, so far inside
+    const id = 'face:' + (k.end || k.t), p0 = place(.5, 28), z = shape(p0.x, p0.y, id, m + Math.PI / 2); let best = null, low = 1e9;
+    for (const q of SCALE) { const l = z.l * q, h2 = z.h * q, deep = reach(l, h2, z.a, m), half = reach(l, h2, z.a, m + Math.PI / 2); if (2 * half > along - 16 && q > .7) continue; for (const f of [.5, .64, .36, .76, .24]) { const p = place(f, 7 + deep), box = boxAt(p.x, p.y, l, h2, z.a, -3); let v = (1 - q) * 60 + Math.abs(f - .5) * 30 + Math.max(0, half + 8 - along * Math.min(f, 1 - f)) * 9; for (const b of os) v += hitArea(box, b) * .4; for (const b of out) v += hitArea(box, b.box); if (v < low) { low = v; best = { ...k, id: k.id || id, x: p.x, y: p.y, l, h: h2, a: z.a, m, wide: z.wide, box: boxAt(p.x, p.y, l, h2, z.a) }; } } } if (best && low < 400) out.push(best);
+  }, W2 = b.x - a.x, H2 = b.y - a.y;
+  if (drag) return []; if (can.w.has(r.w[P.mod(w.i - 1, n)].id)) spot({ t: 'side', end: 'a' }, 0, H2, (f, d) => ({ x: a.x + d, y: a.y + H2 * f })); if (can.w.has(r.w[(w.i + 1) % n].id)) spot({ t: 'side', end: 'b' }, 0, H2, (f, d) => ({ x: b.x - d, y: a.y + H2 * f })); if (!r.h.set) spot({ t: 'ceil' }, Math.PI / 2, W2, (f, d) => ({ x: a.x + W2 * f, y: a.y + d }));
   if (o && o.wall === w.id) for (const [end, d, z] of [['a', o.pos, o.up + o.tall / 2], ['b', o.pos + o.width, o.up + o.tall / 2], ['t', o.pos + o.width / 2, o.up + o.tall], ['s', o.pos + o.width / 2, o.up]]) { if (end === 's' && o.kind === 'door' || o.set && /a|b/.test(end)) continue; const p = at(d, z), w2 = o.width * c.s, h2 = o.tall * c.s, i = 30, inW = Math.min(i, w2 * .28), inH = Math.min(i, h2 * .28), sw = Math.max(16, Math.min(44, w2 * .5)), sh = Math.max(16, Math.min(44, h2 * .5)); out.push({ t: 'e', id: o.id, end, dot: true, x: p.x, y: p.y, box: [p.x - 12, p.y - 12, p.x + 12, p.y + 12], touch: { a: [p.x - i, p.y - sh, p.x + inW, p.y + sh], b: [p.x - inW, p.y - sh, p.x + i, p.y + sh], t: [p.x - sw, p.y - i, p.x + sw, p.y + inH], s: [p.x - sw, p.y - inH, p.x + sw, p.y + i] }[end] }); } return out;
 }
 function paintFace(g, r) {
   const w = P.walls(r)[faceIndex(r)], at = (d, z) => { const p = P.along(w, d); return pr(cam, p.x, p.y, z); }, h = r.h.v; if (!goal) { g.beginPath(); for (const [a, b] of [[at(0, 0), at(0, h)], [at(0, h), at(w.len, h)], [at(w.len, h), at(w.len, 0)], [at(w.len, 0), at(0, 0)]]) line(g, a, b); g.strokeStyle = ink.hot; g.lineWidth = 2.5; g.stroke(); }
-  for (const k of pads) k.dot ? dot(g, k, 10, ink.hot, 4) : paintPad(g, k);
+  for (const k of pads) k.dot ? dot(g, k, 11, ink.hot, 4) : paintPad(g, k);
 }
-function enterModel(ms = 620) { stopTyping(); if (mode === 'plan') zoomed = false; mode = 'model'; mini = false; clash = null; sel = null; hold3.zoom = 1; hold3.v = 0; modelFit(ms); refresh(); }
-function enterFace(id, ms = 560) { stopTyping(); if (mode !== 'face') came = mode; mode = 'face'; mini = false; clash = null; faceAt = id; if (sel && (sel.t !== 'o' || openOf(F().room, sel.id).wall !== id)) sel = null; faceFit(ms); refresh(); }
+function enterModel(ms = 620) { stopTyping(); if (mode === 'plan') zoomed = false; mode = 'model'; S.tab = 'view'; mini = false; clash = null; sel = null; hold3.zoom = 1; hold3.v = 0; modelFit(ms); refresh(); }
+function enterFace(id, ms = 560) { stopTyping(); if (mode !== 'face') { came = mode; if (S.tab !== 'add') S.tab = 'view'; } mode = 'face'; mini = false; clash = null; faceAt = id; if (sel && (sel.t !== 'o' || openOf(F().room, sel.id).wall !== id)) sel = null; faceFit(ms); refresh(); }
 function toPlan(ms = 560) { stopTyping(); if (mode === 'plan') return; const w = mode === 'face' ? faceAt : null; mode = 'plan'; clash = null; if (sel && sel.t === 'w') sel = null; if (w && !sel) sel = null; zoomed = false; fly(planCam(), ms); refresh(); }
 function spinOn() { if (mode === 'model' && !drag && !goal && Math.abs(hold3.v) > .0006) { hold3.phi += hold3.v; hold3.v *= .93; trig(cam, { phi: hold3.phi }); draw(); } }
 
@@ -952,11 +1022,12 @@ function paint() {
   if (cam.tau < .5) { G.globalAlpha = 1 - soft(cam.tau / .5); grid(G, w, h); G.globalAlpha = 1; } const safe = safeArea(), was = lines, still = typing && typing.hold && typing.hold.at === viewKey(r) && typing.hold; lines = []; pads = [];
   if (pen) { lines = penLines(safe); paintLines(G, lines); paintPen(G); }
   else if (cam.tau < .02) {
-    sideWas = new Map(drag || carry ? was.map(e => [e.key, !!e.alt]) : []); lines = still ? was : mark(planLines(r, cam, safe, must())); sideWas = new Map(); pads = padSpots(r, cam, lines); paintPlan(G, r); paintLines(G, lines); paintGuides(G);
+    sideWas = new Map(drag || carry ? was.map(e => [e.key, !!e.alt]) : []); lines = still ? was : mark(planLines(r, cam, safe, must())); sideWas = new Map(); pads = padSpots(r, cam, lines); swung(); paintPlan(G, r); paintLines(G, lines); for (const k of pads) paintPad(G, k); paintGuides(G);
     if (!still && r.o.length < 9 && !carry && !(drag && /open|end/.test(drag.k))) { const e = floorSpot(r, P.walls(r), cam, lines); if (e) lines.push(e); }
   } else {
+    if (mode === 'face') { G.globalAlpha = P.clamp((cam.tau - 1.25) / .3, 0, 1); G.fillStyle = ink.cWall; G.fillRect(0, 0, w, h); G.globalAlpha = 1; }   // where the ceiling or the floor of a bent room ends, you see a wall, not the paper
     hits = []; scene(G, r, cam, hits);
-    if (!goal && mode !== 'plan') { lines = still ? was : mark(mode === 'model' ? modelLines(r, cam, safe) : faceLines(r, cam, safe)); if (mode === 'face') pads = facePads(r, cam); G.save(); G.globalAlpha = .6; for (const e of lines) if (e.a && !e.arc) { G.beginPath(); line(G, e.a, e.b); G.strokeStyle = ink.bg; G.lineWidth = 5; G.stroke(); } G.restore(); const dim = ink.dim; ink.dim = ink.ink2; paintLines(G, lines); ink.dim = dim; if (mode === 'face') paintFace(G, r); paintGuides(G); }
+    if (!goal && mode !== 'plan') { lines = still ? was : mark(mode === 'model' ? modelLines(r, cam, safe) : faceLines(r, cam, safe)); if (mode === 'face') pads = facePads(r, cam), swung(); G.save(); G.globalAlpha = .6; for (const e of lines) if (e.a && !e.arc) { G.beginPath(); line(G, e.a, e.b); G.strokeStyle = ink.bg; G.lineWidth = 5; G.stroke(); } G.restore(); const dim = ink.dim; ink.dim = ink.ink2; paintLines(G, lines); ink.dim = dim; if (mode === 'face') paintFace(G, r); paintGuides(G); }
   }
   linesAt = goal ? '' : viewKey(r); if (typing && !still && !goal) typing.hold = { at: linesAt };
   numbers(lines);
@@ -971,7 +1042,7 @@ function numbers(L) {
   for (const n of pool.values()) n.used = false;
   for (const e of L) {
     const on = typing && typing.key === e.key, tap = !!e.field && !/still/.test(e.cls); let n = pool.get(e.key); if (n && n.tap !== tap) { n.b.remove(); pool.delete(e.key); n = null; } if (!n) { const b = document.createElement(tap ? 'button' : 'div'); b.dataset.num = e.key; nums.append(b); pool.set(e.key, n = { b, tap }); }
-    const t = on ? typed() : frac(e.text) + (/ask/.test(e.cls) ? ' ?' : ''), c = 'num ' + (on ? 'on' : (e.live ? 'live ' : e.part ? 'part ' : '') + e.cls), half = on ? typedW() / 2 + 2 : 0, A = on && free(), s = `translate(${(on && typing.t.length ? P.clamp(e.x, Math.min(half, e.x + e.lw / 2), Math.max(A.x1 - half, e.x - e.lw / 2)) : e.x).toFixed(1)}px,${e.y.toFixed(1)}px) translate(-50%,-50%)`;
+    const t = on ? typed() : frac(e.text) + (/ask/.test(e.cls) ? ' ?' : ''), c = 'num ' + (on ? 'on' + (e.y > stage.clientHeight - 56 ? ' high' : '') : (e.live ? 'live ' : e.part ? 'part ' : '') + e.cls), half = on ? typedW() / 2 + 2 : 0, A = on && free(), s = `translate(${(on && typing.t.length ? P.clamp(e.x, Math.min(half, e.x + e.lw / 2), Math.max(A.x1 - half, e.x - e.lw / 2)) : e.x).toFixed(1)}px,${e.y.toFixed(1)}px) translate(-50%,-50%)`;
     if (n.t !== t) { n.b.innerHTML = t; n.t = t; } if (n.c !== c) { n.b.className = c; n.c = c; } if (n.s !== s) { n.b.style.transform = s; n.s = s; } if (tap) { const a = nameOf(e.field) + ', ' + e.text + (metric() && !/m$|°$/.test(e.text) ? ' ' + S.unit : '') + (/ask/.test(e.cls) ? ', not measured yet' : ''); if (n.a !== a) { n.b.setAttribute('aria-label', a); n.a = a; } } n.used = true;
   }
   for (const [k, n] of pool) if (!n.used) { n.b.remove(); pool.delete(k); }
@@ -1022,7 +1093,7 @@ function nextStep(r) {
 let asked = ''; function follow() { const g = { size: 'shape', door: 'add', window: 'add' }[nextStep(F().room).do] || 'view'; if (asked && asked !== g) S.tab = g; asked = g; }
 function hintText() {
   if (note) return note; const r = F().room, move = 'Slide your finger anywhere to move it.'; if (carry) return { slant: 'Let go at a corner.', nook: 'Let go at a wall. Outside goes back, inside comes in.', corner: 'Let go at a wall.', door: 'Let go at a wall.', window: 'Let go at a wall.' }[carry.kind] || 'Let go on the plan.'; if (clash) return 'These sizes can’t all be true. Which one is wrong?';
-  if (typing) return isAng() ? nameOf(typing.f) + ', in degrees.' : S.fresh ? nameOf(typing.f) + (metric() ? '. Type it, then touch the millimetres.' : '. Type the inches, then touch the same mark as on your tape.') : nameOf(typing.f);
+  if (typing) return isAng() ? nameOf(typing.f) + ', in degrees.' : S.fresh ? nameOf(typing.f) + (metric() ? '. Type it, then touch the millimetres.' : '. Type inches, or feet and inches. Then touch the mark on your tape.') : nameOf(typing.f);
   if (pen) return !pen.pts.length ? 'Draw around the room with one finger. Or tap each corner.' : pen.drawing ? 'Turn at every corner. Go back to the first dot.' : 'Carry on from the end, or tap the next corner.'; if (mode === 'model') return 'Drag to turn it. Tap a wall to face it.'; if (mode === 'face') return sel ? move + ' Pull a dot to resize it.' : 'Pull a handle, or tap a number. Swipe to turn.';
   if (sel && sel.t === 'w') return canMove(r).w.has(sel.id) ? move : 'A typed size holds this wall.'; if (sel && sel.t === 'c') return alone === sel.id ? 'This corner now moves alone. ' + move : canMove(r).c.has(sel.id) ? move : 'Typed sizes hold this corner.'; if (sel) return openOf(r, sel.id).pin ? 'Its place is locked.' : move + (openOf(r, sel.id).set ? '' : ' Pull a dot to resize it.');
   return { size: S.fresh ? 'Is your room this shape? Type its sizes, or pick another shape.' : 'Measure from wall to wall. Type every size with a “?”.', door: 'Where is the door? Add it, or drag it to its place.', window: 'Where is a window? Add it, or drag it to its place.', height: 'Walls, doors and windows are in. How high is the ceiling?', '3d': 'Your room is done.' }[nextStep(r).do];
@@ -1059,9 +1130,11 @@ function setMark(v) {
     const w = metric() ? Math.floor(T.old * 2.54 + .049) : Math.floor(T.old + 1 / 32), ft = Math.floor(w / 12); T.t = [...(metric() ? S.unit === 'm' ? (w / 100).toFixed(2) : String(w) : S.unit === 'ft' && ft ? '' : String(w))]; if (!metric() && S.unit === 'ft' && ft) T.t = [...String(ft), 'ft', ...(w % 12 ? String(w % 12) : '')]; T.filled = true; }
   if (metric()) { const s = T.t.join('') || '0', cm = S.unit === 'm' ? Math.floor(s * 100 + 1e-6) : Math.floor(+s + 1e-6); T.t = [...(S.unit === 'm' ? (cm / 100).toFixed(2) + (v || '') : cm + (v ? '.' + v : ''))]; } else { const d = T.t.indexOf('.'); if (d >= 0) T.t.length = d; T.mark = v; } shown();
 }
+// what was typed, as it will be kept: 147″ is 12′ 3″
+const turned12 = () => { if (metric() || isAng() || !dirty()) return ''; const t = fmt(amount()); return t === typedText() ? '' : t; };
 const shown = () => { tapeShow(); hint(); draw(); };
 function typedText() { const T = typing, h = T.t.map(k => k === 'ft' ? '′ ' : k).join('').trimEnd(); if (plainKeys()) return h + (isAng() ? '°' : ' ' + S.unit); const f = T.mark ? P.frac16(T.mark) : ''; return h + (f && h ? ' ' : '') + f + (h.endsWith('′') && !f ? '' : '″'); }
-const typed = () => dirty() ? frac(typedText()).replace(/(″|°| c?m)?$/, '<u></u>$1') : '<u></u><b>' + (isAng() ? degText(typing.old) : frac(fmt(typing.old))) + '</b>', typedW = () => Math.max(76, tw(dirty() ? typedText() : isAng() ? degText(typing.old) : fmt(typing.old), 2) + 31);
+const typed = () => dirty() ? frac(typedText()).replace(/(″|°| c?m)?$/, '<u></u>$1') + (turned12() ? `<small>= ${frac(turned12())}</small>` : '') : '<u></u><b>' + (isAng() ? degText(typing.old) : frac(fmt(typing.old))) + '</b>', typedW = () => Math.max(76, tw(dirty() ? typedText() : isAng() ? degText(typing.old) : fmt(typing.old), 2) + 31);
 function amount() { const T = typing; if (!dirty()) return null; if (plainKeys()) { const v = parseFloat(T.t.join('')); return isAng() ? v : S.unit === 'm' ? v * 100 * CM : v * CM; } let ft = 0, n = ''; for (const k of T.t) k === 'ft' ? (ft = +n || 0, n = '') : n += k; return ft * 12 + (+n || 0) + T.mark / 16; }
 function key(k) {
   if (!typing) return; const T = typing; unnote(); if (k === 'OK') return void enter(); if (k === 'x') return stopTyping(); if (k === '<') { if (T.mark) T.mark = 0; else T.t.pop(); T.sure = T.wrong = false; return shown(); }
@@ -1092,13 +1165,13 @@ function act(name) {
   switch (a) {
     case 'undo': if (pen && pen.pts.length) return penBack(); if (pen) return stopPen(); return travel('past', 'next'); case 'redo': return pen ? 0 : travel('next', 'past');
     case 'tab': S.tab = x; sel = null; save(); if (mode === 'model' && /shape|add/.test(x) || mode === 'face' && x === 'shape') return toPlan(); return refresh(); case 'done': sel = null; alone = ''; refresh(); return refit(260); case 'walk': return walk(+x); case 'type': return typePicked(); case 'fix': return numTap('len:' + x);
-    case 'mag': S.mag = x; save(); tell({ firm: 'Jumps onto lines close by, and moves in steps.', soft: 'Holds gently. You can stop right beside a line.', off: 'No magnets and no steps.' }[x]); return refresh(); case 'step': S.step = (S.step + 1) % 3; save(); return refresh(); case 'free': return unlock(stuck);
+    case 'mag': S.mag = x; save(); tell({ firm: 'Jumps onto lines close by, and moves in steps.', soft: 'Holds gently. You can stop right beside a line.', off: 'No magnets and no steps.' }[x]); return refresh(); case 'step': S.step = (S.step + 1) % 3; save(); return refresh(); case 'free': return unlock(stuck); case 'thumb': S.fit.on = x === '1'; save(); refresh(); return openSheet('settings'); case 'relearn': S.fit = { on: true, told: false, at: {} }; save(); refresh(); return openSheet('settings');
     case 'see': S.see[x] = !S.see[x]; save(); return refresh(); case 'pen': return pen ? stopPen() : startPen(); case 'close': return canClose() ? closePen() : tell('Draw at least three walls first.'); case 'penback': return penBack(); case 'main': return doNext(nextStep(r)); case 'alt': F()[nextStep(r).do === 'door' ? 'noDoor' : 'noWindow'] = true; follow(); save(); return refresh(); case 'keep': clash = null; return refresh();
     case 'flip': { const o = openOf(r, sel.id); return commit(P.setOpening(r, sel.id, { flip: (o.flip + 1) % 4 }).room, { still: true }); } case 'lock': case 'pin': return lock(a, x); case 'face': return enterFace(sel.t === 'o' ? openOf(r, sel.id).wall : sel.id);
     case 'copy': if (!(sel && sel.t === 'o')) return tell('Tap a door or window first, then copy it.'); S.clip = P.clone(openOf(r, sel.id)); save(); sel = null; tell('Copied. Paste puts it on a wall.'); return refresh(); case 'paste': return place(S.clip.kind, S.clip);
     case 'copy': S.clip = P.clone(openOf(r, sel.id)); S.tab = 'add'; save(); sel = null; tell('Copied. Paste puts it on a wall, or tap another group.'); return refresh(); case 'paste': return place(S.clip.kind, S.clip);
     case 'small': if (!mini && !miniBox2()) return enterModel(); mini = !mini; refresh(); return refit(320, !zoomed); case 'large': return enterModel(); case 'wall': return enterFace(startWall(P.walls(r)).id); case 'plan': return toPlan(); case 'leave': return came === 'model' ? enterModel(520) : toPlan(); case 'turn': return turnTo(+x);
-    case 'down': S.down = true; save(); return refresh(); case 'up': S.down = false; save(); return refresh(); case 'fit': if (mode === 'model') { hold3.zoom = 1; modelFit(260); refresh(); return; } zoomed = false; refit(260, true); return refresh(); case 'settings': case 'share': case 'export': case 'floors': case 'help': return openSheet(a); case 'x': return closeSheet();
+    case 'down': S.down = true; sel = null; save(); return refresh(); case 'up': S.down = false; save(); return refresh(); case 'fit': if (mode === 'model') { hold3.zoom = 1; modelFit(260); refresh(); return; } zoomed = false; refit(260, true); return refresh(); case 'settings': case 'share': case 'export': case 'floors': case 'help': return openSheet(a); case 'x': return closeSheet();
     case 'unit': { const was = metric(); S.unit = x; S.step = 0; if (was !== metric()) for (const f of S.floors) if (f.room.stock) f.room = stock(f.room.stock); save(); } refit(0, true); refresh(); return openSheet('settings'); case 'look': S.look = x; look(); save(); return openSheet('settings'); case 'hand': S.hand = x; save(); refresh(); return openSheet('settings'); case 'again': closeSheet(); fresh(stock('square')); S.fresh = true; return tell('Started over. Undo brings the old room back.');
     case 'copytext': return copyText(x);
     case 'copytext': return copyText(x);
@@ -1132,21 +1205,21 @@ function turnTo(k) { const r = F().room, n = r.w.length; sel = null; enterFace(r
 function round() { const r = F().room, on = id => r.o.filter(o => o.wall === id).sort((a, b) => a.pos - b.pos).map(o => ({ t: 'o', id: o.id })); return mode === 'face' ? on(faceAt) : r.w.flatMap((w, i) => [{ t: 'c', id: r.p[i].id }, { t: 'w', id: w.id }, ...on(w.id)]); }
 function walk(d) { const all = round(), i = all.findIndex(a => a.t === sel.t && a.id === sel.id); alone = ''; choose(all[P.mod(i + d, all.length)]); tick(6); say(pickName()); }
 // something locked does not move: its number shakes, and the big button offers to unlock it
-function blocked(why, id) { stuck = { why, id }; refresh(); shake(why === 'set' ? 'len:' + id : why === 'width' ? 'ow:' + id : ''); const w = F().room.w.some(k => k.id === id) && wallOf(F().room, id); tell(why === 'width' ? 'Its size was typed, so it stays.' : w && why === 'set' ? `${sideName(w)} was typed, so it stays.` : 'It is held in place.', true); return null; }
-function stuckText() { const w = F().room.w.some(k => k.id === stuck.id) && wallOf(F().room, stuck.id); return w ? 'Unlock the ' + low(sideName(w)) : stuck.why === 'width' ? 'Unlock its size' : 'Unlock its place'; }
-function unlock(s) { stuck = null; const q = P.clone(F().room), w = s && q.w.find(k => k.id === s.id), o = s && q.o.find(k => k.id === s.id); if (w) w[s.why === 'pin' ? 'pin' : 'set'] = false; else if (o && s.why === 'width') o.set = false; else if (o) { o.pin = false; delete o.at; } else return refresh(); tick(); commit(q, { still: true }); tell('Unlocked. Now pull it.'); }
+function blocked(why, id) { stuck = { why, id }; refresh(); shake(why === 'set' ? 'len:' + id : why === 'width' ? 'ow:' + id : why === 'h' ? 'h' : ''); const w = F().room.w.some(k => k.id === id) && wallOf(F().room, id); tell(why === 'h' ? 'The ceiling height was typed, so it stays.' : why === 'width' ? 'Its size was typed, so it stays.' : w && why === 'set' ? `${sideName(w)} was typed, so it stays.` : 'It is held in place.', true); return null; }
+function stuckText() { if (stuck.why === 'h') return 'Unlock the height'; const w = F().room.w.some(k => k.id === stuck.id) && wallOf(F().room, stuck.id); return w ? 'Unlock the ' + low(sideName(w)) : stuck.why === 'width' ? 'Unlock its size' : 'Unlock its place'; }
+function unlock(s) { stuck = null; const q = P.clone(F().room); if (s && s.why === 'h') { q.h.set = false; tick(); commit(q, { still: true }); return tell('Unlocked. Now pull it.'); } const w = s && q.w.find(k => k.id === s.id), o = s && q.o.find(k => k.id === s.id); if (w) w[s.why === 'pin' ? 'pin' : 'set'] = false; else if (o && s.why === 'width') o.set = false; else if (o) { o.pin = false; delete o.at; } else return refresh(); tick(); commit(q, { still: true }); tell('Unlocked. Now pull it.'); }
 
 
 /* ---------- what is under the finger ---------- */
 const inPoly = (s, x, y) => { let q = false; s.forEach((a, i) => { const b = s[(i + 1) % s.length]; if ((a.y > y) !== (b.y > y) && x < a.x + (y - a.y) / (b.y - a.y) * (b.x - a.x)) q = !q; }); return q; }, face0 = () => { const r = F().room, w = P.walls(r)[faceIndex(r)], a = pr(cam, w.a.x, w.a.y, 0); return { r, w, x: a.x, y: a.y, d: x => (x - a.x) / cam.s, z: y => (a.y - y) / cam.s }; };
 // a handle is a good deal larger to the touch than to the eye
 function onPad(x, y) {
-  let best = null, low = 1e9; for (const k of pads) { const dx = x - k.x, dy = y - k.y; let d; if (k.dot) { if (x < k.touch[0] || x > k.touch[2] || y < k.touch[1] || y > k.touch[3]) continue; d = Math.hypot(dx, dy) - 30; } else { const c = Math.cos(k.a), s = Math.sin(k.a); d = Math.max(Math.abs(dx * c + dy * s) - k.l / 2, Math.abs(dy * c - dx * s) - k.h / 2) - 11; if (d > 0) continue; } if (d < low) { low = d; best = k; } } return best;
+  let best = null, low = 1e9; for (const k of pads) { const dx = x - k.x, dy = y - k.y; let d; if (k.dot) { if (x < k.touch[0] || x > k.touch[2] || y < k.touch[1] || y > k.touch[3]) continue; d = Math.hypot(dx, dy) - 30; } else { const c = Math.cos(k.a), s = Math.sin(k.a), m = k.wide; d = (Math.hypot((dx * c + dy * s) / (k.l / 2 + m), (dy * c - dx * s) / (k.h / 2 + m)) - 1) * 40; if (d > 0) continue; } if (d < low) { low = d; best = k; } } return best;
 }
 // near: how far beside a thing a finger may be. Less when something is picked, because then the finger may slide anywhere to move that.
 function hit(x, y, near = true) {
   const r = F().room, s = cam.s; if (mode === 'model') { for (let k = hits.length - 1; k >= 0; k--) if (inPoly(hits[k].s, x, y)) return hits[k]; return null; }
-  const k = onPad(x, y); if (k) return k.t === 'w' ? { t: 'w', id: k.id } : { t: k.t, id: k.id, end: k.end }; const E = near ? 28 : 14; if (mode === 'face') {
+  const k = onPad(x, y); if (k) return { t: k.t, id: k.id, end: k.end, leash: !!k.leash }; const E = near ? 28 : 14; if (mode === 'face') {
     const f = face0(), d = f.d(x), z = f.z(y), L = f.x + f.w.len * s, T = f.y - r.h.v * s; for (const q of r.o) if (q.wall === f.w.id && d > q.pos - 8 / s && d < q.pos + q.width + 8 / s && z > q.up - 8 / s && z < q.up + q.tall + 8 / s) return { t: 'o', id: q.id };
     if (y > T - 14 && y < f.y + 14) { if (Math.abs(x - f.x) < E) return { t: 'side', end: 'a' }; if (Math.abs(x - L) < E) return { t: 'side', end: 'b' }; } if (Math.abs(y - T) < E && x > f.x && x < L) return { t: 'ceil' }; return null;
   }
@@ -1199,8 +1272,8 @@ function startDrag(h, x0, y0) {
   }
   if (h.t === 'c') return startCorner(h, r, p0, go, show); const o = openOf(r, h.id); sel = { t: 'o', id: o.id };
   if (h.t === 'e') {
-    if (o.set) { refresh(); return blocked('width', o.id); } const w = wallOf(r, o.wall), g = P.gaps(r, w, o), fix = h.end === 'a' ? o.pos + o.width : o.pos, most = h.end === 'a' ? fix - g.from : g.to - fix, mags = r.o.filter(k => k.id !== o.id && k.width > 8).map(k => ({ v: k.width, p: 3, kind: 'width', label: 'Same width', ref: k.id }));
-    return go({ k: 'end', id: o.id, move(x, y) { const p = toWorld(x, y), t = (p.x - w.a.x) * w.ux + (p.y - w.a.y) * w.uy, m = magnet(h.end === 'a' ? fix - t : t - fix, mags), v = P.clamp(m.v, Math.min(8, most), most), q = P.clone(r), k = openOf(q, o.id); k.width = v; if (h.end === 'a') k.pos = fix - v; k.hold = P.holdOf(w, k); show(q, m.hit && v === m.v ? openGuide(q, k, m) : [], feelOf(m)); } });
+    if (o.set) { refresh(); return blocked('width', o.id); } const w = wallOf(r, o.wall), g = P.gaps(r, w, o), fix = h.end === 'a' ? o.pos + o.width : o.pos, most = h.end === 'a' ? fix - g.from : g.to - fix, mags = r.o.filter(k => k.id !== o.id && k.width > 8).map(k => ({ v: k.width, p: 3, kind: 'width', label: 'Same width', ref: k.id })), g0 = (p0.x - w.a.x) * w.ux + (p0.y - w.a.y) * w.uy - (h.end === 'a' ? o.pos : o.pos + o.width);
+    return go({ k: 'end', id: o.id, move(x, y) { const p = toWorld(x, y), t = (p.x - w.a.x) * w.ux + (p.y - w.a.y) * w.uy - g0, m = magnet(h.end === 'a' ? fix - t : t - fix, mags), v = P.clamp(m.v, Math.min(8, most), most), q = P.clone(r), k = openOf(q, o.id); k.width = v; if (h.end === 'a') k.pos = fix - v; k.hold = P.holdOf(w, k); show(q, m.hit && v === m.v ? openGuide(q, k, m) : [], feelOf(m)); } });
   }
   if (o.pin) { refresh(); return blocked('pin', o.id); } const w0 = wallOf(r, o.wall), grab = (p0.x - w0.a.x) * w0.ux + (p0.y - w0.a.y) * w0.uy - o.pos; let on = o.wall;
   return go({ k: 'open', id: o.id, move(x, y) {
@@ -1230,8 +1303,8 @@ function startFace(h, x0, y0, r, go, show) {
   if (h.t === 'ceil') { if (r.h.set) return blocked('h'); const least = Math.max(24, ...r.o.map(o => o.up + o.tall)); return go({ k: 'ceil', move(x, y) { const m = magnet(r.h.v + (y0 - y) / s, []); show({ ...P.clone(r), h: { v: P.clamp(m.v, least, 480), set: false } }); } }); }
   if (h.t === 'side') { const i = P.mod(w.i + (h.end === 'b' ? 1 : -1), n), v = P.walls(r)[i], g = P.grip(r, i), k = v.nx * w.ux + v.ny * w.uy; if (g.locked) return blocked(g.locked, g.id); const mags = P.wallMags(r, g).filter(m => m.kind !== 'line'), to = clean(r, g); return go({ k: 'side', id: v.id, at: h.end, move(x) { const m = magnet((x - x0) / s * k, mags, s, to), q = P.slide(r, g, m.v); show(q.room, [], feelOf(m)); } }); }
   const o = openOf(r, h.id); sel = { t: 'o', id: o.id }; if (h.t === 'e') {
-    if (o.set && (h.end === 'a' || h.end === 'b')) { refresh(); return blocked('width', o.id); } const g = P.gaps(r, w, o), others = r.o.filter(k => k.id !== o.id), side = h.end === 'a' || h.end === 'b', fix = { a: o.pos + o.width, b: o.pos, t: o.up, s: o.up + o.tall }[h.end], most = { a: fix - g.from, b: g.to - fix, t: r.h.v - fix, s: fix }[h.end], mags = others.map(k => side ? { v: k.width, p: 3, kind: 'width', label: 'Same width' } : { v: h.end === 't' ? k.up + k.tall - fix : fix - k.up, p: 3, kind: 'level', label: 'Same height', z: h.end === 't' ? k.up + k.tall : k.up }).filter(m => m.v > 8);
-    return go({ k: 'end', id: o.id, move(x, y) { const m = magnet({ a: fix - f.d(x), b: f.d(x) - fix, t: f.z(y) - fix, s: fix - f.z(y) }[h.end], mags), v = P.clamp(m.v, Math.min(8, most), most), q = P.clone(r), k = openOf(q, o.id); if (side) { k.width = v; if (h.end === 'a') k.pos = fix - v; k.hold = P.holdOf(w, k); } else { k.tall = v; if (h.end === 's') k.up = fix - v; delete k.tset; if (h.end === 's') delete k.uset; } show(q, m.hit && m.hit.z !== undefined ? levelGuide(f, m) : [], feelOf(m)); } });
+    if (o.set && (h.end === 'a' || h.end === 'b')) { refresh(); return blocked('width', o.id); } const g = P.gaps(r, w, o), others = r.o.filter(k => k.id !== o.id), side = h.end === 'a' || h.end === 'b', fix = { a: o.pos + o.width, b: o.pos, t: o.up, s: o.up + o.tall }[h.end], most = { a: fix - g.from, b: g.to - fix, t: r.h.v - fix, s: fix }[h.end], mags = others.map(k => side ? { v: k.width, p: 3, kind: 'width', label: 'Same width' } : { v: h.end === 't' ? k.up + k.tall - fix : fix - k.up, p: 3, kind: 'level', label: 'Same height', z: h.end === 't' ? k.up + k.tall : k.up }).filter(m => m.v > 8), gx = f.d(x0) - (h.end === 'a' ? o.pos : o.pos + o.width), gz = f.z(y0) - (h.end === 's' ? o.up : o.up + o.tall);
+    return go({ k: 'end', id: o.id, move(x, y) { const m = magnet({ a: fix - f.d(x) + gx, b: f.d(x) - gx - fix, t: f.z(y) - gz - fix, s: fix - f.z(y) + gz }[h.end], mags), v = P.clamp(m.v, Math.min(8, most), most), q = P.clone(r), k = openOf(q, o.id); if (side) { k.width = v; if (h.end === 'a') k.pos = fix - v; k.hold = P.holdOf(w, k); } else { k.tall = v; if (h.end === 's') k.up = fix - v; delete k.tset; if (h.end === 's') delete k.uset; } show(q, m.hit && m.hit.z !== undefined ? levelGuide(f, m) : [], feelOf(m)); } });
   }
   if (o.pin) { refresh(); return blocked('pin', o.id); } const gx = f.d(x0) - o.pos, gz = f.z(y0) - o.up, H = r.h.v, vm = o.kind === 'window' ? r.o.filter(k => k.id !== o.id).flatMap(k => [{ v: k.up, p: 3, kind: 'level', label: 'Same height', z: k.up }, { v: k.up + k.tall - o.tall, p: 3, kind: 'level', label: 'Same height', z: k.up + k.tall }]).filter(m => m.v > 1 && m.v + o.tall <= H) : [];
   return go({ k: 'open', id: o.id, move(x, y) {
@@ -1350,10 +1423,12 @@ function svgText() {
 }
 const dataText = () => JSON.stringify({ app: 'Room Lab E', length: 'inches, inside face to inside face', floors: S.floors.map(f => ({ name: f.name, corners: f.room.p.map(p => [+p.x.toFixed(3), +p.y.toFixed(3)]), walls: P.walls(f.room).map(w => ({ length: +w.len.toFixed(3), known: P.known(f.room)[w.id] })), openings: f.room.o.map(o => ({ kind: o.kind, wall: f.room.w.findIndex(w => w.id === o.wall), left: +o.pos.toFixed(3), width: o.width, sill: o.up, height: o.tall })), ceiling: { height: f.room.h.v, measured: f.room.h.set } })) }, null, 1);
 function copyText(kind) { const t = { words, svg: svgText, data: dataText }[kind](), done = ok => { const b = veil.querySelector(`[data-act="copytext:${kind}"] span`); if (b) b.textContent = ok ? 'Copied' : 'Copying is blocked here. Hold the text to select it.'; if (!ok) { let p = veil.querySelector('pre'); if (!p) { p = document.createElement('pre'); veil.firstElementChild.append(p); } p.textContent = t; } say(ok ? 'Copied' : 'Copying is blocked here'); }; try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch { done(false); } }
+// what is known about the thumb, and what this phone tells about a touch
+const learned = () => { const n = S.fit.n || 0, q = S.fit.seen || {}; return n ? `Learned from ${n} touch${n > 1 ? 'es' : ''}. This phone tells the place${q.size ? q.angle ? ', the size and the angle' : ' and the size' : ''} of a touch. It stays on this phone.` : 'After a few moves, each handle takes the angle, the shape and the place that suit your thumb.'; };
 const darkNow = () => S.look === 'dark' || S.look === 'auto' && (document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches);
 function openSheet(k) {
   stopTyping(); sheet = k; const top = t => `<header><h2>${t}</h2><button data-act="x" aria-label="Close">${ic('close')}</button></header>`, body = {
-    settings: () => top('Settings') + '<h3>Sizes in</h3>' + seg('unit', [['in', 'inch'], ['ft', 'ft + in'], ['cm', 'cm'], ['m', 'm']], S.unit) + '<h3>Hand you use</h3>' + seg('hand', [['l', 'Left'], ['r', 'Right']], S.hand) + '<h3>Canvas</h3>' + seg('look', [['light', 'Light'], ['dark', 'Dark']], darkNow() ? 'dark' : 'light') + '<div style="height:10px"></div>' + bigB('help', 'hand', 'How it works') + bigB('again', 'reset', 'Start over'),
+    settings: () => top('Settings') + '<h3>Sizes in</h3>' + seg('unit', [['ft', 'ft + in'], ['cm', 'cm'], ['m', 'm']], S.unit) + '<h3>Hand you use</h3>' + seg('hand', [['l', 'Left'], ['r', 'Right']], S.hand) + '<h3>Canvas</h3>' + seg('look', [['light', 'Light'], ['dark', 'Dark']], darkNow() ? 'dark' : 'light') + '<h3>Handles</h3>' + seg('thumb', [['1', 'Fit my thumb'], ['0', 'All the same']], S.fit.on ? '1' : '0') + (S.fit.on ? `<p class="fine">${learned()}</p>` : '') + '<div style="height:10px"></div>' + (S.fit.on && S.fit.n ? bigB('relearn', 'thumb', 'Learn my thumb again') : '') + bigB('help', 'hand', 'How it works') + bigB('again', 'reset', 'Start over'),
     help: () => top('How it works') + '<dl>' + [['Sizes', 'Measure from wall to wall. Tap a number, type it, then touch the same mark as on your tape. A “?” is not measured yet.'], ['Move', 'Pull a handle. Or tap a wall, a corner, a door or a window, then slide your finger anywhere.'], ['Parts', 'Drag a part up to its place, or tap it.'], ['Locked', 'A typed size stays. Pull it anyway, and the blue button offers to unlock it.'], ['3D', 'Turn it with one finger. Tap a wall to face it and change it there.'], ['Zoom', 'Two fingers.']].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('') + '</dl>',
     share: () => top('Share') + `<pre>${esc(words())}</pre>` + bigB('copytext:words', 'copy', 'Copy the text'), export: () => top('Export') + '<p>In this test page a file can’t be saved, so it is copied as text. Paste it into a file.</p>' + bigB('copytext:svg', 'export', 'Copy the drawing (SVG)') + bigB('copytext:data', 'export', 'Copy the data (JSON), all floors'),
     floors: () => { const free3 = FLOORS.map((n, i) => [n, i]).filter(([n]) => !S.floors.some(f => f.name === n)); return top('Floors') + S.floors.map((f, i) => `<div class="floor"><button class="big" data-act="floor:${i}" aria-current="${i === S.at}"><span>${f.name}</span><small>${areaText(f.room)}</small></button>${S.floors.length > 1 ? `<button class="bin" data-act="dropfloor:${i}" aria-label="Delete ${f.name}">${ic('del')}</button>` : ''}</div>`).join('') + (free3.length ? '<h3>Add a floor</h3>' + `<button class="big" data-act="same" aria-pressed="${same}">${ic(same ? 'check' : 'square')}<span>Start with the same walls</span></button>` + free3.map(([n, i]) => bigB(`newfloor:${i}:${same ? 1 : 0}`, 'plus', n)).join('') : ''); }
@@ -1366,22 +1441,37 @@ function closeSheet() { sheet = ''; veil.hidden = true; veil.innerHTML = ''; ref
 const ptr = new Map(), here = (e, q = stage) => { const b = q.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; }; let one = null, pinch = null, press = null, tapeAt = null, handled = -1e9;
 const choose = s => { sel = s; refresh(); if (s && mode === 'plan') refit(260); };
 function tapStage(q) {
-  if (S.down) return act('up'); if (typing) { if (dirty()) enter(true); else stopTyping(); return; } if (clash) return tell('Tap the size that is wrong, or keep it as it was.'); if (q.mini) return act('large'); const h = hit(q.x0, q.y0);
+  if (S.down) return act('up'); if (typing) { if (dirty()) enter(true); else stopTyping(); return; } if (clash) return tell('Tap the size that is wrong, or keep it as it was.'); if (q.mini) return act('large'); const h = hit(q.ax, q.ay); if (h && h.leash) return;
   if (mode === 'model') { if (h) { const id = h.t === 'o' ? openOf(F().room, h.id).wall : h.id; if (h.t === 'o') sel = { t: 'o', id: h.id }; enterFace(id); } return; } unnote(); const was = sel; choose(h && /^[wcoe]$/.test(h.t) ? { t: h.t === 'e' ? 'o' : h.t, id: h.id } : null); if (!sel || !was || was.id !== sel.id) alone = ''; if (sel) { tick(6); refresh(); say(pickName()); }
 }
 function numTap(k) { const e = lines.find(e => e.key === k); if (!e) return; if (clash) { const a = clash.ask.find(a => 'len:' + a.id === k); if (a) { const q = a.room; clash = null; tick(14); commit(q); return tell('Changed. The others stay as you typed them.'); } return tell('Tap one of the marked sizes, or keep it as it was.'); } if (typing && typing.key === k) return; const auto = e.field.k === 'len' && /ask/.test(e.cls) && (!sel || sel.t !== 'o'); if (e.field.k === 'len' && mode === 'plan' && !auto) sel = { t: 'w', id: e.field.id }; else if (e.field.k === 'len') sel = null; openNum(k, e.field, auto && mode === 'plan', true); }
 // one inch of tape: touch it, or slide along it. A thumb rolls a little when it lifts, so the mark that was held just before that counts.
 function onTape(e) { const b = $('#tape').getBoundingClientRect(), n = marks(), v = P.clamp(Math.round((e.clientX - b.left - 20) / (b.width - 40) * n), 0, n - 1), t = tapeAt; t.log.push([performance.now(), v]); if (v !== t.v) { t.v = v; setMark(v); tick(4); } }
 function offTape() { const t = tapeAt, at = performance.now() - 70; tapeAt = null; let v = t.log[0][1]; for (const [when, k] of t.log) if (when <= at) v = k; if (v !== t.v && typing) setMark(v); }
+/* ---------- learning the thumb ----------
+   The size and the angle of a touch come from the phone, as far as it knows them; the largest one during a touch counts. A mouse teaches nothing. */
+const onApp = e => ({ x: e.clientX, y: e.clientY }); let told = null;
+for (const k of ['touchstart', 'touchmove']) addEventListener(k, e => { const t = e.changedTouches[0]; if (k === 'touchstart' && e.touches.length > 1) return; if (k === 'touchstart') told = null; if (!told || t.radiusX * t.radiusY > told.rx * told.ry) told = { rx: t.radiusX, ry: t.radiusY, deg: t.rotationAngle }; }, { passive: true, capture: true });
+function study(way, pad, d) {
+  if (!S.fit.on || !told) return; const list = tries(), had = list.length + (list.all || 0), c = Fit.contact(told.rx, told.ry, told.deg), id = pad ? pad.id : d && d.id, p = way[0], one = { ...p, id, ...c }; if (pad && !pad.dot) { one.dx = p.x - stage.offsetLeft - pad.x; one.dy = p.y - stage.offsetTop - pad.y; }
+  const want = d && pad && pad.m !== null && !pad.dot ? pad.m : null, m = way[way.length >> 1], s = Fit.slide(way, Fit.at(list, thumb0(), m.x, m.y).a, want); swing = { at: performance.now(), was: new Map(pads.map(k => [padKey(k), k])) }; if (c || pad && !pad.dot) Fit.learn(list, one); if (s) Fit.learn(list, { ...m, id, ...s });
+  S.fit.seen = { size: !!c || !!(S.fit.seen && S.fit.seen.size), angle: !!(c && c.a !== null) || !!(S.fit.seen && S.fit.seen.angle) }; if (c || pad || s) S.fit.n = (S.fit.n || 0) + 1; if (!S.fit.told && S.fit.n >= 3 && list.filter(t => t.a !== undefined || t.long).length > 2) { S.fit.told = true; setTimeout(() => { if (!note) tell('The handles now fit your thumb.'); }, 700); } save();
+}
+// a wall you take hold of beside its handle gets its handle there from now on
+function grabbed(q, d) { if (d.k !== 'wall' || q.pad || !S.fit.on) return; const w = wallOf(F().room, d.id), p = toWorld(q.x0, q.y0); if (!w) return; S.fit.at[d.id] = P.clamp(((p.x - w.a.x) * w.ux + (p.y - w.a.y) * w.uy) / w.len, .05, .95); const k = Object.keys(S.fit.at); if (k.length > 60) delete S.fit.at[k[0]]; }
+
+// the button under a finger is darker for as long as it is touched, and long enough to be seen
+let lit = null; const unlit = () => { if (!lit) return; const { b, at } = lit; lit = null; setTimeout(() => b.classList.remove('lit'), Math.max(0, 90 + at - performance.now())); };
 addEventListener('pointerdown', e => {
-  const t = e.target.closest('button,[data-key]'); if (t && t.dataset.key) { e.preventDefault(); handled = performance.now(); return key(t.dataset.key); } if (typing && !tapeAt && e.target.closest('#tape')) { e.preventDefault(); tapeAt = { id: e.pointerId, log: [] }; return onTape(e); }
-  if (t && !t.closest('#nums')) { press = { b: t, id: e.pointerId, x: e.clientX, y: e.clientY }; return; } if (sheet) { if (e.target === veil) press = { b: null, id: e.pointerId, x: e.clientX, y: e.clientY }; return; } if (e.target.closest('#dock')) { press = { b: null, dock: true, id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
+  const t = e.target.closest('button,[data-key]'); unlit(); if (t && !t.closest('#nums')) { t.classList.add('lit'); lit = { b: t, at: performance.now() }; } if (t && t.dataset.key) { e.preventDefault(); handled = performance.now(); return key(t.dataset.key); } if (typing && !tapeAt && e.target.closest('#tape')) { e.preventDefault(); tapeAt = { id: e.pointerId, log: [] }; return onTape(e); }
+  if (t && !t.closest('#nums')) { press = { b: t, id: e.pointerId, x: e.clientX, y: e.clientY, path: [onApp(e)] }; return; } if (sheet) { if (e.target === veil) press = { b: null, id: e.pointerId, x: e.clientX, y: e.clientY }; return; } if (e.target.closest('#dock')) { press = { b: null, dock: true, id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
   if (!e.target.closest('#stage,#mini')) return; const m = e.target.closest('#mini'), q = here(e, m || stage); ptr.set(e.pointerId, { ...q, sx: here(e).x, sy: here(e).y }); if (stuck) { stuck = null; refresh(); }
   if (ptr.size === 2 && !carry) { if (drag) { live = null; drag = null; guides = []; } finger = null; if (pen && pen.drawing) { pen.drawing = false; } one = null; const [a, b] = [...ptr.values()]; goal = null; pinch = { d: Math.hypot(a.sx - b.sx, a.sy - b.sy) || 1, x: (a.sx + b.sx) / 2, y: (a.sy + b.sy) / 2, c: { ...cam }, z: hold3.zoom, m: !!m }; refresh(); return; }
-  if (ptr.size > 2 || carry) return; if (goal && mode !== 'plan') { trig(cam, goal.to); goal = null; } one = { id: e.pointerId, x0: q.x, y0: q.y, dx: 0, dy: 0, mini: !!m, num: m ? null : numAt(q.x, q.y), moved: false }; if (pen && !m) { finger = q; penDown(q.x, q.y); }
+  if (ptr.size > 2 || carry) return; if (goal && mode !== 'plan') { trig(cam, goal.to); goal = null; } const a = m ? q : aim(q); one = { id: e.pointerId, x0: q.x, y0: q.y, ax: a.x, ay: a.y, dx: 0, dy: 0, mini: !!m, num: m ? null : numAt(a.x, a.y), pad: m || pen ? null : onPad(a.x, a.y), path: [onApp(e)], moved: false }; if (pen && !m) { finger = q; penDown(q.x, q.y); }
 }, true);
 addEventListener('pointermove', e => {
-  if (tapeAt && e.pointerId === tapeAt.id) return onTape(e); if (carry && press && e.pointerId === press.id) return moveCarry(e.clientX, e.clientY);
+  if (tapeAt && e.pointerId === tapeAt.id) return onTape(e); const way = press && press.path && e.pointerId === press.id ? press.path : one && e.pointerId === one.id ? one.path : null; if (way) { const a = onApp(e), b = way[way.length - 1]; if (Math.hypot(a.x - b.x, a.y - b.y) > 3) way.push(a); }
+  if (carry && press && e.pointerId === press.id) return moveCarry(e.clientX, e.clientY);
   if (press && e.pointerId === press.id) { const dx = e.clientX - press.x, dy = e.clientY - press.y, kind = press.b && press.b.dataset.piece; if (kind && Math.hypot(dx, dy) > 14) startCarry(kind, press.x, press.y), moveCarry(e.clientX, e.clientY); else if (press.dock && dy > 34 && dy > 1.4 * Math.abs(dx)) { press = null; handled = performance.now(); if (typing) stopTyping(); else if (!clash && !pen && mode === 'plan') act('down'); } return; }
   const p = ptr.get(e.pointerId); if (!p) return; const m = one && one.mini ? $('#mini') : null, q = here(e, m || stage); Object.assign(p, q, { sx: here(e).x, sy: here(e).y });
   if (pinch && ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a.sx - b.sx, a.sy - b.sy), k = d / pinch.d, x = (a.sx + b.sx) / 2, y = (a.sy + b.sy) / 2; if (mode === 'model' || pinch.m) { hold3.zoom = P.clamp(pinch.z * k, .6, 3); if (mode === 'model') trig(cam, modelNow()); draw(); return; } if (mode === 'face') return; const s = P.clamp(pinch.c.s * k, .2, 14), f = s / pinch.c.s; trig(cam, { s, ox: x + (pinch.c.ox - pinch.x) * f, oy: y + (pinch.c.oy - pinch.y) * f }); if (!pen) zoomed = true; draw(); return; }
@@ -1389,17 +1479,18 @@ addEventListener('pointermove', e => {
   if (!one.moved) {
     if (Math.hypot(q.x - one.x0, q.y - one.y0) < 8) return; one.moved = true; unnote(); if (!typing && !clash) {
       if (one.mini) { const f = hold3.phi, t = hold3.tau; drag = { k: 'spin', move(x, y) { hold3.phi = f - (x - one.x0) * .0095; hold3.tau = P.clamp(t - (y - one.y0) * .006, .35, 1.52); draw(); } }; }
-      else { let h = S.down ? null : hit(one.x0, one.y0, !sel), x = one.x0, y = one.y0; if (!h && sel && mode !== 'model') { const c = pt3(sel); h = { t: sel.t, id: sel.id }; one.dx = c.x - x; one.dy = c.y - y; x = c.x; y = c.y; } if (!startDrag(h, x, y)) { drag = null; one = null; finger = null; refresh(); return; } }
+      else { let h = S.down ? null : hit(one.ax, one.ay, !sel), x = one.x0, y = one.y0; if ((!h || h.leash) && sel && mode !== 'model') { const c = pt3(sel); h = { t: sel.t, id: sel.id }; one.dx = c.x - x; one.dy = c.y - y; x = c.x; y = c.y; } if (!startDrag(h, x, y)) { drag = null; one = null; finger = null; refresh(); return; } }
     }
   }
   if (drag && drag.move) { const own = !/spin|pan|swipe/.test(drag.k); finger = own ? q : null; drag.move(q.x + one.dx, q.y + one.dy); if (own && mode === 'plan') { one.q = q; one.at = toWorld(q.x + one.dx, q.y + one.dy); seen(); } }
 }, true);
 function lift(e, gone) {
+  unlit();
   if (tapeAt && e.pointerId === tapeAt.id) { handled = performance.now(); return offTape(); }
-  if (carry && press && e.pointerId === press.id) { const b = press.b, tap = !gone && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 30; press = null; handled = performance.now(); endCarry(!gone && !tap); return tap ? run(b) : 0; }
+  if (carry && press && e.pointerId === press.id) { const b = press.b, way = press.path, tap = !gone && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 30; if (!gone && !tap) study(way); press = null; handled = performance.now(); endCarry(!gone && !tap); return tap ? run(b) : 0; }
   if (press && e.pointerId === press.id) { const b = press.b; press = null; if (gone) return; if (b) { const at = document.elementFromPoint(e.clientX, e.clientY); if (at && b.contains(at)) { handled = performance.now(); run(b); } } else if (sheet) { handled = performance.now(); closeSheet(); } return; }
   if (!ptr.delete(e.pointerId)) return; if (pinch) { if (ptr.size === 0) { pinch = null; refresh(); } return; } const q = one; if (!q || e.pointerId !== q.id) return; one = null; finger = null; handled = performance.now(); if (pen && !q.mini) { if (gone) { pen.drawing = false; refresh(); } else penUp(); return; }
-  if (!q.moved) { if (gone) return; return q.num ? numTap(q.num) : tapStage(q); } if (!drag) return refresh(); const d = drag; if (d.end && d.end()) { drag = null; return refresh(); } const r = live; drag = null; guides = []; if (gone || !r) { live = null; refresh(); return; } live = null; commit(P.tidy(r)); if (d.k === 'pan') zoomed = true;
+  if (!q.moved) { if (gone) return; if (q.pad && !q.num) study(q.path, q.pad); return q.num ? numTap(q.num) : tapStage(q); } if (!drag) return refresh(); const d = drag; if (!gone && !q.mini && d.k !== 'pan') { grabbed(q, d); study(q.path, q.pad, d); } if (d.end && d.end()) { drag = null; return refresh(); } const r = live; drag = null; guides = []; if (gone || !r) { live = null; refresh(); return; } live = null; commit(P.tidy(r)); if (d.k === 'pan') zoomed = true;
 }
 addEventListener('pointerup', e => lift(e), true); addEventListener('pointercancel', e => lift(e, true), true); addEventListener('contextmenu', e => { if (!e.target.closest('pre')) e.preventDefault(); });
 const run = b => b.dataset.piece ? place(b.dataset.piece) : b.dataset.act ? act(b.dataset.act) : b.dataset.num ? numTap(b.dataset.num) : 0;
@@ -1418,11 +1509,11 @@ let wide = 0, high = 0; function measure() { const w = stage.clientWidth, h = st
 function begin(d) {
   let v = d && d.floors ? d : null; if (!v) try { v = JSON.parse(localStorage.getItem(KEY)); } catch { } if (!/^en$|-(US|LR)$/i.test(navigator.language || 'en-US')) { S.unit = 'cm'; S.floors[0].room = stock('square'); } else F().room.stock = 'square';
   if (v && Array.isArray(v.floors) && v.floors.length && v.floors.every(f => f && f.room && !P.check(f.room))) for (const k in S) if (k in v) S[k] = v[k];
-  S.look = { navy: 'dark', sage: 'light' }[S.look] || S.look; S.hand = S.hand === 'l' ? 'l' : 'r'; if (!TABS.some(t => t[0] === S.tab)) S.tab = 'shape'; S.down = false; S.step = S.step | 0; S.at = P.clamp(S.at | 0, 0, S.floors.length - 1); follow(); look(); wide = 0; measure();
+  S.look = { navy: 'dark', sage: 'light' }[S.look] || S.look; if (S.unit === 'in') S.unit = 'ft'; S.hand = S.hand === 'l' ? 'l' : 'r'; if (!TABS.some(t => t[0] === S.tab)) S.tab = 'shape'; S.down = false; S.step = S.step | 0; S.at = P.clamp(S.at | 0, 0, S.floors.length - 1); follow(); look(); wide = 0; measure();
 }
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(pack); hot && hot.ready ? hot.ready(begin) : begin(hot && hot.data || {});
 new ResizeObserver(measure).observe(stage); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { inks(); draw(); }); new MutationObserver(() => { inks(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); document.fonts && document.fonts.ready.then(() => { widths.clear(); wide = 0; measure(); });
-window.__t = { P, S, F, cam, hold3, room, act, free, nextStep, strip, canMove, get mode() { return mode; }, get mini() { return mini; }, get sel() { return sel; }, set sel(v) { choose(v); }, get lines() { return lines; }, get pads() { return pads; }, get finger() { return finger; }, get hide() { return hide; }, get stuck() { return stuck; }, get typing() { return typing; }, get clash() { return clash; }, get drag() { return drag; }, get live() { return live; }, get pen() { return pen; }, get goal() { return goal; }, get guides() { return guides; }, get note() { return note; }, get sheet() { return sheet; }, get hits() { return hits; }, get mhits() { return mhits; }, get zoomed() { return zoomed; }, get faceAt() { return faceAt; }, get carry() { return carry; }, pr, X, Y, openNum, refresh, commit, put(q) { F().room = q; sel = null; live = null; follow(); refresh(); refit(0, true); refresh(); } };
+window.__t = { P, Fit, S, thumb, tries, F, cam, hold3, room, act, free, nextStep, strip, canMove, get mode() { return mode; }, get mini() { return mini; }, get sel() { return sel; }, set sel(v) { choose(v); }, get lines() { return lines; }, get pads() { return pads; }, get finger() { return finger; }, get hide() { return hide; }, get stuck() { return stuck; }, get typing() { return typing; }, get clash() { return clash; }, get drag() { return drag; }, get live() { return live; }, get pen() { return pen; }, get goal() { return goal; }, get guides() { return guides; }, get note() { return note; }, get sheet() { return sheet; }, get hits() { return hits; }, get mhits() { return mhits; }, get zoomed() { return zoomed; }, get faceAt() { return faceAt; }, get carry() { return carry; }, pr, X, Y, openNum, refresh, commit, put(q) { F().room = q; sel = null; live = null; follow(); refresh(); refit(0, true); refresh(); } };
 }
 </script>
 </body>
