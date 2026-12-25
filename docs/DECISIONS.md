@@ -272,10 +272,18 @@ material owner decision.
     8 cm, angles within 0.3° (the 5° wall kept). ARCore depth alone could not close a room with two blank walls
     (199 of 360 directions), which is why the AI depth is joined in. At an 8 % bend the AI-only mode was still
     the right shape but 16 cm off. Phone-sized frame on this computer: 12 ms shape update + 8 ms room read; the
-    AI model's phone time is not measured. 8 rendered screen tests (Robolectric).
+    AI model's phone time is not measured. 12 rendered screen tests (Robolectric) and 3 tests of the frame-to-grid
+    mapping. Emulator walk (GitHub Actions, Android 14 x86_64 with Google's emulator ARCore 1.58): method 11 opens,
+    every button and dialog works, 300 random taps cause no crash. ARCore itself does not start there: its log says
+    the x86 ARCore library cannot be loaded into the lab's ARM code ("failed to load symbols"), which is a property of
+    the Intel emulator, not of the phone. Faults the walk and the screen tests found and fixed: Restart and Close
+    were pushed off a 320 dp wide header; the depth switch only reacted to its small circle, not its label; leaving
+    lost an unsaved shape without asking.
   - **Not verified:** anything on a phone: real ARCore depth on the OnePlus Open (Google's device list says it
     supports the Depth API), the real AI model's errors on real rooms, speed, heat, how it looks while turning.
     Limits known now: a wall shorter than 0.6 m that is only weakly seen is dropped; furniture taller than 1 m standing
     against a wall can be taken for the wall; a room with an open side (no wall in some direction) does not close.
-  - **CI build:** `-Powl.labIdSuffix=.live` gives `com.owlacoustics.capturelab.dev.live` ("OWL Lab Live"), so the
-    CI-signed APK installs beside the lab already on the phone instead of failing over a different signing key.
+  - **CI build:** `-Powl.labIdSuffix=.live` gives `com.owlacoustics.capturelab.dev.live` ("OWL Lab Live"), which
+    installs beside the lab already on the phone (and keeps its imported VGGT model) instead of failing over a
+    different signing key. These builds sign with the committed `lab/ci-debug.keystore` (debug key, Android's public
+    default password), so each new CI build installs over the last.

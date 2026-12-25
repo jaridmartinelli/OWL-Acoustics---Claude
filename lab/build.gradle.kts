@@ -71,6 +71,14 @@ android {
         // 64-bit ARM phones only (OnePlus Open is arm64); keeps the depth engine's native code from bloating the APK
         ndk { abiFilters += "arm64-v8a" }
     }
+    // GitHub Actions builds ("OWL Lab Live") sign with this committed debug key, so each new build installs over the
+    // last one instead of needing an uninstall. It is a debug key with Android's public default password; it signs
+    // test builds only and proves nothing about who made them. Local builds keep the machine's own debug key.
+    if (providers.gradleProperty("owl.labIdSuffix").isPresent) {
+        signingConfigs.getByName("debug") {
+            storeFile = file("ci-debug.keystore"); storePassword = "android"; keyAlias = "androiddebugkey"; keyPassword = "android"
+        }
+    }
     sourceSets["main"].assets.srcDir(modelDir)
     sourceSets["main"].assets.srcDir(pairDir)
     androidResources { noCompress += "onnx" }
