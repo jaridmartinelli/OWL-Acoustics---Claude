@@ -87,7 +87,7 @@ test('live distances go straight across to the first wall and never through one'
   const r = ell(), W = P.walls(r); let h = P.across(r, { x: 40, y: 0 }, { x: 0, y: 1 }, [W[0].id]); close(h.d, 120); h = P.across(r, { x: 100, y: 0 }, { x: 0, y: 1 }, [W[0].id]); close(h.d, 72); assert.equal(h.id, W[2].id); assert.equal(P.across(r, { x: 40, y: 0 }, { x: 0, y: -1 }, [W[0].id]), null);
 });
 test('numbers read like a tape measure in every unit', () => {
-  for (const [v, u, s] of [[168, 'in', '168″'], [54.25, 'in', '54¼″'], [.5, 'in', '½″'], [0, 'in', '0″'], [71.999, 'in', '72″'], [136.25, 'ft', '11′ 4¼″'], [132, 'ft', '11′'], [132.5, 'ft', '11′ ½″'], [7, 'ft', '7″'], [100 / 2.54, 'cm', '100 cm'], [100.5 / 2.54, 'cm', '100.5 cm'], [500 / 2.54, 'm', '5.00 m'], [512.5 / 2.54, 'm', '5.125 m']]) assert.equal(P.fmt(v, u), s);
+  for (const [v, u, s] of [[168, 'in', '168″'], [54.25, 'in', '54 1/4″'], [.5, 'in', '1/2″'], [147.3125, 'in', '147 5/16″'], [96 + 11 / 16, 'in', '96 11/16″'], [0, 'in', '0″'], [71.999, 'in', '72″'], [136.25, 'ft', '11′ 4 1/4″'], [147.3125, 'ft', '12′ 3 5/16″'], [132, 'ft', '11′'], [132.5, 'ft', '11′ 1/2″'], [7, 'ft', '7″'], [100 / 2.54, 'cm', '100 cm'], [100.5 / 2.54, 'cm', '100.5 cm'], [500 / 2.54, 'm', '5.00 m'], [512.5 / 2.54, 'm', '5.125 m']]) assert.equal(P.fmt(v, u), s);
   assert.equal(P.fmtArea(144 * 120, 'ft'), '120 ft²'); assert.equal(P.fmtArea(144 * 120, 'm'), '11.1 m²');
 });
 test('the first size sets the scale of a drawing, but not of a ready-made shape', () => {

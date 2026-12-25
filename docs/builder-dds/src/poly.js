@@ -447,15 +447,16 @@ const Poly = (() => {
   }
 
   /* ---------- numbers ---------- */
-  const FR = ['', '⅛', '¼', '⅜', '½', '⅝', '¾', '⅞'];
+  // inches go to the nearest 1/16, written the way a tape is read: 147 5/16″
+  const frac16 = k => { let d = 16; while (k && k % 2 === 0) { k /= 2; d /= 2; } return k ? k + '/' + d : ''; };
   function fmt(v, unit = 'in') {
     v = Math.max(0, v); if (unit === 'cm') return +(v * 2.54).toFixed(1) + ' cm'; if (unit === 'm') return (v * .0254).toFixed(Math.abs(v * 2.54 - Math.round(v * 2.54)) < .03 ? 2 : 3) + ' m';
-    const e = Math.round(v * 8), f = FR[e % 8]; if (unit === 'in') return (Math.floor(e / 8) || (f ? '' : 0)) + f + '″';
-    const ft = Math.floor(e / 96), i = Math.floor(e % 96 / 8), s = (i || (f ? '' : 0)) + f + '″'; return ft ? ft + '′' + (i || f ? ' ' + s : '') : s;
+    const e = Math.round(v * 16), f = frac16(e % 16), inch = n => (n || !f ? n : '') + (n && f ? ' ' : '') + f + '″'; if (unit === 'in') return inch(Math.floor(e / 16));
+    const ft = Math.floor(e / 192), i = Math.floor(e % 192 / 16); return ft ? ft + '′' + (i || f ? ' ' + inch(i) : '') : inch(i);
   }
   const fmtArea = (v, unit = 'in') => unit === 'cm' || unit === 'm' ? (v * .00064516).toFixed(1) + ' m²' : Math.round(v / 144) + ' ft²';
 
   return { EPS, MIN, mod, clone, clamp, nid, cleanPts, area2, make, shape, walls, wall, area, along, box, angle, meet, check, known, todo, bank, refit, holdOf, setLength, neat, grip, slide, held, moveCorner, tidy, split, slant, legs, setLegs, nook, stepOf, dropWall, dropCorner, square, setAngle,
-    nearest, spans, into, gaps, roomiest, SIZE, addOpening, setOpening, setHeight, openingMags, wallMags, cornerSnap, firm, pull, across, fmt, fmtArea };
+    nearest, spans, into, gaps, roomiest, SIZE, addOpening, setOpening, setHeight, openingMags, wallMags, cornerSnap, firm, pull, across, fmt, fmtArea, frac16 };
 })();
 if (typeof module !== 'undefined') module.exports = Poly;
