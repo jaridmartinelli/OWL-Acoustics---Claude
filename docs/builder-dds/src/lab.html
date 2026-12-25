@@ -19,7 +19,7 @@ button:focus-visible,#tape:focus-visible{outline:3px solid var(--hot);outline-of
 svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 i{font-style:normal;font-feature-settings:"frac";font-size:1.2em;line-height:0;margin-left:.07em}
 /* the drawing above, everything you touch below it. The lower part never changes its height: the number keys take the very same place. */
-#app{position:fixed;inset:0;display:grid;grid-template:"stage" minmax(0,1fr) "dock" auto/minmax(0,1fr);--H:clamp(296px,44vh,356px);--a:52px;--t:54px;--tape:50px;--gap:6px}
+#app{position:fixed;inset:0;display:grid;grid-template:"stage" minmax(0,1fr) "dock" auto/minmax(0,1fr);--H:clamp(296px,44vh,356px);--a:52px;--t:54px;--tape:50px;--gap:6px;--row:58px}
 #stage{grid-area:stage;position:relative;overflow:hidden;touch-action:none;background:var(--bg)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #nums{position:absolute;inset:0;pointer-events:none}
@@ -41,6 +41,7 @@ i{font-style:normal;font-feature-settings:"frac";font-size:1.2em;line-height:0;m
 #mini{position:absolute;z-index:5;border-radius:18px;overflow:hidden;touch-action:none;background:light-dark(#e6eaef,#161b21)}#mini canvas{position:absolute;inset:0;width:100%;height:100%}
 #dock{grid-area:dock;position:relative;z-index:6;display:flex;flex-direction:column;justify-content:flex-end;background:var(--dock);border-top:1px solid var(--edge);padding:0 max(8px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(8px,env(safe-area-inset-left,0px));touch-action:none}
 #app.down #dock{display:none}
+@media(max-width:699px){#app.roomy #panel{height:calc(var(--a) + var(--t) + 2 * var(--row) + 3 * var(--gap))}}   /* U-30: with the keys closed the dock is only as tall as two rows of tools, and the drawing gets the rest; the keys open at full height, always in the same place */
 #hint{flex:none;margin:0;height:49px;padding:9px 6px 2px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:16px;line-height:1.12;color:var(--ink2);text-wrap:balance}#hint.warn{color:var(--warn);font-weight:600}
 #dock::before{content:"";position:absolute;top:5px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--edge)}
 #panel{flex:none;height:calc(var(--H) - 57px);width:100%;max-width:560px;margin:0 auto}
@@ -601,6 +602,7 @@ const hint = () => { const t = hintText(), q = $('#hint'); if (q.textContent !==
 function refresh() {
   if (typing || pen || clash) S.down = false; app.dataset.hand = S.hand; app.classList.toggle('down', S.down); const T = tray(), n = T.length, q = $('#tray'), b = $('#tabs'), low3 = lowRow();
   keep($('#rowA'), rowA()); keep(q, T.join('')); q.dataset.n = n; q.className = n < 4 ? 'few' : n === 4 ? 'two' : ''; q.style.gridTemplateColumns = `repeat(${n < 4 ? n || 1 : n === 4 ? 2 : n < 7 ? 3 : 4},minmax(0,1fr))`; keep(b, low3); b.className = sel && buttons() ? 'walk' : ''; b.hidden = !low3; $('#ctl').style.gridTemplateRows = low3 ? '' : 'var(--a) minmax(0,1fr)';
+  app.classList.toggle('roomy', !buttons() && !typing && !!low3 && Math.ceil(n / Math.max(1, n < 4 ? n : n === 4 ? 2 : n < 7 ? 3 : 4)) <= 2);   // U-30
   $('#ctl').hidden = !!typing; $('#pad').hidden = !typing; if (typing) padKeys(); $('#place').textContent = mode === 'plan' && S.floors.length > 1 ? F().name : ''; $('#fit').hidden = !(zoomed || mode === 'model' && Math.abs(hold3.zoom - 1) > .05); $('#up').hidden = !S.down;
   const m = small3() && miniBox(), box = $('#mini'); if (small3() && !m) mini = false; box.hidden = !m || S.down && m.side === 'dock'; if (m) Object.assign(box.style, { left: m.x + 'px', top: m.y + 'px', width: m.w + 'px', height: m.h + 'px' }); sidePlace(); hint(); draw();
 }
@@ -1081,7 +1083,8 @@ setInterval(() => { if (pen && pen.drawing) penEdge(); }, 24);
 /* ---------- start ---------- */
 $('#fit').innerHTML = ic('fit'); $('#up').innerHTML = ic('chev') + '<span>Show buttons</span>';
 function look() { if (S.look === 'auto') delete document.documentElement.dataset.look; else document.documentElement.dataset.look = S.look; inks(); draw(); }
-let wide = 0, high = 0; function measure() { const w = stage.clientWidth, h = stage.clientHeight; if (w === wide && h === high) { inks(); draw(); return; } wide = w; high = h; inks(); refresh(); if (pen) return; if (mode === 'plan') { zoomed = false; refit(0, true); } else refit(0); refresh(); }
+let wide = 0, high = 0, roomy = null; function measure() { const w = stage.clientWidth, h = stage.clientHeight, ry = app.classList.contains('roomy'); if (w === wide && h === high) { inks(); draw(); return; } const dockOnly = w === wide && roomy !== null && ry !== roomy; wide = w; high = h; roomy = ry; if (dockOnly) { inks(); refresh(); return; }   // U-30: the keys opening or closing changes the drawing's height only: the view stays where it is
+  inks(); refresh(); if (pen) return; if (mode === 'plan') { zoomed = false; refit(0, true); } else refit(0); refresh(); }
 function begin(d) {
   let v = d && d.floors ? d : null; if (!v) try { v = JSON.parse(localStorage.getItem(KEY)); } catch { } if (!/^en$|-(US|LR)$/i.test(navigator.language || 'en-US')) { S.unit = 'cm'; S.floors[0].room = stock('square'); } else F().room.stock = 'square';
   if (v && Array.isArray(v.floors)) for (const f of v.floors) for (const q of f ? [f.room, ...(f.past || []), ...(f.next || [])] : []) if (q && q.p && P.check(q) && P.check(q).type === 'long') q.cap = Math.ceil(P.span(q));   // saved before the size limit: it keeps its size, and can only get smaller
