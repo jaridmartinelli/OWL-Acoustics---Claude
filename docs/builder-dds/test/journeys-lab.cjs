@@ -355,7 +355,7 @@ journey('E8: every wall length can be read, on the plan or with one tap on the w
   const seen = k => h.ev(k => { const b = document.querySelector(`.num[data-num="${k}"]`); return !!b && !b.classList.contains('gone') && b.getClientRects().length > 0; }, k), out = [];
   for (const code of ['P.shape("l", 200, 160)', 'P.shape("u", 240, 180)', 'P.shape("t", 240, 200)', 'P.split(P.split(P.shape("square", 300, 200), 2, 100).room, 3, 100).room', 'P.slant(P.shape("square", 180, 144), 1, 30).room', 'P.shape("t", 864, 600)']) {
     await load(h, code, { set: false }); const W = (await st(h)).room.w; let shown = 0, tapped = 0;
-    for (let i = 0; i < W.length; i++) { const k = 'len:' + W[i].id; if (await seen(k)) { shown++; continue; } await done(h); await h.tapAt(...await on(h, i)); await h.wait(60); if (await seen(k)) tapped++; else out.push(`${code}: wall ${i + 1} of ${W.length} not readable even when tapped`); await done(h); }
+    for (let i = 0; i < W.length; i++) { const k = 'len:' + W[i].id; if (await seen(k)) { shown++; continue; } await done(h); await h.tapAt(...await on(h, i)); await h.wait(60); if (await seen(k)) tapped++; else out.push(`${code}: wall ${i + 1} of ${W.length} not readable even when tapped (${JSON.stringify(await h.ev(k => { const e = __t.lines.find(e => e.key === k), b = document.querySelector(`.num[data-num="${k}"]`); return { sel: __t.sel, line: e && { cls: e.cls, text: e.text, x: Math.round(e.x), y: Math.round(e.y) }, dom: b && b.className, twins: __t.lines.filter(e => e.key.startsWith('len:')).length }; }, k))})`); await done(h); }
     console.log(`      ${code}: ${W.length} walls, ${shown} shown, ${tapped} after a tap`);
   }
   eq(out, [], 'every wall readable');

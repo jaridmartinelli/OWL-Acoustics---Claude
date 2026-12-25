@@ -55,7 +55,7 @@ async function pull(h, c, from, to, how) {
 }
 const fineLog = [];
 async function fine(h, c, from) {   /* hold still, read the number, then 8 px of finger for each finest step still missing, and lift */
-  const dir = c[1] === 'h' ? [0, -1] : [1, 0]; await h.T('touchStart', [from]); await h.wait(30); const v0 = await value(h, c), sgn = c[1] === 'ang' ? 0 : Math.sign(c[3] - v0) || 1, p1 = [from[0] + dir[0] * 7 * sgn, from[1] + dir[1] * 7 * sgn + (c[1] === 'ang' ? 7 : 0)];
+  const dir = c[1] === 'h' ? [0, -1] : [1, 0]; await h.T('touchStart', [from]); await h.wait(30); const v0 = await value(h, c), sgn = c[1] === 'ang' ? 0 : Math.sign(c[3] - v0) || 1, p1 = [from[0] + dir[0] * 10 * sgn, from[1] + dir[1] * 10 * sgn + (c[1] === 'ang' ? 10 : 0)];   /* 10 px: past the 8 px a drag needs when nothing is picked */
   await h.T('touchMove', [p1]); await h.wait(500); await h.T('touchMove', [[p1[0] + .5, p1[1]]]); await h.wait(60); const on = await h.ev(() => __t.drag ? (__t.drag.fine ? 'F' : 'k:' + __t.drag.k) : 'nodrag'); fineLog.push(on); const now = await value(h, c), step = await h.ev(() => __t.S.unit === 'ft' ? 1 / 16 : .1 / 2.54);
   let to; if (c[1] === 'ang') { const aim = await angleAim(h, c[3]), cur = await at(h, 1), f = step * await h.ev(() => __t.cam.s) / 8; to = [p1[0] + (aim[0] - cur[0]) / f, p1[1] + (aim[1] - cur[1]) / f]; }
   else { const n = (c[3] - now) / step, g = c[1] === 'h' ? -1 : 1; to = [p1[0] + dir[0] * n * 8 * (c[1] === 'h' ? 0 : 1), p1[1] + (c[1] === 'h' ? -n * 8 * g * -1 : 0)]; }
