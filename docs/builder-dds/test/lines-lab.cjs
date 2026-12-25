@@ -25,7 +25,8 @@ const look = h => h.ev(() => {
 });
 // where everything is: every button, the hint, every number
 const places = h => h.ev(() => Object.fromEntries([...document.querySelectorAll('.num,#dock,#stage,#bar,#menu,#tab,#hint')].map(b => { const q = b.getBoundingClientRect(); return [b.id || b.dataset.num, [q.x + q.width / 2, q.y + q.height / 2, q.width]]; })));
-(async () => {
+module.exports = { look };
+if (require.main === module) (async () => {
   const browser = await chromium.launch(); let n = 0, bad = 0, numbers = 0, typed = 0, most = 0; const jobs = []; for (const s of SIZES) for (const k in ROOMS) jobs.push([s, k]); const mine = jobs.filter((_, i) => i % of === part - 1), said = {}; const no = (where, t) => { bad++; const k = t.replace(/[a-z]{1,2}[a-z0-9]{6}\b/g, '#').replace(/[\d.½¼¾⅛⅜⅝⅞′″]+/g, '0'); said[k] = (said[k] || 0) + 1; if (said[k] <= 3) console.log('✗', where, t); };
   let h, last = ''; for (const [size, name] of mine) {
     if (last !== size.join()) { if (h) await h.ctx.close(); h = await open('room-lab-e', size, { browser, calm: true }); last = size.join(); } const unit = UNITS[n++ % 4], where = `${size.join('x')} ${name} ${unit}`;
