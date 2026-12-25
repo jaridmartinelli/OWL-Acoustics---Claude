@@ -177,6 +177,13 @@ journey('U-28: facing a wall is part of the 3D view only', async h => {
   await h.ev(id => { __t.sel = { t: 'o', id }; }, s0.room.o[0].id); await h.wait(30); s = await st(h); yes(!s.tray.some(t => /Face/.test(t)), 'a picked window: none either: ' + s.tray); await done(h); await show(h, 'view'); s = await st(h); yes(!s.tray.some(t => /Face/.test(t)), 'the plan view group: none: ' + s.tray);
   await h.tap('[data-act="large"]'); await h.wait(800); s = await st(h); eq(s.mode, 'model', '3D'); yes(s.tray.some(t => /Face a wall/.test(t)), 'the 3D view offers it: ' + s.tray); await h.tap('[data-act="wall"]'); await h.wait(700); s = await st(h); eq([s.mode, s.main], ['face', 'Back to 3D'], 'facing a wall, from 3D');
 });
+journey('Fine moving: hold the finger still while dragging, then 8 px is one sixteenth, with no magnets, until the finger lifts', async h => {
+  await load(h, SQ, { set: false }); const len = () => h.ev(() => __t.P.walls(__t.room())[0].len), s0 = await st(h), i = s0.side.indexOf('R'), a = await on(h, i, 40, 1);
+  await h.drag([a, [a[0] + 30, a[1]]], { wobble: 0, step: 6, stay: true }); await h.wait(60); const coarse = await len(); yes(coarse % .5 === 0, 'firm magnets: half inches while moving fast: ' + coarse);
+  await h.wait(450); for (let q = 1; q <= 6; q++) { await h.T('touchMove', [[a[0] + 30 + 4 * q, a[1]]]); await h.wait(16); } const s = await st(h); yes(/^Fine/.test(s.hint), 'it says so: ' + s.hint); await ok(h, 'fine'); await h.T('touchEnd', []); await h.wait(80);
+  const got = await len(); near(got - coarse, 3 / 16, '24 px more after holding still is 3/16″', .001); eq((await st(h)).past, 1, 'one step to undo');
+  await h.drag([a, [a[0] - 20, a[1]]], { wobble: 0, step: 6 }); yes((await len()) % .5 === 0, 'the next drag has its magnets back: ' + await len());
+});
 journey('Side control (test): off by default; the stick moves a picked wall, slowly or fast, and a door; the tuner moves by whole steps', async h => {
   await load(h, SQ, { set: false, o: [['door', 0, 40]] }); const side = () => h.ev(() => { const b = document.querySelector('#side'); if (b.hidden) return null; const q = b.getBoundingClientRect(); return { x: q.x + q.width / 2, y: q.y + q.height / 2, w: q.width, h: q.height, off: b.getAttribute('aria-disabled') === 'true', cls: b.className }; });
   eq(await side(), null, 'off unless switched on'); eq((await st(h)).hand, 'r', 'right hand');

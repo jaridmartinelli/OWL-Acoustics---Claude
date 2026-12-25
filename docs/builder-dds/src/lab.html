@@ -555,7 +555,7 @@ function tray() {
   if (pen) return [tile('penback', 'undo', 'Last wall back', { dead: !pen.pts.length }), tile('pen', 'close', 'Stop drawing')];
   if (o) return [tile('type', 'keys', 'Type place'), lockTile('lock:o', 'Size', o.set), lockTile('pin:o', 'Place', o.pin), ...(plan && o.kind === 'door' ? [tile('flip', 'turn', 'Turn')] : []), tile('copy', 'copy', 'Copy'), tile('del', 'del', 'Delete', { red: 1 })];
   if (sel && sel.t === 'w') { const q = r.w[wallOf(r, sel.id).i]; return [tile('type', 'keys', 'Type size'), lockTile('lock:w', 'Size', q.set), lockTile('pin:w', 'Place', q.pin), tile('split', 'corner', 'Add corner'), tile('del', 'del', 'Delete', { red: 1, dead: !canDrop(r) })]; }
-  if (sel) { const i = cornerAt(r, sel.id), a = P.angle(r, i), sq = Math.abs(a % 180 - 90) < .05, flat = Math.abs(a - 180) < .05, del = tile('del', 'del', 'Delete', { red: 1, dead: !canDrop(r) }); return flat ? [del] : sq ? [tile('cut', 'slant', 'Slant'), tile('alone', 'free', 'Move alone', { on: alone === sel.id }), del] : [tile('type', 'keys', 'Type angle'), tile('cut', 'slant', 'Slant'), tile('square', 'corner', 'Make square'), del]; }
+  if (sel) { const i = cornerAt(r, sel.id), a = P.angle(r, i), sq = Math.abs(a % 180 - 90) < .05, flat = Math.abs(a - 180) < .05, del = tile('del', 'del', 'Delete', { red: 1, dead: !canDrop(r) }); return flat ? [del] : sq ? [tile('type', 'keys', 'Type angle'), tile('cut', 'slant', 'Slant'), tile('alone', 'free', 'Move alone', { on: alone === sel.id }), del] : [tile('type', 'keys', 'Type angle'), tile('cut', 'slant', 'Slant'), tile('square', 'corner', 'Make square'), del]; }
   switch (S.tab) {
     case 'add': return [piece('door', 'door', 'Door'), piece('window', 'window', 'Window'), ...(S.clip ? [tile('paste', 'paste', 'Paste ' + S.clip.kind)] : [])];
     case 'view': return mode === 'model' ? [...[['floor', 'Floor'], ['wall', 'Walls'], ['ceil', 'Ceiling']].map(([k, t]) => tile('see:' + k, '', t, { on: S.see[k], html: `<span class="dot" style="background:var(--c${{ floor: 'Floor', wall: 'Wall', ceil: 'Ceil' }[k]})"></span>` })), tile('wall', 'face', 'Face a wall')] : mode === 'face' ? [tile('turn:-1', 'prev', 'Turn left'), tile('turn:1', 'post', 'Turn right'), tile('large', 'cube', 'Large 3D')] : [tile('small', 'small', 'Small 3D', { on: mini }), tile('large', 'cube', 'Large 3D'), tile('down', 'only', 'Drawing only')];
@@ -741,7 +741,16 @@ function numAt(x, y) {
    Firm is the feel of the owner's design "2 · Paper": within 12 points it jumps in line, otherwise it goes in steps.
    While something moves, `base` holds every number of the room as it was: whatever differs from it is shown large and clear of the finger. */
 const finest = () => metric() ? .1 * CM : 1 / 16, even = (v, s) => Math.round(v / s) * s;
-function magnet(raw, mags, px = cam.s, to = even) { if (S.mag === 'off') return { v: to(raw, finest()), hit: null }; const m = (S.mag === 'firm' ? P.firm : P.pull)(raw, mags, px, 0); return m.hit ? m : { v: to(m.v, step()), hit: null }; }
+/* Fine moving (owner's request for a fine-tuner, 2026-12-25): hold the finger still for a moment while dragging, and from then on every 8 px
+   of finger movement is one sixteenth of an inch (one millimetre in metric), with no magnets, until the finger lifts. */
+const FINE_WAIT = 350, FINE_PX = 8;
+function fineDrag(x, y) {
+  const d = drag, now = performance.now(), map = () => { const k = finest() * cam.s / FINE_PX; return [d.fine.x + (x - d.fine.x) * k, d.fine.y + (y - d.fine.y) * k]; }; if (d.fine) return map();
+  const held = d.last && d.moved && (now - d.last.t >= FINE_WAIT || d.rest && Math.hypot(x - d.rest.x, y - d.rest.y) <= 4 && now - d.rest.t >= FINE_WAIT);   // no movement for a moment, or only a tremble
+  if (held) { d.fine = { x: d.last.x, y: d.last.y }; tick(12); tell(metric() ? 'Fine: 8 px of your finger is 1 mm. Lift to finish.' : 'Fine: 8 px of your finger is 1/16″. Lift to finish.'); return map(); }
+  if (!d.rest || Math.hypot(x - d.rest.x, y - d.rest.y) > 4) d.rest = { x, y, t: now }; d.last = { x, y, t: now }; return [x, y];
+}
+function magnet(raw, mags, px = cam.s, to = even) { if (S.mag === 'off' || drag && drag.fine) return { v: to(raw, finest()), hit: null }; const m = (S.mag === 'firm' ? P.firm : P.pull)(raw, mags, px, 0); return m.hit ? m : { v: to(m.v, step()), hit: null }; }
 // a pulled wall stops where the wall beside it gets a clean size, also when it is slanted
 function clean(r, g) {
   const W = P.walls(r), n = W.length, q = P.walls(g.go(g.step > .5 ? g.step * 1.01 : .5)), d = g.step > .5 ? g.step * 1.01 : .5; for (const j of [g.i - 1, g.i + 1]) { const w = W[P.mod(j, n)], v = q.find(k => k.id === w.id), k = v ? (v.len - w.len) / d : 0; if (Math.abs(k) > .05) return (x, s) => (even(w.len + k * x, s) - w.len) / k; } return even;
@@ -790,7 +799,7 @@ function startCorner(h, r, p0, go, show) {
   return go({ k: 'corner', id: h.id, move(x, y) {
     const p = toWorld(x, y), raw = { x: c.x + p.x - p0.x, y: c.y + p.y - p0.y }; let to, g = [], k = '';
     if (rail) { const k0 = a.odd ? -1 : 1, m = magnet((raw.x - c.x) * rail.ux + (raw.y - c.y) * rail.uy, mags, cam.s, (v, s) => (even(rail.len + k0 * v, s) - rail.len) / k0); to = { x: c.x + rail.ux * m.v, y: c.y + rail.uy * m.v }; k = feelOf(m); if (m.hit && m.hit.at) g = [G2(pt(to), pt(m.hit.at), m.hit.label, 'line', { dot: pt(m.hit.at) })]; else if (m.hit) { const o = r.p[a.odd ? P.mod(i - 1, n) : (i + 1) % n]; g = [G2(pt(to), pt(o), m.hit.label, 'line')]; } }
-    else { to = P.cornerSnap(r, i, raw, cam.s, S.mag === 'off' ? finest() : step(), { firm: 12, soft: 6, off: 0 }[S.mag]); g = to.hits.map((q, j) => G2(pt(to), pt(q.at), j ? '' : to.label, 'line', { dot: pt(q.at) })).filter(q => q.label); k = to.hits.map(q => q.ax + q.at.id).join(); }
+    else { to = P.cornerSnap(r, i, raw, cam.s, S.mag === 'off' || drag.fine ? finest() : step(), drag.fine ? 0 : { firm: 12, soft: 6, off: 0 }[S.mag]); g = to.hits.map((q, j) => G2(pt(to), pt(q.at), j ? '' : to.label, 'line', { dot: pt(q.at) })).filter(q => q.label); k = to.hits.map(q => q.ax + q.at.id).join(); }
     const q = P.moveCorner(r, i, to.x, to.y), no = P.check(q); if (!no) last = q; else { g = []; k = ''; atCap(no); } show(last, g, k);
   } });
 }
@@ -1032,7 +1041,7 @@ addEventListener('pointermove', e => {
         x = one.x0, y = one.y0; if ((!h || h.leash) && sel && mode !== 'model') { const c = pt3(sel); h = { t: sel.t, id: sel.id }; one.dx = c.x - x; one.dy = c.y - y; x = c.x; y = c.y; } if (!startDrag(h, x, y)) { drag = null; one = null; finger = null; refresh(); return; } }
     }
   }
-  if (drag && drag.move) { const own = !/spin|pan|swipe/.test(drag.k); finger = own ? q : null; drag.move(q.x + one.dx, q.y + one.dy); if (own && mode === 'plan') { one.q = q; one.at = toWorld(q.x + one.dx, q.y + one.dy); seen(); } }
+  if (drag && drag.move) { const own = !/spin|pan|swipe/.test(drag.k); finger = own ? q : null; const [fx, fy] = own ? fineDrag(q.x + one.dx, q.y + one.dy) : [q.x + one.dx, q.y + one.dy]; drag.move(fx, fy); if (own && mode === 'plan') { one.q = q; one.at = toWorld(q.x + one.dx, q.y + one.dy); seen(); } }
 }, true);
 function lift(e, gone) {
   if (sideUp(e, gone)) return; unlit();
