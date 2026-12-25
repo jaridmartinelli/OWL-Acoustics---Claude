@@ -44,7 +44,7 @@ jobs:
         run: node test/handles-lab.cjs list
       - name: A changing number is never under the thumb
         if: matrix.part == 'finger'
-        run: node test/finger-lab.cjs
+        run: node test/finger-lab.cjs list
       - name: Pictures of failed journeys
         if: failure() && startsWith(matrix.part, 'journeys')
         uses: actions/upload-artifact@v4

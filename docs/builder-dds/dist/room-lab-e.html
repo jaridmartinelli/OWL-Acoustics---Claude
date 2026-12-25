@@ -73,6 +73,13 @@ i{font-style:normal;font-feature-settings:"frac";font-size:1.2em;line-height:0;m
 #tape u{position:absolute;top:0;bottom:0;left:calc(var(--in) + (100% - 2*var(--in))*var(--at,0));width:26px;margin-left:-13px;border-radius:9px;background:color-mix(in srgb,var(--hot) 24%,transparent)}#tape u::after{content:"";position:absolute;top:0;bottom:0;left:11px;width:4px;border-radius:2px;background:var(--hot)}
 #keys{display:grid;grid-template:repeat(4,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:var(--gap)}
 .k{border-radius:14px;background:var(--tile);font-weight:600;font-size:27px;line-height:1;display:grid;place-items:center}.k svg{width:27px;height:27px}.k.f{font-size:20px;color:var(--ink2)}.k.ok{background:var(--hot);color:var(--hotInk);font-weight:700;font-size:20px;align-content:center;gap:4px}
+/* side controls, an experiment: a stick or a tuner at the edge on the side of your hand */
+#side{position:absolute;z-index:4;touch-action:none;display:grid;place-items:center}#side[aria-disabled=true]{opacity:.38}
+#side.stick{width:80px;height:80px;border-radius:50%;background:color-mix(in srgb,var(--dock) 88%,transparent);box-shadow:0 2px 12px var(--shade),inset 0 0 0 2px var(--edge)}
+#side.stick b{width:46px;height:46px;border-radius:50%;background:var(--hot);box-shadow:0 3px 8px var(--shade);translate:var(--nx,0) var(--ny,0)}
+#side.tuner{width:56px;border-radius:18px;background:var(--dock);box-shadow:0 2px 12px var(--shade),inset 0 0 0 2px var(--edge);overflow:hidden;background-image:repeating-linear-gradient(to bottom,transparent 0 10px,var(--edge) 10px 12px);background-position:0 var(--roll,0px)}
+#side.tuner b{position:absolute;left:8px;right:8px;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--hot)}
+#side.on{box-shadow:0 2px 12px var(--shade),inset 0 0 0 3px var(--hot)}
 #ghost{position:fixed;left:0;top:0;z-index:9;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:22px;background:var(--hot);color:var(--hotInk);display:grid;place-items:center;pointer-events:none;box-shadow:0 8px 22px var(--shade);transition:opacity .12s,scale .12s}#ghost svg{width:42px;height:42px}#ghost.near{opacity:0;scale:.7}
 #veil{position:absolute;inset:0;z-index:8;background:rgb(8 11 15/.5);display:grid;place-items:end center}
 .sheet{width:100%;max-width:560px;max-height:100%;overflow:auto;touch-action:pan-y;background:var(--dock);border-radius:24px 24px 0 0;padding:8px max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(14px,env(safe-area-inset-left,0px))}.sheet button{touch-action:manipulation}
@@ -109,6 +116,7 @@ i{font-style:normal;font-feature-settings:"frac";font-size:1.2em;line-height:0;m
   </section>
   <div id="mini" hidden><canvas aria-hidden="true"></canvas></div>
   <div id="ghost" hidden></div>
+  <div id="side" hidden role="slider" aria-label="Side control"><b></b></div>
   <div id="veil" hidden></div>
   <p id="say" class="sr" role="status"></p><span id="probe" class="sr" aria-hidden="true"></span><span id="ruler" aria-hidden="true"></span>
 </main>
@@ -645,7 +653,7 @@ const frac = t => t.replace(/(^| )(\d+\/\d+)/g, (m, s, f, i) => (s && t[i - 1] =
 
 /* ---------- what is remembered ---------- */
 const KEY = 'room-lab-e', FLOORS = ['Main floor', 'Basement', '2nd floor', '3rd floor', 'Attic'], newFloor = (name, room) => ({ id: P.nid('f'), name, room, past: [], next: [], noDoor: false, noWindow: false });
-const S = { floors: [newFloor(FLOORS[0], P.shape('square'))], at: 0, unit: 'ft', mag: 'firm', step: 0, look: 'auto', hand: 'r', tab: 'shape', down: false, see: { floor: true, wall: true, ceil: true }, clip: null, fresh: true, fit: { on: true, told: false, at: {} } };
+const S = { floors: [newFloor(FLOORS[0], P.shape('square'))], at: 0, unit: 'ft', mag: 'firm', step: 0, look: 'auto', hand: 'r', tab: 'shape', down: false, see: { floor: true, wall: true, ceil: true }, clip: null, fresh: true, fit: { on: true, told: false, at: {} }, side: 'off' };
 let mode = 'plan', mini = false, sel = null, live = null, typing = null, clash = null, stuck = null, drag = null, pen = null, carry = null, note = '', sheet = '', guides = [], buzzed = '', zoomed = false, faceAt = null, alone = '', came = 'plan', lines = [], pads = [], linesAt = '', sideWas = new Map();
 const stock = kind => { const q = metric() ? P.shape(kind, 420 * CM, 330 * CM, 30 * CM) : P.shape(kind); q.stock = kind; return q; };
 const F = () => S.floors[S.at], room = () => live || F().room, metric = () => S.unit === 'cm' || S.unit === 'm', CM = 1 / 2.54, whole = () => metric() ? 10 * CM : 12;
@@ -673,7 +681,8 @@ function inks() { for (const n of ['bg', 'grid', 'grid2', 'floor', 'ink', 'ink2'
 // the part of the stage that is free for the drawing: everything but the small 3D model above it. The number keys never reach in here.
 function free() {
   const w = stage.clientWidth, h = stage.clientHeight, q = $('#place'), m = small3() ? miniBox() : null, pad = q.offsetLeft, y0 = m && !m.side ? m.y + m.h + 6 : q.offsetTop + (q.textContent ? 28 : 0), y1 = h - 8;
-  return { x0: pad, y0, x1: w - pad, y1, w: w - 2 * pad, h: y1 - y0, W: w, H: h };
+  const sw = sideOn() && mode === 'plan' ? SIDE_W : 0, x0 = pad + (S.hand === 'l' ? sw : 0), x1 = w - pad - (S.hand === 'r' ? sw : 0);   // the side control has its own strip at the edge
+  return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0, W: w, H: h };
 }
 // the small model stays switched on while you look at the large one, face a wall or draw
 const small3 = () => mini && mode === 'plan' && !pen;
@@ -1132,7 +1141,7 @@ function refresh() {
   if (typing || pen || clash) S.down = false; app.dataset.hand = S.hand; app.classList.toggle('down', S.down); const T = tray(), n = T.length, q = $('#tray'), b = $('#tabs'), low3 = lowRow();
   keep($('#rowA'), rowA()); keep(q, T.join('')); q.dataset.n = n; q.className = n < 4 ? 'few' : n === 4 ? 'two' : ''; q.style.gridTemplateColumns = `repeat(${n < 4 ? n || 1 : n === 4 ? 2 : n < 7 ? 3 : 4},minmax(0,1fr))`; keep(b, low3); b.className = sel ? 'walk' : ''; b.hidden = !low3; $('#ctl').style.gridTemplateRows = low3 ? '' : 'var(--a) minmax(0,1fr)';
   $('#ctl').hidden = !!typing; $('#pad').hidden = !typing; if (typing) padKeys(); $('#place').textContent = mode === 'plan' && S.floors.length > 1 ? F().name : ''; $('#fit').hidden = !(zoomed || mode === 'model' && Math.abs(hold3.zoom - 1) > .05); $('#up').hidden = !S.down;
-  const m = small3() && miniBox(), box = $('#mini'); if (small3() && !m) mini = false; box.hidden = !m || S.down && m.side === 'dock'; if (m) Object.assign(box.style, { left: m.x + 'px', top: m.y + 'px', width: m.w + 'px', height: m.h + 'px' }); hint(); draw();
+  const m = small3() && miniBox(), box = $('#mini'); if (small3() && !m) mini = false; box.hidden = !m || S.down && m.side === 'dock'; if (m) Object.assign(box.style, { left: m.x + 'px', top: m.y + 'px', width: m.w + 'px', height: m.h + 'px' }); sidePlace(); hint(); draw();
 }
 const say = t => { $('#say').textContent = t; }, tick = (n = 8) => { try { navigator.vibrate && navigator.vibrate(n); } catch { } };
 function commit(r, o = {}) { const f = F(); if (!r || r === f.room) { live = null; refresh(); return; } if (!o.stock) delete r.stock; if (!(o.join && performance.now() - (f.t || 0) < 900)) { f.past.push(f.room); if (f.past.length > 150) f.past.shift(); } f.t = o.join ? performance.now() : 0; f.next = []; f.room = r; live = null; guides = []; S.fresh = false; keepSel(); follow(); save(); if (!o.still) refit(o.ms); refresh(); }
@@ -1201,7 +1210,7 @@ function act(name) {
     case 'copy': S.clip = P.clone(openOf(r, sel.id)); S.tab = 'add'; save(); sel = null; tell('Copied. Paste puts it on a wall, or tap another group.'); return refresh(); case 'paste': return place(S.clip.kind, S.clip);
     case 'small': if (!mini && !miniBox()) return enterModel(); mini = !mini; refresh(); return refit(320, !zoomed); case 'large': return enterModel(); case 'wall': return enterFace(startWall(P.walls(r)).id); case 'plan': return toPlan(); case 'leave': return came === 'model' ? enterModel(520) : toPlan(); case 'turn': return turnTo(+x);
     case 'down': S.down = true; sel = null; save(); return refresh(); case 'up': S.down = false; save(); return refresh(); case 'fit': if (mode === 'model') { hold3.zoom = 1; modelFit(260); refresh(); return; } zoomed = false; refit(260, true); return refresh(); case 'settings': case 'share': case 'export': case 'floors': case 'help': return openSheet(a); case 'x': return closeSheet();
-    case 'unit': { const was = metric(); S.unit = x; S.step = 0; if (was !== metric()) for (const f of S.floors) if (f.room.stock) f.room = stock(f.room.stock); save(); } refit(0, true); refresh(); return openSheet('settings'); case 'look': S.look = x; look(); save(); return openSheet('settings'); case 'hand': S.hand = x; save(); refresh(); return openSheet('settings'); case 'again': closeSheet(); fresh(stock('square')); S.fresh = true; return tell('Started over. Undo brings the old room back.');
+    case 'unit': { const was = metric(); S.unit = x; S.step = 0; if (was !== metric()) for (const f of S.floors) if (f.room.stock) f.room = stock(f.room.stock); save(); } refit(0, true); refresh(); return openSheet('settings'); case 'look': S.look = x; look(); save(); return openSheet('settings'); case 'hand': S.hand = x; save(); refresh(); return openSheet('settings'); case 'side': S.side = x; save(); refresh(); if (mode === 'plan') refit(0, true); return openSheet('settings'); case 'again': closeSheet(); fresh(stock('square')); S.fresh = true; return tell('Started over. Undo brings the old room back.');
     case 'floor': S.at = +x; closeSheet(); switched(); return; case 'newfloor': { const q = P.clone(r); if (y === '0') { S.floors.push(newFloor(FLOORS[+x], stock('square'))); } else { q.o = []; S.floors.push(newFloor(FLOORS[+x], q)); } S.at = S.floors.length - 1; closeSheet(); switched(); return; } case 'dropfloor': S.floors.splice(+x, 1); S.at = Math.min(S.at, S.floors.length - 1); save(); switched(); return openSheet('floors'); case 'same': same = !same; return openSheet('floors');
     case 'copytext': return copyText(x);
   }
@@ -1459,7 +1468,7 @@ const learned = () => { const n = S.fit.n || 0, q = S.fit.seen || {}; return n ?
 const darkNow = () => S.look === 'dark' || S.look === 'auto' && (document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches);
 function openSheet(k) {
   stopTyping(); sheet = k; const top = t => `<header><h2>${t}</h2><button data-act="x" aria-label="Close">${ic('close')}</button></header>`, body = {
-    settings: () => top('Settings') + '<h3>Sizes in</h3>' + seg('unit', [['ft', 'ft + in'], ['cm', 'cm'], ['m', 'm']], S.unit) + '<h3>Hand you use</h3>' + seg('hand', [['l', 'Left'], ['r', 'Right']], S.hand) + '<h3>Canvas</h3>' + seg('look', [['light', 'Light'], ['dark', 'Dark']], darkNow() ? 'dark' : 'light') + '<h3>Handles</h3>' + seg('thumb', [['1', 'Fit my thumb'], ['0', 'All the same']], S.fit.on ? '1' : '0') + (S.fit.on ? `<p class="fine">${learned()}</p>` : '') + '<div style="height:10px"></div>' + (S.fit.on && S.fit.n ? bigB('relearn', 'thumb', 'Learn my thumb again') : '') + bigB('help', 'hand', 'How it works') + bigB('again', 'reset', 'Start over'),
+    settings: () => top('Settings') + '<h3>Sizes in</h3>' + seg('unit', [['ft', 'ft + in'], ['cm', 'cm'], ['m', 'm']], S.unit) + '<h3>Hand you use</h3>' + seg('hand', [['l', 'Left'], ['r', 'Right']], S.hand) + '<h3>Canvas</h3>' + seg('look', [['light', 'Light'], ['dark', 'Dark']], darkNow() ? 'dark' : 'light') + '<h3>Handles</h3>' + seg('thumb', [['1', 'Fit my thumb'], ['0', 'All the same']], S.fit.on ? '1' : '0') + (S.fit.on ? `<p class="fine">${learned()}</p>` : '') + '<div style="height:10px"></div>' + (S.fit.on && S.fit.n ? bigB('relearn', 'thumb', 'Learn my thumb again') : '') + '<h3>Side control (test)</h3>' + seg('side', [['off', 'Off'], ['stick', 'Stick'], ['tuner', 'Tuner']], S.side) + `<p class="fine">${{ off: 'A small control at the edge for moving what you picked. Off.', stick: 'Push the stick: what you picked keeps moving that way. A light push is slow, a far push is fast.', tuner: 'Roll the strip up or down: each notch moves what you picked by one step.' }[S.side]}</p>` + bigB('help', 'hand', 'How it works') + bigB('again', 'reset', 'Start over'),
     help: () => top('How it works') + '<dl>' + [['Sizes', 'Measure from wall to wall. Tap a number, type it, then touch the same mark as on your tape. A “?” is not measured yet.'], ['Move', 'Pull a handle. Or tap a wall, a corner, a door or a window, then slide your finger anywhere.'], ['Parts', 'Drag a part up to its place, or tap it.'], ['Locked', 'A typed size stays. Pull it anyway, and the blue button offers to unlock it.'], ['3D', 'Turn it with one finger. Tap a wall to face it and change it there.'], ['Zoom', 'Two fingers.']].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('') + '</dl>',
     share: () => top('Share') + `<pre>${esc(words())}</pre>` + bigB('copytext:words', 'copy', 'Copy the text'), export: () => top('Export') + '<p>In this test page a file can’t be saved, so it is copied as text. Paste it into a file.</p>' + bigB('copytext:svg', 'export', 'Copy the drawing (SVG)') + bigB('copytext:data', 'export', 'Copy the data (JSON), all floors'),
     floors: () => { const free3 = FLOORS.map((n, i) => [n, i]).filter(([n]) => !S.floors.some(f => f.name === n)); return top('Floors') + S.floors.map((f, i) => `<div class="floor"><button class="big" data-act="floor:${i}" aria-current="${i === S.at}"><span>${f.name}</span><small>${areaText(f.room)}</small></button>${S.floors.length > 1 ? `<button class="bin" data-act="dropfloor:${i}" aria-label="Delete ${f.name}">${ic('del')}</button>` : ''}</div>`).join('') + (free3.length ? '<h3>Add a floor</h3>' + `<button class="big" data-act="same" aria-pressed="${same}">${ic(same ? 'check' : 'square')}<span>Start with the same walls</span></button>` + free3.map(([n, i]) => bigB(`newfloor:${i}:${same ? 1 : 0}`, 'plus', n)).join('') : ''); }
@@ -1491,9 +1500,59 @@ function study(way, pad, d) {
 // a wall you take hold of beside its handle gets its handle there from now on
 function grabbed(q, d) { if (d.k !== 'wall' || q.pad || !S.fit.on) return; const w = wallOf(F().room, d.id), p = toWorld(q.x0, q.y0); if (!w) return; S.fit.at[d.id] = P.clamp(((p.x - w.a.x) * w.ux + (p.y - w.a.y) * w.uy) / w.len, .05, .95); const k = Object.keys(S.fit.at); if (k.length > 60) delete S.fit.at[k[0]]; }
 
+/* ---------- side control: an experiment, off unless switched on in Settings ----------
+   Stick: a nub at the edge on the side of your hand, like the small stick between the keys of some laptops. Push it and what you picked
+   (a wall, a corner, a door or a window) keeps moving that way: a light push is slow, a far push is fast. Tuner: a strip you roll up or down;
+   each notch moves the picked wall, door or window by one step (Snap > Step): up makes a wall go out, a door or window go along its wall.
+   It never covers the drawing: the plan leaves it a strip of its own. The finger stays on the control, so no changing number is under it. */
+const sideBox = $('#side'), SIDE_W = 84, STICK = 30, DEAD = 5, VMAX = 30, NOTCH = 12;   // px of push, px with no effect, inches a second at a full push, px per notch
+const sideOn = () => S.side === 'stick' || S.side === 'tuner';
+const sideShown = () => sideOn() && mode === 'plan' && !typing && !pen && !carry && !clash && !S.down && !sheet;
+const sideCan = () => !!sel && (sel.t === 'w' || sel.t === 'o' || sel.t === 'c' && S.side === 'stick');
+let sideAt = null;
+function sidePlace() {
+  const on = sideShown(); sideBox.hidden = !on; if (!on) return; const st = S.side === 'stick', H = stage.clientHeight, size = st ? 80 : P.clamp(Math.round(H * .42), 140, 260), half = size / 2;
+  const cy = P.clamp(Math.round(H * .5), half + 12, Math.max(half + 12, H - 56 - 22 - half)), cx = S.hand === 'l' ? SIDE_W / 2 + 2 : stage.clientWidth - SIDE_W / 2 - 2;
+  sideBox.className = (st ? 'stick' : 'tuner') + (sideAt ? ' on' : ''); Object.assign(sideBox.style, { left: stage.offsetLeft + cx - (st ? 40 : 28) + 'px', top: stage.offsetTop + cy - half + 'px', height: st ? '' : size + 'px' });
+  sideBox.setAttribute('aria-disabled', sideCan() ? 'false' : 'true'); sideBox.setAttribute('aria-label', st ? 'Stick: push to move what you picked' : 'Tuner: roll to move what you picked by one step');
+}
+// what is picked, moved by dx, dy inches (stick) or by d inches (tuner): { room, stop } or null when it cannot move
+function sideMove(r, dx, dy, d) {
+  if (sel.t === 'w') { const w = wallOf(r, sel.id); if (!w) return null; const g = P.grip(r, w.i); if (g.locked) return null; const q = P.slide(r, g, d === undefined ? dx * w.nx + dy * w.ny : -d); return { room: q.room, stop: q.stop }; }
+  if (sel.t === 'o') { const o = openOf(r, sel.id); if (!o || o.pin) return null; const w = wallOf(r, o.wall), q = P.clone(r), k = openOf(q, o.id), v = P.into(P.spans(q, w, k.width, k.id), o.pos + (d === undefined ? dx * w.ux + dy * w.uy : d)); if (v === null) return null; k.pos = v; k.hold = P.holdOf(w, k); return { room: q, stop: Math.abs(v - o.pos - (d === undefined ? dx * w.ux + dy * w.uy : d)) > .01 ? { type: 'end' } : null }; }
+  const W = P.walls(r), n = W.length, i = cornerAt(r, sel.id); if (i < 0) return null; const a = W[P.mod(i - 1, n)], b = W[i], flat = Math.abs(a.ux * b.uy - a.uy * b.ux) < 1e-4;
+  if (alone !== sel.id && !flat && !a.odd && !b.odd) { let q = r, stop = null; for (const w of [a, b]) { const g = P.grip(q, q.w.findIndex(k => k.id === w.id)); if (g.locked) continue; const z = P.slide(q, g, dx * w.nx + dy * w.ny); q = z.room; stop = stop || z.stop; } return q === r ? null : { room: q, stop }; }
+  if (P.held(r, i)) return null; const c = r.p[i], q = P.moveCorner(r, i, c.x + dx, c.y + dy), no = P.check(q); return no ? { room: r, stop: no } : { room: q, stop: null };
+}
+function sideDown(e) {
+  if (sideBox.hidden || !e.target.closest || !e.target.closest('#side')) return false; e.preventDefault(); if (sideAt || drag || ptr.size) return true;
+  if (!sideCan()) { tell(S.side === 'tuner' ? 'Pick a wall, a door or a window first.' : 'Pick a wall, a corner, a door or a window first.'); return true; }
+  const r = F().room, b = sideBox.getBoundingClientRect(); if (sel.t === 'w') { const g = P.grip(r, wallOf(r, sel.id).i); if (g.locked) { blocked(g.locked, g.id); return true; } } if (sel.t === 'o' && openOf(r, sel.id).pin) { blocked('pin', sel.id); return true; }
+  sideAt = { id: e.pointerId, r, cx: b.left + b.width / 2, cy: b.top + b.height / 2, y0: e.clientY, o: { x: 0, y: 0 }, acc: { x: 0, y: 0 }, n: 0, t: performance.now() }; drag = { k: 'side', base: base() };
+  finger = { x: sideAt.cx - stage.getBoundingClientRect().left, y: sideAt.cy - stage.getBoundingClientRect().top }; unnote(); tick(6); sidePlace(); if (S.side === 'stick') { sideDrag(e); requestAnimationFrame(sideFrame); } return true;
+}
+function sideDrag(e) {
+  const q = sideAt; if (!q || e.pointerId !== q.id) return false; e.preventDefault();
+  if (S.side === 'stick') { let x = e.clientX - q.cx, y = e.clientY - q.cy; const L = Math.hypot(x, y); if (L > STICK) { x *= STICK / L; y *= STICK / L; } q.o = { x, y }; sideBox.style.setProperty('--nx', x.toFixed(1) + 'px'); sideBox.style.setProperty('--ny', y.toFixed(1) + 'px'); return true; }
+  const roll = q.y0 - e.clientY, n = Math.round(roll / NOTCH); sideBox.style.setProperty('--roll', (-roll % NOTCH).toFixed(1) + 'px'); if (n === q.n) return true;
+  const m = sideMove(q.r, 0, 0, n * step()); if (!m) return true; if (m.stop) { atCap(m.stop); if (m.stop.type !== 'long' && m.stop.type !== 'end') return true; } q.n = n; tick(4); live = m.room === q.r ? null : m.room; if (live) drag.moved = true; draw(); return true;
+}
+// the stick works by speed: how far it is pushed says how fast the picked thing goes, while the finger holds it there
+function sideFrame(t) {
+  const q = sideAt; if (!q || S.side !== 'stick') return; const dt = Math.min(64, t - q.t) / 1000, L = Math.hypot(q.o.x, q.o.y); q.t = t;
+  if (L > DEAD) { const v = VMAX * ((L - DEAD) / (STICK - DEAD)) ** 1.6, was = { ...q.acc }; q.acc.x += q.o.x / L * v * dt; q.acc.y += q.o.y / L * v * dt; const r16 = k => Math.round(k * 16) / 16, m = sideMove(q.r, r16(q.acc.x), r16(q.acc.y));
+    if (!m || m.stop) { q.acc = was; if (m) { atCap(m.stop); if (m.room !== q.r) live = m.room; } } else { live = m.room === q.r ? null : m.room; if (live) drag.moved = true; } draw(); }
+  requestAnimationFrame(sideFrame);
+}
+function sideUp(e, gone) {
+  const q = sideAt; if (!q || e.pointerId !== q.id) return false; sideAt = null; handled = performance.now(); sideBox.style.setProperty('--nx', '0px'); sideBox.style.setProperty('--ny', '0px'); sideBox.style.setProperty('--roll', '0px');
+  const r = live; live = null; drag = null; finger = null; guides = []; if (!gone && r && r !== F().room) commit(P.tidy(r)); else refresh(); return true;
+}
+
 // the button under a finger is darker for as long as it is touched, and long enough to be seen
 let lit = null; const unlit = () => { if (!lit) return; const { b, at } = lit; lit = null; setTimeout(() => b.classList.remove('lit'), Math.max(0, 90 + at - performance.now())); };
 addEventListener('pointerdown', e => {
+  if (sideDown(e)) return;
   told = null; const t = e.target.closest('button,[data-key]'); unlit(); if (t && !t.closest('#nums')) { t.classList.add('lit'); lit = { b: t, at: performance.now() }; } if (t && t.dataset.key) { e.preventDefault(); handled = performance.now(); return key(t.dataset.key); } if (typing && !tapeAt && e.target.closest('#tape')) { e.preventDefault(); tapeAt = { id: e.pointerId, log: [] }; return onTape(e); }
   if (t && !t.closest('#nums')) { press = { b: t, id: e.pointerId, x: e.clientX, y: e.clientY, path: [onApp(e)] }; return; } if (sheet) { if (e.target === veil) press = { b: null, id: e.pointerId, x: e.clientX, y: e.clientY }; return; } if (e.target.closest('#dock')) { press = { b: null, dock: true, id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
   if (!e.target.closest('#stage,#mini')) return; const m = e.target.closest('#mini'), q = here(e, m || stage); ptr.set(e.pointerId, { ...q, sx: here(e).x, sy: here(e).y }); if (stuck) { stuck = null; refresh(); }
@@ -1501,7 +1560,7 @@ addEventListener('pointerdown', e => {
   if (ptr.size > 2 || carry) return; if (goal && mode !== 'plan') { trig(cam, goal.to); goal = null; } const a = m ? q : aim(q); one = { id: e.pointerId, x0: q.x, y0: q.y, ax: a.x, ay: a.y, dx: 0, dy: 0, mini: !!m, num: m ? null : numAt(a.x, a.y), pad: m || pen ? null : onPad(a.x, a.y), path: [onApp(e)], moved: false }; if (pen && !m) { finger = q; penDown(q.x, q.y); }
 }, true);
 addEventListener('pointermove', e => {
-  if (tapeAt && e.pointerId === tapeAt.id) return onTape(e); const way = press && press.path && e.pointerId === press.id ? press.path : one && e.pointerId === one.id ? one.path : null; if (way) { const a = onApp(e), b = way[way.length - 1]; if (Math.hypot(a.x - b.x, a.y - b.y) > 3) way.push(a); }
+  if (sideDrag(e)) return; if (tapeAt && e.pointerId === tapeAt.id) return onTape(e); const way = press && press.path && e.pointerId === press.id ? press.path : one && e.pointerId === one.id ? one.path : null; if (way) { const a = onApp(e), b = way[way.length - 1]; if (Math.hypot(a.x - b.x, a.y - b.y) > 3) way.push(a); }
   if (carry && press && e.pointerId === press.id) { press.far = Math.max(press.far || 0, Math.hypot(e.clientX - press.x, e.clientY - press.y)); return moveCarry(e.clientX, e.clientY); }
   if (press && e.pointerId === press.id) { const dx = e.clientX - press.x, dy = e.clientY - press.y, kind = press.b && press.b.dataset.piece; if (kind && Math.hypot(dx, dy) > 14) startCarry(kind, press.x, press.y), moveCarry(e.clientX, e.clientY); else if (press.dock && dy > 34 && dy > 1.4 * Math.abs(dx)) { press = null; handled = performance.now(); if (typing) stopTyping(); else if (!clash && !pen && mode === 'plan') act('down'); } return; }
   const p = ptr.get(e.pointerId); if (!p) return; const m = one && one.mini ? $('#mini') : null, q = here(e, m || stage); Object.assign(p, q, { sx: here(e).x, sy: here(e).y });
@@ -1516,7 +1575,7 @@ addEventListener('pointermove', e => {
   if (drag && drag.move) { const own = !/spin|pan|swipe/.test(drag.k); finger = own ? q : null; drag.move(q.x + one.dx, q.y + one.dy); if (own && mode === 'plan') { one.q = q; one.at = toWorld(q.x + one.dx, q.y + one.dy); seen(); } }
 }, true);
 function lift(e, gone) {
-  unlit();
+  if (sideUp(e, gone)) return; unlit();
   if (tapeAt && e.pointerId === tapeAt.id) { handled = performance.now(); return offTape(); }
   if (carry && press && e.pointerId === press.id) { const b = press.b, way = press.path, tap = !gone && (press.far || 0) < 34; if (!gone && !tap) study(way); press = null; handled = performance.now(); endCarry(!gone && !tap); return tap ? run(b) : 0; }
   if (press && e.pointerId === press.id) { const b = press.b; press = null; if (gone) return; if (b) { const at = document.elementFromPoint(e.clientX, e.clientY); if (at && b.contains(at)) { handled = performance.now(); run(b); } } else if (sheet) { handled = performance.now(); closeSheet(); } return; }
@@ -1541,7 +1600,7 @@ function begin(d) {
   let v = d && d.floors ? d : null; if (!v) try { v = JSON.parse(localStorage.getItem(KEY)); } catch { } if (!/^en$|-(US|LR)$/i.test(navigator.language || 'en-US')) { S.unit = 'cm'; S.floors[0].room = stock('square'); } else F().room.stock = 'square';
   if (v && Array.isArray(v.floors)) for (const f of v.floors) for (const q of f ? [f.room, ...(f.past || []), ...(f.next || [])] : []) if (q && q.p && P.check(q) && P.check(q).type === 'long') q.cap = Math.ceil(P.span(q));   // saved before the size limit: it keeps its size, and can only get smaller
   if (v && Array.isArray(v.floors) && v.floors.length && v.floors.every(f => f && f.room && !P.check(f.room))) for (const k in S) if (k in v) S[k] = v[k];
-  S.look = { navy: 'dark', sage: 'light' }[S.look] || S.look; if (S.unit === 'in') S.unit = 'ft'; S.hand = S.hand === 'l' ? 'l' : 'r'; if (!TABS.some(t => t[0] === S.tab)) S.tab = 'shape'; S.down = false; S.step = S.step | 0; S.at = P.clamp(S.at | 0, 0, S.floors.length - 1); follow(); look(); wide = 0; measure();
+  S.look = { navy: 'dark', sage: 'light' }[S.look] || S.look; if (S.unit === 'in') S.unit = 'ft'; S.hand = S.hand === 'l' ? 'l' : 'r'; if (!['stick', 'tuner'].includes(S.side)) S.side = 'off'; if (!TABS.some(t => t[0] === S.tab)) S.tab = 'shape'; S.down = false; S.step = S.step | 0; S.at = P.clamp(S.at | 0, 0, S.floors.length - 1); follow(); look(); wide = 0; measure();
 }
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(pack); hot && hot.ready ? hot.ready(begin) : begin(hot && hot.data || {});
 new ResizeObserver(measure).observe(stage); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { inks(); draw(); }); new MutationObserver(() => { inks(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); document.fonts && document.fonts.ready.then(() => { widths.clear(); wide = 0; measure(); });
