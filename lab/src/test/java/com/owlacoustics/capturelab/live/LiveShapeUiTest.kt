@@ -49,15 +49,15 @@ class LiveShapeUiTest {
     private val partial = LiveRoom(-1.4, null, emptyList(), listOf(listOf(Vec2(-1.8, -1.2), Vec2(-1.8, -2.5), Vec2(2.4, -2.5), Vec2(2.4, -1.0))), false, 140, Vec2(0.0, -0.6), 3)
 
     /** A phone 1.4 m above the floor at the room's middle, looking toward −z (the far wall) and a little down. */
-    private fun camera(): CameraMats {
+    private fun camera(lookY: Float = -0.35f): CameraMats {
         val view = FloatArray(16); val proj = FloatArray(16)
-        android.opengl.Matrix.setLookAtM(view, 0, 0f, 0f, 0f, 0f, -0.35f, -1f, 0f, 1f, 0f)
+        android.opengl.Matrix.setLookAtM(view, 0, 0f, 0f, 0f, 0f, lookY, -1f, 0f, 1f, 0f)
         android.opengl.Matrix.perspectiveM(proj, 0, 68f, 400f / 860f, 0.05f, 50f)
         return CameraMats(view, proj)
     }
 
-    private fun show(s: LiveUiState, a: LiveActions = LiveActions()) = rule.setContent {
-        MaterialTheme { LiveShapeUi(s, camera(), a) { Box(Modifier.fillMaxSize().background(Color(0xFF505050))) } }
+    private fun show(s: LiveUiState, a: LiveActions = LiveActions(), lookY: Float = -0.35f) = rule.setContent {
+        MaterialTheme { LiveShapeUi(s, camera(lookY), a) { Box(Modifier.fillMaxSize().background(Color(0xFF505050))) } }
     }
 
     /** Draws the whole screen the way the phone would (captureToImage hangs under Robolectric). */
@@ -102,6 +102,13 @@ class LiveShapeUiTest {
         rule.onNodeWithText("Save").assertIsEnabled().performClick()
         assertEquals(4, saved!!.size)
         rule.onNodeWithText("Saved.", substring = true).assertIsDisplayed()
+    }
+
+    @Test fun ceilingIsDrawnWhenLookingUp() {
+        show(LiveUiState(room = closed, tracking = true), lookY = 0.45f)
+        val sh = shares(save("looking-up"))
+        println("looking up colour shares: $sh")
+        assertTrue("ceiling visible", sh["ceiling"]!! > 0.03)
     }
 
     @Test fun openRoomCannotBeSavedAndSaysWhatToDo() {

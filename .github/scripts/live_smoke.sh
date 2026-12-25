@@ -52,6 +52,14 @@ check() { # $1 label
 }
 
 adb install -r -g "$APK" > smoke/install.txt 2>&1 || { echo "- install FAILED: $(tail -1 smoke/install.txt)" >> $S; cat $S; exit 1; }
+# Google's ARCore build for emulators (x86), so method 11's screen itself opens; the virtual camera does not move
+# here, so ARCore does not start tracking and no room is found: that part needs the phone.
+ARC_URL=$(curl -s https://api.github.com/repos/google-ar/arcore-android-sdk/releases/latest | python3 -c "import sys,json; d=json.load(sys.stdin); print(next((a['browser_download_url'] for a in d.get('assets',[]) if 'x86_for_emulator' in a['name']), ''))" 2>/dev/null)
+if [ -n "$ARC_URL" ] && curl -sL -o smoke/arcore.apk "$ARC_URL" && adb install -r smoke/arcore.apk > smoke/arcore-install.txt 2>&1; then
+  echo "- **ARCore for emulators**: installed ($(basename "$ARC_URL"))" >> $S
+else
+  echo "- **ARCore for emulators**: not installed ($(tail -1 smoke/arcore-install.txt 2>/dev/null)); method 11 will stop at the ARCore check" >> $S
+fi
 adb logcat -c
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null
 sleep 15
@@ -61,6 +69,18 @@ tap_text "Scan" "11 · Live shape"; check open-method-11
 # expected: the ARCore check (no ARCore on this emulator image) or the screen itself
 t=$(texts)
 if echo "$t" | grep -q "Hold shape\|isn't available on this phone\|Google Play Services for AR\|Checking ARCore\|ARCore could not start"; then echo "- **method 11 reached**: ok" >> $S; else echo "- **method 11 reached**: FAIL ($t)" >> $S; failed=1; fi
+if echo "$t" | grep -q "Hold shape"; then
+  echo "- **live screen**: opened. $(echo "$t" | grep -o 'Move the phone slowly[^|]*\|Point the phone[^|]*' | head -1)" >> $S
+  tap_text "Test"; check test-switches
+  tap_text "AI depth + floor only"; check pick-ai-only
+  tap_text "Done"; check switches-closed
+  tap_text "Restart"; check restart-asks
+  tap_text "Keep it"; check restart-kept
+  tap_text "3D" && check 3d-disabled-before-a-room || true
+  tap_text "Hold shape"; check hold
+  tap_text "Resume"; check resume
+  adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null; check back-from-home-screen
+fi
 # leave it the way the screen offers
 tap_text "Back" || tap_text "Close" || true; check back-home
 tap_text "Scan" "11 · Live shape"; check open-again
