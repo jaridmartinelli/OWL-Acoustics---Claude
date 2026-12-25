@@ -53,7 +53,7 @@ import com.owlacoustics.domain.capturelab.Truth
 import java.text.DateFormat
 import java.util.Date
 
-enum class Screen { HOME, HEIGHT, AR_TRACE, SPIN, AIM, AR_AUTO, TRACE, VGGT, LIVE_A, LIVE_B, LIVE_C, RESULTS }
+enum class Screen { HOME, HEIGHT, AR_TRACE, SPIN, AIM, AR_AUTO, TRACE, VGGT, LIVE_A, LIVE_B, LIVE_C, LIVE_SHAPE, RESULTS }
 
 class LabActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -86,6 +86,7 @@ class LabActivity : ComponentActivity() {
                         Screen.LIVE_A -> ArLiveVggtScreen(store, home)
                         Screen.LIVE_B -> LiveMeshVggtScreen(store, home)
                         Screen.LIVE_C -> ProgressiveVggtScreen(store, home)
+                        Screen.LIVE_SHAPE -> com.owlacoustics.capturelab.live.LiveShapeScreen(store, home)
                         Screen.RESULTS -> Results(store, home)
                     }
                 }
@@ -121,7 +122,7 @@ private fun Home(store: LabStore, go: (Screen) -> Unit) {
             }
         }
         Text("3. Scan with each method", style = MaterialTheme.typography.titleSmall)
-        val rows = listOf(Method.LIVE_A to Screen.LIVE_A, Method.LIVE_B to Screen.LIVE_B, Method.LIVE_C to Screen.LIVE_C, Method.VGGT_SCAN to Screen.VGGT, Method.TRACE to Screen.TRACE, Method.AR_TRACE to Screen.AR_TRACE, Method.AR_AUTO to Screen.AR_AUTO, Method.AIM_TILT to Screen.AIM, Method.SPIN_EDGE to Screen.SPIN)
+        val rows = listOf(Method.LIVE_SHAPE to Screen.LIVE_SHAPE, Method.LIVE_A to Screen.LIVE_A, Method.LIVE_B to Screen.LIVE_B, Method.LIVE_C to Screen.LIVE_C, Method.VGGT_SCAN to Screen.VGGT, Method.TRACE to Screen.TRACE, Method.AR_TRACE to Screen.AR_TRACE, Method.AR_AUTO to Screen.AR_AUTO, Method.AIM_TILT to Screen.AIM, Method.SPIN_EDGE to Screen.SPIN)
         for ((m, s) in rows) {
             val label = if (m == Method.SPIN_EDGE) "2 + 6 · Spin (floor-line + AI depth)" else m.title
             val runs = st.results.filter { it.method == m || (m == Method.SPIN_EDGE && it.method == Method.SPIN_DEPTH) }.size

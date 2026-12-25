@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Installs the lab, walks to method 11, and checks each step for a crash. The emulator has no ARCore camera, so
+# method 11 is expected to stop at the ARCore check; the real camera journey needs the phone.
+set -u
+mkdir -p smoke
+S=smoke/summary.md
+echo "## Method 11 on the emulator" > $S
+PKG=com.owlacoustics.capturelab.dev.live
+APK=$(ls apk/*.apk | head -1)
+failed=0
+step=0
+
+texts() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb pull /sdcard/ui.xml smoke/ui.xml > /dev/null 2>&1
+  python3 - <<'PY'
+import re
+s=open("smoke/ui.xml").read()
+print(" | ".join(t for t in re.findall(r'text="([^"]+)"', s) if t.strip())[:1500])
+PY
+}
+tap_text() { # $1 text to find (exact), $2 optional text whose row to match (tap the $1 node nearest to it vertically)
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb pull /sdcard/ui.xml smoke/ui.xml > /dev/null 2>&1
+  python3 - "$1" "${2:-}" <<'PY'
+import re, sys, subprocess
+want, near = sys.argv[1], sys.argv[2]
+s = open("smoke/ui.xml").read()
+nodes = [(t, tuple(map(int, b))) for t, b in re.findall(r'text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s)]
+c = [(t, b) for t, b in nodes if t == want]
+if not c: print("NOT FOUND: " + want); sys.exit(1)
+if near:
+    r = [b for t, b in nodes if t.startswith(near)]
+    if r:
+        y = (r[0][1] + r[0][3]) / 2
+        c.sort(key=lambda tb: abs((tb[1][1] + tb[1][3]) / 2 - y))
+b = c[0][1]
+x, y = (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
+subprocess.run(["adb", "shell", "input", "tap", str(x), str(y)])
+print(f"tapped {want} at {x},{y}")
+PY
+}
+check() { # $1 label
+  step=$((step + 1))
+  sleep 4
+  adb exec-out screencap -p > "smoke/$step-$1.png"
+  adb logcat -d > "smoke/logcat-$step.txt"
+  local t; t=$(texts)
+  echo "step $step $1: $t"
+  if grep -E "FATAL EXCEPTION|ANR in $PKG" -A4 "smoke/logcat-$step.txt" | grep -q "$PKG"; then
+    echo "- **$1**: FAIL crash or ANR" >> $S; failed=1; return 1
+  fi
+  if [ -z "$(adb shell pidof $PKG | tr -d '\r')" ]; then echo "- **$1**: FAIL app not running" >> $S; failed=1; return 1; fi
+  echo "- **$1**: ok. Screen text: ${t:0:300}" >> $S
+}
+
+adb install -r -g "$APK" > smoke/install.txt 2>&1 || { echo "- install FAILED: $(tail -1 smoke/install.txt)" >> $S; cat $S; exit 1; }
+adb logcat -c
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null
+sleep 15
+check launch
+echo "home rows: $(texts | grep -o '11 · Live shape')"
+tap_text "Scan" "11 · Live shape"; check open-method-11
+# expected: the ARCore check (no ARCore on this emulator image) or the screen itself
+t=$(texts)
+if echo "$t" | grep -q "Live shape\|ARCore\|Google Play Services for AR"; then echo "- **method 11 reached**: ok" >> $S; else echo "- **method 11 reached**: FAIL ($t)" >> $S; failed=1; fi
+# leave it the way the screen offers
+tap_text "Back" || tap_text "Close" || true; check back-home
+tap_text "Scan" "11 · Live shape"; check open-again
+tap_text "Back" || tap_text "Close" || true; check back-again
+adb logcat -c
+adb shell monkey -p $PKG -s 1111 --throttle 150 --pct-syskeys 0 --pct-appswitch 0 --pct-anyevent 0 -v 300 > smoke/monkey.txt 2>&1
+echo "monkey: $(grep -E 'Events injected|aborted|CRASH|NOT RESPONDING' smoke/monkey.txt | tr '\n' ' ')"
+check after-300-random-taps
+cat $S
+exit $failed

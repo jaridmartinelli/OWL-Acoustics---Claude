@@ -13,7 +13,7 @@
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
-        android:label="OWL Capture Lab (Dev)"
+        android:label="${labLabel}"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <!-- AR methods are optional: the lab installs and runs the non-AR methods on any phone. -->
         <meta-data android:name="com.google.ar.core" android:value="optional" />

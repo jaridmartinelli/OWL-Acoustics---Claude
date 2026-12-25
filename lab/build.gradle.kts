@@ -62,8 +62,12 @@ android {
         applicationId = "com.owlacoustics.capturelab.dev"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "0.5.2-lab"
+        versionCode = 16
+        versionName = "0.5.3-lab"
+        // -Powl.labIdSuffix=.live (GitHub Actions builds) installs beside the lab already on the phone instead of
+        // replacing it: CI signs with its own debug key, so it could not install over a lab built elsewhere.
+        providers.gradleProperty("owl.labIdSuffix").orNull?.let { applicationIdSuffix = it }
+        manifestPlaceholders["labLabel"] = if (providers.gradleProperty("owl.labIdSuffix").isPresent) "OWL Lab Live" else "OWL Capture Lab (Dev)"
         // 64-bit ARM phones only (OnePlus Open is arm64); keeps the depth engine's native code from bloating the APK
         ndk { abiFilters += "arm64-v8a" }
     }
