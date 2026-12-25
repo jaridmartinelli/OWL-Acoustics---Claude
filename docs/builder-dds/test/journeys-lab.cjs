@@ -184,6 +184,11 @@ journey('Fine moving: hold the finger still while dragging, then 8 px is one six
   const got = await len(); near(got - coarse, 3 / 16, '24 px more after holding still is 3/16″', .001); eq((await st(h)).past, 1, 'one step to undo');
   await h.drag([a, [a[0] - 20, a[1]]], { wobble: 0, step: 6 }); yes((await len()) % .5 === 0, 'the next drag has its magnets back: ' + await len());
 });
+journey('Magnifier (test): off by default; on, a circle above the finger shows the spot under it while a wall or corner moves, and goes when the finger lifts', async h => {
+  await load(h, SQ, { set: false }); let a = await on(h, 1); await sweep(h, a, [a[0] - 30, a[1]], 10, async () => {}, { stay: true }); eq(await h.ev(() => __t.loupeAt), null, 'off by default'); await h.T('touchEnd', []); await h.wait(40); await h.ev(() => __t.act('undo'));
+  await h.ev(() => { __t.S.loupe = 'on'; }); a = await on(h, 1); let seen = null; await sweep(h, a, [a[0] - 30, a[1]], 10, async () => { seen = seen || await h.ev(() => __t.loupeAt && { ...__t.loupeAt, f: __t.finger }); }, { stay: true }); yes(seen, 'a circle shows while the wall moves'); yes(Math.hypot(seen.x - seen.f.x, seen.y - seen.f.y) > seen.R + 20, 'the circle is clear of the finger: ' + JSON.stringify(seen)); await ok(h, 'magnifier'); await h.T('touchEnd', []); await h.wait(60); eq(await h.ev(() => __t.loupeAt), null, 'gone when the finger lifts');
+  const c = await at(h, 2); seen = null; await sweep(h, c, [c[0] - 20, c[1] - 20], 10, async () => { seen = seen || await h.ev(() => __t.loupeAt); }); yes(seen, 'also while a corner moves');
+});
 journey('Raised and sunken floors (owner: a stage, riser or step with typed heights): added, typed in the plan and in 3D, sunk, moved, shared, undone', async h => {
   await load(h, SQ); await show(h, 'add'); await h.tap('[data-piece="level"]'); await h.wait(40); let s = await st(h); const f0 = s.room.f || []; eq([f0.length, s.sel, f0[0] && f0[0].z], [1, 'f', 12], 'a stage, picked, 12″ high'); await ok(h, 'stage added'); const id = f0[0].id, lab = () => s.nums['fz:' + id] && s.nums['fz:' + id][0];
   eq(lab(), '+1′', 'its height stands in its middle'); await tapNum(h, { k: 'fz', id }); await ok(h, 'typing its height'); await enter(h, '18'); s = await st(h); eq([s.room.f[0].z, lab()], [18, '+1′ 6″'], 'typed 18″');
