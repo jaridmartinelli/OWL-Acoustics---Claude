@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Room Lab E</title>
+<meta name="claude:search" content="A phone tool for making the floor plan of one room in blueprint style. Start from a ready shape or draw the room with a finger, type every size on the very line it measures, carry doors, windows, slanted corners and nooks in from a bar on the right, watch distances change while things move, and turn the room in 3D to face a wall and edit it there. Also called a room builder or floor plan maker.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400..800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e6eee4,#04172b);--grid:light-dark(#cddacd,#0c2740);--grid2:light-dark(#b9ccbb,#143651);--floor:light-dark(#f6f9f0,#08223c);
+--ink:light-dark(#173d37,#f3f8fc);--ink2:light-dark(#466056,#a9c3d8);--panel:light-dark(#f4f7ef,#071b30);--key:light-dark(#ffffff,#11293f);--key2:light-dark(#e2ecdf,#0c2136);--edge:light-dark(#b9c9ba,#2b4a66);
+--hot:light-dark(#0d7a63,#21e6d0);--hotInk:light-dark(#ffffff,#032722);--hotSoft:light-dark(#cfe9da,#0b3a44);--wall:light-dark(#35594b,#f1f4f7);--win:light-dark(#8fd0d6,#a8d3ff);--winEdge:light-dark(#1a7183,#04172b);--door:light-dark(#8b542b,#cfe3f5);--red:light-dark(#b3362a,#ff7a70);--warn:light-dark(#a35a00,#ffc65c);
+--dim:light-dark(#5d7a6c,#8fb0c7);--line:light-dark(#1d6fb8,#81caff);--equal:light-dark(#6d47c4,#c6afff);--cFloor:light-dark(#22cfe0,#1fd6e6);--cWall:light-dark(#9ad62b,#a4de2f);--cCeil:light-dark(#f0d51a,#f2dc2a);--cDoor:#6b4426;--shade:light-dark(rgb(23 61 55/.16),rgb(0 0 0/.4))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}:root[data-look=sage]{color-scheme:light}:root[data-look=navy]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:500 15px/1.2 Commissioner,"Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
+button{position:relative;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app{position:fixed;inset:0;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);--bar:74px;--row:150px}
+#stage{position:relative;overflow:hidden;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#nums{position:absolute;inset:0;pointer-events:none}
+.num{position:absolute;left:0;top:0;height:26px;padding:0 8px;border-radius:8px;font-weight:700;font-size:15px;line-height:26px;white-space:nowrap;pointer-events:auto;background:var(--bg);color:var(--ink)}.num.part{padding:0 4px;border-radius:6px;font-size:14px}.num s{display:inline-block;width:2px}
+.num::after{content:"";position:absolute;inset:-9px -5px}
+i{font-style:normal;font-feature-settings:"frac"}.num i{margin-left:1px}
+.num.loose,.num.guess{color:var(--ink2);font-weight:600}.num.set{box-shadow:inset 0 0 0 1.500px var(--edge)}
+.num.ask{outline:1.500px dashed var(--hot);outline-offset:-1.500px;color:var(--hot)}.num.live{color:var(--hot);box-shadow:inset 0 0 0 1.500px var(--hot);z-index:2}.num.equal{color:var(--equal);box-shadow:inset 0 0 0 1.500px var(--equal);z-index:2}
+.num.next{background:var(--hotSoft)}.num.clash{box-shadow:inset 0 0 0 2px var(--warn);color:var(--warn);z-index:3}
+.num.on{z-index:4;min-width:58px;padding:0 8px;text-align:center;background:var(--key);color:var(--ink);box-shadow:inset 0 0 0 2px var(--hot),0 3px 14px var(--shade)}button.num:focus-visible{outline:3px solid var(--hot);outline-offset:1px}.num.on b{font-weight:500;color:var(--ink2)}
+.num.on u{display:inline-block;width:2px;height:17px;margin:0 1px -3px 2px;background:var(--hot);animation:blink 1.1s steps(2,jump-none) infinite}@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.num.still{pointer-events:none}.shake{animation:shake .42s}@keyframes shake{20%{margin-left:-7px}40%{margin-left:6px}60%{margin-left:-4px}80%{margin-left:3px}}
+#place{position:absolute;left:max(6px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 4px);height:44px;padding:0 10px;display:flex;align-items:center;gap:7px;font-weight:600;font-size:15px;border-radius:12px;z-index:3}#place svg{width:20px;height:20px;color:var(--ink2)}
+#fit{position:absolute;left:max(8px,env(safe-area-inset-left,0px));bottom:8px;width:44px;height:44px;border-radius:12px;background:var(--key);border:1px solid var(--edge);display:grid;place-items:center;z-index:3}#fit svg{width:24px;height:24px}
+#one{position:absolute;bottom:8px;height:44px;padding:0 14px 0 12px;display:flex;align-items:center;gap:7px;border-radius:22px;border:1.500px solid var(--hot);background:var(--panel);color:var(--hot);font-weight:600;z-index:3;translate:-50% 0}#one svg{width:22px;height:22px}#one svg:last-child{width:15px;height:15px;transition:rotate .2s}#one[aria-pressed=true]{background:var(--hot);color:var(--hotInk)}#one[aria-pressed=true] svg:last-child{rotate:180deg}
+#menu{position:absolute;right:0;top:0;width:var(--bar);height:calc(env(safe-area-inset-top,0px) + 52px);padding-top:env(safe-area-inset-top,0px);display:grid;place-items:center;z-index:5}#menu svg{width:30px;height:30px}
+#bar{position:absolute;right:0;top:calc(env(safe-area-inset-top,0px) + 52px);bottom:0;width:calc(var(--bar) + env(safe-area-inset-right,0px));padding:4px calc(env(safe-area-inset-right,0px) + 4px) 6px 4px;background:var(--panel);border:1px solid var(--edge);border-width:1px 0 0 1px;border-radius:14px 0 0 0;display:flex;flex-direction:column;gap:4px;z-index:4;transition:translate .24s ease;touch-action:none}
+#app.nobar #bar{translate:100% 0}
+.grp{flex:none;height:36px;display:flex;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:13px;border-radius:9px;color:var(--ink2)}.grp::after{content:"";position:absolute;inset:-2px 0}.grp svg{width:13px;height:13px;transition:rotate .2s}.grp[aria-expanded=true]{color:var(--ink)}.grp[aria-expanded=true] svg{rotate:180deg}
+.pack{flex:1 1 auto;min-height:0;display:grid;grid-auto-rows:minmax(44px,72px);gap:5px;align-content:start}
+.pack button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:11px;border:1px solid var(--edge);background:var(--key);font-weight:600;font-size:13px;line-height:1}.pack svg{width:auto;height:min(30px,50%);aspect-ratio:1}.pack button[aria-pressed=true]{border:2px solid var(--hot);color:var(--hot)}.pack button:active{background:var(--hotSoft)}
+.pack b{font-size:15px;line-height:1.1}.pack .dot{width:20px;height:20px;border-radius:5px;border:2px solid currentColor}.pack [aria-pressed=false] .dot{background:none!important}
+#tab{position:absolute;top:calc(env(safe-area-inset-top,0px) + 84px);right:calc(var(--bar) + env(safe-area-inset-right,0px) - 1px);width:20px;height:58px;border-radius:12px 0 0 12px;background:var(--hot);color:var(--hotInk);display:grid;place-items:center;z-index:5;transition:right .24s ease}#tab::after{content:"";position:absolute;inset:-4px 0 -4px -22px}#tab svg{width:14px;height:14px;stroke-width:3}#app.nobar #tab{right:0}#app.nobar #tab svg{rotate:180deg}
+#mini{position:absolute;z-index:6;background:light-dark(#dfe9dc,#0a2138);border:1px solid var(--edge);border-radius:14px;overflow:hidden;touch-action:none}#mini canvas{position:absolute;inset:0;width:100%;height:100%}#mini button{position:absolute;top:4px;width:44px;height:44px;border-radius:11px;background:var(--key);border:1px solid var(--edge);display:grid;place-items:center}#mini button svg{width:22px;height:22px}#shut{right:4px}#grow{left:4px}
+#dock{position:relative;z-index:6;background:var(--panel);border-top:1px solid var(--edge);padding:0 max(8px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(8px,env(safe-area-inset-left,0px));touch-action:none}
+#hint{margin:0;height:38px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;line-height:1.12;font-weight:500;color:var(--ink2);text-wrap:balance}#hint.warn{color:var(--warn);font-weight:600}
+#tools,#keys{height:var(--row);max-width:640px;margin:0 auto}
+#tools{display:grid;grid-template-rows:minmax(0,1.150fr) minmax(0,1fr);gap:7px}#rowA,#rowB{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+#tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;border:1px solid var(--edge);background:var(--key);font-weight:600;font-size:14px;line-height:1}#rowB button{font-size:13px;gap:3px}#tools svg{width:26px;height:26px}#rowB svg{width:23px;height:23px}
+#tools button:active,.k:active{background:var(--hotSoft)}#tools [aria-disabled=true]{opacity:.42}#tools [aria-pressed=true]{border:2px solid var(--hot);color:var(--hot)}
+#tools .go{flex-direction:row;gap:10px;background:var(--hot);border-color:var(--hot);color:var(--hotInk);font-weight:700;font-size:18px}#tools .go:active{background:var(--hot);filter:brightness(1.1)}#tools .red svg{color:var(--red)}#rowA.main{grid-template-columns:minmax(0,3fr) minmax(0,1fr);grid-auto-flow:row}#rowA.main .go:only-child{grid-column:1/-1}#rowA.back{grid-template-columns:62px minmax(0,1fr) 62px;grid-auto-flow:row}#rowA.back .wide{flex-direction:row;gap:9px;font-size:16px}
+.lk{display:flex;align-items:center;gap:5px}#tools .lk svg{width:15px;height:15px}
+#keys{display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(7,minmax(0,1fr));gap:5px;max-width:560px}#keys.m{grid-template-columns:repeat(5,minmax(0,1fr))}#keys.m .ok{grid-column:span 2}
+.k{border-radius:11px;background:var(--key);border:1px solid var(--edge);font-weight:600;font-size:21px;display:grid;place-items:center}.k svg{width:24px;height:24px}.k.f{font-size:18px;background:var(--key2);font-feature-settings:"frac"}.k.ok{background:var(--hot);border-color:var(--hot);color:var(--hotInk);font-weight:800;font-size:18px}
+#ghost{position:fixed;left:0;top:0;z-index:9;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:16px;background:var(--hot);color:var(--hotInk);display:grid;place-items:center;pointer-events:none;box-shadow:0 8px 20px var(--shade)}#ghost svg{width:38px;height:38px}#ghost.near{opacity:0;scale:.7}#ghost{transition:opacity .12s,scale .12s}
+#veil{position:absolute;inset:0;z-index:8;background:rgb(2 14 28/.55);display:grid;place-items:end center}
+.sheet{width:100%;max-width:520px;max-height:100%;overflow:auto;touch-action:pan-y;background:var(--panel);border:1px solid var(--edge);border-width:1px 0 0;border-radius:20px 20px 0 0;padding:8px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left,0px))}.sheet button{touch-action:manipulation}
+.sheet header{display:flex;align-items:center;justify-content:space-between}.sheet h2{margin:0;font-size:21px;font-weight:700}.sheet header button{width:48px;height:48px;display:grid;place-items:center;margin-right:-10px}.sheet header svg{width:26px;height:26px}
+.sheet h3{margin:14px 0 7px;font-size:15px;font-weight:600;color:var(--ink2)}.sheet p{margin:8px 0;font-size:16px;line-height:1.35}.sheet dl{margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:9px 14px;font-size:16px;line-height:1.3}.sheet dt{font-weight:700}.sheet dd{margin:0}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.seg button,.big{min-height:50px;padding:4px 8px;border-radius:12px;border:1px solid var(--edge);background:var(--key);font-weight:600;font-size:16px}.seg button[aria-pressed=true]{border:2px solid var(--hot);color:var(--hot)}.big{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:4px 14px;text-align:left}.big svg{width:25px;height:25px;flex:none}.big.go{background:var(--hot);color:var(--hotInk);border-color:var(--hot);justify-content:center}.big[aria-current=true]{border:2px solid var(--hot)}.big small{margin-left:auto;font-size:15px;font-weight:500;color:var(--ink2)}
+.floor{display:flex;gap:6px}.floor .big{flex:1}.floor .bin{flex:none;width:52px;margin-top:8px;border-radius:12px;border:1px solid var(--edge);display:grid;place-items:center;color:var(--red)}.floor .bin svg{width:24px;height:24px}
+.sheet pre{margin:8px 0 0;padding:12px;border-radius:12px;background:var(--key2);font:500 15px/1.45 Commissioner,"Segoe UI",Arial,sans-serif;white-space:pre-wrap;user-select:text;-webkit-user-select:text;max-height:34vh;overflow:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:600px){#veil{place-items:center}.sheet{border-radius:20px;border-width:1px}#app{--bar:86px}.pack button{font-size:14px}.grp{font-size:14px}}
+@media(max-height:690px) and (orientation:portrait){#app{--row:140px}#hint{height:34px}}
+@media(max-width:380px){#rowB button{letter-spacing:-.03em}}
+@media(orientation:landscape) and (max-height:560px){#app{grid-template:minmax(0,1fr)/minmax(0,1fr) min(380px,46vw);--row:min(190px,calc(100vh - 60px))}#dock{border-top:0;border-left:1px solid var(--edge);display:flex;flex-direction:column;justify-content:flex-end}#hint{height:48px}.grp{height:30px}.pack{gap:3px;grid-auto-rows:minmax(38px,72px)}.pack button{gap:1px}#menu{height:44px}#bar{top:44px}#tab{top:62px}#veil{place-items:center}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</head>
+<body>
+<main id="app">
+  <section id="stage" aria-label="Your room">
+    <canvas id="cv" aria-hidden="true"></canvas>
+    <div id="nums"></div>
+    <button id="place"></button>
+    <button id="fit" aria-label="Show the whole room" hidden></button>
+    <button id="one" aria-pressed="false"></button>
+    <aside id="bar" aria-label="Shapes and parts"></aside>
+    <button id="tab"></button>
+    <button id="menu" aria-label="Menu"></button>
+  </section>
+  <section id="dock">
+    <p id="hint" role="status"></p>
+    <div id="tools"><div id="rowA"></div><div id="rowB"></div></div>
+    <div id="keys" hidden></div>
+  </section>
+  <div id="mini" hidden><canvas aria-hidden="true"></canvas><button id="grow" aria-label="Large 3D model"></button><button id="shut" aria-label="Close the small 3D model"></button></div>
+  <div id="ghost" hidden></div>
+  <div id="veil" hidden></div>
+  <p id="say" class="sr" role="status"></p><span id="probe" class="sr" aria-hidden="true"></span>
+</main>
+<script>
+/* Room rules for design E. The same ideas as core.js, but walls may stand at any angle and a slanted corner is a wall of its own.
+   No screen code in here. Lengths are inches, inside face to inside face. x goes right, y goes down, corners run clockwise.
+   room = { p:[{id,x,y,k}], w:[{id,set,pin,dir,g,sl}], o:[{id,kind,wall,pos,width,up,tall,flip,hold,set,pin}], h:{v,set}, free? }
+   Wall i runs from corner i to corner i+1, so its left end is on your left when you face it from inside.
+   set: the size was typed, so it is locked.  pin: it may not move.  dir: its angle was typed.  sl: a slanted corner.
+   g: pieces of one straight wall on both sides of a nook.  k: a corner the user put into a straight wall. */
+const Poly = (() => {
+  const EPS = 1e-3, MIN = 1, OFF = 4e-4;
+  const mod = (i, n) => ((i % n) + n) % n;
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const nid = p => p + Math.random().toString(36).slice(2, 8);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const area2 = p => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a.x * b.y - b.x * a.y; }, 0);
+  const cr = (a, b) => a.ux * b.uy - a.uy * b.ux, sameWay = (a, b) => a.ux * b.ux + a.uy * b.uy > .9999, flatAt = (a, b) => Math.abs(cr(a, b)) < 1e-4 && a.ux * b.ux + a.uy * b.uy > 0;
+
+  /* ---------- shape ---------- */
+  function cleanPts(src) {
+    const p = src.map(a => Array.isArray(a) ? { x: a[0], y: a[1] } : { x: a.x, y: a.y });
+    for (let again = true; again && p.length > 2;) {
+      again = false;
+      for (let i = 0; i < p.length; i++) {
+        const a = p[mod(i - 1, p.length)], b = p[i], c = p[mod(i + 1, p.length)], ab = Math.hypot(b.x - a.x, b.y - a.y), bc = Math.hypot(c.x - b.x, c.y - b.y);
+        if (ab < EPS || Math.abs((b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x)) < 1e-4 * ab * bc) { p.splice(i, 1); again = true; break; }
+      }
+    }
+    return p;
+  }
+  function make(pts) {
+    const p = cleanPts(pts); if (area2(p) < 0) p.reverse();
+    return { p: p.map(q => ({ id: nid('c'), x: q.x, y: q.y })), w: p.map(() => ({ id: nid('w'), set: false })), o: [], h: { v: 96, set: false } };
+  }
+  // ready-made shapes, in a box of w by h, inner corners on whole steps of U
+  function shape(kind, w = 168, h = 132, U = 12) {
+    const P = { square: '00 90 99 09', l: '00 90 95 55 59 09', u: '00 30 35 65 60 90 99 09', t: '00 90 94 64 69 39 34 04' }[kind].split(' ').map(s => [...s].map(Number));
+    const at = (k, size) => k === 0 ? 0 : k === 9 ? size : Math.round(size * k / 9 / U) * U;
+    return make(P.map(([x, y]) => [at(x, w), at(y, h)]));
+  }
+  function walls(r) {
+    const n = r.p.length;
+    return r.p.map((a, i) => { const b = r.p[(i + 1) % n], len = Math.hypot(b.x - a.x, b.y - a.y), L = len || 1, ux = (b.x - a.x) / L, uy = (b.y - a.y) / L; return { id: r.w[i].id, i, a, b, len, ux, uy, nx: -uy, ny: ux, odd: Math.abs(ux * uy) > OFF }; });      // n points into the room
+  }
+  const wall = (r, id) => walls(r).find(w => w.id === id);
+  const area = r => Math.abs(area2(r.p)) / 2;
+  const along = (w, d, out = 0) => ({ x: w.a.x + w.ux * d - w.nx * out, y: w.a.y + w.uy * d - w.ny * out });
+  function box(r) { const xs = r.p.map(p => p.x), ys = r.p.map(p => p.y); return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) }; }
+  // the angle between the two walls of a corner, seen from inside the room
+  function angle(r, i) { const W = walls(r), n = W.length, a = W[mod(i - 1, n)], b = W[mod(i, n)]; return mod(180 - Math.atan2(cr(a, b), a.ux * b.ux + a.uy * b.uy) * 180 / Math.PI, 360); }
+  const meet = (a, b) => { const d = cr(a, b); if (Math.abs(d) < 1e-4) return null; const t = ((b.a.x - a.a.x) * b.uy - (b.a.y - a.a.y) * b.ux) / d; return { x: a.a.x + a.ux * t, y: a.a.y + a.uy * t, t }; };
+
+  /* ---------- is this a real room? null = yes ---------- */
+  function segGap(p, q, r, s) {
+    const d = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+    const a = d(p, q, r), b = d(p, q, s), c = d(r, s, p), e = d(r, s, q);
+    if (((a > EPS && b < -EPS) || (a < -EPS && b > EPS)) && ((c > EPS && e < -EPS) || (c < -EPS && e > EPS))) return 0;
+    const pd = (p0, a0, b0) => { const vx = b0.x - a0.x, vy = b0.y - a0.y, t = clamp(((p0.x - a0.x) * vx + (p0.y - a0.y) * vy) / (vx * vx + vy * vy || 1), 0, 1); return Math.hypot(p0.x - a0.x - vx * t, p0.y - a0.y - vy * t); };
+    return Math.min(pd(p, r, s), pd(q, r, s), pd(r, p, q), pd(s, p, q));
+  }
+  function check(r) {
+    const all = walls(r), W = all.filter(w => w.len >= EPS), n = W.length;             // a wall squeezed to nothing in the middle of a drag is on its way out
+    if (n < 3 || area2(r.p) < 2) return { type: 'cross' };
+    for (const w of W) if (w.len < MIN - EPS) return { type: 'short', w: w.id };
+    for (let i = 0; i < n; i++) { const a = W[i], b = W[(i + 1) % n]; if (a.ux * b.ux + a.uy * b.uy < -.985) return { type: 'sharp' }; }
+    for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) if ((i || j < n - 1) && segGap(W[i].a, W[i].b, W[j].a, W[j].b) < .5) return { type: 'cross' };
+    const by = {}, at = Object.fromEntries(all.map(w => [w.id, w]));
+    for (const o of r.o) {
+      const w = at[o.wall]; if (!w || o.pos < -EPS * 5 || o.pos + o.width > w.len + EPS * 5 || o.width < 4) return { type: 'fit', o: o.id };
+      if (o.up < -EPS || o.tall < 4 || o.up + o.tall > r.h.v + EPS * 5) return { type: 'tall', o: o.id };
+      (by[o.wall] = by[o.wall] || []).push(o);
+    }
+    for (const k in by) { const s = by[k].sort((a, b) => a.pos - b.pos); for (let i = 1; i < s.length; i++) if (s[i].pos < s[i - 1].pos + s[i - 1].width - EPS * 5) return { type: 'fit', o: s[i].id }; }
+    return null;
+  }
+
+  /* ---------- sizes ----------
+     A length is a sum of corner positions. Which other lengths are certain follows from the typed ones, from walls that
+     stand square, and from the two pieces of a wall beside a nook. Everything else is a guess and is shown as one. */
+  const dot = (a, b) => { let s = 0; for (let k = 0; k < a.length; k++) s += a[k] * b[k]; return s; };
+  const row = (n, f) => { const v = new Array(2 * n).fill(0); f((i, x, y) => { i = mod(i, n); v[2 * i] += x; v[2 * i + 1] += y; }); return v; };
+  const lenRow = (W, i) => row(W.length, add => { const w = W[i]; add(i + 1, w.ux, w.uy); add(i, -w.ux, -w.uy); });
+  const dirRow = (W, i) => row(W.length, add => { const w = W[i]; add(i + 1, w.nx, w.ny); add(i, -w.nx, -w.ny); });
+  const pinRow = (W, i) => row(W.length, add => add(i, W[i].nx, W[i].ny));
+  const tieRow = (W, a, b) => row(W.length, add => { const w = W[a]; add(b, w.nx, w.ny); add(a, -w.nx, -w.ny); });
+  function facts(rows = []) {
+    const kept = [], raw = [];
+    const rest = r => { r = r.slice(); for (const [p, q] of kept) { const f = r[p]; if (f) for (let k = 0; k < r.length; k++) r[k] -= f * q[k]; } let p = -1, m = 1e-6; r.forEach((v, k) => { if (Math.abs(v) > m) { m = Math.abs(v); p = k; } }); return [p, r]; };
+    const me = { raw, has: r => rest(r)[0] < 0, add: r => { const [p, q] = rest(r); if (p < 0) return false; const f = q[p]; kept.push([p, q.map(v => v / f)]); raw.push(r); return true; } };
+    rows.forEach(me.add); return me;
+  }
+  const sure = (r, w) => !w.odd || !!r.w[w.i].dir;                                     // a wall at an odd angle: the angle is a guess too, until it is typed
+  const joined = (r, W, a, b) => !!r.w[a].g && r.w[a].g === r.w[b].g && sameWay(W[a], W[b]) && Math.abs((W[b].a.x - W[a].a.x) * W[a].nx + (W[b].a.y - W[a].a.y) * W[a].ny) < EPS * 5;
+  function ties(r, W) { const out = []; for (let a = 0; a < W.length; a++) for (let b = a + 1; b < W.length; b++) if (joined(r, W, a, b)) out.push(tieRow(W, a, b)); return out; }
+  function certain(r, W, every, skip) {
+    const f = facts(); for (const w of W) if (every || sure(r, w)) f.add(dirRow(W, w.i));
+    for (const w of W) if (w.i !== skip && r.w[w.i].set) f.add(lenRow(W, w.i)); return f;
+  }
+  function known(r) {
+    const W = walls(r), f = certain(r, W); ties(r, W).forEach(f.add);
+    return Object.fromEntries(W.map(w => [w.id, r.w[w.i].set ? 'set' : f.has(lenRow(W, w.i)) ? 'worked' : 'guess']));
+  }
+  // the lengths that still have to be measured, in walking order; the rest work themselves out
+  function todo(r, from) {
+    const W = walls(r), f = certain(r, W), n = W.length, s = Math.max(0, W.findIndex(w => w.id === from)); ties(r, W).forEach(f.add);
+    return W.map((_, k) => W[(s + k) % n]).filter(w => f.add(lenRow(W, w.i))).map(w => w.id);
+  }
+  // before the shape changes, write down what was already worked out, so nothing measured is forgotten
+  function bank(r) { const q = clone(r), k = known(r); q.w.forEach(w => { if (k[w.id] === 'worked') w.set = true; }); return q; }
+
+  // doors and windows keep their distance to the corner they were nearest to, or stay in the middle; if that no longer fits they move up
+  function refit(before, after) {
+    const A = {}, by = {}; walls(before).forEach(w => A[w.id] = w); const was = {}; before.o.forEach(o => was[o.id] = o.pos);
+    const B = {}; walls(after).forEach(w => B[w.id] = w);
+    for (const o of after.o) {
+      const a = A[o.wall], b = B[o.wall]; if (!a || !b) continue; const d = b.len - a.len; if (Math.abs(d) < EPS) continue;
+      if (o.hold === 'c') o.pos = (b.len - o.width) / 2; else if (o.hold === 'b') o.pos += d; by[o.wall] = b;
+    }
+    for (const id in by) pack(after, by[id], was); return after;
+  }
+  function pack(q, w, was) {
+    const os = q.o.filter(o => o.wall === w.id).sort((a, b) => was[a.id] - was[b.id]); let e = 0; for (const o of os) { o.pos = Math.max(o.pos, e); e = o.pos + o.width; }
+    e = w.len; for (const o of os.reverse()) { o.pos = Math.min(o.pos, e - o.width); e = o.pos; }
+  }
+  function holdOf(w, o) { const l = o.pos, q = w.len - o.pos - o.width; return Math.abs(l - q) < .3 ? 'c' : l <= q ? 'a' : 'b'; }
+  // the shortest a wall can get with its doors and windows where they are, or with them moved up against each other
+  function shortest(r, w, packed) {
+    const os = r.o.filter(o => o.wall === w.id); if (!os.length) return MIN; if (packed) return Math.max(MIN, os.reduce((s, o) => s + o.width, 0));
+    const top = (h, f) => Math.max(0, ...os.filter(o => o.hold === h).map(f)), l = top('a', o => o.pos + o.width), q = top('b', o => w.len - o.pos), c = top('c', o => o.width);
+    return Math.max(MIN, c ? 2 * Math.max(l, q) + c : l + q);
+  }
+  function gauss(M, wide) {                                                           // solves in place, returns which row holds which unknown
+    const piv = []; let k = 0;
+    for (let c = 0; c < wide && k < M.length; c++) {
+      let p = k; for (let a = k + 1; a < M.length; a++) if (Math.abs(M[a][c]) > Math.abs(M[p][c])) p = a;
+      if (Math.abs(M[p][c]) < 1e-10) continue;
+      const t = M[k]; M[k] = M[p]; M[p] = t; const f = M[k][c]; for (let b = c; b <= wide; b++) M[k][b] /= f;
+      for (let a = 0; a < M.length; a++) if (a !== k && M[a][c]) { const g = M[a][c]; for (let b = c; b <= wide; b++) M[a][b] -= g * M[k][b]; }
+      piv[c] = k++;
+    }
+    return piv;
+  }
+  function anchor(r, W, f) {                                                          // the drawing itself stays put: a pinned wall, or else the first corner
+    const n = W.length, pins = W.filter(w => r.w[w.i].pin), a = pins[0], b = a && pins.find(w => Math.abs(cr(a, w)) > 1e-3);
+    if (!a) { f.add(row(n, add => add(0, 1, 0))); f.add(row(n, add => add(0, 0, 1))); } else if (!b) f.add(row(n, add => add(a.i, a.ux, a.uy)));
+  }
+  let fuel = 0;                                                                       // a search among many odd walls ends after a fixed amount of work: the screen never freezes
+  const coords = r => r.p.flatMap(p => [p.x, p.y]), putBare = (r, X) => { const q = clone(r); q.p.forEach((p, i) => { p.x = X[2 * i]; p.y = X[2 * i + 1]; }); return q; };
+  /* Give one wall a new length. What is set stays, and the guesses give way in proportion, like a drawing that is rescaled:
+     none of them turns round, gets too short for its doors, or lets two walls cross. Every wall keeps its direction, unless
+     `turn` is on: then walls at an odd angle may turn, because their angle was only a guess, but they never lean the other way.
+     returns {room} | {locked:true} when set sizes fix it | {tight:true} when there is no way to make it fit */
+  function fit(r, id, L, packed, loose, turn) {
+    const W0 = walls(r), n = W0.length, m = 2 * n, i = W0.findIndex(w => w.id === id), bends = w => turn && !sure(r, w), all = [...Array(m).keys()], T = ties(r, W0);
+    const flat = [...W0.filter(w => !bends(w)).map(w => dirRow(W0, w.i)), ...W0.filter(w => r.w[w.i].pin).map(w => pinRow(W0, w.i))], others = W0.filter(w => w.i !== i && r.w[w.i].set);
+    let X = coords(r), W = W0, now = W0[i].len, F = null; const keep = [...flat, ...T].map(v => dot(v, X)), order = [];
+    if (!loose) for (let a = 0; a < n; a++) for (let b = a + 3; b < n; b++) {         // walls that face each other keep their order
+      if (a + n - b < 3 || Math.abs(cr(W0[a], W0[b])) > 1e-3) continue; const e = w => [w.a, w.b].map(p => p.x * W0[a].ux + p.y * W0[a].uy).sort((x, y) => x - y), [p, s] = e(W0[a]), [t, u] = e(W0[b]); if (Math.min(s, u) - Math.max(p, t) < EPS) continue;
+      const g = tieRow(W0, a, b), d = Math.sign(dot(g, X)); if (d) order.push({ g: g.map(v => v * d), min: MIN, w: .05 });
+    }
+    const lean = loose === 2 ? [] : W0.filter(bends).flatMap(w => [0, 1].map(k => { const c = k ? w.b.y - w.a.y : w.b.x - w.a.x, s = Math.sign(c); return { g: row(n, add => { add(w.i + 1, k ? 0 : s, k ? s : 0); add(w.i, k ? 0 : -s, k ? -s : 0); }), min: Math.min(.5, Math.abs(c) / 2), w: 1 }; }));
+    const frame = () => {
+      const f = facts(flat), q = lenRow(W, i); others.forEach(w => f.add(lenRow(W, w.i))); if (f.has(q)) return null; for (const t of T) if (!facts([...f.raw, t]).has(q)) f.add(t); anchor(r, W0, f); if (f.has(q)) return null;
+      const R = [...f.raw.map(v => [...v, 0]), [...q, 1]], piv = gauss(R, m), free = all.filter(c => piv[c] === undefined), D = all.map(c => piv[c] === undefined ? 0 : R[piv[c]][m]), N = free.map(k => all.map(c => c === k ? 1 : piv[c] === undefined ? 0 : -R[piv[c]][k])), give = [];
+      for (const e of [...W.filter(w => w.i !== i).map(w => ({ g: lenRow(W, w.i), min: shortest(r, w, packed), w: sameWay(w, W[i]) ? 30 : 1 })), ...order, ...lean]) { const t = dot(e.g, D), h = N.map(v => dot(e.g, v)); if (Math.abs(t) > 1e-9 || h.some(v => Math.abs(v) > 1e-9)) give.push({ s: dot(e.g, X) - e.min + 8e-4, t, h, w: e.w }); }
+      return { D, N, give };
+    };
+    for (let guard = 0; Math.abs(L - now) > 1e-9; guard++) {
+      if (turn && (fuel -= n * n * n / 8) < 0) return { tight: true }; if (turn || !F) F = frame(); if (!F) return { locked: true }; const { D, N, give } = F, K = N.length;
+      let d = L > now ? Math.min(L - now, now * .15 + 1) : Math.max(L - now, -now * .13 - .2), y, rate; const stiff = new Set();
+      for (let more = true; more;) {                                                  // what is already short may grow freely but hardly shrink
+        const M = N.map((_, a) => { const v = new Array(K + 1).fill(0); v[a] = 1e-9; return v; }); more = false;
+        for (const e of give) { const c = e.w / Math.max(e.s, stiff.has(e) ? 1e-7 : 3); for (let a = 0; a < K; a++) if (e.h[a]) { for (let b = 0; b < K; b++) M[a][b] += c * e.h[a] * e.h[b]; M[a][K] -= c * e.h[a] * e.t; } }
+        const pv = gauss(M, K); y = N.map((_, a) => pv[a] === undefined ? 0 : M[pv[a]][K]); rate = give.map(e => e.t + dot(e.h, y));
+        give.forEach((e, k) => { if (e.s < 3 && !stiff.has(e) && rate[k] * d < -1e-9) { stiff.add(e); more = true; } });
+      }
+      give.forEach((e, k) => { const v = -rate[k] * Math.sign(d), most = e.s > 1e-3 ? e.s / 2 : 1e-4; if (v * Math.abs(d) > most) d = Math.sign(d) * most / v; }); const V = D.map((v, c) => v + N.reduce((s, u, a) => s + u[c] * y[a], 0));
+      if (turn) for (const w of W) if (bends(W0[w.i])) { const v = Math.abs(dot(dirRow(W, w.i), V)) / w.len; if (v * Math.abs(d) > .15) d = Math.sign(d) * .15 / v; }
+      if (Math.abs(d) < 2e-4 && Math.abs(L - now) > 1e-3 || guard > 200) return { tight: true };
+      now += d; X = X.map((x, c) => x + V[c] * d); if (!turn) { give.forEach((e, k) => { e.s += rate[k] * d; }); continue; }
+      for (let it = 0, worst = 1; it < 12 && worst > 1e-9; it++) {                    // a turning wall leaves its line a little: put every typed size right again
+        W = walls(putBare(r, X)); const A = [...flat, ...T], b = A.map((v, k) => keep[k] - dot(v, X)); for (const w of [...others, W0[i]]) { A.push(lenRow(W, w.i)); b.push((w.i === i ? now : w.len) - W[w.i].len); }
+        worst = Math.max(...b.map(Math.abs)); if (it === 11 && worst > 1e-5) return { tight: true }; const M = A.map((v, a) => [...A.map((u, c) => dot(v, u) + (a === c ? 1e-9 : 0)), b[a]]), pv = gauss(M, A.length), z = A.map((_, a) => pv[a] === undefined ? 0 : M[pv[a]][A.length]); X = X.map((x, c) => x + A.reduce((s, v, a) => s + v[c] * z[a], 0));
+      }
+      W = walls(putBare(r, X));
+    }
+    const out = refit(r, putBare(r, X)); if (check(out)) return { tight: true, cross: true };
+    return loose === 2 && walls(out).some(w => w.ux * W0[w.i].ux + w.uy * W0[w.i].uy < .87) ? { tight: true } : { room: out };
+  }
+  // when only other guesses are in the way, move those aside first
+  function makeWay(r, id, L, turn) {
+    if (turn && walls(r).every(w => sure(r, w))) return { tight: true };
+    for (const packed of [false, true]) { const g = fit(r, id, L, packed, 0, turn); if (!g.tight) return g; }
+    const bare = fit(r, id, L, true, 1, turn); if (!bare.cross && !bare.tight) return bare;
+    const kn = known(r), W = walls(r);
+    if (bare.cross || turn) for (const f of [.6, 1.6, .35, 2.6, .2, 4, 8]) for (const w of W) if (w.id !== id && kn[w.id] === 'guess') { const a = fit(r, w.id, w.len * f, true); if (!a.room) continue; const g = fit(a.room, id, L, true, 0, turn); if (g.room) return g; }
+    if (turn) { const g = fit(r, id, L, true, 2, true); if (g.room) return g; }       // a wall that stands almost straight may tip to the other side
+    return { tight: true };
+  }
+  // guesses that had to give way end on a whole foot again, so they do not look like something that was measured
+  function neat(before, r, unit) {
+    const was = {}; walls(before).forEach(w => was[w.id] = w.len); const soft = []; let q = r;
+    for (const id of todo(r)) {
+      const w = wall(q, id); if (w.odd || was[id] && Math.abs(was[id] - w.len) < EPS) continue; const to = Math.max(unit / 2, Math.round(w.len / unit) * unit);
+      const g = Math.abs(to - w.len) < EPS ? { room: clone(q) } : fit(q, id, to); if (g.room) { q = g.room; q.w.find(v => v.id === id).set = true; soft.push(id); }
+    }
+    q.w.forEach(w => { if (soft.includes(w.id)) w.set = false; }); return q;
+  }
+  // returns {room} | {room, also:[wall ids that followed]} | {room, bent:true} | {ask:[choices]} | {bad:{type}}
+  function setLength(r, id, L, unit) {
+    if (!(L >= MIN - EPS)) return { bad: { type: 'short' } };
+    const w0 = wall(r, id), now = w0.len, i = w0.i, done = q => { delete q.free; q.w[i].set = true; return unit ? neat(r, q, unit) : q; };
+    if (Math.abs(now - L) < EPS) return { room: done(clone(r)) };
+    if (r.o.some(o => o.wall === id) && L < shortest(r, w0, true) - EPS) return { bad: { type: 'fit' } };
+    if (r.free && r.w.every(w => !w.set)) {                                           // the first size sets the scale of a drawing
+      const q = clone(r), k = L / now, z = r.p[0]; q.p.forEach(p => { p.x = z.x + (p.x - z.x) * k; p.y = z.y + (p.y - z.y) * k; }); q.o.forEach(o => { o.pos = (o.pos + o.width / 2) * k - o.width / 2; });
+      const was = {}; r.o.forEach(o => was[o.id] = o.pos); walls(q).forEach(w => pack(q, w, was)); if (!check(q)) return { room: done(q) };
+    }
+    fuel = 3e4; const got = makeWay(r, id, L); if (got.room) return { room: done(got.room) };
+    const turned = makeWay(r, id, L, true); if (turned.room) return { room: done(turned.room), bent: true };
+    const rivals = [];
+    for (const w of walls(r)) if (w.id !== id && r.w[w.i].set) {
+      fuel = Math.max(fuel, 5e3); const q = clone(r); q.w[w.i].set = false; const g = makeWay(q, id, L), out = g.room || makeWay(q, id, L, true).room; if (out) rivals.push({ id: w.id, from: w.len, to: wall(out, w.id).len, room: done(out) });
+    }
+    if (!rivals.length) return { bad: { type: got.locked && walls(r).some(w => r.w[w.i].pin) ? 'pin' : 'cross' } };
+    if (got.locked && rivals.length === 1 && Math.abs(rivals[0].from - now) < EPS && Math.abs(rivals[0].to - L) < EPS) return { room: rivals[0].room, also: [rivals[0].id] };
+    return { ask: rivals };
+  }
+
+  /* ---------- moving a wall by hand ----------
+     The wall moves sideways and its ends run along its neighbours. Pieces of the same wall go with it, and so does whatever a
+     locked size ties to it. Beside a corner that was put into a straight wall, a step opens. */
+  function grip(r, i) {
+    const W = walls(r), n = W.length, s = new Map(), S = k => s.get(mod(k, n)) || 0, id = r.w[i].id, give = (k, v) => { for (const w of W) if (w.i === k || joined(r, W, k, w.i)) s.set(w.i, v); };
+    if (r.w[i].pin) return { locked: 'pin', id }; give(i, 1);
+    const vel = (k, end) => {                                                         // how corner k moves, as the end of one of its two walls
+      const a = W[mod(k - 1, n)], b = W[mod(k, n)], d = a.nx * b.ny - a.ny * b.nx, x = S(a.i), y = S(b.i); if (Math.abs(d) < 1e-4) { const t = mod(end, n) === a.i ? x : y; return { x: a.nx * t, y: a.ny * t }; }
+      return { x: (x * b.ny - y * a.ny) / d, y: (y * a.nx - x * b.nx) / d };
+    };
+    const grow = k => { const w = W[k], p = vel(k, k), q = vel(k + 1, k); return w.ux * (q.x - p.x) + w.uy * (q.y - p.y); };
+    for (let guard = 0; ; guard++) {
+      const t = W.find(w => r.w[w.i].set && Math.abs(grow(w.i)) > 1e-7); if (!t) break; if (guard > 3 * n) return { locked: 'set', id: t.id };
+      const k = [mod(t.i + 1, n), mod(t.i - 1, n)].find(v => !s.has(v)); if (k === undefined) return { locked: 'set', id: t.id };
+      const g0 = grow(t.i); give(k, 1); const g1 = grow(t.i); if (Math.abs(g1 - g0) < 1e-7) return { locked: 'set', id: t.id }; give(k, -g0 / (g1 - g0));
+    }
+    for (const [k, v] of s) if (Math.abs(v) > 1e-9 && r.w[k].pin) return { locked: 'pin', id: r.w[k].id };
+    const p = [], w = [], V = []; let step = 0;
+    for (let k = 0; k < n; k++) {
+      const gap = Math.abs(S(k - 1) - S(k)); if (flatAt(W[mod(k - 1, n)], W[k]) && gap > 1e-9) { p.push(r.p[k]); w.push({ id: nid('w'), set: false }); V.push(vel(k, k - 1)); p.push({ id: nid('c') }); w.push(r.w[k]); V.push(vel(k, k)); p[p.length - 1].x = r.p[k].x; p[p.length - 1].y = r.p[k].y; step = Math.max(step, MIN / gap); }
+      else { p.push(r.p[k]); w.push(r.w[k]); V.push(vel(k, k)); }
+    }
+    if (!step && W.every(q => Math.abs(grow(q.i)) < 1e-7)) { const t = [W[mod(i + 1, n)], W[mod(i - 1, n)]].find(q => r.w[q.i].set) || W[i]; return { locked: 'set', id: t.id }; }
+    const base = clone({ ...r, p, w });
+    return { i, id, step, moves: new Set([...s].filter(([, v]) => Math.abs(v) > 1e-9).map(([k]) => r.w[k].id)), still: r.p.filter((_, k) => { const a = vel(k, k), b = vel(k, k - 1); return Math.hypot(a.x, a.y) + Math.hypot(b.x, b.y) < 1e-9; }), go: d => { if (!d) return r; const q = clone(base); q.p.forEach((c, k) => { c.x += V[k].x * d; c.y += V[k].y * d; }); return refit(r, q); } };
+  }
+  // move it as far as the room allows; what comes back is always a valid room
+  function slide(r, g, d) {
+    const lo0 = g.step * Math.sign(d); if (!d || Math.abs(d) < Math.abs(lo0) - 1e-9) return { room: r, d: 0 };
+    const q = g.go(d), no = check(q); if (!no) return { room: q, d };
+    if (g.step && check(g.go(lo0))) return { room: r, d: 0, stop: no };
+    let lo = lo0, hi = d; for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2; check(g.go(m)) ? hi = m : lo = m; }
+    return { room: g.go(lo), d: lo, stop: no };
+  }
+  const held = (r, i) => { const n = r.w.length, k = [mod(i - 1, n), i].find(j => r.w[j].set || r.w[j].pin); return k === undefined ? null : r.w[k].id; };     // a locked wall beside this corner
+  function moveCorner(r, i, x, y) { const q = clone(r); q.p[i].x = x; q.p[i].y = y; delete q.w[i].dir; delete q.w[mod(i - 1, q.w.length)].dir; return refit(r, q); }
+
+  /* ---------- changing the shape ---------- */
+  // corners that no longer bend and walls that shrank to nothing go away; doors and windows stay where they are
+  function tidy(r) {
+    const q = clone(r);
+    for (let again = true; again && q.p.length > 3;) {
+      again = false; const W = walls(q), n = W.length;
+      for (const w of W) if (w.len < EPS * 5) { const j = mod(w.i + 1, n); q.p.splice(j, 1); q.w.splice(w.i, 1); if (j === 0) q.p.unshift(q.p.pop()); q.o = q.o.filter(o => o.wall !== w.id); again = true; break; }
+      if (again) continue;
+      for (const b of W) {
+        const a = W[mod(b.i - 1, n)]; if (q.p[b.i].k || !flatAt(a, b)) continue;
+        for (const o of q.o) if (o.wall === b.id) { o.wall = a.id; o.pos += a.len; } const A = q.w[a.i], B = q.w[b.i]; A.set = !!(A.set && B.set); if (A.g !== B.g) A.g = A.g || B.g; if (B.pin) A.pin = true;
+        q.p.splice(b.i, 1); q.w.splice(b.i, 1); again = true; break;
+      }
+    }
+    const W = walls(q); for (const o of q.o) { const w = W.find(k => k.id === o.wall); if (w) o.hold = holdOf(w, o); }
+    const many = {}; q.w.forEach(w => { if (w.g) many[w.g] = (many[w.g] || 0) + 1; }); q.w.forEach(w => { if (w.g && many[w.g] < 2) delete w.g; }); return q;
+  }
+  // hand the doors and windows of one wall to the pieces it was cut into: [{from,to,id}] measured from its left end
+  function deal(q, id, parts) {
+    for (const o of q.o) if (o.wall === id) { const t = parts.find(k => o.pos >= k.from - .01 && o.pos + o.width <= k.to + .01); if (!t) return { type: 'fit', o: o.id }; o.wall = t.id; o.pos = Math.max(0, o.pos - t.from); }
+    return null;
+  }
+  const rehold = q => { const W = walls(q); q.o.forEach(o => { const w = W.find(k => k.id === o.wall); if (w) o.hold = holdOf(w, o); }); return q; };
+  function split(r, i, t) {
+    const q = bank(r), w = walls(q)[i], c = along(w, t), id = nid('w'); if (t < MIN || t > w.len - MIN) return { bad: { type: 'short' } };
+    const no = deal(q, w.id, [{ from: 0, to: t, id: w.id }, { from: t, to: w.len, id }]); if (no) return { bad: no };
+    q.w[i].set = false; q.p.splice(i + 1, 0, { id: nid('c'), x: c.x, y: c.y, k: 1 }); q.w.splice(i + 1, 0, { id, set: false, ...(q.w[i].pin && { pin: true }) }); return { room: rehold(q), corner: q.p[i + 1].id };
+  }
+  // cut a corner off: a inches along the wall before it, b inches along the wall after it
+  function slant(r, i, a, b = a) {
+    const q = bank(r), W = walls(q), n = W.length, u = W[mod(i - 1, n)], v = W[i], id = nid('w'), c = q.p[i]; if (a < MIN || b < MIN || u.len - a < MIN || v.len - b < MIN) return { bad: { type: 'cut' } };
+    const no = deal(q, u.id, [{ from: 0, to: u.len - a, id: u.id }]) || deal(q, v.id, [{ from: b, to: v.len, id: v.id }]); if (no) return { bad: no };
+    q.w[u.i].set = q.w[v.i].set = false; const s = { id: nid('c'), x: c.x - u.ux * a, y: c.y - u.uy * a }; Object.assign(c, { x: c.x + v.ux * b, y: c.y + v.uy * b }); delete c.k;
+    q.p.splice(i, 0, s); q.w.splice(i, 0, { id, set: false, sl: 1 }); const bad = check(q); return bad ? { bad } : { room: rehold(q), wall: id };
+  }
+  // how much of each neighbouring wall a slant takes away; null when its neighbours never meet outside it
+  function legs(r, i) {
+    const W = walls(r), n = W.length, u = W[mod(i - 1, n)], v = W[mod(i + 1, n)], x = n > 3 && meet(u, v); if (!x) return null;
+    const a = (x.x - W[i].a.x) * u.ux + (x.y - W[i].a.y) * u.uy, b = (W[i].b.x - x.x) * v.ux + (W[i].b.y - x.y) * v.uy; return a > EPS && b > EPS ? { x, a, b, u, v } : null;
+  }
+  // typed: which leg was typed ('a' or 'b'). When the whole wall up to the missing corner is certain, what is left of it is certain now too.
+  // also: a wall whose typed size had to follow
+  function setLegs(r, i, a, b, typed) {
+    const g = legs(r, i), n = r.p.length; if (!g || a < MIN || b < MIN) return { bad: { type: 'short' } }; const q = clone(r), s = q.p[i], t = q.p[(i + 1) % n], sureOf = k => { const W = walls(r), f = certain(r, W), w = k === 'a' ? g.u : g.v, o = k === 'a' ? g.v : g.u, d = cr(w, o); ties(r, W).forEach(f.add);
+      return f.has(lenRow(W, w.i).map((v, c) => v + row(n, add => { add(i + 1, o.uy / d, -o.ux / d); add(i, -o.uy / d, o.ux / d); })[c])); }, whole = { a: sureOf('a'), b: sureOf('b') };
+    s.x = g.x.x - g.u.ux * a; s.y = g.x.y - g.u.uy * a; t.x = g.x.x + g.v.ux * b; t.y = g.x.y + g.v.uy * b;
+    for (const o of q.o) if (o.wall === g.v.id) o.pos += g.b - b; const old = [q.w[g.u.i].set, q.w[g.v.i].set]; q.w[i].set = false; q.w[g.u.i].set = whole.a && (typed === 'a' || old[0] && Math.abs(a - g.a) < EPS); q.w[g.v.i].set = whole.b && (typed === 'b' || old[1] && Math.abs(b - g.b) < EPS); const bad = check(q), w = typed === 'a' && whole.a && old[0] && Math.abs(a - g.a) > EPS ? g.u.id : typed === 'b' && whole.b && old[1] && Math.abs(b - g.b) > EPS ? g.v.id : 0; return bad ? { bad } : { room: rehold(q), ...(w && { also: [w] }) };
+  }
+  // a part of the wall that goes back (depth > 0) or sticks out into the room (depth < 0)
+  function nook(r, i, from, width, depth) {
+    const q = bank(r), W = walls(q), n = W.length, w = W[i], face = nid('w'), right = nid('w'), g = q.w[i].g || nid('g'), to = from + width, L = from < MIN, R = to > w.len - MIN; if (width < MIN || L && R) return { bad: { type: 'short' } };
+    const no = deal(q, w.id, [...(L ? [] : [{ from: 0, to: from, id: w.id }]), { from: L ? 0 : from, to: R ? w.len : to, id: face }, ...(R ? [] : [{ from: to, to: w.len, id: right }])]); if (no) return { bad: no };
+    const line = { a: along(w, 0, depth), ux: w.ux, uy: w.uy }, c = (d, out) => ({ id: nid('c'), ...along(w, d, out) }), cut = (o, d) => { const x = meet(o, line); return x && { x: x.x, y: x.y }; }, P = [], N = [];
+    if (L) { const x = cut(W[mod(i - 1, n)], 0); if (!x) return { bad: { type: 'cross' } }; P.push({ ...q.p[i], ...x }); N.push({ id: face, set: false }); q.w[mod(i - 1, n)].set = false; }
+    else { P.push(q.p[i], c(from, 0), c(from, depth)); N.push({ ...q.w[i], set: false, ...(!R && { g }) }, { id: nid('w'), set: false }, { id: face, set: false }); }
+    let last = null; if (R) { last = cut(W[(i + 1) % n], 0); if (!last) return { bad: { type: 'cross' } }; q.w[(i + 1) % n].set = false; }
+    else { P.push(c(to, depth), c(to, 0)); N.push({ id: nid('w'), set: false }, { id: right, set: false, ...(!L && { g }) }); }
+    if (last) Object.assign(q.p[(i + 1) % n], last); q.p.splice(i, 1, ...P); q.w.splice(i, 1, ...N); const bad = check(q); return bad ? { bad } : { room: rehold(q), wall: face };
+  }
+  // is wall i a step beside a wall that runs the same way? depth: how far it goes back
+  function stepOf(r, i) {
+    const W = walls(r), n = W.length, w = W[i]; if (n < 6) return null; const off = v => (w.a.x - v.a.x) * -v.nx + (w.a.y - v.a.y) * -v.ny;
+    const c = [mod(i - 2, n), mod(i + 2, n)].filter(k => sameWay(W[k], w)); if (!c.length) return null; const ref = c.sort((a, b) => Math.abs(off(W[a])) - Math.abs(off(W[b])))[0];
+    return { ref, mid: c.length > 1, depth: off(W[ref]) };
+  }
+  // take a wall away: a slant becomes a corner again, a step goes flat, any other wall loses its far corner
+  function dropWall(r, i) {
+    const n = r.p.length, W = walls(r), g = legs(r, i), L0 = r.o.length, end = q => { const t = tidy(q), bad = check(t); return bad ? { bad } : { room: t, lost: L0 - t.o.length }; };
+    if (r.w[i].sl && g || g && W[i].odd) { const q = bank(r), a = W[mod(i - 1, n)].id, b = W[mod(i + 1, n)].id, j = (i + 1) % n; q.o = q.o.filter(o => o.wall !== W[i].id); for (const o of q.o) if (o.wall === b) o.pos += g.b; for (const w of q.w) if (w.id === a || w.id === b) w.set = false; Object.assign(q.p[j], { x: g.x.x, y: g.x.y }); q.p.splice(i, 1); q.w.splice(i, 1); return end(q); }
+    const st = stepOf(r, i); if (st) { const q = bank(r), v = W[i]; for (const k of [i, (i + 1) % n]) { q.p[k].x += v.nx * st.depth; q.p[k].y += v.ny * st.depth; } const A = walls(r), B = walls(q); B.forEach((w, k) => { if (Math.abs(w.len - A[k].len) > EPS) q.w[k].set = false; }); return end(q); }
+    return dropCorner(r, (i + 1) % n);
+  }
+  // take a corner away: the walls beside it become one
+  function dropCorner(r, i) {
+    const n = r.p.length; if (n < 4) return { bad: { type: 'few' } }; const W = walls(r), a = W[mod(i - 1, n)], b = W[i], q = bank(r);
+    if (flatAt(a, b)) { delete q.p[i].k; const t = tidy(q); return { room: t, lost: 0 }; }
+    if (r.o.some(o => o.wall === a.id || o.wall === b.id)) return { bad: { type: 'fit' } };
+    q.p.splice(i, 1); q.w.splice(i, 1); const k = q.w.findIndex(w => w.id === a.id); q.w[k] = { id: a.id, set: false }; const t = tidy(q), bad = check(t); return bad ? { bad } : { room: t, lost: 0 };
+  }
+  // make a corner square again with the smallest move
+  function square(r, i) {
+    const n = r.p.length, p = r.p[i], a = r.p[mod(i - 1, n)], b = r.p[(i + 1) % n], c = [[a.x, b.y], [b.x, a.y]].map(([x, y]) => ({ x, y, d: Math.hypot(x - p.x, y - p.y) })).sort((x, y) => x.d - y.d);
+    if (c[0].d < EPS) return { bad: { type: 'same' } }; if (held(r, i)) return { bad: { type: 'set', w: held(r, i) } };
+    for (const t of c) { const q = moveCorner(r, i, t.x, t.y); if (!check(q)) return { room: q }; } return { bad: { type: 'cross' } };
+  }
+  // type the angle of a corner: the wall that stands odd turns about it, and its other end runs along the next wall
+  function setAngle(r, i, deg) {
+    const W = walls(r), n = W.length, a = W[mod(i - 1, n)], b = W[i], fwd = b.odd || !a.odd, w = fwd ? b : a, next = W[fwd ? (i + 1) % n : mod(i - 2, n)], t = (180 - deg) * Math.PI / 180, u = fwd ? a : b, s = fwd ? t : -t;
+    if (!(deg > 9 && deg < 351)) return { bad: { type: 'sharp' } }; if (r.w[w.i].set || r.w[next.i].set) return { bad: { type: 'set', w: r.w[w.i].set ? w.id : next.id } };
+    const ux = u.ux * Math.cos(s) - u.uy * Math.sin(s), uy = u.ux * Math.sin(s) + u.uy * Math.cos(s), x = meet({ a: r.p[i], ux: fwd ? ux : -ux, uy: fwd ? uy : -uy }, next); if (!x || x.t < MIN) return { bad: { type: 'cross' } };
+    const q = clone(r), far = q.p[fwd ? (i + 1) % n : mod(i - 1, n)]; far.x = x.x; far.y = x.y; q.w[w.i].dir = true; refit(r, q); const bad = check(q); return bad ? { bad } : { room: q };
+  }
+
+  /* ---------- doors and windows ---------- */
+  function nearest(r, p, max = Infinity) {
+    let best = null;
+    for (const w of walls(r)) { if (w.len < EPS) continue; const t = clamp((p.x - w.a.x) * w.ux + (p.y - w.a.y) * w.uy, 0, w.len), x = w.a.x + w.ux * t, y = w.a.y + w.uy * t, d = Math.hypot(p.x - x, p.y - y); if (d < max && (!best || d < best.d)) best = { i: w.i, id: w.id, t, L: w.len, d, x, y }; }
+    return best;
+  }
+  function spans(r, w, width, ignore) {
+    const os = r.o.filter(o => o.wall === w.id && o.id !== ignore).sort((a, b) => a.pos - b.pos), out = []; let from = 0;
+    for (const o of os) { if (o.pos - from >= width - EPS) out.push([from, o.pos - width]); from = o.pos + o.width; } if (w.len - from >= width - EPS) out.push([from, w.len - width]); return out;
+  }
+  function into(free, pos) { let best = null; for (const [a, b] of free) { const v = clamp(pos, a, Math.max(a, b)); if (best === null || Math.abs(v - pos) < Math.abs(best - pos)) best = v; } return best; }
+  function gaps(r, w, o) {
+    let l = 0, q = w.len; for (const k of r.o) if (k.wall === w.id && k.id !== o.id) { if (k.pos < o.pos) l = Math.max(l, k.pos + k.width); else q = Math.min(q, k.pos); }
+    return { from: l, to: q, left: o.pos - l, right: q - o.pos - o.width };
+  }
+  function roomiest(r, width, ids) {
+    let best = null; for (const w of walls(r)) if (!ids || ids.includes(w.id)) for (const [a, b] of spans(r, w, width)) if (!best || b - a > best.b - best.a) best = { w, a, b };
+    return best && { wall: best.w.id, pos: (best.a + best.b) / 2, slack: best.b - best.a };
+  }
+  const SIZE = { door: { width: 32, up: 0, tall: 80 }, window: { width: 48, up: 36, tall: 44 } };
+  function addOpening(r, kind, wallId, pos, like) {
+    const q = clone(r), w = wall(q, wallId), s = { ...SIZE[kind], ...like }, v = w && into(spans(q, w, s.width), pos); if (!w || v === null) return null;
+    const top = r.h.v, o = { id: nid('o'), kind, wall: wallId, pos: v, width: s.width, up: Math.min(s.up, Math.max(0, top - s.tall)), tall: Math.min(s.tall, top), flip: s.flip || 0, hold: 'a' }; o.hold = holdOf(w, o); q.o.push(o); return { room: q, id: o.id };
+  }
+  function setOpening(r, id, to) {                                                    // {pos} {width} {left} {right} {up} {tall}: only if it fits
+    const q = clone(r), o = q.o.find(k => k.id === id), w = wall(q, o.wall), g = gaps(q, w, o);
+    if (to.width !== undefined) { const c = o.kind === 'door' ? (o.flip % 2 ? o.pos + o.width - to.width : o.pos) : o.pos + (o.width - to.width) / 2; o.width = to.width; o.pos = g.to - g.from >= to.width - EPS ? clamp(c, g.from, g.to - to.width) : c; }
+    if (to.left !== undefined) o.pos = g.from + to.left; if (to.right !== undefined) o.pos = g.to - to.right - o.width; if (to.pos !== undefined) o.pos = to.pos;
+    for (const k of ['up', 'tall', 'flip', 'set', 'pin']) if (to[k] !== undefined) o[k] = to[k];
+    if (Math.min(o.pos - g.from, g.to - o.pos - o.width) < -EPS * 5) return { bad: { type: 'fit' } }; const bad = check(q); if (bad) return { bad }; o.hold = holdOf(w, o); return { room: q };
+  }
+  function setHeight(r, v) { const q = clone(r); if (!(v >= 12)) return { bad: { type: 'short' } }; q.h = { v, set: true }; const bad = check(q); return bad ? { bad } : { room: q }; }
+
+  /* ---------- magnets ----------
+     Every magnet has a place (v), a name, and what it lines up with. p: strength order, 5 strongest. */
+  function openingMags(r, w, o) {
+    const W = o.width, len = w.len, mags = [], os = r.o.filter(k => k.wall === w.id && k.id !== o.id).sort((a, b) => a.pos - b.pos);
+    mags.push({ v: (len - W) / 2, p: 5, kind: 'middle', label: 'Middle' }); const e = [0, ...os.flatMap(k => [k.pos, k.pos + k.width]), len];
+    if (os.length) for (let i = 0; i < e.length; i += 2) if (e[i + 1] - e[i] > W + 2) mags.push({ v: (e[i] + e[i + 1] - W) / 2, p: 4, kind: 'even', label: 'Even gaps' });
+    for (const k of os) { const l = k.pos, q = len - k.pos - k.width; if (q > 1) mags.push({ v: q, p: 3, kind: 'same', label: 'Same gap', ref: k.id }); if (l > 1) mags.push({ v: len - l - W, p: 3, kind: 'same', label: 'Same gap', ref: k.id }); }
+    for (let i = 1; i < os.length; i++) { const g = os[i].pos - os[i - 1].pos - os[i - 1].width; if (g > 1) mags.push({ v: os[i].pos + os[i].width + g, p: 3, kind: 'same', label: 'Same gap' }, { v: os[i - 1].pos - g - W, p: 3, kind: 'same', label: 'Same gap' }); }
+    const all = walls(r);
+    for (const k of r.o) { const f = all.find(v => v.id === k.wall); if (!f || f.ux * w.ux + f.uy * w.uy > -.999) continue; const c = along(f, k.pos + k.width / 2), s = (c.x - w.a.x) * w.ux + (c.y - w.a.y) * w.uy; if (s > 0 && s < len) mags.push({ v: s - W / 2, p: 3, kind: 'across', label: 'In line', ref: k.id }); }
+    return mags.filter(m => m.v >= -EPS && m.v <= len - W + EPS);
+  }
+  // for a wall that is being pulled: in line with a corner that stays, or as long as another wall
+  function wallMags(r, g) {
+    const W = walls(r), w = W[g.i], mags = g.step ? [{ v: 0, p: 5, kind: 'flat', label: 'Flat' }] : [];
+    for (const p of g.still) { const v = (p.x - w.a.x) * w.nx + (p.y - w.a.y) * w.ny; if (Math.abs(v) > .01) mags.push({ v, p: 4, kind: 'line', label: 'In line', at: { x: p.x, y: p.y } }); }
+    const D = 8, B = walls(g.go(D)), R = {}; B.forEach(k => R[k.id] = k.len); const rate = W.map(k => ((R[k.id] ?? k.len) - k.len) / D);
+    W.forEach((a, i) => { if (Math.abs(rate[i]) > .5) W.forEach((b, j) => { if (j !== i && Math.abs(rate[j]) < 1e-6 && b.len > 12) { const v = (b.len - a.len) / rate[i]; if (Math.abs(v) > .01) mags.push({ v, p: 2, kind: 'same', label: 'Same length', refs: [a.id, b.id] }); } }); });
+    return mags;
+  }
+  /* The rules of the owner's design "2 · Paper": within 12 points of the screen a corner jumps in line with another corner,
+     across and down separately, its own neighbours a little sooner; otherwise onto a 45° line; otherwise to the next step. */
+  function cornerSnap(r, i, raw, px, step, range = 12) {
+    const n = r.p.length, prev = r.p[mod(i - 1, n)], next = r.p[(i + 1) % n], tol = range / px, to = v => step ? Math.round(v / step) * step : v, hits = [];
+    const pick = ax => { let best = null, bd = tol; r.p.forEach((c, k) => { if (k === i) return; const d = Math.abs(raw[ax] - c[ax]) * (c === prev || c === next ? .6 : 1); if (d < bd) { bd = d; best = c; } }); return best; }, cx = range ? pick('x') : null, cy = range ? pick('y') : null;
+    if (cx) hits.push({ at: cx, ax: 'x' }); if (cy) hits.push({ at: cy, ax: 'y' }); if (hits.length) return { x: cx ? cx.x : to(raw.x), y: cy ? cy.y : to(raw.y), hits, label: cx && cy && [cx, cy].every(c => c === prev || c === next) && cx !== cy ? 'Square' : 'In line' };
+    if (range) for (const c of [prev, next]) for (const [ux, uy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) { const h = Math.SQRT1_2, t = ((raw.x - c.x) * ux + (raw.y - c.y) * uy) * h; if (t > 0 && Math.abs((raw.x - c.x) * uy - (raw.y - c.y) * ux) * h < tol) { const l = to(t); return { x: c.x + ux * h * l, y: c.y + uy * h * l, hits: [{ at: c, ax: 'd' }], label: '45°' }; } }
+    return { x: to(raw.x), y: to(raw.y), hits: [], label: '' };
+  }
+  // firm: within `range` points it jumps onto the nearest magnet and stays until you leave that range; otherwise steps
+  function firm(raw, mags, px, step, range = 12) {
+    let hit = null, bd = range; for (const m of mags) { const d = Math.abs(m.v - raw) * px / (m.p > 2 ? 1 : .6); if (d < bd) { bd = d; hit = m; } }
+    return { v: hit ? hit.v : step ? Math.round(raw / step) * step : raw, hit };
+  }
+  /* soft: a magnet holds while the finger is within a few points of it, then lets the thing catch up over the next few.
+     Nothing jumps, and every spot beside a magnet can be reached. */
+  function pull(raw, mags, px, step) {
+    const reach = m => m.p >= 3 ? 27 : 18, holdPx = m => m.p >= 3 ? 10 : 7;
+    const keep = mags.filter((m, i) => isFinite(m.v) && !mags.some((o, j) => j !== i && (o.p > m.p || (o.p === m.p && j < i)) && Math.abs(o.v - m.v) * px < (o.p > m.p ? reach(o) : .5))).sort((a, b) => a.v - b.v);
+    let out = { v: raw, hit: null };
+    keep.forEach((m, i) => {
+      const x = (raw - m.v) * px, side = x < 0 ? keep[i - 1] : keep[i + 1], room = side ? Math.abs(side.v - m.v) * px / 2 : Infinity, b = Math.min(reach(m), room), a = Math.min(holdPx(m), b * .45); if (Math.abs(x) > b) return;
+      out = Math.abs(x) <= a ? { v: m.v, hit: m } : { v: m.v + Math.sign(x) * (Math.abs(x) - a) * b / (b - a) / px, hit: null };
+    });
+    return out.hit || !step ? out : { v: Math.round(out.v / step) * step, hit: null };
+  }
+
+  /* ---------- live distances ----------
+     From a point on a wall straight across to the first wall in the way. dir 1: into the room, -1: outside, where it only counts
+     when another part of the same room is there. */
+  function across(r, from, n, skip = []) {
+    let best = null;
+    for (const w of walls(r)) {
+      if (skip.includes(w.id) || w.len < EPS) continue; const d = n.x * w.uy - n.y * w.ux; if (Math.abs(d) < 1e-6) continue;
+      const qx = w.a.x - from.x, qy = w.a.y - from.y, t = (qx * w.uy - qy * w.ux) / d, s = (qx * n.y - qy * n.x) / d; if (t < .01 || s < -EPS || s > w.len + EPS) continue; if (!best || t < best.d) best = { d: t, id: w.id, x: from.x + n.x * t, y: from.y + n.y * t };
+    }
+    return best;
+  }
+
+  /* ---------- numbers ---------- */
+  const FR = ['', '⅛', '¼', '⅜', '½', '⅝', '¾', '⅞'];
+  function fmt(v, unit = 'in') {
+    v = Math.max(0, v); if (unit === 'cm') return +(v * 2.54).toFixed(1) + ' cm'; if (unit === 'm') return (v * .0254).toFixed(Math.abs(v * 2.54 - Math.round(v * 2.54)) < .03 ? 2 : 3) + ' m';
+    const e = Math.round(v * 8), f = FR[e % 8]; if (unit === 'in') return (Math.floor(e / 8) || (f ? '' : 0)) + f + '″';
+    const ft = Math.floor(e / 96), i = Math.floor(e % 96 / 8), s = (i || (f ? '' : 0)) + f + '″'; return ft ? ft + '′' + (i || f ? ' ' + s : '') : s;
+  }
+  const fmtArea = (v, unit = 'in') => unit === 'cm' || unit === 'm' ? (v * .00064516).toFixed(1) + ' m²' : Math.round(v / 144) + ' ft²';
+
+  return { EPS, MIN, mod, clone, clamp, nid, cleanPts, area2, make, shape, walls, wall, area, along, box, angle, meet, check, known, todo, bank, refit, holdOf, setLength, neat, grip, slide, held, moveCorner, tidy, split, slant, legs, setLegs, nook, stepOf, dropWall, dropCorner, square, setAngle,
+    nearest, spans, into, gaps, roomiest, SIZE, addOpening, setOpening, setHeight, openingMags, wallMags, cornerSnap, firm, pull, across, fmt, fmtArea };
+})();
+
+</script>
+<script>
+{
+const P = Poly, $ = s => document.querySelector(s), app = $('#app'), stage = $('#stage'), cv = $('#cv'), G = cv.getContext('2d'), nums = $('#nums'), dock = $('#dock');
+// most of these icons come from the owner's own room lab page
+const PATHS = { square: 'M4 4h16v16H4z', l: 'M4 4h7v9h9v7H4z', u: 'M3 4h5v10h8V4h5v16H3z', t: 'M2 4h20v5h-7v12H9V9H2z', pen: 'm4 16 11-11 4 4L8 20l-5 1zM13 7l4 4', door: 'M3 20h4V5l13 5v10h2M7 20a13 13 0 0 0 13-10', window: 'M2 6h20v12H2zM4 10h16M4 14h16', slant: 'M4 20V4h9l7 7v9zM13 4h7v7', nook: 'M2 18V9h6V4h8v5h6v9', menu: 'M4 6h16M4 12h16M4 18h16', down: 'm5 9 7 7 7-7', side: 'm9 4 8 8-8 8', del: 'M3 6h18M8 6V3h8v3M6 6l1 15h10l1-15M10 9v8m4-8v8', corner: 'M5 4v15h15M3 17h4v4H3z', lock: 'M6 10h12v11H6zM8 10V7a4 4 0 0 1 8 0v3', open: 'M6 10h12v11H6zM8 10V7a4 4 0 0 1 7.500-2', length: 'M3 7v10m18-10v10M3 12h18', position: 'M12 2v20M2 12h20M9 5l3-3 3 3m-6 14 3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3', undo: 'm8 5-5 5 5 5M4 10h10a6 6 0 0 1 0 12', redo: 'm16 5 5 5-5 5m4-5H10a6 6 0 0 0 0 12', paste: 'M8 5H5v16h14V5h-3M9 3h6v5H9z', copy: 'M8 8h12v13H8zM4 16V3h12', cube: 'm12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10', share: 'M7 13l9 5m-9-7 9-5M3 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M16 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0m0 14a2 2 0 1 0 4 0 2 2 0 1 0-4 0', export: 'M4 12v8h16v-8m-8 3V3m-4 4 4-4 4 4', floors: 'm2 8 10-5 10 5-10 5zM3 13l9 5 9-5m-18 5 9 4 9-4', fit: 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6', plus: 'M12 4v16M4 12h16', hand: 'M6 13V8a1.500 1.500 0 0 1 3 0v4-7a1.500 1.500 0 0 1 3 0v7-8a1.500 1.500 0 0 1 3 0v8-6a1.500 1.500 0 0 1 3 0v8l3-3 1 2-4 7c-2 3-8 3-10 0l-5-6 1-2z', close: 'm5 5 14 14M19 5 5 19', snap: 'M5 3v9a7 7 0 0 0 14 0V3h-4v9a3 3 0 0 1-6 0V3zM5 7h4m6 0h4', soft: 'M5 3v9a7 7 0 0 0 14 0V3h-4v9a3 3 0 0 1-6 0V3z', off: 'M5 3v9a7 7 0 0 0 11 5.700M19 12V3h-4v7M9 9v3M3 3l18 18', reset: 'M4 10a8 8 0 1 1 0 6M4 4v6h6', check: 'm4 12 5 5L20 6', turn: 'M5 10a7 7 0 1 1 0 6M4 4v6h6', face: 'M3 4h18v12H3zM12 16v5m-4 0h8M9 16V9h4v7', back: 'M20 12H4m7-7-7 7 7 7', left: 'M20 12H4m7-7-7 7 7 7', prev: 'm15 4-8 8 8 8', post: 'm9 4 8 8-8 8', right: 'M4 12h16m-7-7 7 7-7 7', up: 'M12 20V4m-7 7 7-7 7 7', dn: 'M12 4v16m-7-7 7 7 7-7', next: 'M4 5l8 7-8 7zM16 5v14', erase: 'M9 5h12v14H9l-7-7zM12 9l6 6m0-6-6 6', free: 'M5 4v15h15M9 15l9-9m-5 0h5v5', big: 'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6' };
+const ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
+const FR = { '⅛': '1/8', '¼': '1/4', '⅜': '3/8', '½': '1/2', '⅝': '5/8', '¾': '3/4', '⅞': '7/8' }, frac = t => t.replace(/[⅛¼⅜½⅝¾⅞]/g, c => `<i>${FR[c]}</i>`), esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+/* ---------- what is remembered ---------- */
+const KEY = 'room-lab-e', FLOORS = ['Main floor', 'Basement', '2nd floor', '3rd floor', 'Attic'], newFloor = (name, room) => ({ id: P.nid('f'), name, room, past: [], next: [], noDoor: false, noWindow: false });
+const S = { floors: [newFloor(FLOORS[0], P.shape('square'))], at: 0, unit: 'in', mag: 'firm', step: 0, look: 'auto', bar: true, group: 'shape', one: false, nudge: 0, see: { floor: true, wall: true, ceil: true }, clip: null, fresh: true };
+let mode = 'plan', mini = false, sel = null, live = null, typing = null, clash = null, drag = null, pen = null, carry = null, note = '', sheet = '', guides = [], buzzed = '', zoomed = false, faceAt = null, alone = '', came = 'plan', lines = [];
+const stock = kind => { const q = metric() ? P.shape(kind, 420 * CM, 330 * CM, 30 * CM) : P.shape(kind); q.stock = kind; return q; };
+const F = () => S.floors[S.at], room = () => live || F().room, metric = () => S.unit === 'cm' || S.unit === 'm', CM = 1 / 2.54, whole = () => metric() ? 10 * CM : 12;
+const STEPS = () => metric() ? [1 * CM, 5 * CM, .5 * CM] : [.5, 1, .125], stepName = v => metric() ? +(v / CM).toFixed(1) + ' cm' : P.fmt(v, 'in'), step = () => STEPS()[S.step], NUDGE = () => metric() ? [1 * CM, .1 * CM, 10 * CM] : [1, .125, 6];
+const fmt = v => P.fmt(v, S.unit), calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches, areaText = r => (P.todo(r).length ? 'About ' : '') + P.fmtArea(P.area(r), S.unit);
+const pack = () => ({ ...S, floors: S.floors.map(f => ({ ...f, past: f.past.slice(-40), next: f.next.slice(-40) })) });
+let saver = 0; const save = () => { clearTimeout(saver); saver = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch { } }, 250); };
+const wallOf = (r, id) => P.walls(r).find(w => w.id === id), cornerAt = (r, id) => r.p.findIndex(p => p.id === id), openOf = (r, id) => r.o.find(o => o.id === id);
+const sideName = w => w.odd ? 'Slanted wall' : w.nx > .7 ? 'Left wall' : w.nx < -.7 ? 'Right wall' : w.ny > .7 ? 'Top wall' : 'Bottom wall', low = t => t[0].toLowerCase() + t.slice(1);
+
+/* ---------- one camera for the plan, the 3D model and a wall seen from the front ----------
+   phi turns, tau tips (0 = from above, 90 degrees = from the front), e is how strong the perspective is. */
+const cam = { px: 0, py: 0, pz: 0, phi: 0, tau: 0, e: 0, s: 1, ox: 0, oy: 0 }, trig = (c, o) => { Object.assign(c, o); c.cp = Math.cos(c.phi); c.sp = Math.sin(c.phi); c.ct = Math.cos(c.tau); c.st = Math.sin(c.tau); return c; };
+const pr = (c, x, y, z = 0) => { const a = x - c.px, b = y - c.py, h = z - c.pz, u = a * c.cp - b * c.sp, v = a * c.sp + b * c.cp, d = v * c.st + h * c.ct, k = 1 / (1 - d * c.e); return { x: c.ox + u * k * c.s, y: c.oy + (v * c.ct - h * c.st) * k * c.s, d, k }; };
+const X = x => cam.ox + (x - cam.px) * cam.s, Y = y => cam.oy + (y - cam.py) * cam.s, toWorld = (sx, sy) => ({ x: (sx - cam.ox) / cam.s + cam.px, y: (sy - cam.oy) / cam.s + cam.py });
+let goal = null, raf = 0; const draw = () => { raf = raf || requestAnimationFrame(frame); }, NUMS = ['px', 'py', 'pz', 'phi', 'tau', 'e', 'ox', 'oy'];
+function fly(to, ms = 380, then) { if (calm() || !ms) { goal = null; trig(cam, to); then && then(); draw(); return; } const from = { ...cam }; while (to.phi - from.phi > Math.PI) from.phi += 2 * Math.PI; while (to.phi - from.phi < -Math.PI) from.phi -= 2 * Math.PI; goal = { from, to, t0: performance.now(), ms, then }; draw(); }
+function frame(t) {
+  raf = 0; if (goal) { const q = goal, k = (t - q.t0) / q.ms; if (k >= 1) { goal = null; trig(cam, q.to); q.then && q.then(); } else { const e = k <= 0 ? 0 : k < .5 ? 4 * k * k * k : 1 - (2 - 2 * k) ** 3 / 2, o = { s: q.from.s * (q.to.s / q.from.s) ** e }; for (const n of NUMS) o[n] = q.from[n] + (q.to[n] - q.from[n]) * e; trig(cam, o); } draw(); }
+  spinOn(); paint();
+}
+let ink = {}, barW = 74; const probe = $('#probe');
+function inks() { for (const n of ['bg', 'grid', 'grid2', 'floor', 'ink', 'ink2', 'panel', 'key', 'edge', 'hot', 'hotSoft', 'wall', 'win', 'winEdge', 'door', 'red', 'warn', 'dim', 'line', 'equal', 'cFloor', 'cWall', 'cCeil', 'cDoor']) { probe.style.color = `var(--${n})`; ink[n] = getComputedStyle(probe).color; } }
+// the part of the stage that is free for the drawing: not under the bar, the floor's name, the one-hand button or the small 3D model
+function free() {
+  const w = stage.clientWidth, h = stage.clientHeight, bar = S.bar ? barW : 22, m = mini && mode === 'plan' ? miniBox() : null, side = m && m.side === 'right', below = m && !m.side, pad = parseFloat(getComputedStyle($('#place')).left) || 6;
+  const y0 = $('#place').offsetTop + 44, y1 = (below ? m.y : h) - (below && !S.one ? 10 : 56), x1 = side ? m.x - 6 : w - bar; return { x0: pad, y0, x1, y1, w: x1 - pad, h: y1 - y0, W: w, H: h };
+}
+function miniBox() {
+  const w = stage.clientWidth, h = stage.clientHeight, W = app.clientWidth, bar = S.bar ? barW : 22, wide = w - bar; if (W > w + 40) { const y = dock.clientHeight - $('#tools').offsetHeight - $('#keys').offsetHeight - $('#hint').offsetHeight - 14; return y > 104 ? { side: 'dock', x: w + 8, y: 6, w: W - w - 16, h: y - 4 } : null; }
+  if (wide > h * 1.05) { const m = Math.round(wide * .46) - 26; return { side: 'right', x: Math.round(wide * .54), y: 48, w: m, h: Math.min(h - 56, Math.round(m * 1.2)) }; } const m = P.clamp(Math.round(h * .36), 140, 300); return h - m > 250 ? { side: '', x: 6, w: wide - 14, h: m, y: h - m - 6 } : null;
+}
+
+/* ---------- numbers: each one sits on the line it measures ----------
+   A line has its two true ends (p, q), is moved off the wall by `off`, and is never shorter than its number needs (then its ends are
+   spread and joined to the true ends). The number may slide along its line to stay in view or clear of another number, never off it. */
+const LH = 26, pen2 = document.createElement('canvas').getContext('2d'), widths = new Map();
+function tw(t, small) { const k = small ? t + '|' : t; let w = widths.get(k); if (w === undefined) { pen2.font = (small ? '600 14px' : '700 15px') + ' Commissioner,"Segoe UI",Roboto,Arial,sans-serif'; const s = t.replace(/[⅛¼⅜½⅝¾⅞]/g, ''); widths.set(k, w = Math.ceil(pen2.measureText(s).width + (t.length - s.length) * (small ? 15 : 16))); } return w; }
+const boxW = e => tw(e.text, e.part) + (/ask/.test(e.cls) ? (e.part ? 18 : 28) : e.part ? 8 : 17), ends = e => e.part ? 2 : 14, brief = v => metric() ? fmt(v).replace(/ c?m$/, '') : fmt(v), fits = (e, w, s) => (e.to - e.from) * s >= Math.min(boxW(e) / (Math.abs(w.ux) + 1e-6), LH / (Math.abs(w.uy) + 1e-6)) + ends(e), hitArea = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])), Tk = c => P.clamp(4.5 * c.s, 7, 13);
+function span(e, p, q, n, off) {
+  const dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy), u = L > .5 ? { x: dx / L, y: dy / L } : { x: -n.y, y: n.x }; e.lw = e.lw || boxW(e); e.cover = Math.min(e.lw / (Math.abs(u.x) + 1e-6), LH / (Math.abs(u.y) + 1e-6)); const more = Math.max(0, (e.cover + ends(e) - L) / 2);
+  return Object.assign(e, { p, q, n, off, u, L: L + 2 * more, a: { x: p.x + n.x * off - u.x * more, y: p.y + n.y * off - u.y * more }, b: { x: q.x + n.x * off + u.x * more, y: q.y + n.y * off + u.y * more } });
+}
+function settle(e, taken, safe, still) {
+  let best = null, low = Infinity; const n = e.n || { x: 0, y: 0 };
+  for (let k = 0; k < (still ? 1 : 4) && low > 25 * k; k++) {
+    if (k) span(e, e.p, e.q, n, e.off + 13); const mx = (e.a.x + e.b.x) / 2, my = (e.a.y + e.b.y) / 2, room = Math.max(0, (e.L - e.cover) / 2 - 6), st = Math.max(8, room / 14), T = [0]; for (let t = st; t <= room; t += st) T.push(t, -t);
+    if (safe) { const c = (P.clamp(mx, safe.x0 + e.lw / 2 + 2, safe.x1 - e.lw / 2 - 2) - mx) * e.u.x + (P.clamp(my, safe.y0 + 14, safe.y1 - 14) - my) * e.u.y; if (Math.abs(c) <= room) T.push(c); }
+    for (const t of T) { const x = mx + e.u.x * t, y = my + e.u.y * t, b = [x - e.lw / 2 - 2, y - LH / 2 - 2, x + e.lw / 2 + 2, y + LH / 2 + 2]; let c = k * 30 + Math.abs(t) * .12; for (const o of taken) c += hitArea(b, o) * 2; if (safe) c += (Math.max(0, safe.x0 - b[0]) + Math.max(0, b[2] - safe.x1) + Math.max(0, safe.y0 - b[1]) + Math.max(0, b[3] - safe.y1)) * 40; if (c < low) { low = c; best = { x, y, b, a: e.a, bb: e.b, off: e.off }; } }
+  }
+  e.x = best.x; e.y = best.y; e.a = best.a; e.b = best.bb; e.off = best.off; e.low = low; taken.push(best.b); return e;
+}
+const twin = (v, w) => { const f = v.ux * w.ux + v.uy * w.uy, o = f < 0 ? w.b : w.a; return Math.abs(v.len - w.len) < .02 && Math.abs(Math.abs(f) - 1) < 1e-5 && Math.abs((o.x - v.a.x) * v.ux + (o.y - v.a.y) * v.uy) < .02; };
+// measuring starts at the wall furthest to the left
+const startWall = W => W.filter(w => w.nx > .7).sort((a, b) => a.a.x - b.a.x || b.len - a.len)[0] || W[0];
+// which walls show their length, and how sure each number is
+function totals(r, must) {
+  const W = P.walls(r).filter(w => w.len > .05), kn = P.known(r), first = startWall(W), need = P.todo(r, first.id), out = need.map(id => ({ w: W.find(w => w.id === id), cls: 'ask' })).filter(e => e.w);
+  const from = W.indexOf(first), turn = W.map((_, i) => W[(from + i) % W.length]);
+  for (const c of ['set', 'worked']) for (const w of turn) if (!need.includes(w.id) && kn[w.id] === c && !out.some(e => twin(e.w, w))) out.push({ w, cls: c });
+  for (const w of W) if (must && must.has(w.id) && !out.some(e => e.w === w)) out.push({ w, cls: need.includes(w.id) ? 'ask' : kn[w.id], late: true });
+  return out;
+}
+// the parts of a wall between its corners, doors and windows
+function parts(r, w) {
+  const out = []; let from = 0, last = null; const add = (to, key, field, cls) => { if (to - from > .02) out.push({ from, to, key, field, cls, part: true, text: brief(to - from) }); from = to; };
+  for (const o of r.o.filter(o => o.wall === w.id).sort((a, b) => a.pos - b.pos)) { add(o.pos, `gap:${o.id}:l`, { k: 'gap', id: o.id, side: 'l' }, o.pin && o.at === 'l' ? 'set' : 'loose'); add(o.pos + o.width, `ow:${o.id}`, { k: 'ow', id: o.id }, o.set ? 'set' : 'loose'); last = o; }
+  if (last) add(w.len, `gap:${last.id}:r`, { k: 'gap', id: last.id, side: 'r' }, last.pin && last.at === 'r' ? 'set' : 'loose'); return out;
+}
+// one row for the parts; a part that is too short for its number gets its own row further out; the whole length comes last
+function rows(items, u, px) {
+  const rowsOf = []; for (const e of items) { e.lw = boxW(e); const cover = Math.min(e.lw / (Math.abs(u.x) + 1e-6), LH / (Math.abs(u.y) + 1e-6)) + ends(e), a = e.from * px, b = e.to * px, m = (a + b) / 2, h = Math.max(b - a, cover) / 2; e.lo = m - h; e.hi = m + h; let k = e.whole ? rowsOf.length : b - a >= cover ? 0 : 1; while (!e.whole && k && rowsOf[k] && rowsOf[k].some(o => o.lo < e.hi + 4 && e.lo < o.hi + 4)) k++; while (rowsOf.length <= k) rowsOf.push([]); rowsOf[k].push(e); e.row = k; }
+  return rowsOf.filter(q => q.length);
+}
+// the wall you work on shows every part, also one that is too short for its number; elsewhere such a number waits until you tap the thing or zoom in
+const busy = r => { const m = new Set(), of = id => { const o = openOf(r, id); if (o) m.add(o.wall); }; if (sel) sel.t === 'w' ? m.add(sel.id) : sel.t === 'o' && of(sel.id); if (carry && carry.got) of(carry.got); return m; };
+const must = () => { const m = new Set(), r = room(); if (sel && sel.t === 'w') m.add(sel.id); if (sel && sel.t === 'c') { const i = cornerAt(r, sel.id); if (i >= 0) { m.add(r.w[i].id); m.add(r.w[P.mod(i - 1, r.w.length)].id); } } if (typing && typing.f.k === 'len') m.add(typing.f.id); if (clash) { clash.ask.forEach(a => m.add(a.id)); if (clash.f.k === 'len') m.add(clash.f.id); } return m; };
+function planLines(r, c, safe, m) {
+  const W = P.walls(r), T = Tk(c), out = [], taken = safe ? safe.taken.slice() : [], at = p => ({ x: c.ox + (p.x - c.px) * c.s, y: c.oy + (p.y - c.py) * c.s }), tot = totals(r, m), jobs = [], put = [], n = W.length;
+  const own = carry && carry.kind === 'slant' ? carry.got : sel && sel.t === 'w' ? sel.id : null, si = own ? W.findIndex(w => w.id === own) : -1, lg = si >= 0 && (r.w[si].sl || W[si].odd) && P.legs(r, si), leg = (k, from, to) => ({ from, to, key: `leg:${own}:${k}`, field: { k: 'leg', id: own, side: k }, cls: 'loose', part: true, text: brief(to - from) }), act = busy(r);
+  for (const w of W) { const t = tot.find(e => e.w === w || e.w.id === w.id), it = parts(r, w).filter(e => act.has(w.id) || fits(e, w, c.s)); if (lg && w.i === P.mod(si - 1, n)) it.push(leg('a', w.len, w.len + lg.a)); if (lg && w.i === P.mod(si + 1, n)) it.unshift(leg('b', -lg.b, 0)); if (t) { const e = { from: 0, to: w.len, key: 'len:' + w.id, field: { k: 'len', id: w.id }, cls: t.cls, text: fmt(w.len), whole: true, late: t.late }; if (!fits(e, w, c.s)) { e.part = true; e.text = brief(w.len); } it.push(e); } if (it.length) jobs.push({ w, it, late: t && t.late && it.length === 1 }); }
+  const gapTo = (w, s) => { let d = Infinity; for (const t of [.08, .5, .92]) { const h = P.across(r, P.along(w, w.len * t), { x: w.nx * s, y: w.ny * s }, [w.id]); if (h) d = Math.min(d, h.d * c.s); } return d; };
+  for (const { w, it } of jobs.sort((a, b) => !!a.late - !!b.late)) {
+    const R = rows(it, { x: w.ux, y: w.uy }, c.s), v = Math.abs(w.nx), reach = q => Math.max(...q.map(e => v * e.lw / 2 + (1 - v) * LH / 2)), offs = b => { const o = [b + reach(R[0])]; for (let k = 1; k < R.length; k++) o.push(o[k - 1] + (reach(R[k - 1]) + reach(R[k]) + 4) * (1 - v) + (Math.max(reach(R[k - 1]), reach(R[k])) + 6) * v); return o; };
+    const oo = offs(T + 9), oi = offs(9), end = oo[oo.length - 1] + reach(R[R.length - 1]); let side = -1; if ((r.w[w.i].sl || gapTo(w, -1) < end) && gapTo(w, 1) > oi[oi.length - 1] + 20) side = 1;
+    const last = R.length - 1, mid = at(P.along(w, w.len / 2)), out1 = o => { const y = mid.y - w.ny * o, x = mid.x - w.nx * o; return (1 - v > .7 && (y < safe.y0 + 12 || y > safe.y1 - 12)) || (v > .7 && (x < safe.x0 + reach(R[last]) || x > safe.x1 - reach(R[last]))); }; let off = side < 0 ? oo : oi, sides = R.map(() => side);
+    if (safe && side < 0 && out1(oo[last])) { const o = T + 9 + reach(R[last]); off = oi; sides = R.map(() => 1); if (last && R[last][0].whole && !out1(o)) { off = oi.slice(); off[last] = o; sides[last] = -1; } }
+    R.forEach((q, k) => q.forEach(e => { e.wall = w.id; const px = (e.to - e.from) * c.s; put.push({ e, w, at0: at(P.along(w, e.from)), at1: at(P.along(w, e.to)), n: { x: w.nx * sides[k], y: w.ny * sides[k] }, off: off[k], slack: px - Math.min(e.lw / (Math.abs(w.ux) + 1e-6), LH / (Math.abs(w.uy) + 1e-6)), back: 9 + reach(q) + (sides[k] < 0 ? 0 : T), give: e.whole && e.part && e.cls !== 'ask' && !act.has(w.id) && !(m && m.has(w.id)) && !fits(e, w, c.s), late: !!e.late }); }));
+  }
+  const ci = sel && sel.t === 'c' ? cornerAt(r, sel.id) : -1; if (safe && ci >= 0) { const deg = P.angle(r, ci); if ([90, 180, 270].every(d => Math.abs(deg - d) > .05)) out.push(corner3(r, W, ci, deg, at, taken)); }
+  // the numbers that can hardly slide along their line are placed first, the others slide out of their way
+  for (const { e, at0, at1, n, off, back, give } of put.sort((a, b) => a.give - b.give || a.late - b.late || a.slack - b.slack)) {
+    const had = taken.length; let hit = settle(span(e, at0, at1, n, off), taken, safe); if (hit.low > 120) { const alt = taken.slice(0, had), o = settle(span({ ...e }, at0, at1, { x: -n.x, y: -n.y }, back), alt, safe); if (o.low + 60 < hit.low) { hit = o; taken.length = had; taken.push(alt[had]); } }   // no space on this side of the wall: the other side
+    if (give && taken.slice(0, had).some(o => hitArea(taken[had], o) > 20)) taken.length = had; else out.push(hit);
+  }
+  if (!safe) return out;
+  if (drag && drag.k === 'wall' && drag.moved) { const w = W.find(k => k.id === drag.id); if (w) for (const s of [1, -1]) { const m = P.along(w, w.len / 2), h = P.across(r, m, { x: w.nx * s, y: w.ny * s }, [w.id]); if (h) { const e = { key: 'x' + s, cls: 'live still', text: fmt(h.d) }; out.push(settle(span(e, at(m), at(h), { x: w.ux, y: w.uy }, 0), taken, safe, true)); } } }
+  if (r.o.length < 9 && !carry && !(drag && /open|end/.test(drag.k))) { const e = floorSpot(r, W, c, out); if (e) out.push(e); }
+  return out;
+}
+function corner3(r, W, i, deg, at, taken) {                          // the angle of a corner stands on its own arc
+  const n = W.length, a = W[P.mod(i - 1, n)], b = W[i], p = at(r.p[i]), a0 = Math.atan2(b.uy, b.ux), a1 = a0 + deg * Math.PI / 180, m = (a0 + a1) / 2, R = deg < 70 ? 52 : 38, e = { key: 'ang:' + r.p[i].id, field: { k: 'ang', id: r.p[i].id }, cls: a.odd && r.w[a.i].dir || b.odd && r.w[b.i].dir ? 'set' : 'loose', text: +deg.toFixed(1) + '°', arc: { x: p.x, y: p.y, R, a0, a1 }, x: p.x + Math.cos(m) * R, y: p.y + Math.sin(m) * R }; e.lw = boxW(e); taken.push([e.x - e.lw / 2, e.y - 13, e.x + e.lw / 2, e.y + 13]); return e;
+}
+function floorSpot(r, W, c, L) {                                    // the floor area stands on the floor, where most room is left
+  const b = P.box(r), text = areaText(r), w = tw(text), sx = x => c.ox + (x - c.px) * c.s, sy = y => c.oy + (y - c.py) * c.s, inside = (x, y) => { let q = false; r.p.forEach((a, i) => { const d = r.p[(i + 1) % r.p.length]; if ((a.y > y) !== (d.y > y) && x < a.x + (y - a.y) / (d.y - a.y) * (d.x - a.x)) q = !q; }); return q; }; let best = null, top = 0;
+  for (let i = 1; i < 14; i++) for (let j = 1; j < 14; j++) {
+    const x = b.x0 + (b.x1 - b.x0) * i / 14, y = b.y0 + (b.y1 - b.y0) * j / 14; if (!inside(x, y)) continue; let d = 1e9; const px = sx(x), py = sy(y), box = [px - w / 2, py - 11, px + w / 2, py + 11];
+    for (const k of W) { const t = P.clamp((x - k.a.x) * k.ux + (y - k.a.y) * k.uy, 0, k.len), dx = Math.max(0, Math.abs(sx(k.a.x + k.ux * t) - px) - w / 2), dy = Math.max(0, Math.abs(sy(k.a.y + k.uy * t) - py) - 11); d = Math.min(d, Math.hypot(dx, dy)); }
+    for (const e of L) { if (hitArea(box, [e.x - e.lw / 2 - 5, e.y - 18, e.x + e.lw / 2 + 5, e.y + 18])) d = 0; else if (e.a && !e.arc) for (let t = 0; t <= 1; t += .1) if (Math.abs(e.a.x + (e.b.x - e.a.x) * t - px) < w / 2 + 3 && Math.abs(e.a.y + (e.b.y - e.a.y) * t - py) < 14) d = Math.min(d, 2); }
+    for (const o of r.o) if (o.kind === 'door' && !(o.flip & 2)) { const k = W.find(q => q.id === o.wall), m = P.along(k, o.pos + o.width / 2, -o.width * .5); d = Math.min(d, Math.max(0, Math.max(Math.abs(sx(m.x) - px) - w / 2, Math.abs(sy(m.y) - py) - 11) - o.width * c.s * .55)); }
+    const mid = 1 - Math.hypot(i - 7, j - 7) / 40, v = Math.min(d, 60) * mid; if (v > top) { top = v; best = { x: px, y: py }; }
+  }
+  return best && top > 5 ? { key: 'area', area: true, cls: 'guess still', text, lw: w + 17, ...best } : null;
+}
+
+/* ---------- fitting the plan ---------- */
+function planCam() {                                                 // the largest size at which the room and all its numbers fit
+  const r = F().room, b = P.box(r), bw = Math.max(b.x1 - b.x0, 20), bh = Math.max(b.y1 - b.y0, 20), A = free(), top = P.clamp(Math.min((A.w - 52) / bw, (A.h - 52) / bh), .12, 4.5), m = must(); let best = null;
+  for (let k = 0; k < 24; k++) {
+    const s = Math.max(.12, top * .96 ** k), hw = bw * s / 2, hh = bh * s / 2, c = trig({}, { px: (b.x0 + b.x1) / 2, py: (b.y0 + b.y1) / 2, pz: 0, phi: 0, tau: 0, e: 0, lift: 0, s, ox: 0, oy: 0 }); let q = [hw + 22, hh + 22, hw + 22, hh + 22];
+    for (const e of planLines(r, c, null, m)) { const w = Math.max(e.lw, 60) / 2 + 3; q = [Math.max(q[0], w - e.x, 4 - Math.min(e.a.x, e.b.x)), Math.max(q[1], 17 - e.y), Math.max(q[2], e.x + w, Math.max(e.a.x, e.b.x) + 4), Math.max(q[3], e.y + 17)]; }
+    const over = Math.max(0, q[0] + q[2] - A.w) + Math.max(0, q[1] + q[3] - A.h), v = over + k * 3; if (!over && k < 17) { best = { c, q }; break; } if (!best || v < best.v) best = { v, c, q };
+  }
+  const { c, q } = best; c.ox = A.x0 + q[0] + (A.w - q[0] - q[2]) / 2; c.oy = A.y0 + q[1] + (A.h - q[1] - q[3]) / 2; const small = Math.max(bw * c.s / A.w, bh * c.s / A.h) < .42; if (!best.v && !small) return c;
+  // too tight for all numbers outside the walls: now they may also stand inside, and only what really fits counts
+  const safe = safeArea(); let least = best.v || small ? { v: crowd(planLines(r, c, safe, m)) + 24 * 4, c } : null;
+  for (let k = 0; k < 24; k++) {
+    const s = top * .95 ** k, w = bw * s, h = bh * s, fx = Math.max(0, A.w - w - 30), fy = Math.max(0, A.h - h - 30); if (s < .12) break; if (s <= c.s && least.v < k * 4) break;
+    for (const i of [.5, .82, .18]) for (const j of [.5, .82, .18]) { const o = trig({}, { ...c, s, ox: A.x0 + 15 + fx * i + w / 2, oy: A.y0 + 15 + fy * j + h / 2 }), v = crowd(planLines(r, o, safe, m)) + k * 4 + (i !== .5) + (j !== .5); if (v < least.v) least = { v, c: o }; }
+    if (least.v < k * 4 + 3) break;
+  }
+  least.c.tight = true; return least.c;
+}
+// how badly numbers cover each other or leave the screen
+const crowd = L => L.reduce((v, e) => v + Math.max(0, (e.low || 0) - 95), 0);
+function inView(c, tight) { const A = free(), r = F().room, b = P.box(r), x = v => c.ox + (v - c.px) * c.s, y = v => c.oy + (v - c.py) * c.s; if (x(b.x0) < A.x0 + 8 || x(b.x1) > A.x1 - 8 || y(b.y0) < A.y0 + 4 || y(b.y1) > A.y1 - 4) return false; if (tight) return crowd(planLines(r, c, safeArea(), must())) < 1; return planLines(r, c, null, must()).every(e => e.x - e.lw / 2 > A.x0 - 1 && e.x + e.lw / 2 < A.x1 + 1 && e.y - 13 > A.y0 - 1 && e.y + 13 < A.y1 + 1); }
+// the view only moves when the room no longer fits, or has become much smaller than the screen
+function refit(ms, force) { if (mode === 'model') return modelFit(ms); if (mode === 'face') return faceFit(ms); if (pen) return; const c = planCam(), now = goal ? goal.to : cam; if (!force && (zoomed || now.tau === 0 && now.s > c.s * .84 && now.s < c.s * 1.015 && inView(now, c.tight))) return; zoomed = false; fly(c, ms); }
+
+/* ---------- drawing the plan ---------- */
+const line = (g, a, b) => { g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); }, poly = (g, p) => { g.beginPath(); p.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.closePath(); };
+// the outside corner of a wall that is t thick
+function outside(W, i, t) { const n = W.length, a = W[P.mod(i - 1, n)], b = W[i], x = a.nx + b.nx, y = a.ny + b.ny, d = 1 + a.nx * b.nx + a.ny * b.ny, k = d > .3 ? t / d : 2 * t / (Math.hypot(x, y) || 1); return { x: b.a.x - x * k, y: b.a.y - y * k }; }
+function grid(g, w, h) {
+  let s = metric() ? 25 * CM : 12; while (s * cam.s < 13) s *= metric() ? 4 : 2; const px = s * cam.s; for (const [k, col] of [[1, ink.grid], [4, ink.grid2]]) { g.strokeStyle = col; g.lineWidth = 1; g.beginPath(); const x0 = P.mod(X(0), px * k), y0 = P.mod(Y(0), px * k); for (let x = x0; x < w; x += px * k) { g.moveTo(Math.round(x) + .5, 0); g.lineTo(Math.round(x) + .5, h); } for (let y = y0; y < h; y += px * k) { g.moveTo(0, Math.round(y) + .5); g.lineTo(w, Math.round(y) + .5); } g.stroke(); }
+}
+const pt = (q) => ({ x: X(q.x), y: Y(q.y) });
+function paintPlan(g, r) {
+  const W = P.walls(r), n = W.length, T = Tk(cam), t = T / cam.s, picked = k => sel && sel.t === k, busy = typing || clash;
+  poly(g, r.p.map(pt)); g.fillStyle = ink.floor; g.fill();
+  const lit = drag && drag.k === 'wall' ? drag.id : picked('w') ? sel.id : '';
+  for (const w of W) { if (w.len < .05) continue; poly(g, [w.a, w.b, outside(W, (w.i + 1) % n, t), outside(W, w.i, t)].map(pt)); g.fillStyle = w.id === lit ? ink.hot : ink.wall; g.fill(); g.strokeStyle = g.fillStyle; g.lineWidth = .7; g.stroke(); }
+  if (picked('w')) { const i = W.findIndex(w => w.id === sel.id), l = i >= 0 && (r.w[i].sl || W[i].odd) && P.legs(r, i); if (l) { g.beginPath(); line(g, pt(W[i].a), pt(l.x)); line(g, pt(l.x), pt(W[i].b)); g.setLineDash([4, 4]); g.strokeStyle = ink.dim; g.lineWidth = 1.5; g.stroke(); g.setLineDash([]); } }
+  for (const o of r.o) { const w = W.find(k => k.id === o.wall); if (w) paintOpening(g, w, o, t, T); }
+  if (!busy && !pen && !carry) {
+    const sq = (p, s, on) => { g.beginPath(); if (on) { g.arc(p.x, p.y, 13, 0, 7); g.fillStyle = ink.hotSoft; g.fill(); g.strokeStyle = ink.hot; g.lineWidth = 2; g.stroke(); g.beginPath(); g.arc(p.x, p.y, 6.5, 0, 7); g.fillStyle = '#fff'; g.fill(); return; } g.rect(p.x - s / 2, p.y - s / 2, s, s); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = ink.hot; g.lineWidth = 2; g.stroke(); };
+    for (const w of W) { const os = r.o.filter(o => o.wall === w.id), mid = w.len / 2, clear = !os.some(o => o.pos < mid + 6 / cam.s && o.pos + o.width > mid - 6 / cam.s); if (w.len * cam.s > 58 && clear) sq(pt(P.along(w, mid, t / 2)), 10, false); }
+    r.p.forEach((p, i) => { const o = outside(W, i, t / 2); sq(pt(o), 13, picked('c') && sel.id === p.id); });
+  }
+}
+function paintOpening(g, w, o, t, T) {
+  const on = sel && sel.t === 'o' && sel.id === o.id, q = (d, out) => pt(P.along(w, d, out)), a = o.pos, b = o.pos + o.width; poly(g, [q(a, -.6 / cam.s), q(b, -.6 / cam.s), q(b, t + .6 / cam.s), q(a, t + .6 / cam.s)]);
+  if (o.kind === 'window') { g.fillStyle = ink.win; g.fill(); g.strokeStyle = on ? ink.hot : ink.winEdge; g.lineWidth = on ? 2.5 : 1.5; g.stroke(); g.beginPath(); line(g, q(a, t / 2), q(b, t / 2)); g.lineWidth = 1; g.strokeStyle = ink.winEdge; g.stroke(); }
+  else {
+    g.fillStyle = ink.bg; g.fill(); const right = o.flip & 1, out = o.flip & 2, h = right ? b : a, f = right ? a : b, d = out ? o.width : -o.width, base = out ? t : 0, c = q(h, base), e = q(h, base + d), z = q(f, base), R = o.width * cam.s, a0 = Math.atan2(z.y - c.y, z.x - c.x), a1 = Math.atan2(e.y - c.y, e.x - c.x), turn = P.mod(a1 - a0, 2 * Math.PI) < Math.PI;
+    g.beginPath(); g.moveTo(c.x, c.y); g.arc(c.x, c.y, R, a0, a1, !turn); g.closePath(); g.globalAlpha = .13; g.fillStyle = on ? ink.hot : ink.door; g.fill(); g.globalAlpha = 1; g.beginPath(); g.arc(c.x, c.y, R, a0, a1, !turn); g.strokeStyle = on ? ink.hot : ink.door; g.lineWidth = 1.5; g.stroke();
+    g.beginPath(); line(g, c, e); g.lineWidth = 3.5; g.stroke(); g.beginPath(); line(g, q(a, 0), q(a, t)); line(g, q(b, 0), q(b, t)); g.lineWidth = 2; g.stroke();
+  }
+  if (on && !typing) for (const d of [a, b]) { const p = q(d, t / 2); g.beginPath(); g.arc(p.x, p.y, 7, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = ink.hot; g.lineWidth = 2.5; g.stroke(); }
+}
+function paintLines(g, L) {
+  for (const e of L) {
+    if (e.area) continue; const c = e.cls, on = typing && typing.key === e.key; g.strokeStyle = on || /live/.test(c) ? ink.hot : /equal/.test(c) ? ink.equal : /clash/.test(c) ? ink.warn : /ask/.test(c) ? ink.hot : ink.dim; g.lineWidth = on || /live|equal|clash/.test(c) ? 1.8 : 1.1;
+    if (e.arc) { const k = e.arc, h = Math.min(.9, (e.lw / 2 + 2) / k.R), m = (k.a0 + k.a1) / 2; g.beginPath(); if (m - h > k.a0) g.arc(k.x, k.y, k.R, k.a0, m - h); g.stroke(); g.beginPath(); if (m + h < k.a1) g.arc(k.x, k.y, k.R, m + h, k.a1); g.stroke(); continue; }
+    const { a, b, u, p, q } = e, w = e.cover / 2 + 2, l = (e.x - a.x) * u.x + (e.y - a.y) * u.y, tick = { x: -u.y * 5, y: u.x * 5 };
+    if (e.off > 6) { g.save(); g.globalAlpha *= .55; g.lineWidth = 1; g.beginPath(); for (const [s, t] of [[p, a], [q, b]]) { const d = Math.hypot(t.x - s.x, t.y - s.y) || 1, k = Math.min(1, (e.skip || 5) / d); g.moveTo(s.x + (t.x - s.x) * k, s.y + (t.y - s.y) * k); g.lineTo(t.x, t.y); } g.stroke(); g.restore(); }
+    g.beginPath(); if (l > w) line(g, a, { x: a.x + u.x * (l - w), y: a.y + u.y * (l - w) }); if (e.L - l > w) line(g, { x: a.x + u.x * (l + w), y: a.y + u.y * (l + w) }, b); for (const s of [a, b]) line(g, { x: s.x - tick.x, y: s.y - tick.y }, { x: s.x + tick.x, y: s.y + tick.y }); g.stroke();
+  }
+}
+// a dashed line shows what something lines up with; its name stands on that line
+function paintGuides(g) {
+  for (const q of guides) {
+    const col = q.kind === 'same' || q.kind === 'even' ? ink.equal : ink.line; g.strokeStyle = col; g.lineWidth = 1.6; g.setLineDash([6, 4]); g.beginPath(); line(g, q.a, q.b); g.stroke(); g.setLineDash([]);
+    if (q.dot) { g.beginPath(); g.arc(q.dot.x, q.dot.y, 4, 0, 7); g.fillStyle = col; g.fill(); }
+    g.font = '700 14px Commissioner,"Segoe UI",Roboto,Arial,sans-serif'; const w = g.measureText(q.label).width + 14, A = free(), t = q.at ?? .5, x = P.clamp(q.a.x + (q.b.x - q.a.x) * t + (q.in || 0) * (w / 2 - 6), A.x0 + w / 2, A.x1 - w / 2), y = P.clamp(q.a.y + (q.b.y - q.a.y) * t, A.y0 + 12, A.y1 - 12); g.beginPath(); g.roundRect(x - w / 2, y - 12, w, 24, 7); g.fillStyle = ink.bg; g.fill(); g.lineWidth = 1.2; g.stroke(); g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(q.label, x, y + 1);
+  }
+}
+
+/* ---------- the model: the same room with height ----------
+   Walls whose inside looks away from you are cut down to a low edge, so you always look into the room, like into a doll's house. */
+const hold3 = { phi: -.42, tau: 1.3, zoom: 1, v: 0 }, LIFT = 15, THICK = 5; NUMS.push('lift'); cam.lift = 0;
+const rgb = s => s.match(/[\d.]+/g).slice(0, 3).map(Number), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), css = (c, f = 1, a = 1) => `rgba(${c.map(v => Math.round(P.clamp(v * f, 0, 255))).join(',')},${a})`, soft = t => { t = P.clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+function modelCam(b3) { const r = room(), b = P.box(r), h = r.h.v, R = Math.hypot(b.x1 - b.x0, b.y1 - b.y0) / 2 + 8, B = Math.hypot(R, (h + LIFT) / 2), s = Math.min(b3.w / (2.04 * B), b3.h / (2.04 * (h + LIFT) / 2 * Math.sin(hold3.tau) + 2.04 * R * Math.cos(hold3.tau) + 60)) * hold3.zoom; return trig({}, { px: (b.x0 + b.x1) / 2, py: (b.y0 + b.y1) / 2, pz: (h + LIFT) / 2 - 3, phi: hold3.phi, tau: hold3.tau, e: 1 / (B * 3), s, ox: b3.x0 + b3.w / 2, oy: b3.y0 + b3.h / 2, lift: LIFT }); }
+const modelNow = () => { const A = free(), r = room(), b = Math.max(34, boxW({ text: fmt(r.h.v), cls: r.h.set ? '' : 'ask' }) * .62); return modelCam({ x0: A.x0 + b, y0: A.y0, w: A.w - b - 12, h: A.h }); };
+function modelFit(ms) { fly(modelNow(), ms); }
+const faceIndex = r => Math.max(0, r.w.findIndex(w => w.id === faceAt));
+const sideW = v => Math.max(...v.map(x => boxW({ text: fmt(x), cls: '' })), 58) + 13;
+function faceCam() { const r = room(), i = faceIndex(r), w = P.walls(r)[i], h = r.h.v, A = free(), os = r.o.filter(o => o.wall === w.id), left = Math.max(sideW([h]), boxW({ text: fmt(h), cls: r.h.set ? '' : 'ask' }) + 13), side = os.length ? sideW(os.flatMap(o => [o.up, o.tall, h - o.up - o.tall])) : 34, m = P.along(w, w.len / 2), s = P.clamp(Math.min((A.w - left - side) / w.len, (A.h - 118) / h), .1, 5); return trig({}, { px: m.x, py: m.y, pz: h / 2, phi: Math.atan2(w.nx, w.ny), tau: Math.PI / 2, e: 1 / Math.max(110, Math.min(w.len, 260) * .95, h * 1.25), s, ox: A.x0 + left + (A.w - left - side) / 2, oy: A.y0 + 42 + (A.h - 118) / 2, lift: 0 }); }
+function faceFit(ms) { fly(faceCam(), ms); }
+
+function scene(g, r, c, hits) {
+  const W = P.walls(r).filter(w => w.len > .05), n = W.length, all = P.walls(r), up = soft(c.tau / .6), H = r.h.v * up, dist = 1 / Math.max(c.e, 2e-4), near = dist * .84, D = p => ((p[0] - c.px) * c.sp + (p[1] - c.py) * c.cp) * c.st + (p[2] - c.pz) * c.ct;
+  const eye = { x: c.px + dist * c.sp * c.st, y: c.py + dist * c.cp * c.st, z: c.pz + dist * c.ct }, wallC = mix(rgb(ink.wall), rgb(ink.cWall), up), floorC = mix(rgb(ink.floor), rgb(ink.cFloor), up), ceilC = rgb(ink.cCeil), hot = rgb(ink.hot), sees = (w, x = 0) => (eye.x - w.a.x) * w.nx + (eye.y - w.a.y) * w.ny > x;
+  const cut = pts => { let q = pts.map(p => [p, D(p)]); if (q.every(k => k[1] <= near)) return pts.map(p => pr(c, ...p)); const out = []; q.forEach((a, i) => { const b = q[(i + 1) % q.length]; if (a[1] <= near) out.push(a[0]); if ((a[1] <= near) !== (b[1] <= near)) { const t = (near - a[1]) / (b[1] - a[1]); out.push(a[0].map((v, k) => v + (b[0][k] - v) * t)); } }); return out.map(p => pr(c, ...p)); };
+  const face = (pts, col, edge) => { const s = cut(pts); if (s.length < 3) return s; poly(g, s); g.fillStyle = col; g.fill(); if (edge) { g.strokeStyle = edge; g.lineWidth = 1; g.stroke(); } return s; };
+  const ring = (z, t) => all.map((w, i) => { const p = t ? outside(all, i, t) : w.a; return [p.x, p.y, z]; }), rim = (z0, z1, col) => all.forEach((w, i) => { if (w.len < .05 || (eye.x - w.a.x) * w.nx + (eye.y - w.a.y) * w.ny > -THICK) return; const a = outside(all, i, THICK), b = outside(all, (i + 1) % all.length, THICK); face([[a.x, a.y, z0], [b.x, b.y, z0], [b.x, b.y, z1], [a.x, a.y, z1]], css(col, .8), css(col, .8)); });
+  const ceiling = () => { if (!S.see.ceil || up < .05) return; const z = H + c.lift, from = eye.z > z + 4, a = (from ? P.clamp(.75 - (eye.z - z) / dist * 1.1, .1, .5) : 1) * up; g.save(); g.globalAlpha = a; if (c.lift < 1) face(ring(H, THICK), css(ceilC, .92)); else if (from) { rim(z, z + 5, ceilC); face(ring(z + 5, THICK), css(ceilC)); } else { face(ring(z, THICK), css(ceilC, .9)); rim(z, z + 5, mix(ceilC, [255, 255, 255], .25)); } g.restore(); };
+  if (S.see.floor) { face(ring(0, THICK), css(floorC)); rim(-5 * up, 0, floorC); g.save(); g.globalAlpha = .16 * up; const s = cut(ring(0, 0)); poly(g, s); g.lineWidth = 5; g.strokeStyle = '#000'; g.stroke(); g.restore(); } else { const s = cut(ring(0, 0)); poly(g, s); g.strokeStyle = ink.dim; g.lineWidth = 1.2; g.stroke(); }
+  if (c.lift < 1 && c.tau > 1.2) ceiling();
+  // far walls first: along one line of sight the further wall is painted before the nearer one
+  const fx = -c.sp, fy = -c.cp, ang = p => Math.atan2(fx * (p.y - eye.y) - fy * (p.x - eye.x), fx * (p.x - eye.x) + fy * (p.y - eye.y)), hitAt = (w, t) => { const x = fx * Math.cos(t) - fy * Math.sin(t), y = fx * Math.sin(t) + fy * Math.cos(t), d = x * w.uy - y * w.ux; return Math.abs(d) < 1e-9 ? 1e9 : ((w.a.x - eye.x) * w.uy - (w.a.y - eye.y) * w.ux) / d; };
+  const back = W.filter(w => sees(w)).map(w => { const a = ang(w.a), b = ang(w.b); return { w, lo: Math.min(a, b), hi: Math.max(a, b) }; }), order = [];
+  while (back.length) { let k = back.findIndex(a => !back.some(b => { if (a === b) return false; const lo = Math.max(a.lo, b.lo), hi = Math.min(a.hi, b.hi); return hi - lo > 1e-4 && hitAt(b.w, (lo + hi) / 2) > hitAt(a.w, (lo + hi) / 2) + 1e-6; })); order.push(back.splice(Math.max(0, k), 1)[0].w); }
+  const showing = new Set(order.map(w => w.id)), at = (w, d, z, out = 0) => { const p = P.along(w, d, out); return [p.x, p.y, z]; };
+  if (S.see.wall) for (const w of order) {
+    const i = w.i, on = (sel && sel.t === 'w' && sel.id === w.id) || (drag && drag.id === w.id), side = w.nx * c.cp - w.ny * c.sp, f = .9 + .1 * (1 - Math.abs(side)) - .05 * Math.max(0, side), base = on ? mix(wallC, hot, .45) : wallC, os = r.o.filter(o => o.wall === w.id), pre = all[P.mod(i - 1, all.length)], post = all[(i + 1) % all.length];
+    if (!showing.has(pre.id)) face([at(w, 0, 0), at(w, 0, 0, THICK), at(w, 0, H, THICK), at(w, 0, H)], css(base, .78)); if (!showing.has(post.id)) face([at(w, w.len, 0), at(w, w.len, 0, THICK), at(w, w.len, H, THICK), at(w, w.len, H)], css(base, .78));
+    if (eye.z > H) { const a = outside(all, i, THICK), b = outside(all, (i + 1) % all.length, THICK); face([at(w, 0, H), at(w, w.len, H), [b.x, b.y, H], [a.x, a.y, H]], css(mix(base, [255, 255, 255], .28 * up))); }
+    const holes = os.map(o => { const a = o.pos, b = o.pos + o.width, z0 = o.up * up, z1 = (o.up + o.tall) * up; return { o, in: [at(w, a, z0), at(w, b, z0), at(w, b, z1), at(w, a, z1)], out: [at(w, a, z0, THICK), at(w, b, z0, THICK), at(w, b, z1, THICK), at(w, a, z1, THICK)] }; });
+    for (const h of holes) {
+      const door = h.o.kind === 'door', body = door ? css(rgb(ink.cDoor), 1.05) : css(rgb(ink.win), 1); face(h.out, body); for (let k = 0; k < 4; k++) face([h.in[k], h.in[(k + 1) % 4], h.out[(k + 1) % 4], h.out[k]], css(base, k === 2 ? .58 : .7));
+      const q = (u, v) => at(w, h.o.pos + h.o.width * u, (h.o.up + h.o.tall * v) * up, THICK), s = (a, b) => { const m = cut([q(...a), q(...b), q(...b)]); if (m.length > 1) line(g, m[0], m[1]); }; g.beginPath(); if (door) { const k = h.o.flip & 1; for (const [y0, y1] of [[.08, .46], [.54, .92]]) { s([.14, y0], [.86, y0]); s([.86, y0], [.86, y1]); s([.86, y1], [.14, y1]); s([.14, y1], [.14, y0]); } g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.2; g.stroke(); const m = pr(c, ...q(k ? .09 : .91, .46)); g.beginPath(); g.arc(m.x, m.y, Math.max(1.5, 1.4 * c.s * m.k), 0, 7); g.fillStyle = '#ffe9b0'; g.fill(); } else { s([.5, 0], [.5, 1]); s([0, .5], [1, .5]); g.strokeStyle = '#fff'; g.lineWidth = Math.max(1.5, 1.2 * c.s); g.stroke(); }
+    }
+    const whole3 = cut([at(w, 0, 0), at(w, w.len, 0), at(w, w.len, H), at(w, 0, H)]); if (whole3.length < 3) continue;
+    g.beginPath(); for (const s of [whole3, ...holes.map(h => cut(h.in))]) { s.forEach((p, k) => k ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.closePath(); } g.fillStyle = css(base, f); g.fill('evenodd'); g.strokeStyle = css(base, .72); g.lineWidth = 1; g.stroke();
+    if (hits) { hits.push({ t: 'w', id: w.id, s: whole3 }); for (const h of holes) hits.push({ t: 'o', id: h.o.id, s: cut(h.in) }); }
+    for (const h of holes) if (sel && sel.t === 'o' && sel.id === h.o.id) { poly(g, cut(h.in)); g.strokeStyle = ink.hot; g.lineWidth = 3; g.stroke(); }
+  }
+  if (S.see.wall && c.lift >= 1) for (const w of W) {                                 // walls in front: only a low edge, open where a door is
+    if (showing.has(w.id)) continue; const z = 5 * up, os = r.o.filter(o => o.wall === w.id && o.kind === 'door').sort((a, b) => a.pos - b.pos); let from = 0; for (const [a, b] of [...os.map(o => [o.pos, o.pos + o.width]), [w.len, w.len]]) { if (a - from > .1) { face([at(w, from, 0, THICK), at(w, a, 0, THICK), at(w, a, z, THICK), at(w, from, z, THICK)], css(wallC, .74)); face([at(w, from, z), at(w, a, z), at(w, a, z, THICK), at(w, from, z, THICK)], css(wallC, 1.04)); } from = b; }
+    for (const o of r.o) if (o.wall === w.id && o.kind === 'window') face([at(w, o.pos, z), at(w, o.pos + o.width, z), at(w, o.pos + o.width, z, THICK), at(w, o.pos, z, THICK)], ink.win);
+  }
+  if (!(c.lift < 1 && c.tau > 1.2)) ceiling();
+}
+
+/* ---------- numbers in 3D ---------- */
+function span3(e, p, q, a, b) { const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1e-6, u = { x: dx / L, y: dy / L }; e.lw = boxW(e); e.cover = Math.min(e.lw / (Math.abs(u.x) + 1e-6), LH / (Math.abs(u.y) + 1e-6)); const more = Math.max(0, (e.cover + ends(e) - L) / 2); return Object.assign(e, { p, q, u, L: L + 2 * more, off: 9, skip: 1, true3: L, a: { x: a.x - u.x * more, y: a.y - u.y * more }, b: { x: b.x + u.x * more, y: b.y + u.y * more } }); }
+function modelLines(r, c, safe) {
+  const all = P.walls(r), out = [], taken = safe.taken.slice(), tot = totals(r, null).map(t => ({ ...t, w: all.find(w => w.id === t.w.id) })), dist = 1 / c.e, eye = { x: c.px + dist * c.sp * c.st, y: c.py + dist * c.cp * c.st }, front = w => (eye.x - w.a.x) * w.nx + (eye.y - w.a.y) * w.ny < 0, at = (w, d, o) => { const p = P.along(w, d, o); return pr(c, p.x, p.y, 0); };
+  const he = { key: 'h', field: { k: 'h' }, cls: r.h.set ? 'set' : 'ask', text: fmt(r.h.v) }, dx = boxW(he) / 2 + 10, up = r.p.map(p => ({ a: pr(c, p.x, p.y, 0), b: pr(c, p.x, p.y, r.h.v) })).sort((a, b) => a.a.x - b.a.x), k = up.find(q => q.a.x - dx > boxW(he) / 2 + 2 && q.a.x < safe.x1 && (q.a.y + q.b.y) / 2 > safe.y0 && (q.a.y + q.b.y) / 2 < safe.y1) || up[0];   // the height stands at the outermost corner on the screen
+  out.push(settle(span3(he, k.a, k.b, { x: k.a.x - dx, y: k.a.y }, { x: k.a.x - dx, y: k.b.y }), taken, safe, true));
+  for (const t of tot.sort((a, b) => (b.cls === 'ask') - (a.cls === 'ask') || b.w.len - a.w.len)) {          // of two equal walls, the one in front carries the number
+    let w = t.w; const o = all.find(k => k !== w && twin(k, w)); if (o && front(o) && !front(w)) w = o; const f = front(w), off = f ? THICK + 13 : -11, a = at(w, 0, off), b = at(w, w.len, off); if (Math.hypot(a.x - b.x, a.y - b.y) < 24) continue;
+    const e = span3({ key: 'len:' + t.w.id, field: { k: 'len', id: t.w.id }, cls: t.cls, text: fmt(w.len), wall: w.id }, at(w, 0, f ? THICK : 0), at(w, w.len, f ? THICK : 0), a, b), had = taken.length; settle(e, taken, safe, true); if (!(typing && typing.key === e.key) && (taken.slice(0, had).some(o => hitArea(taken[had], o) > 40) || e.x < e.lw / 2 || e.x > safe.x1 - e.lw / 2 || e.y < 14 || e.y > safe.H - 14)) taken.length = had; else out.push(e);
+  }
+  return out;
+}
+// a wall seen from the front: its length above, the parts below, the height on the left, the chosen opening's heights on the right
+function faceLines(r, c, safe) {
+  const w = P.walls(r)[faceIndex(r)], h = r.h.v, at = (d, z) => { const p = P.along(w, d); return pr(c, p.x, p.y, z); }, out = [], taken = safe.taken.slice(), need = P.todo(r, w.id), kn = P.known(r), up = { x: 0, y: -1 }, put = (e, p, q, n, off, skip) => { e.skip = skip; e.wall = w.id; out.push(settle(span(e, p, q, n, off), taken, safe, true)); };
+  put({ key: 'len:' + w.id, field: { k: 'len', id: w.id }, cls: need.includes(w.id) ? 'ask' : kn[w.id], text: fmt(w.len) }, at(0, h), at(w.len, h), up, 25);
+  const eh = { key: 'h', field: { k: 'h' }, cls: r.h.set ? 'set' : 'ask', text: fmt(h) }; put(eh, at(0, h), at(0, 0), { x: -1, y: 0 }, boxW(eh) / 2 + 9);
+  const it = parts(r, w), base = at(0, 0).y; if (it.length) { const R = rows(it, { x: 1, y: 0 }, c.s); R.forEach((q, k) => q.forEach(e => { const p = at(e.from, 0), z = at(e.to, 0); put(e, p, z, { x: 0, y: 1 }, 25 + 30 * k); const o = e.field.k === 'ow' && openOf(r, e.field.id); if (o && o.up > 1) { e.p = at(e.from, o.up); e.q = at(e.to, o.up); } })); }
+  const o = sel && sel.t === 'o' && openOf(r, sel.id); if (o && o.wall === w.id) {
+    const z = [0, o.up, o.up + o.tall, h], x = at(w.len, 0).x, keys = ['up', 'oh', 'top'], es = keys.map((k, i) => ({ key: k + ':' + o.id, field: { k, id: o.id }, cls: k === 'oh' && o.tset || k === 'up' && o.uset ? 'set' : 'loose', text: fmt(z[i + 1] - z[i]), z0: z[i], z1: z[i + 1] })).filter(e => e.z1 - e.z0 > .02), dx = Math.max(...es.map(boxW)) / 2 + 10;
+    for (const e of es) { put(e, { x, y: at(0, e.z1).y }, { x, y: at(0, e.z0).y }, { x: 1, y: 0 }, dx); const ex = at(o.pos + o.width, 0).x; e.p = { x: ex, y: e.p.y }; e.q = { x: ex, y: e.q.y }; }
+  }
+  return out;
+}
+function paintFace(g, r) {                                           // handles: the two ends and the top of the wall, and the edges of the chosen opening
+  if (typing || clash || goal) return; const w = P.walls(r)[faceIndex(r)], at = (d, z) => { const p = P.along(w, d); return pr(cam, p.x, p.y, z); }, h = r.h.v, sq = p => { g.beginPath(); g.rect(p.x - 6, p.y - 6, 12, 12); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = ink.hot; g.lineWidth = 2; g.stroke(); }, o = sel && sel.t === 'o' && openOf(r, sel.id);
+  const e = P.along(w, 0); g.beginPath(); for (const [a, b] of [[at(0, 0), at(0, h)], [at(0, h), at(w.len, h)], [at(w.len, h), at(w.len, 0)], [at(w.len, 0), at(0, 0)]]) line(g, a, b); g.strokeStyle = ink.hot; g.lineWidth = 2; g.stroke();
+  sq(at(0, h * .5)); sq(at(w.len, h * .5)); sq(at(w.len / 2, h)); if (o && o.wall === w.id) for (const p of [at(o.pos, o.up + o.tall / 2), at(o.pos + o.width, o.up + o.tall / 2), at(o.pos + o.width / 2, o.up + o.tall), ...(o.kind === 'window' ? [at(o.pos + o.width / 2, o.up)] : [])]) { g.beginPath(); g.arc(p.x, p.y, 7, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = ink.hot; g.lineWidth = 2.5; g.stroke(); }
+}
+function enterModel(ms = 620) { stopTyping(); if (mode === 'plan') zoomed = false; mode = 'model'; mini = false; clash = null; sel = null; hold3.zoom = 1; hold3.v = 0; modelFit(ms); refresh(); }
+function enterFace(id, ms = 560) { stopTyping(); if (mode !== 'face') came = mode; mode = 'face'; mini = false; clash = null; faceAt = id; if (sel && (sel.t !== 'o' || openOf(F().room, sel.id).wall !== id)) sel = null; faceFit(ms); refresh(); }
+function toPlan(ms = 560) { stopTyping(); if (mode === 'plan') return; const w = mode === 'face' ? faceAt : null; mode = 'plan'; clash = null; if (sel && sel.t === 'w') sel = null; if (w && !sel) sel = null; zoomed = false; fly(planCam(), ms); refresh(); }
+function spinOn() { if (mode === 'model' && !drag && !goal && Math.abs(hold3.v) > .0006) { hold3.phi += hold3.v; hold3.v *= .93; trig(cam, { phi: hold3.phi }); draw(); } }
+
+/* ---------- putting it on screen ---------- */
+const mcv = $('#mini canvas'), MG = mcv.getContext('2d'), pool = new Map(); let hits = [], mhits = [], dpr = 1;
+function fitCanvas(c, w, h) { const W = Math.round(w * dpr), H = Math.round(h * dpr); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } }
+const rectOf = (q, pad = 3) => q.hidden || !q.offsetWidth ? null : [q.offsetLeft - (q.id === 'one' ? q.offsetWidth / 2 : 0) - pad, q.offsetTop - pad, q.offsetLeft + q.offsetWidth * (q.id === 'one' ? .5 : 1) + pad, q.offsetTop + q.offsetHeight + pad];
+function safeArea() { const A = free(); return { ...A, y1: A.y1 + 52, taken: [$('#place'), $('#one'), $('#fit')].map(q => rectOf(q)).filter(Boolean) }; }
+const viewKey = r => [cam.s, cam.ox, cam.oy, cam.phi, cam.tau, stage.clientWidth, stage.clientHeight, S.bar, S.unit, mode, r.p.map(p => p.x + ',' + p.y), r.h.v, r.o.map(o => [o.pos, o.width, o.up, o.tall])].join();
+function paint() {
+  const w = stage.clientWidth, h = stage.clientHeight, r = room(); if (!w || !h || !ink.bg) return; dpr = Math.min(3, devicePixelRatio || 1); fitCanvas(cv, w, h); G.setTransform(dpr, 0, 0, dpr, 0, 0); G.fillStyle = ink.bg; G.fillRect(0, 0, w, h);
+  if (cam.tau < .5) { G.globalAlpha = 1 - soft(cam.tau / .5); grid(G, w, h); G.globalAlpha = 1; } const safe = safeArea(), was = lines, still = typing && typing.hold && typing.hold.at === viewKey(r) && typing.hold; lines = [];
+  if (pen) { lines = penLines(safe); paintLines(G, lines); paintPen(G); }
+  else if (cam.tau < .02) { paintPlan(G, r); lines = still ? was : mark(planLines(r, cam, safe, must())); paintLines(G, lines); paintGuides(G); }
+  else {
+    hits = []; scene(G, r, cam, hits);
+    if (!goal && mode !== 'plan') { lines = still ? was : mark(mode === 'model' ? modelLines(r, cam, safe) : faceLines(r, cam, safe)); G.save(); G.globalAlpha = .55; for (const e of lines) if (e.a && !e.arc) { G.beginPath(); line(G, e.a, e.b); G.strokeStyle = ink.bg; G.lineWidth = 5; G.stroke(); } G.restore(); const dim = ink.dim; ink.dim = ink.ink; paintLines(G, lines); ink.dim = dim; if (mode === 'face') paintFace(G, r); paintGuides(G); }
+  }
+  if (typing && !still && !goal) typing.hold = { at: viewKey(r) };
+  numbers(lines);
+  if (mini && mode === 'plan') { const m = $('#mini'), mw = m.clientWidth, mh = m.clientHeight; fitCanvas(mcv, mw, mh); MG.setTransform(dpr, 0, 0, dpr, 0, 0); MG.clearRect(0, 0, mw, mh); mhits = []; scene(MG, r, modelCam({ x0: 8, y0: 10, w: mw - 16, h: mh - 10 }), mhits); }
+}
+// while something moves, every number that changes lights up; equal gaps get their own colour
+function mark(L) {
+  if (drag && drag.base && live) { const r = F().room; for (const e of L) { if (e.area) continue; const w = !drag.base.has(e.key) && e.key.startsWith('len:') && wallOf(r, e.key.slice(4)); if ((w ? fmt(w.len) : drag.base.get(e.key)) !== e.text) e.cls = /still/.test(e.cls) ? 'live still' : 'live'; } }
+  if (drag && drag.equal) { const q = L.filter(e => drag.equal(e)); for (const e of q) if (q.some(o => o !== e && o.text === e.text)) e.cls = 'equal'; }
+  if (clash) for (const e of L) if (clash.ask.some(a => 'len:' + a.id === e.key)) e.cls = 'clash'; if (!typing && !clash && !sel && !drag && !carry) { const k = nextKey(); for (const e of L) if (e.key === k) e.cls = 'ask next'; } return L;
+}
+function numbers(L) {
+  for (const n of pool.values()) n.used = false;
+  for (const e of L) {
+    const on = typing && typing.key === e.key, tap = !!e.field && !/still/.test(e.cls); let n = pool.get(e.key); if (n && n.tap !== tap) { n.b.remove(); pool.delete(e.key); n = null; } if (!n) { const b = document.createElement(tap ? 'button' : 'div'); b.dataset.num = e.key; nums.append(b); pool.set(e.key, n = { b, tap }); }
+    const t = on ? typed() : frac(e.text) + (/ask/.test(e.cls) ? e.part ? '<s></s>?' : ' ?' : ''), c = 'num ' + (e.part ? 'part ' : '') + (on ? 'on' : e.cls), half = on ? Math.max(58, typedW()) / 2 + 2 : 0, A = on && free(), s = `translate(${(on && typing.t.length ? P.clamp(e.x, Math.min(half, e.x + e.lw / 2), Math.max(A.x1 - half, e.x - e.lw / 2)) : e.x).toFixed(1)}px,${e.y.toFixed(1)}px) translate(-50%,-50%)`; if (n.t !== t) { n.b.innerHTML = t; n.t = t; } if (n.c !== c) { n.b.className = c; n.c = c; } if (n.s !== s) { n.b.style.transform = s; n.s = s; } if (tap) { const a = nameOf(e.field) + ', ' + e.text + (metric() && !/m$|°$/.test(e.text) ? ' ' + S.unit : '') + (/ask/.test(e.cls) ? ', not measured yet' : ''); if (n.a !== a) { n.b.setAttribute('aria-label', a); n.a = a; } } n.used = true;
+  }
+  for (const [k, n] of pool) if (!n.used) { n.b.remove(); pool.delete(k); }
+}
+function nameOf(f) {
+  const r = room(), o = f.id && openOf(r, f.id), what = o && (o.kind === 'door' ? 'Door' : 'Window'); switch (f.k) { case 'len': { const w = wallOf(r, f.id); return w ? sideName(w) : 'Wall'; } case 'leg': return 'Slant, cut from the ' + (f.side === 'a' ? 'wall before it' : 'wall after it'); case 'ang': return 'Angle of this corner'; case 'gap': return what + ', space on the ' + (f.side === 'l' ? 'left' : 'right'); case 'ow': return what + ' width'; case 'oh': return what + ' height'; case 'up': return what + ', height above the floor'; case 'top': return 'From the ' + low(what) + ' up to the ceiling'; } return 'Ceiling height';
+}
+const nextKey = () => { const r = F().room, W = P.walls(r), t = P.todo(r, startWall(W).id); return t.length ? 'len:' + t[0] : null; };
+
+/* ---------- the bar, the tools and the hint ---------- */
+const keep = (q, h) => { if (q.last !== h) { q.innerHTML = h; q.last = h; } }, btn = (act, icon, text, more = '') => `<button data-act="${act}" ${more}>${ic(icon)}${text}</button>`, piece = (k, icon, text) => `<button data-piece="${k}">${ic(icon)}${text}</button>`, choice = (act, on, inner, more = '') => `<button data-act="${act}" aria-pressed="${on}" ${more}>${inner}</button>`;
+function tellBar() {
+  let h; const head = (k, t) => `<button class="grp" data-act="grp:${k}" aria-expanded="${S.group === k}">${t}${ic('down')}</button>`, body = (k, h) => S.group === k ? `<div class="pack">${h}</div>` : '';
+  if (mode === 'model') h = `<div class="pack">` + [['floor', 'Floor'], ['wall', 'Walls'], ['ceil', 'Ceiling']].map(([k, t]) => choice('see:' + k, S.see[k], `<span class="dot" style="color:var(--c${{ floor: 'Floor', wall: 'Wall', ceil: 'Ceil' }[k]});background:currentColor"></span>${t}`)).join('') + '</div>';
+  else if (mode === 'face') h = `<div class="pack">${piece('door', 'door', 'Door')}${piece('window', 'window', 'Window')}</div>`;
+  else h = head('shape', 'Shape') + body('shape', piece('square', 'square', 'Square') + piece('l', 'l', 'L shape') + piece('u', 'u', 'U shape') + piece('t', 't', 'T shape') + choice('pen', !!pen, ic('pen') + 'Draw')) + head('add', 'Add') + body('add', piece('door', 'door', 'Door') + piece('window', 'window', 'Window') + piece('slant', 'slant', 'Slant') + piece('nook', 'nook', 'Nook')) + head('mag', 'Magnets') + body('mag', choice('mag:firm', S.mag === 'firm', ic('snap') + 'Firm') + choice('mag:soft', S.mag === 'soft', ic('soft') + 'Soft') + choice('mag:off', S.mag === 'off', ic('off') + 'Off') + `<button data-act="step" aria-label="Step, ${stepName(step())}"><b>${frac(stepName(step()))}</b>Step</button>`);
+  keep($('#bar'), h); app.classList.toggle('nobar', !S.bar); const t = $('#tab'); t.setAttribute('aria-label', S.bar ? 'Hide the bar' : 'Show the bar'); t.dataset.act = 'bar';
+}
+const locked = on => `<span class="lk">${on ? 'locked' : 'free'}${ic(on ? 'lock' : 'open')}</span>`, dead = no => no ? 'aria-disabled="true"' : '';
+function canDrop(r) { const odd = q => P.walls(q).filter(w => w.odd).length, g = sel.t === 'w' ? P.dropWall(r, wallOf(r, sel.id).i) : P.dropCorner(r, cornerAt(r, sel.id)); return g.room && odd(g.room) <= odd(r) ? g.room : null; }
+function tools() {
+  const r = F().room, A = $('#rowA'); let h = '', cls = ''; const o = sel && sel.t === 'o' && openOf(r, sel.id), two = (id, t, on, icon) => `<button data-act="${id}" aria-pressed="${on}">${ic(icon)}<span class="lk">${t}${ic(on ? 'lock' : 'open')}</span></button>`;
+  if (clash) { cls = 'main'; h = btn('keep', 'undo', 'Keep it as it was', 'class="go"'); }
+  else if (pen) h = btn('close', 'check', 'Close the room', dead(!canClose())) + btn('penback', 'undo', 'Last wall back', dead(!pen.pts.length)) + btn('pen', 'close', 'Stop drawing');
+  else if (S.one) h = btn('next', 'next', mode === 'model' ? 'Face' : 'Next') + [['left', -1, 0], ['up', 0, -1], ['dn', 0, 1], ['right', 1, 0]].map(([i, x, y]) => btn(`go:${x}:${y}`, i, '', `aria-label="${{ left: 'Left', up: 'Up', dn: 'Down', right: 'Right' }[i]}"`)).join('') + `<button data-act="nudge" aria-label="Arrow step, ${stepName(NUDGE()[S.nudge])}"><b>${frac(stepName(NUDGE()[S.nudge]))}</b></button>`;
+  else if (o) h = btn('del', 'del', 'Delete', 'class="red"') + (o.kind === 'door' && mode === 'plan' ? btn('flip', 'turn', 'Turn') : '') + two('lock:o', 'Width', !!o.set, 'length') + two('pin:o', 'Place', !!o.pin, 'position') + (mode === 'plan' ? btn('face', 'face', 'Face it') : btn('leave', 'back', 'Back'));
+  else if (mode === 'model') { cls = 'main'; h = btn('plan', 'back', 'Back to drawing', 'class="go"'); }
+  else if (mode === 'face') { cls = 'back'; h = btn('turn:-1', 'prev', 'Turn', 'aria-label="Turn to the wall on the left"') + btn('leave', 'back', came === 'model' ? 'Back to 3D' : 'Back to drawing', 'class="wide"') + btn('turn:1', 'post', 'Turn', 'aria-label="Turn to the wall on the right"'); }
+  else if (sel && sel.t === 'w') { const q = r.w[wallOf(r, sel.id).i]; h = btn('del', 'del', 'Delete', 'class="red" ' + dead(!canDrop(r))) + btn('split', 'corner', 'Corner') + two('lock:w', 'Length', !!q.set, 'length') + two('pin:w', 'Place', !!q.pin, 'position') + btn('face', 'face', 'Face it'); }
+  else if (sel && sel.t === 'c') { const i = cornerAt(r, sel.id), sq = Math.abs(P.angle(r, i) % 180 - 90) < .05, flat = Math.abs(P.angle(r, i) - 180) < .05; h = btn('del', 'del', 'Delete', 'class="red" ' + dead(!canDrop(r))) + (flat ? '' : btn('cut', 'slant', 'Slant')) + (sq ? choice('alone', alone === sel.id, ic('free') + 'Move alone') : flat ? '' : btn('square', 'corner', 'Make square')); }
+  else { const n = nextStep(r); cls = 'main'; h = btn('main', n.icon, n.text, 'class="go"') + (n.alt ? `<button data-act="alt">${n.alt}</button>` : ''); }
+  A.className = cls; keep(A, h); const clip = S.clip && !(o); keep($('#rowB'), btn('undo', 'undo', 'Undo', dead(!F().past.length && !pen)) + btn('redo', 'redo', 'Redo', dead(!F().next.length || pen)) + (clip ? btn('paste', 'paste', 'Paste') : btn('copy', 'copy', 'Copy', dead(!o))) + choice('3d', mini || mode !== 'plan', ic('cube') + '3D') + btn('share', 'share', 'Share') + btn('export', 'export', 'Export') + btn('floors', 'floors', 'Floors'));
+}
+// what is still missing decides what the big button offers
+function nextStep(r) {
+  const k = nextKey(), f = F(); if (k) { const id = k.slice(4), w = wallOf(r, id); return { do: 'size', key: k, icon: 'length', text: 'Type the ' + low(sideName(w)) }; }
+  if (!r.o.some(o => o.kind === 'door') && !f.noDoor) return { do: 'door', icon: 'door', text: 'Add a door', alt: 'Skip' }; if (!r.o.some(o => o.kind === 'window') && !f.noWindow) return { do: 'window', icon: 'window', text: 'Add a window', alt: 'No window' };
+  if (!r.h.set) return { do: 'height', icon: 'up', text: 'Type the ceiling height' }; return { do: '3d', icon: 'cube', text: 'See it in 3D' };
+}
+function hintText() {
+  if (note) return note; const r = F().room; if (carry) return { slant: 'Let go at a corner.', nook: 'Let go at a wall. Outside goes back, inside comes in.', door: 'Let go at a wall.', window: 'Let go at a wall.' }[carry.kind] || 'Let go on the plan.'; if (clash) return 'These sizes can’t all be true. Tap the wrong one.'; if (typing) return nameOf(typing.f) + '. Type it on the line, then OK.'; if (pen) return !pen.pts.length ? 'Draw around the room with one finger. Or tap each corner.' : pen.drawing ? 'Turn at every corner. Go back to the first dot.' : 'Carry on from the end, or tap the next corner.';
+  if (S.one) return mode === 'model' ? 'The arrows turn the room.' : sel ? 'The arrows move it.' : 'Next picks a wall, a door or a corner. The arrows move it.'; if (mode === 'model') return 'Drag to turn. Pinch to zoom. Tap a wall to face it.';
+  if (mode === 'face') return sel ? 'Drag it, or pull an edge. Tap a number to type it.' : 'Pull an edge of the wall, or tap a number. Swipe to turn.';
+  if (sel) return sel.t === 'w' ? (r.w[wallOf(r, sel.id).i].set ? 'Its length is locked. Pull the wall itself, or type a new size.' : 'Pull the wall, or tap its number and type.') : sel.t === 'c' ? (alone === sel.id ? 'This corner now moves alone.' : 'Pull the corner. Tap its numbers to type.') : 'Slide it along the wall, or tap a number and type.';
+  return P.todo(r).length ? (S.fresh ? 'Is your room this shape? Type its sizes. If not, pick a shape.' : 'Measure from wall to wall. Type every size with a ?') : 'All wall sizes are in. Carry parts in from the bar.';
+}
+let noteT = 0; function tell(t, warn) { note = t; $('#hint').className = warn ? 'warn' : ''; clearTimeout(noteT); noteT = setTimeout(() => { note = ''; $('#hint').className = ''; hint(); }, 4200); hint(); }
+const hint = () => { const t = hintText(), q = $('#hint'); if (q.textContent !== t) q.textContent = t; }, unnote = () => { note = ''; $('#hint').className = ''; };
+function refresh() {
+  tellBar(); tools(); const k = $('#keys'), m = metric() || (typing && typing.f.k === 'ang'); k.hidden = !typing; $('#tools').hidden = !!typing; if (typing) { k.className = m ? 'm' : ''; keep(k, KEYS[m ? 'm' : 'i'].map(q => `<button class="k ${q === 'OK' ? 'ok' : /[\d.]/.test(q) && q.length === 1 ? '' : 'f'}" data-key="${q}"${{ '<': ' aria-label="Delete"', x: ' aria-label="Cancel"' }[q] || ''}>${{ '<': ic('erase'), x: ic('close') }[q] || frac(q)}</button>`).join('')); }
+  keep($('#place'), ic('floors') + esc(F().name)); $('#place').hidden = mode !== 'plan'; $('#place').dataset.act = 'floors'; const one = $('#one'); keep(one, ic('hand') + 'One hand' + ic('down')); one.setAttribute('aria-pressed', S.one); one.dataset.act = 'one'; const B3 = mini && mode === 'plan' && miniBox(); if (mini && mode === 'plan' && !B3) mini = false; one.hidden = !!(typing || pen || clash || B3 && !B3.side && !S.one); $('#fit').hidden = !(zoomed || mode === 'model' && Math.abs(hold3.zoom - 1) > .05); const b = $('#mini'); b.hidden = !B3; if (B3) { const m = B3; Object.assign(b.style, { left: m.x + 'px', top: m.y + 'px', width: m.w + 'px', height: m.h + 'px' }); } const A = free(); one.style.left = (A.x0 + A.x1) / 2 + 'px'; one.style.bottom = A.H - A.y1 - 48 + 'px'; hint(); draw();
+}
+const say = t => { $('#say').textContent = t; }, tick = (n = 8) => { try { navigator.vibrate && navigator.vibrate(n); } catch { } };
+function commit(r, o = {}) { const f = F(); if (!r || r === f.room) { live = null; refresh(); return; } if (!o.stock) delete r.stock; if (!(o.join && performance.now() - (f.t || 0) < 900)) { f.past.push(f.room); if (f.past.length > 150) f.past.shift(); } f.t = o.join ? performance.now() : 0; f.next = []; f.room = r; live = null; guides = []; S.fresh = false; keepSel(); save(); if (!o.still) refit(o.ms); refresh(); }
+function keepSel() { const r = F().room; if (sel && !(sel.t === 'w' ? r.w.some(w => w.id === sel.id) : sel.t === 'c' ? r.p.some(p => p.id === sel.id) : r.o.some(k => k.id === sel.id))) sel = null; if (mode === 'face' && !r.w.some(w => w.id === faceAt)) faceAt = r.w[0].id; }
+function travel(a, b) { const f = F(); if (!f[a].length) { tell('Nothing to ' + (a === 'past' ? 'undo.' : 'redo.')); return; } f[b].push(f.room); f.room = f[a].pop(); f.t = 0; clash = null; live = null; keepSel(); save(); refit(); refresh(); say(a === 'past' ? 'Undone' : 'Redone'); }
+
+/* ---------- typing: on the line itself, with the page's own keys ---------- */
+const KEYS = { i: ['1', '2', '3', '⅛', '¼', '⅜', '<', '4', '5', '6', '½', '⅝', '¾', 'x', '7', '8', '9', '0', '⅞', 'ft', 'OK'], m: ['1', '2', '3', '.', '<', '4', '5', '6', '0', 'x', '7', '8', '9', 'OK'] };
+function openNum(key, f, auto, tapped) { if (typing && typing.key !== key && typing.t.length && !enter(true)) return; unnote(); clash = null; if (f.k === 'gap' || f.k === 'ow' || f.k === 'oh' || f.k === 'up' || f.k === 'top') sel = { t: 'o', id: f.id }; const seen = lines.find(e => e.key === key); typing = { key, f, auto, t: [], old: valueNow(f), hold: seen && !goal ? { at: viewKey(room()) } : null }; refresh(); if (mode === 'plan' && !(seen && (tapped ? inside(seen) : onScreen(seen)))) refit(260, true); say(nameOf(f)); }
+const inside = e => { const A = free(); return e.x > A.x0 && e.x < A.x1 && e.y > A.y0 - 20 && e.y < A.H - 14; }, onScreen = e => { const A = free(); return e.x - e.lw / 2 > A.x0 - 4 && e.x + e.lw / 2 < A.x1 + 4 && e.y > A.y0 - 10 && e.y < A.y1 + 40; };
+function stopTyping() { if (typing) { typing = null; refresh(); } }
+function valueNow(f) { const r = F().room, o = f.id && openOf(r, f.id), i = f.k === 'leg' ? wallOf(r, f.id).i : -1; if (f.k === 'len') return wallOf(r, f.id).len; if (f.k === 'leg') { const g = P.legs(r, i); return f.side === 'a' ? g.a : g.b; } if (f.k === 'ang') return P.angle(r, cornerAt(r, f.id)); if (f.k === 'h') return r.h.v; if (f.k === 'gap') { const g = P.gaps(r, wallOf(r, o.wall), o); return f.side === 'l' ? g.left : g.right; } return { ow: o.width, oh: o.tall, up: o.up, top: r.h.v - o.up - o.tall }[f.k]; }
+const isAng = () => typing.f.k === 'ang', plainKeys = () => metric() || isAng();
+function typed() {
+  const t = typing.t; if (!t.length) return '<u></u><b>' + (isAng() ? +typing.old.toFixed(1) + '°' : frac(fmt(typing.old))) + '</b>'; if (plainKeys()) return t.join('') + '<u></u>' + (isAng() ? '°' : ' ' + S.unit);
+  let h = ''; for (const k of t) h += k === 'ft' ? '′ ' : FR[k] ? `<i>${FR[k]}</i>` : k; return h.trimEnd() + '<u></u>' + (t[t.length - 1] === 'ft' ? '' : '″');
+}
+const typedW = () => tw(typing.t.length ? plainKeys() ? typing.t.join('') + (isAng() ? '°' : ' ' + S.unit) : typing.t.map(k => k === 'ft' ? '′ ' : k).join('') + '″' : fmt(typing.old)) + 22;
+function amount() { const t = typing.t; if (!t.length) return null; if (plainKeys()) { const v = parseFloat(t.join('')); return isAng() ? v : S.unit === 'm' ? v * 100 * CM : v * CM; } let ft = 0, n = '', f = 0; for (const k of t) k === 'ft' ? (ft = +n, n = '') : FR[k] ? f = '⅛¼⅜½⅝¾⅞'.indexOf(k) / 8 + .125 : n += k; return ft * 12 + (+n || 0) + f; }
+function key(k) {
+  if (!typing) return; const t = typing.t; unnote(); if (k === 'OK') return void enter(); if (k === 'x') { stopTyping(); return; } if (k === '<') { t.pop(); typing.sure = false; hint(); draw(); return; } if (typing.wrong) { t.length = 0; typing.wrong = false; } typing.sure = false;
+  const end = t[t.length - 1], since = t.length - 1 - t.lastIndexOf('ft'), nums3 = t.filter(q => /^\d$/.test(q)).length; let ok = true;
+  if (plainKeys()) ok = k === '.' ? !t.includes('.') : nums3 < 5 && !(t.includes('.') && t.length - t.indexOf('.') > 3); else if (k === 'ft') ok = t.length && !t.includes('ft') && !FR[end]; else if (FR[k]) { if (FR[end]) t.pop(); } else ok = !FR[end] && since < (t.includes('ft') ? 2 : 4); if (k === '.' && ok && !t.length) t.push('0');
+  if (ok) t.push(k); else shake(typing.key); hint(); draw();
+}
+function shake(key) { const n = pool.get(key); if (n) { n.b.classList.add('shake'); setTimeout(() => { n.b.classList.remove('shake'); }, 450); } tick(20); }
+const WHY = { short: 'That is too short.', fit: 'Then a door or window would not fit.', cross: 'That size can’t belong to this shape.', pin: 'A wall is held in place. Free it first.', tall: 'That goes above the ceiling.', sharp: 'That corner would be too sharp.', cut: 'There is no space for that here.', set: 'Another typed size holds it. Free that one first.', long: 'That is longer than any room.', few: 'A room needs at least three walls.', same: 'It is square already.' };
+function apply(f, v) {
+  const r = F().room, i = f.k === 'leg' ? wallOf(r, f.id).i : f.k === 'ang' ? cornerAt(r, f.id) : 0, o = f.id && openOf(r, f.id); switch (f.k) {
+    case 'len': return P.setLength(r, f.id, v, whole()); case 'leg': { const g = P.legs(r, i); return P.setLegs(r, i, f.side === 'a' ? v : g.a, f.side === 'b' ? v : g.b, f.side); } case 'ang': return P.setAngle(r, i, v); case 'h': return P.setHeight(r, v);
+    case 'gap': { const g = P.setOpening(r, f.id, { [f.side === 'l' ? 'left' : 'right']: v, pin: true }); if (g.room) { const q = openOf(g.room, f.id); q.at = f.side; q.hold = f.side === 'l' ? 'a' : 'b'; } return g; }
+    case 'ow': return P.setOpening(r, f.id, { width: v, set: true }); case 'oh': case 'up': { const g = P.setOpening(r, f.id, f.k === 'oh' ? { tall: v } : { up: v }); if (g.room) openOf(g.room, f.id)[f.k === 'oh' ? 'tset' : 'uset'] = true; return g; } case 'top': return P.setOpening(r, f.id, { up: r.h.v - o.tall - v }); }
+}
+function enter(quiet) {
+  const f = typing.f, v = amount(), auto = typing.auto; if (v === null) { if (typing.auto || quiet) { stopTyping(); return true; } typing = null; refresh(); return true; }
+  const no = t => { typing.wrong = true; tell(t, true); shake(typing.key); draw(); return false; }; if (f.k !== 'ang') {
+    if (v > 2400) return no(WHY.long); if (!typing.sure && f.k === 'len' && typing.old > 47 && v < 24) { typing.sure = true; tell(metric() ? `Is that really ${S.unit === 'm' ? 'metres' : 'centimetres'}? OK again to keep it.` : 'Is that inches? For feet, tap ft. Or OK again.', true); shake(typing.key); return false; } }
+  const got = apply(f, v); if (got.bad) return no(WHY[got.bad.type] || WHY.cross); if (got.ask) { clash = { f, v, ask: got.ask, key: typing.key }; typing = null; tick(20); refresh(); return true; }
+  const key0 = typing.key; typing = null; tick(10); commit(got.room); if (got.also) { const w = wallOf(got.room, got.also[0]); tell(`${sideName(w)} follows, because the room is the same width there.`); } else if (got.bent) tell('Fits. The slanted wall turned a little.');
+  if (auto && !quiet && f.k === 'len') { const r = F().room, t = P.todo(r, f.id); if (t.length) { sel = null; openNum('len:' + t[0], { k: 'len', id: t[0] }, true); } else { sel = null; refresh(); } } say(key0 ? 'Done' : ''); return true;
+}
+
+/* ---------- what the buttons do ---------- */
+function act(name) {
+  const [a, x, y] = name.split(':'), r = F().room; if (a !== 'undo' && a !== 'redo') unnote();
+  switch (a) {
+    case 'undo': if (pen && pen.pts.length) return penBack(); if (pen) return stopPen(); return travel('past', 'next'); case 'redo': return pen ? 0 : travel('next', 'past');
+    case 'bar': S.bar = !S.bar; save(); refresh(); refit(260, !zoomed); return; case 'grp': S.group = S.group === x ? '' : x; save(); return refresh(); case 'mag': S.mag = x; save(); tell({ firm: 'Jumps onto lines close by, and moves in steps.', soft: 'Holds gently. You can stop right beside a line.', off: 'No magnets and no steps.' }[x]); return refresh(); case 'step': S.step = (S.step + 1) % 3; save(); return refresh();
+    case 'see': S.see[x] = !S.see[x]; save(); return refresh(); case 'pen': return pen ? stopPen() : startPen(); case 'close': return canClose() ? closePen() : tell('Draw at least three walls first.'); case 'penback': return penBack(); case 'one': S.one = !S.one; save(); return refresh(); case 'nudge': S.nudge = (S.nudge + 1) % 3; save(); return refresh();
+    case 'next': return nextThing(); case 'go': return nudge(+x, +y); case 'main': return doNext(nextStep(r)); case 'alt': { const n = nextStep(r); F()[n.do === 'door' ? 'noDoor' : 'noWindow'] = true; save(); return refresh(); } case 'keep': clash = null; return refresh();
+    case 'del': return remove(); case 'split': return splitWall(); case 'cut': return cutCorner(cornerAt(r, sel.id)); case 'square': { const g = P.square(r, cornerAt(r, sel.id)); return g.room ? (tick(), commit(g.room)) : tell(WHY[g.bad.type], true); } case 'alone': alone = alone === sel.id ? '' : sel.id; return refresh();
+    case 'flip': { const o = openOf(r, sel.id); return commit(P.setOpening(r, sel.id, { flip: (o.flip + 1) % 4 }).room, { still: true }); } case 'lock': case 'pin': return lock(a, x); case 'face': return enterFace(sel.t === 'o' ? openOf(r, sel.id).wall : sel.id);
+    case 'copy': if (!(sel && sel.t === 'o')) return tell('Tap a door or window first, then copy it.'); S.clip = P.clone(openOf(r, sel.id)); save(); sel = null; tell('Copied. Paste puts it on a wall.'); return refresh(); case 'paste': return place(S.clip.kind, S.clip);
+    case '3d': if (mode !== 'plan') return toPlan(); if (pen) stopPen(); if (!mini && !miniBox()) return enterModel(); mini = !mini; refresh(); return refit(320, !zoomed); case 'grow': return enterModel(); case 'shut': mini = false; refresh(); return refit(260, !zoomed); case 'plan': return toPlan(); case 'leave': return came === 'model' ? enterModel(520) : toPlan(); case 'turn': return turnTo(+x);
+    case 'fit': if (mode === 'model') { hold3.zoom = 1; modelFit(260); refresh(); return; } zoomed = false; refit(260, true); return refresh(); case 'menu': case 'share': case 'export': case 'floors': case 'help': return openSheet(a); case 'x': return closeSheet();
+    case 'unit': { const was = metric(); S.unit = x; S.step = S.nudge = 0; if (was !== metric()) for (const f of S.floors) if (f.room.stock) f.room = stock(f.room.stock); save(); } widths.clear(); refit(0, true); refresh(); return openSheet('menu'); case 'look': S.look = x; look(); save(); return openSheet('menu'); case 'again': closeSheet(); fresh(stock('square')); return tell('Started over. Undo brings the old room back.');
+    case 'floor': S.at = +x; closeSheet(); switched(); return; case 'newfloor': { const q = P.clone(r); if (y === '0') { S.floors.push(newFloor(FLOORS[+x], stock('square'))); } else { q.o = []; S.floors.push(newFloor(FLOORS[+x], q)); } S.at = S.floors.length - 1; closeSheet(); switched(); return; } case 'dropfloor': S.floors.splice(+x, 1); S.at = Math.min(S.at, S.floors.length - 1); save(); switched(); return openSheet('floors'); case 'same': same = !same; return openSheet('floors');
+    case 'copytext': return copyText(x);
+  }
+}
+function switched() { stopTyping(); if (pen) pen = null; sel = null; live = null; clash = null; zoomed = false; mode = 'plan'; cam.lift = 0; save(); refresh(); refit(0, true); }
+function fresh(q, free3) { if (pen) pen = null; if (mode !== 'plan') { mode = 'plan'; } sel = null; clash = null; typing = null; F().noDoor = F().noWindow = false; zoomed = false; if (free3) { q.free = 1; delete q.stock; } q.h = { ...F().room.h }; commit(q, { still: true, stock: true }); refit(320, true); }
+function doNext(n) { if (n.do === 'size') return openNum(n.key, { k: 'len', id: n.key.slice(4) }, true); if (n.do === 'door' || n.do === 'window') return place(n.do); if (n.do === 'height') { const r = F().room, W = P.walls(r), w = W.reduce((a, b) => b.ny > .7 && b.len > (a.ny > .7 ? a.len : 0) ? b : a, W[0]); enterFace(w.id); openNum('h', { k: 'h' }); return; } enterModel(); }
+function lock(a, x) { const q = P.clone(F().room), it = x === 'w' ? q.w.find(w => w.id === sel.id) : q.o.find(o => o.id === sel.id), k = a === 'lock' ? 'set' : 'pin'; it[k] = !it[k]; if (x === 'o' && k === 'pin' && !it.pin) delete it.at; tick(); commit(q, { still: true }); }
+function remove() {
+  const r = F().room; if (sel.t === 'o') { const q = P.clone(r), o = q.o.findIndex(k => k.id === sel.id), was = q.o[o].kind; q.o.splice(o, 1); sel = null; commit(q); return tell(was === 'door' ? 'Door removed. Undo brings it back.' : 'Window removed. Undo brings it back.'); }
+  const q = canDrop(r); if (!q) return tell(sel.t === 'w' ? 'The room needs this wall. Pick another shape instead.' : 'The room needs this corner.'); sel = null; commit(q);
+}
+function splitWall() { const r = F().room, w = wallOf(r, sel.id), os = r.o.filter(o => o.wall === w.id), s = P.spans(r, w, 2).sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]))[0], m = w.len / 2, t = !os.some(o => o.pos < m + 1 && o.pos + o.width > m - 1) ? m : s ? (s[0] + s[1]) / 2 + 1 : -1, u = whole() / 2, k = Math.round(t / u) * u, g = P.split(r, w.i, k > 2 && k < w.len - 2 && !os.some(o => o.pos < k && o.pos + o.width > k) ? k : t); if (!g.room) return tell(WHY.cut, true); sel = { t: 'c', id: g.corner }; commit(g.room, { still: true }); tell('Pull this corner, or pull one half of the wall.'); }
+const LEGS = () => metric() ? [60, 40, 25, 15].map(v => v * CM) : [24, 16, 10, 6];
+function cutCorner(i) { const r = F().room; for (const l of LEGS()) { const g = P.slant(r, i, l); if (g.room) { sel = { t: 'w', id: g.wall }; tick(14); commit(g.room); tell('Slant added. Type how much it takes off each wall.'); return true; } } tell('No space for a slant at this corner.', true); return false; }
+// a tap on a part puts it where most room is
+function place(kind, like) {
+  const r = F().room; if (['square', 'l', 'u', 't'].includes(kind)) { const was = S.fresh; fresh(stock(kind)); tick(14); if (!was) tell('New room. Undo brings the old one back.'); return; } const only = mode === 'face' ? [faceAt] : null;
+  if (kind === 'slant') { const W = P.walls(r), n = W.length, c = r.p.map((p, i) => ({ i, v: Math.min(W[P.mod(i - 1, n)].len, W[i].len) - (Math.abs(P.angle(r, i) - 90) > .1 ? 1e4 : 0) - r.o.filter(o => o.wall === W[i].id && o.pos < 26 || o.wall === W[P.mod(i - 1, n)].id && W[P.mod(i - 1, n)].len - o.pos - o.width < 26).length * 500 - (p.y > r.p[0].y + 1 ? 2 : 0) })).sort((a, b) => b.v - a.v); return cutCorner(c[0].i); }
+  if (kind === 'nook') { for (const wd of [48, 36, 24]) { const s = P.roomiest(r, wd + 24, only) || P.roomiest(r, wd, only); if (!s) continue; const w = wallOf(r, s.wall), at = s.pos + (P.roomiest(r, wd + 24, only) ? 12 : 0), g = P.nook(r, w.i, Math.round(at), wd, 24); if (g.room) { sel = { t: 'w', id: g.wall }; tick(14); commit(g.room); tell('Nook added. Pull it in or out, or type its sizes.'); return; } } return tell('No wall has space for a nook.', true); }
+  const size = like || P.SIZE[kind], busy = new Set(r.o.map(o => o.wall)), quiet = only || r.w.filter(w => !busy.has(w.id)).map(w => w.id); let s = P.roomiest(r, size.width, quiet) || P.roomiest(r, size.width, only), width = size.width; if (!s) { width = 24; s = P.roomiest(r, 24, only); } if (!s) return tell('No wall has space for it.', true);
+  const g = P.addOpening(r, kind, s.wall, Math.round(s.pos), { ...(like && { up: like.up, tall: like.tall, flip: like.flip }), width }); if (!g) return tell('No wall has space for it.', true); sel = { t: 'o', id: g.id }; tick(14); commit(g.room); tell(kind === 'door' ? 'Door added. Slide it to its place, or type a number.' : 'Window added. Slide it to its place, or type a number.');
+}
+function turnTo(k) { const r = F().room, n = r.w.length; sel = null; enterFace(r.w[P.mod(faceIndex(r) + k, n)].id, 420); say(sideName(P.walls(r)[faceIndex(r)])); }
+function nextThing() {
+  const r = F().room; if (mode === 'model') return enterFace(r.w[0].id); const all = mode === 'face' ? r.o.filter(o => o.wall === faceAt).map(o => ({ t: 'o', id: o.id })) : [...r.w.map(w => ({ t: 'w', id: w.id })), ...r.o.map(o => ({ t: 'o', id: o.id })), ...r.p.map(p => ({ t: 'c', id: p.id }))]; if (!all.length) return tell('Nothing to pick on this wall. The arrows turn you.');
+  const i = sel ? all.findIndex(a => a.t === sel.t && a.id === sel.id) : -1; choose(all[(i + 1) % all.length]); say(sel.t === 'w' ? sideName(wallOf(r, sel.id)) : sel.t === 'c' ? 'Corner' : openOf(r, sel.id).kind);
+}
+function nudge(x, y) {
+  const r = F().room, d = NUDGE()[S.nudge]; if (mode === 'model') { hold3.phi += x * .26; hold3.tau = P.clamp(hold3.tau + y * -.13, .35, 1.5); return modelFit(200); } if (mode === 'face' && !sel) return x ? turnTo(x) : tell('Pick a door or window with Next first.'); if (!sel) return nextThing();
+  if (sel.t === 'o') { const o = openOf(r, sel.id), w = wallOf(r, o.wall); if (o.pin) return blocked('pin', sel.id); const m = mode === 'face' ? { pos: o.pos + x * d, ...(o.kind === 'window' && { up: o.up - y * d }) } : { pos: o.pos + (x * w.ux + y * w.uy) * d }; if (mode === 'plan' && Math.abs(x * w.ux + y * w.uy) < .3) return tell('It moves along its wall.'); const g = P.setOpening(r, sel.id, m); return g.room ? commit(g.room, { join: true }) : tell(WHY[g.bad.type]); }
+  const shift = (q, i, dx, dy) => { const w = P.walls(q)[i], k = dx * w.nx + dy * w.ny; if (Math.abs(k) < 1e-6) return { room: q, d: 1 }; const g = P.grip(q, i); return g.locked ? { lock: g } : P.slide(q, g, g.step ? Math.sign(k) * Math.max(Math.abs(k), g.step) : k); };
+  if (sel.t === 'w') { const w = wallOf(r, sel.id); if (Math.abs(x * w.nx + y * w.ny) < .3) return tell('This wall moves the other way.'); const g = shift(r, w.i, x * d, y * d); return g.lock ? blocked(g.lock.locked, g.lock.id) : g.d ? commit(P.tidy(g.room), { join: true }) : tell(WHY.cross); }
+  const i = cornerAt(r, sel.id), W = P.walls(r), a = W[P.mod(i - 1, W.length)], b = W[i]; if (alone !== sel.id && !a.odd && !b.odd && Math.abs(a.ux * b.ux + a.uy * b.uy) < .01) { let q = r; for (const w of [a, b]) { const g = shift(q, q.w.findIndex(k => k.id === w.id), x * d, y * d); if (g.lock) return blocked(g.lock.locked, g.lock.id); q = g.room; } return commit(P.tidy(q), { join: true }); }
+  const no = P.held(r, i); if (no) return blocked('set', no); const q = P.moveCorner(r, i, r.p[i].x + x * d, r.p[i].y + y * d); return P.check(q) ? tell(WHY.cross) : commit(q, { join: true });
+}
+// something locked does not move: its number shakes and the hint says how to free it
+function blocked(why, id) { shake(why === 'set' ? 'len:' + id : why === 'width' ? 'ow:' + id : ''); const w = F().room.w.some(k => k.id === id) && wallOf(F().room, id); tell(why === 'width' ? 'Its width is locked. Tap Width to free it.' : w && why === 'set' ? `${sideName(w)} was typed, so its length is locked. ${S.one ? 'Close One hand, tap' : 'Tap'} that wall, then Length.` : w ? 'This wall is held in place. Tap Place to free it.' : 'It is held in place. Tap Place to free it.', true); return null; }
+
+/* ---------- what is under the finger ---------- */
+const inPoly = (s, x, y) => { let q = false; s.forEach((a, i) => { const b = s[(i + 1) % s.length]; if ((a.y > y) !== (b.y > y) && x < a.x + (y - a.y) / (b.y - a.y) * (b.x - a.x)) q = !q; }); return q; }, face0 = () => { const r = F().room, w = P.walls(r)[faceIndex(r)], a = pr(cam, w.a.x, w.a.y, 0); return { r, w, x: a.x, y: a.y, d: x => (x - a.x) / cam.s, z: y => (a.y - y) / cam.s }; };
+function hit(x, y) {
+  const r = F().room, s = cam.s; if (mode === 'model') { for (let k = hits.length - 1; k >= 0; k--) if (inPoly(hits[k].s, x, y)) return hits[k]; return null; }
+  if (mode === 'face') {
+    const f = face0(), d = f.d(x), z = f.z(y), o = sel && sel.t === 'o' && openOf(r, sel.id), near = (px, py) => Math.hypot(px - x, py - y), L = f.x + f.w.len * s, T = f.y - r.h.v * s;
+    if (o && o.wall === f.w.id) { const x0 = f.x + o.pos * s, x1 = x0 + o.width * s, yb = f.y - o.up * s, yt = yb - o.tall * s, c = [['a', near(x0, (yt + yb) / 2)], ['b', near(x1, (yt + yb) / 2)], ['t', near((x0 + x1) / 2, yt)], ...(o.kind === 'window' ? [['s', near((x0 + x1) / 2, yb)]] : [])].sort((a, b) => a[1] - b[1])[0]; if (c[1] < Math.min(26, Math.max(15, Math.min(x1 - x0, yb - yt) * .34))) return { t: 'e', id: o.id, end: c[0] }; }
+    for (const q of r.o) if (q.wall === f.w.id && d > q.pos - 6 / s && d < q.pos + q.width + 6 / s && z > q.up - 8 / s && z < q.up + q.tall + 8 / s) return { t: 'o', id: q.id };
+    if (y > T - 14 && y < f.y + 14) { if (Math.abs(x - f.x) < 26) return { t: 'side', end: 'a' }; if (Math.abs(x - L) < 26) return { t: 'side', end: 'b' }; } if (Math.abs(y - T) < 22 && x > f.x && x < L) return { t: 'ceil' }; return null;
+  }
+  const W = P.walls(r), p = toWorld(x, y), T = Tk(cam), uv = w => [(p.x - w.a.x) * w.ux + (p.y - w.a.y) * w.uy, ((p.x - w.a.x) * w.nx + (p.y - w.a.y) * w.ny) * s], byId = Object.fromEntries(W.map(w => [w.id, w])), so = sel && sel.t === 'o' && openOf(r, sel.id);
+  if (so) { const [u, v] = uv(byId[so.wall]), d = (u - so.pos) * s, wd = so.width * s; if (Math.abs(v + T / 2) < 26) { if (d > -24 && d < wd * .28) return { t: 'e', id: so.id, end: 'a' }; if (d > wd * .72 && d < wd + 24) return { t: 'e', id: so.id, end: 'b' }; } }
+  let best = null, c = null; r.p.forEach((q, i) => { const o = pt(outside(W, i, T / 2 / s)), d = Math.hypot(o.x - x, o.y - y); if (d < 25 && (!c || d < c.d)) c = { t: 'c', id: q.id, d }; }); if (c && c.d < 15) return c;
+  for (const o of r.o) { const [u, v] = uv(byId[o.wall]), d = (u - o.pos) * s, wd = o.width * s, out = o.flip & 2, deep = o.kind === 'door' ? wd * .75 : 22; if (d > -6 && d < wd + 6 && v < (out ? 22 : Math.max(22, deep)) && v > -(T + (o.kind === 'door' && out ? deep : 20))) best = { t: 'o', id: o.id }; }
+  if (best || c) return best || c; for (const w of W) { const [u, v] = uv(w), d = Math.abs(v + T / 2); if (u > 0 && u < w.len && d < 23 && (!best || d < best.d)) best = { t: 'w', id: w.id, d }; } return best;
+}
+
+/* ---------- moving things ----------
+   Firm is the feel of the owner's design "2 · Paper": within 12 points it jumps in line, otherwise it goes in steps. */
+const magnet = (raw, mags, px = cam.s) => S.mag === 'firm' ? P.firm(raw, mags, px, step()) : S.mag === 'soft' ? P.pull(raw, mags, px, step()) : { v: Math.round(raw * 8) / 8, hit: null }, feel = k => { if (k && k !== buzzed) tick(); buzzed = k; }, feelOf = m => m && m.hit ? m.hit.kind + m.hit.v.toFixed(2) : '', base = () => new Map(lines.map(e => [e.key, e.text]));
+const G2 = (a, b, label, kind, more) => ({ a, b, label, kind, ...more });
+function wallGuide(q, id, m) {
+  const h = m && m.hit, w = h && wallOf(q, id); if (!w) return []; if (h.kind === 'same') { const o = wallOf(q, h.refs[1]); return o ? [G2(pt(P.along(o, 0, -9 / cam.s)), pt(P.along(o, o.len, -9 / cam.s)), h.label, 'same', { in: Math.abs(o.nx) > .7 ? o.nx : 0 })] : []; } if (!h.at) return [G2(pt(P.along(w, -30 / cam.s)), pt(P.along(w, w.len + 30 / cam.s)), h.label, 'line', { at: 0 })];
+  const t = (h.at.x - w.a.x) * w.ux + (h.at.y - w.a.y) * w.uy, [a, b] = t < 0 ? [t, 0] : t > w.len ? [w.len, t] : [t - 34 / cam.s, t + 34 / cam.s]; return [G2(pt(P.along(w, a)), pt(P.along(w, b)), h.label, 'line', { dot: pt(h.at) })];
+}
+// where an opening lines up: a mark across its wall, or a line to the thing on the other side
+function openGuide(q, o, m) {
+  const h = m && m.hit; if (!h) return []; const w = wallOf(q, o.wall), c = o.pos + o.width / 2, ref = h.kind === 'across' && openOf(q, h.ref); if (mode === 'face') { const f = face0(), x = f.x + c * cam.s; return [G2({ x, y: f.y }, { x, y: f.y - q.h.v * cam.s }, h.label, h.kind, { at: o.up + o.tall / 2 > q.h.v / 2 ? .13 : .87 })]; }
+  if (ref) { const k = wallOf(q, ref.wall); return [G2(pt(P.along(w, c)), pt(P.along(k, ref.pos + ref.width / 2)), h.label, 'line')]; } return [G2(pt(P.along(w, c, 6 / cam.s)), pt(P.along(w, c, -74 / cam.s)), h.label, h.kind, { at: 1 })];
+}
+const gapsEqual = (q, o, m) => m && m.hit && ['middle', 'even', 'same'].includes(m.hit.kind) ? e => e.wall === o.wall && e.field && e.field.k === 'gap' : null;
+function startDrag(h, x0, y0) {
+  const r = F().room, p0 = toWorld(x0, y0), B = base(), s = cam.s; buzzed = ''; const go = d => { drag = { base: B, ...d }; refresh(); return drag; }, show = (q, g, k) => { live = q === r ? null : q; if (live) drag.moved = true; guides = g || []; feel(k || ''); draw(); };
+  if (mode === 'model') { const f = hold3.phi, t = hold3.tau; let lx = x0, lt = performance.now(); hold3.v = 0; return go({ k: 'spin', move(x, y) { const now = performance.now(); if (now > lt) hold3.v = P.clamp(-(x - lx) * .0085 * 16 / Math.max(8, now - lt), -.12, .12); lx = x; lt = now; hold3.phi = f - (x - x0) * .0085; hold3.tau = P.clamp(t - (y - y0) * .005, .35, 1.52); trig(cam, modelNow()); drag.lt = now; draw(); }, end() { if (performance.now() - lt > 80) hold3.v = 0; } }); }
+  if (mode === 'face') return startFace(h, x0, y0, r, go, show); if (!h) { if (!zoomed) return null; const { ox, oy } = cam; return go({ k: 'pan', move(x, y) { trig(cam, { ox: ox + x - x0, oy: oy + y - y0 }); draw(); } }); }
+  if (h.t === 'w') {
+    const w = wallOf(r, h.id), g = P.grip(r, w.i); sel = { t: 'w', id: h.id }; if (g.locked) { refresh(); return blocked(g.locked, g.id); } const mags = P.wallMags(r, g);
+    return go({ k: 'wall', id: h.id, move(x, y) { const p = toWorld(x, y), m = magnet((p.x - p0.x) * w.nx + (p.y - p0.y) * w.ny, mags), q = P.slide(r, g, m.v); show(q.room, q.stop ? [] : wallGuide(q.room, h.id, m), feelOf(m)); drag.equal = m.hit && m.hit.kind === 'same' ? e => m.hit.refs.some(k => e.key === 'len:' + k) : null; } });
+  }
+  if (h.t === 'c') return startCorner(h, r, p0, go, show); const o = openOf(r, h.id); sel = { t: 'o', id: o.id };
+  if (h.t === 'e') {
+    if (o.set) { refresh(); return blocked('width', o.id); } const w = wallOf(r, o.wall), g = P.gaps(r, w, o), fix = h.end === 'a' ? o.pos + o.width : o.pos, most = h.end === 'a' ? fix - g.from : g.to - fix, mags = r.o.filter(k => k.id !== o.id && k.width > 8).map(k => ({ v: k.width, p: 3, kind: 'width', label: 'Same width', ref: k.id }));
+    return go({ k: 'end', id: o.id, move(x, y) { const p = toWorld(x, y), t = (p.x - w.a.x) * w.ux + (p.y - w.a.y) * w.uy, m = magnet(h.end === 'a' ? fix - t : t - fix, mags), v = P.clamp(m.v, Math.min(8, most), most), q = P.clone(r), k = openOf(q, o.id); k.width = v; if (h.end === 'a') k.pos = fix - v; k.hold = P.holdOf(w, k); show(q, m.hit && v === m.v ? openGuide(q, k, m) : [], feelOf(m)); } });
+  }
+  if (o.pin) { refresh(); return blocked('pin', o.id); } const w0 = wallOf(r, o.wall), grab = (p0.x - w0.a.x) * w0.ux + (p0.y - w0.a.y) * w0.uy - o.pos; let on = o.wall;
+  return go({ k: 'open', id: o.id, move(x, y) {
+    const p = toWorld(x, y), W = P.walls(r); let w = W.find(k => k.id === on); const far = k => { const t = P.clamp((p.x - k.a.x) * k.ux + (p.y - k.a.y) * k.uy, 0, k.len); return Math.hypot(p.x - k.a.x - k.ux * t, p.y - k.a.y - k.uy * t) * s; };
+    if (far(w) > 54) { const k = W.filter(k => k.id !== on && P.spans(r, k, o.width, o.id).length && far(k) < 40).sort((a, b) => far(a) - far(b))[0]; if (k) { on = k.id; w = k; tick(14); } } const q = P.clone(r), k = openOf(q, o.id); k.wall = on;
+    const t = (p.x - w.a.x) * w.ux + (p.y - w.a.y) * w.uy, m = magnet(on === o.wall ? t - grab : t - o.width / 2, P.openingMags(q, w, k)), v = P.into(P.spans(q, w, k.width, k.id), m.v); if (v === null) return; k.pos = v; k.hold = P.holdOf(w, k); if (on !== o.wall) delete k.at; const ok = Math.abs(v - m.v) < .01; show(q, ok ? openGuide(q, k, m) : [], ok ? feelOf(m) : ''); drag.equal = ok ? gapsEqual(q, k, m) : null;
+  } });
+}
+/* A corner of two square walls takes both walls along, so the room stays square. A corner beside a slant runs along the straight wall.
+   "Move alone", or two slanted walls, and it goes anywhere. */
+function startCorner(h, r, p0, go, show) {
+  const W = P.walls(r), n = W.length, i = cornerAt(r, h.id), a = W[P.mod(i - 1, n)], b = W[i], flat = Math.abs(a.ux * b.uy - a.uy * b.ux) < 1e-4, solo = alone === h.id; sel = { t: 'c', id: h.id };
+  if (!solo && !flat && !a.odd && !b.odd) {
+    const pair = [a, b].map(w => { const g = P.grip(r, w.i); return { w, g, mags: g.locked ? [] : P.wallMags(r, g) }; }); if (pair.every(k => k.g.locked)) { refresh(); return blocked(pair[0].g.locked, pair[0].g.id); }
+    return go({ k: 'corner', id: h.id, move(x, y) { const p = toWorld(x, y); let q = r; const done = []; for (const { w, g, mags } of pair) { if (g.locked) continue; const m = magnet((p.x - p0.x) * w.nx + (p.y - p0.y) * w.ny, mags), g2 = q === r ? g : P.grip(q, q.w.findIndex(k => k.id === w.id)); if (g2.locked) continue; const z = P.slide(q, g2, m.v); q = z.room; if (!z.stop && m.hit) done.push([w.id, m]); } show(q, done.flatMap(([id, m]) => wallGuide(q, id, m)), done.map(d => feelOf(d[1])).join()); } });
+  }
+  const no = P.held(r, i); if (no) { refresh(); return blocked(r.w.find(w => w.id === no).pin ? 'pin' : 'set', no); } const c = r.p[i], rail = !solo && !flat && a.odd !== b.odd ? (a.odd ? b : a) : null, lg = rail && P.legs(r, a.odd ? a.i : b.i), mags = rail ? [...(lg ? [{ v: lg.a - lg.b, p: 4, kind: '45', label: '45°' }] : []), ...r.p.filter((q, k) => k !== i).map(q => ({ v: (q.x - c.x) * rail.ux + (q.y - c.y) * rail.uy, p: 4, kind: 'line', label: 'In line', at: q })).filter(m => Math.abs(m.v) > .5)] : null; let last = r;
+  return go({ k: 'corner', id: h.id, move(x, y) {
+    const p = toWorld(x, y), raw = { x: c.x + p.x - p0.x, y: c.y + p.y - p0.y }; let to, g = [], k = '';
+    if (rail) { const m = magnet((raw.x - c.x) * rail.ux + (raw.y - c.y) * rail.uy, mags); to = { x: c.x + rail.ux * m.v, y: c.y + rail.uy * m.v }; k = feelOf(m); if (m.hit && m.hit.at) g = [G2(pt(to), pt(m.hit.at), m.hit.label, 'line', { dot: pt(m.hit.at) })]; else if (m.hit) { const o = r.p[a.odd ? P.mod(i - 1, n) : (i + 1) % n]; g = [G2(pt(to), pt(o), m.hit.label, 'line')]; } }
+    else { to = P.cornerSnap(r, i, raw, cam.s, S.mag === 'off' ? .125 : step(), { firm: 12, soft: 6, off: 0 }[S.mag]); g = to.hits.map((q, j) => G2(pt(to), pt(q.at), j ? '' : to.label, 'line', { dot: pt(q.at) })).filter(q => q.label); k = to.hits.map(q => q.ax + q.at.id).join(); }
+    const q = P.moveCorner(r, i, to.x, to.y); if (!P.check(q)) last = q; else { g = []; k = ''; } show(last, g, k);
+  } });
+}
+function startFace(h, x0, y0, r, go, show) {
+  const f = face0(), { w } = f, s = cam.s, n = r.w.length; if (!h || h.t === 'wall') { const p = cam.phi; return go({ k: 'swipe', move(x) { drag.dx = x - x0; drag.moved = true; trig(cam, { phi: p - drag.dx * .0055 }); draw(); }, end() { const d = drag.dx || 0; drag = null; if (Math.abs(d) > 54) turnTo(d < 0 ? 1 : -1); else faceFit(220); return true; } }); }
+  if (h.t === 'ceil') { if (r.h.set) { tell('The ceiling height was typed. Tap its number to change it.', true); shake('h'); return null; } const least = Math.max(24, ...r.o.map(o => o.up + o.tall)); return go({ k: 'ceil', move(x, y) { const m = magnet(r.h.v + (y0 - y) / s, []); show({ ...P.clone(r), h: { v: P.clamp(m.v, least, 480), set: false } }); } }); }
+  if (h.t === 'side') { const i = P.mod(w.i + (h.end === 'b' ? 1 : -1), n), v = P.walls(r)[i], g = P.grip(r, i), k = v.nx * w.ux + v.ny * w.uy; if (g.locked) return blocked(g.locked, g.id); const mags = P.wallMags(r, g).filter(m => m.kind !== 'line'); return go({ k: 'side', id: v.id, end: h.end, move(x) { const m = magnet((x - x0) / s * k, mags), q = P.slide(r, g, m.v); show(q.room, [], feelOf(m)); } }); }
+  const o = openOf(r, h.id); sel = { t: 'o', id: o.id }; if (h.t === 'e') {
+    if (o.set && (h.end === 'a' || h.end === 'b')) { refresh(); return blocked('width', o.id); } const g = P.gaps(r, w, o), others = r.o.filter(k => k.id !== o.id), side = h.end === 'a' || h.end === 'b', fix = { a: o.pos + o.width, b: o.pos, t: o.up, s: o.up + o.tall }[h.end], most = { a: fix - g.from, b: g.to - fix, t: r.h.v - fix, s: fix }[h.end], mags = others.map(k => side ? { v: k.width, p: 3, kind: 'width', label: 'Same width' } : { v: h.end === 't' ? k.up + k.tall - fix : fix - k.up, p: 3, kind: 'level', label: 'Same height', z: h.end === 't' ? k.up + k.tall : k.up }).filter(m => m.v > 8);
+    return go({ k: 'end', id: o.id, move(x, y) { const m = magnet({ a: fix - f.d(x), b: f.d(x) - fix, t: f.z(y) - fix, s: fix - f.z(y) }[h.end], mags), v = P.clamp(m.v, Math.min(8, most), most), q = P.clone(r), k = openOf(q, o.id); if (side) { k.width = v; if (h.end === 'a') k.pos = fix - v; k.hold = P.holdOf(w, k); } else { k.tall = v; if (h.end === 's') k.up = fix - v; delete k.tset; if (h.end === 's') delete k.uset; } show(q, m.hit && m.hit.z !== undefined ? levelGuide(f, m) : [], feelOf(m)); } });
+  }
+  if (o.pin) { refresh(); return blocked('pin', o.id); } const gx = f.d(x0) - o.pos, gz = f.z(y0) - o.up, H = r.h.v, vm = o.kind === 'window' ? r.o.filter(k => k.id !== o.id).flatMap(k => [{ v: k.up, p: 3, kind: 'level', label: 'Same height', z: k.up }, { v: k.up + k.tall - o.tall, p: 3, kind: 'level', label: 'Same height', z: k.up + k.tall }]).filter(m => m.v > 1 && m.v + o.tall <= H) : [];
+  return go({ k: 'open', id: o.id, move(x, y) {
+    const q = P.clone(r), k = openOf(q, o.id), m = magnet(f.d(x) - gx, P.openingMags(q, w, k).filter(m => m.kind !== 'across')), v = P.into(P.spans(q, w, k.width, k.id), m.v); if (v === null) return; k.pos = v; k.hold = P.holdOf(w, k); let u = null; if (o.kind === 'window') { u = magnet(f.z(y) - gz, vm); k.up = P.clamp(u.v, 0, H - o.tall); if (Math.abs(k.up - o.up) > .01) delete k.uset; }
+    show(q, [...(Math.abs(v - m.v) < .01 ? openGuide(q, k, m) : []), ...(u && u.hit ? levelGuide(f, u) : [])], feelOf(m) + feelOf(u)); drag.equal = gapsEqual(q, k, m);
+  } });
+}
+const levelGuide = (f, m) => { const y = f.y - m.hit.z * cam.s; return [G2({ x: f.x - 14, y }, { x: f.x + f.w.len * cam.s + 14, y }, m.hit.label, 'line', { at: .12 })]; };
+
+/* ---------- carrying a part in from the bar ---------- */
+const ghost = $('#ghost'), steady = (q, r) => { const had = new Set([...r.w, ...r.p, ...r.o].map(k => k.id)); let n = 0; for (const k of [...q.w, ...q.p, ...q.o]) if (!had.has(k.id)) { const id = carry.id + n++; for (const o of q.o) if (o.wall === k.id) o.wall = id; if (carry.got === k.id) carry.got = id; k.id = id; } return q; };
+function startCarry(kind, cx, cy) { stopTyping(); unnote(); if (pen) stopPen(); clash = null; sel = null; carry = { kind, id: P.nid('k') }; drag = { k: 'carry', base: base() }; keep(ghost, ic(kind)); ghost.hidden = false; tick(12); refresh(); moveCarry(cx, cy); }
+function moveCarry(cx, cy) {
+  const b = stage.getBoundingClientRect(), x = cx - b.left, y = cy - b.top - 52, r = F().room, k = carry.kind, A = free(); ghost.style.transform = `translate(${cx}px,${cy - 52}px)`; live = null; guides = []; carry.got = null; let m = null; drag.equal = null;
+  if (x > 0 && x < A.x1 + 10 && y > -10 && y < A.H + 10) {
+    if (mode === 'face' && (k === 'door' || k === 'window')) { const f = face0(), s = P.SIZE[k], d = f.d(x), z = f.z(y); if (d > -40 / cam.s && d < f.w.len + 40 / cam.s && z > -70 / cam.s && z < r.h.v + 50 / cam.s) { const t = P.addOpening(r, k, f.w.id, d - s.width / 2, { up: k === 'door' ? 0 : P.clamp(Math.round(z - s.tall / 2), 0, Math.max(0, r.h.v - s.tall)) }); if (t) { const o = openOf(t.room, t.id); m = magnet(d - s.width / 2, P.openingMags(t.room, f.w, o).filter(m => m.kind !== 'across')); const v = P.into(P.spans(t.room, f.w, s.width, t.id), m.v); o.pos = v; o.hold = P.holdOf(f.w, o); carry.got = t.id; live = steady(t.room, r); guides = Math.abs(v - m.v) < .01 ? openGuide(live, o, m) : []; drag.equal = gapsEqual(live, o, m); } } }
+    else if (mode === 'plan') {
+      const p = toWorld(x, y); if (k === 'door' || k === 'window') { const h = P.nearest(r, p, 84 / cam.s), s = P.SIZE[k]; if (h) for (const wd of [s.width, 24]) { const t = P.addOpening(r, k, h.id, h.t - wd / 2, { width: wd }); if (!t) continue; const o = openOf(t.room, t.id), w = wallOf(r, h.id); m = magnet(h.t - wd / 2, P.openingMags(t.room, w, o)); const v = P.into(P.spans(t.room, w, wd, t.id), m.v); o.pos = v; o.hold = P.holdOf(w, o); carry.got = t.id; live = steady(t.room, r); guides = Math.abs(v - m.v) < .01 ? openGuide(live, o, m) : []; drag.equal = gapsEqual(live, o, m); break; } }
+      else if (k === 'slant') { const W = P.walls(r), c = r.p.map((q, i) => ({ i, d: Math.hypot(q.x - p.x, q.y - p.y) * cam.s })).filter(q => q.d < 120 && !(Math.abs(P.angle(r, q.i) - 180) < 1)).sort((a, b) => a.d - b.d); for (const q of c.slice(0, 2)) { for (const l of LEGS()) { const t = P.slant(r, q.i, l); if (t.room) { carry.got = t.wall; live = steady(t.room, r); m = { hit: { kind: 'c' + q.i, v: l } }; break; } } if (live) break; } }
+      else if (k === 'nook') { const h = P.nearest(r, p, 84 / cam.s); if (h) { const w = wallOf(r, h.id), out = (p.x - w.a.x) * w.nx + (p.y - w.a.y) * w.ny < 0; for (const wd of [48, 36, 24]) { if (w.len < wd + 6) continue; m = magnet(h.t - wd / 2, [{ v: (w.len - wd) / 2, p: 5, kind: 'middle', label: 'Middle' }, { v: 0, p: 4, kind: 'end', label: 'Corner' }, { v: w.len - wd, p: 4, kind: 'end', label: 'Corner' }]); const t = P.nook(r, w.i, P.clamp(m.v, 0, w.len - wd), wd, out ? 24 : -24); if (t.room) { carry.got = t.wall; live = steady(t.room, r); if (m.hit) { const c = P.clamp(m.v, 0, w.len - wd) + wd / 2; guides = [G2(pt(P.along(w, c, 40 / cam.s)), pt(P.along(w, c, -60 / cam.s)), m.hit.label, m.hit.kind, { at: 1 })]; } break; } } } }
+      else { const q = stock(k), b = P.box(q), dx = p.x - b.x1 / 2, dy = p.y - b.y1 / 2; q.p.forEach(c => { c.x += dx; c.y += dy; }); q.h = { ...r.h }; live = steady(q, { w: [], p: [], o: [] }); carry.fresh = true; }
+    }
+  }
+  ghost.classList.toggle('near', !!live); feel(live ? feelOf(m) || 'on' : ''); draw();
+}
+function endCarry(drop) {
+  const c = carry, q = live; ghost.hidden = true; carry = drag = live = null; guides = []; if (!drop || !q) { refresh(); if (drop) tell(c.kind === 'slant' ? 'Let go near a corner.' : c.fresh === undefined && ['square', 'l', 'u', 't'].includes(c.kind) ? 'Let go on the plan.' : 'Let go near a wall.'); return; }
+  if (c.fresh) { fresh(q); return tell('New room. Undo brings the old one back.'); } sel = q.o.some(o => o.id === c.got) ? { t: 'o', id: c.got } : { t: 'w', id: c.got }; tick(16); commit(q); tell({ slant: 'Slant added. Type how much it takes off each wall.', nook: 'Nook added. Pull it in or out, or type its sizes.', door: 'Door added. Tap a number to type its place.', window: 'Window added. Tap a number to type its place.' }[c.kind]);
+}
+
+/* ---------- drawing a room with the finger (the pen of design A) ----------
+   A finger that keeps going draws straight walls and turns at right angles. A touch away from the end places one wall at any angle. */
+const PEN = () => { const u = metric() ? 20 * CM : 12; return u * cam.s > 28 ? u / 2 : u; }, other = a => a === 'x' ? 'y' : 'x', lastPt = () => pen.pts[pen.pts.length - 1], penMag = (raw, mags) => S.mag === 'firm' ? P.firm(raw, mags, cam.s, 0) : S.mag === 'soft' ? P.pull(raw, mags, cam.s, 0) : { v: raw, hit: null };
+function startPen() { stopTyping(); mode = 'plan'; mini = false; sel = null; clash = null; zoomed = false; unnote(); pen = { pts: [], end: null, axis: null, trail: [], hit: null, drawing: false }; refresh(); const A = free(); fly(trig({}, { px: 0, py: 0, pz: 0, phi: 0, tau: 0, e: 0, lift: 0, s: P.clamp(Math.min(A.w / 192, A.h / 250), 1, 2.4), ox: (A.x0 + A.x1) / 2, oy: (A.y0 + A.y1) / 2 }), 0); }
+function stopPen() { pen = null; guides = []; refresh(); refit(280, true); }
+function penBack() { const c = pen; if (!c.pts.length) return; if (c.pts.length === 1 || !c.end) { c.pts = []; c.end = null; } else c.end = c.pts.pop(); c.axis = null; c.trail = []; c.hit = null; if (c.end && c.pts.length === 0) { c.end = null; } if (c.pts.length === 1 && c.end && Math.hypot(c.end.x - c.pts[0].x, c.end.y - c.pts[0].y) < 1) c.end = { ...c.pts[0] }; tick(); refresh(); }
+const roundPt = p => { const u = PEN(); return { x: Math.round(p.x / u) * u, y: Math.round(p.y / u) * u }; }, pxTo = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) * cam.s;
+function penDown(sx, sy) {
+  const p = toWorld(sx, sy), c = pen; unnote(); c.sx = sx; c.sy = sy; c.trail = []; if (!c.pts.length) { const q = S.mag === 'off' ? p : roundPt(p); c.pts = [q]; c.end = { ...q }; c.from = p; c.kind = 'draw'; c.axis = null; }
+  else if (pxTo(p, c.end) < 60) { c.kind = 'draw'; c.from = c.pts[0]; } else { c.kind = 'place'; if (pxTo(c.end, lastPt()) > 2) c.pts.push({ ...c.end }); c.from = c.pts[0]; penPlace(p); } c.drawing = true; refresh();
+}
+function penPlace(p) {                                               // one wall from the last corner to the finger: level, 45 degrees, in line, or free
+  const c = pen, all = c.pts, n = all.length; if (n > 2 && pxTo(p, all[0]) < 30) { c.end = { ...all[0] }; c.hit = { label: 'Close', to: all[0] }; feel('close'); return; }
+  const g = P.cornerSnap({ p: [...all, { x: 1e6, y: 1e6 }] }, n, p, cam.s, S.mag === 'off' ? 1 : PEN(), { firm: 14, soft: 8, off: 0 }[S.mag]); c.end = { x: g.x, y: g.y }; c.hit = g.hits.length ? { label: g.label, to: g.hits[0].at } : null; feel(g.hits.map(h => h.ax).join());
+}
+function penTo(sx, sy) { const c = pen; if (!c.drawing) return; if (c.kind === 'place') { c.sx = sx; c.sy = sy; penPlace(toWorld(sx, sy)); return draw(); } const x = c.sx, y = c.sy, n = Math.ceil(Math.hypot(sx - x, sy - y) / 12); for (let i = 1; i <= n && pen === c && c.drawing; i++) penMove(x + (sx - x) * i / n, y + (sy - y) * i / n); draw(); }
+function penValue(raw, from, ax) {                                   // where this wall ends: in line with earlier corners first, then whole feet
+  const c = pen, mags = []; if (c.pts.length > 1 && Math.abs(c.pts[0][ax] - from) > 1) mags.push({ v: c.pts[0][ax], p: 4, label: 'In line', to: c.pts[0] }); for (const p of c.pts.slice(1, -1)) if (Math.abs(p[ax] - from) > 1) mags.push({ v: p[ax], p: 3, label: 'In line', to: p }); const g = penMag(raw, mags), u = S.mag === 'off' ? 1 : PEN(); return { v: g.hit ? g.v : from + Math.round((g.v - from) / u) * u, hit: g.hit };
+}
+function penMove(sx, sy) {
+  const c = pen, p = toWorld(sx, sy), s = cam.s, q = { x: sx, y: sy }; c.sx = sx; c.sy = sy; c.trail.push(q); let run = 0; for (let i = c.trail.length - 1; i > 0; i--) { run += Math.hypot(c.trail[i].x - c.trail[i - 1].x, c.trail[i].y - c.trail[i - 1].y); if (run > 44) { c.trail.splice(0, i); break; } }
+  if (c.pts.length > 1 && !c.axis) { const l = lastPt(); c.axis = Math.abs(c.end.x - l.x) >= Math.abs(c.end.y - l.y) ? 'x' : 'y'; if (Math.abs(c.end.x - l.x) > 1 && Math.abs(c.end.y - l.y) > 1) { c.pts.push({ ...c.end }); c.axis = null; } }
+  let L = lastPt(); const dx = Math.abs(p.x - L.x) * s, dy = Math.abs(p.y - L.y) * s; if (!c.axis || c.pts.length === 1 && Math.max(dx, dy) < 46) { if (Math.max(dx, dy) < 12) return; c.axis = dx >= dy ? 'x' : 'y'; }
+  let ax = c.axis, o = other(ax); const t = c.trail[0], dp = Math.abs(q[o] - t[o]), da = Math.abs(q[ax] - t[ax]);
+  if (dp > 20 && dp > 1.35 * da && Math.abs(p[o] - L[o]) * s > 16) { if (Math.abs(c.end[ax] - L[ax]) * s >= 16) { c.pts.push({ ...c.end }); c.axis = o; c.soft = true; c.trail = [q]; tick(); } else if (c.pts.length > 1) { c.pts.pop(); c.axis = o; c.soft = false; } else c.axis = o; L = lastPt(); ax = c.axis; o = other(ax); }
+  if (c.soft) { const k = c.pts[c.pts.length - 2]; if (Math.abs(p[ax] - L[ax]) * s > 32) c.soft = false; else if (k) L[o] = penValue(p[o], k[o], o).v; }
+  const g = penValue(p[ax], L[ax], ax); if (g.hit && (!c.hit || c.hit.v !== g.hit.v)) tick(); c.hit = g.hit; c.end = { [ax]: g.v, [o]: L[o] }; penLoop(p, ax, o);
+}
+const big = p => { const k = P.cleanPts(p); return k.length >= 3 && Math.abs(P.area2(k)) > 1100 ? k : null; }, nearStart = p => Math.min(pxTo(p, pen.pts[0]), pxTo(pen.end, pen.pts[0]), pen.from ? pxTo(p, pen.from) : 1e9);
+function penLoop(p, ax, o) {                                         // back at the first dot, or across an earlier wall: the room is closed
+  const c = pen, st = c.pts[0], n = c.pts.length; if (n < 3) return; const L = lastPt(); if (nearStart(p) < 30) { const q = c.pts.map(k => ({ ...k })); q[n - 1][o] = st[o]; const k = big(q); if (k && k.length > 3) return penDone(k); }
+  for (let i = 0; i < n - 2; i++) { const a = c.pts[i], b = c.pts[i + 1]; if (Math.abs(a[ax] - b[ax]) > .01) continue; const v = a[ax], lo = Math.min(a[o], b[o]), hi = Math.max(a[o], b[o]); if (L[o] < lo - .01 || L[o] > hi + .01 || (v - L[ax]) * (c.end[ax] - v) < 0 || Math.abs(v - L[ax]) < 1) continue; const k = big([{ [ax]: v, [o]: L[o] }, ...c.pts.slice(i + 1)]); if (k && k.length > 3) return penDone(k); }
+}
+function penUp() {
+  const c = pen; if (!c) return; c.drawing = false; const p = toWorld(c.sx, c.sy); if (c.kind === 'place') { c.axis = null; if (c.pts.length > 2 && pxTo(c.end, c.pts[0]) < 2) { const k = big(c.pts); if (k) return penDone(k); } if (pxTo(c.end, lastPt()) < 12) c.end = c.pts.length > 1 ? c.pts.pop() : { ...c.pts[0] }; tick(); c.hit = null; return refresh(); }
+  const L = lastPt(), d = pxTo(c.end, L); if (d < 12 && c.pts.length > 1) { c.end = c.pts.pop(); c.axis = null; } else if (d < 12) c.end = { ...c.pts[0] };
+  if (c.pts.length > 2 && c.axis && nearStart(p) < 72) { const o = other(c.axis), q = c.pts.map(k => ({ ...k })), n = q.length; if (Math.abs(q[n - 1][o] - c.pts[0][o]) * cam.s < 72) { q[n - 1][o] = c.pts[0][o]; const k = big(q); if (k && k.length > 3 && !P.check(P.make(k))) return penDone(k); } } c.hit = null; refresh();
+}
+// the button closes it: straight back if that lines up or slanted walls are in it, otherwise with one more square corner
+function closing() { const c = pen; if (!c || c.pts.length < 2 || !c.end) return null; const st = c.pts[0], e = c.end, L = lastPt(), odd = [...c.pts.slice(1).map((p, i) => [c.pts[i], p]), [L, e]].some(([a, b]) => Math.abs(a.x - b.x) > .1 && Math.abs(a.y - b.y) > .1), level = Math.abs(e.x - st.x) < .1 || Math.abs(e.y - st.y) < .1, g = Math.abs(e.x - L.x) >= Math.abs(e.y - L.y) ? { x: e.x, y: st.y } : { x: st.x, y: e.y }; for (const q of odd || level ? [[...c.pts, e], [...c.pts, e, g]] : [[...c.pts, e, g], [...c.pts, e]]) { const k = big(q); if (k && !P.check(P.make(k))) return k; } return null; }
+const canClose = () => !!closing(); function closePen() { const k = closing(); if (k) penDone(k); }
+function penDone(p) {
+  if (p.every((a, i) => { const b = p[(i + 1) % p.length]; return Math.abs(a.x - b.x) < .01 || Math.abs(a.y - b.y) < .01; })) for (let again = true; again && p.length > 4;) {   // a wobble of the finger is not a real step in the wall
+    again = false; for (let i = 0; i < p.length; i++) { const n = p.length, a = p[P.mod(i - 1, n)], b = p[i], c = p[P.mod(i + 1, n)], d = p[P.mod(i + 2, n)], k = Math.abs(b.x - c.x) > Math.abs(b.y - c.y) ? 'x' : 'y', m = other(k); if (pxTo(b, c) > 31 || (b[m] - a[m]) * (d[m] - c[m]) < 0) continue; if (Math.abs(b[m] - a[m]) >= Math.abs(d[m] - c[m])) { c[k] = b[k]; d[k] = b[k]; } else { a[k] = c[k]; b[k] = c[k]; } p = P.cleanPts(p); again = true; break; }
+  }
+  const q = P.make(p), c = pen; if (P.check(q)) { c.pts = []; c.end = null; c.drawing = false; tell('That crossed itself. Draw it once more.', true); refresh(); return; } pen = null; one = null; tick(18); fresh(q, true); tell('Your room. Now type the real sizes. The first one sets the scale.');
+}
+function penEdge() { const c = pen; if (!c || !c.drawing) return; const A = free(), d = Math.min(c.sx - A.x0, A.x1 - c.sx, c.sy - A.y0, A.H - c.sy); if (d < 24 && cam.s > .55) { const cx = (A.x0 + A.x1) / 2, cy = (A.y0 + A.y1) / 2, k = .988; trig(cam, { ox: cx + (cam.ox - cx) * k, oy: cy + (cam.oy - cy) * k, s: cam.s * k }); c.trail = []; c.kind === 'place' ? penPlace(toWorld(c.sx, c.sy)) : penMove(c.sx, c.sy); draw(); } }
+function penLines(safe) {
+  if (!pen.end) return []; const p = [...pen.pts, pen.end], out = [], taken = safe.taken.slice(); let a2 = 0; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; a2 += a.x * b.y - b.x * a.y; }); const s = a2 < 0 ? -1 : 1;
+  for (let i = 0; i < p.length - 1; i++) { const a = pt(p[i]), b = pt(p[i + 1]), L = Math.hypot(b.x - a.x, b.y - a.y), last = i === p.length - 2; if (L < 14 || !last && L < 40) continue; const n = { x: s * (b.y - a.y) / L, y: -s * (b.x - a.x) / L }, e = { key: 'pen' + i, cls: (last && pen.drawing ? 'live' : 'guess') + ' still', text: fmt(L / cam.s) }; e.lw = boxW(e); const off = 12 + Math.abs(n.x) * e.lw / 2 + Math.abs(n.y) * 13, x = (a.x + b.x) / 2 + n.x * off, y = (a.y + b.y) / 2 + n.y * off; if (x - e.lw / 2 < 2 || x + e.lw / 2 > safe.x1 || y < safe.y0 || y > safe.H - 14) { n.x = -n.x; n.y = -n.y; } out.push(settle(span(e, a, b, n, off), taken, safe, true)); } return out;
+}
+function paintPen(g) {
+  const c = pen; if (!c.end) return; const p = [...c.pts, c.end].map(pt), e = p[p.length - 1], st = p[0]; g.lineJoin = g.lineCap = 'round'; const k = !c.drawing && closing(); if (k && p.length > 2) { g.beginPath(); const v = Math.abs(c.end.x - lastPt().x) >= Math.abs(c.end.y - lastPt().y) ? { x: e.x, y: st.y } : { x: st.x, y: e.y }; g.moveTo(e.x, e.y); if (k.length > c.pts.length + 1) g.lineTo(v.x, v.y); g.lineTo(st.x, st.y); g.setLineDash([7, 7]); g.strokeStyle = ink.dim; g.lineWidth = 2.5; g.stroke(); g.setLineDash([]); }
+  if (c.hit && c.hit.to) { guides = [G2(pt(c.hit.to), e, c.hit.label, 'line')]; paintGuides(g); } g.beginPath(); p.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.strokeStyle = ink.wall; g.lineWidth = 9; g.stroke(); for (const q of p.slice(1, -1)) { g.beginPath(); g.rect(q.x - 5, q.y - 5, 10, 10); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = ink.hot; g.lineWidth = 2; g.stroke(); }
+  g.beginPath(); g.arc(st.x, st.y, 10, 0, 7); g.fillStyle = ink.hot; g.fill(); if (p.length > 1 && pxTo(c.end, c.pts[0]) > 2) { g.beginPath(); g.arc(e.x, e.y, c.drawing ? 32 : 19, 0, 7); g.globalAlpha = .28; g.fill(); g.globalAlpha = 1; g.beginPath(); g.arc(e.x, e.y, 9, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = ink.hot; g.lineWidth = 3; g.stroke(); }
+}
+
+/* ---------- sheets ---------- */
+let same = true; const veil = $('#veil'), seg = (act1, list, now) => `<div class="seg">${list.map(([k, t]) => `<button data-act="${act1}:${k}" aria-pressed="${now === k}">${t}</button>`).join('')}</div>`, bigB = (a, i, t, more = '') => `<button class="big" data-act="${a}" ${more}>${ic(i)}<span>${t}</span></button>`;
+function words() {                                                   // the room in words, for sharing
+  const r = F().room, kn = P.known(r), W = P.walls(r), q = v => v === 'guess' ? ' (not measured yet)' : '', out = [`${F().name}: ${areaText(r)}`]; W.forEach((w, i) => { const s = kn[w.id]; out.push(`${i + 1}. ${sideName(w)}: ${fmt(w.len)}${q(s)}`); for (const o of r.o.filter(o => o.wall === w.id).sort((a, b) => a.pos - b.pos)) { const g = P.gaps(r, w, o); out.push(`   ${o.kind === 'door' ? 'Door' : 'Window'} ${fmt(o.width)} wide, ${fmt(o.tall)} high${o.up > .1 ? `, ${fmt(o.up)} above the floor` : ''}, ${fmt(g.left)} from the left`); } }); out.push(`Ceiling height: ${fmt(r.h.v)}${r.h.set ? '' : ' (not measured yet)'}`); return out.join('\n');
+}
+function svgText() {
+  const r = F().room, b = P.box(r), W = P.walls(r), T = 4.5, m = 40, n = v => +v.toFixed(2), pts = a => a.map(p => n(p.x) + ',' + n(p.y)).join(' '); let h = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n(b.x0 - m)} ${n(b.y0 - m)} ${n(b.x1 - b.x0 + 2 * m)} ${n(b.y1 - b.y0 + 2 * m)}" font-family="sans-serif" font-size="8" text-anchor="middle">`;
+  for (const w of W) h += `<polygon fill="#35594b" points="${pts([w.a, w.b, outside(W, (w.i + 1) % W.length, T), outside(W, w.i, T)])}"/>`; for (const o of r.o) { const w = W.find(k => k.id === o.wall); h += `<polygon fill="${o.kind === 'door' ? '#ffffff' : '#8fd0d6'}" stroke="#35594b" stroke-width=".6" points="${pts([P.along(w, o.pos), P.along(w, o.pos + o.width), P.along(w, o.pos + o.width, T), P.along(w, o.pos, T)])}"/>`; }
+  for (const { w } of totals(r)) { const a = P.along(w, 0, 16), c = P.along(w, w.len, 16), t = P.along(w, w.len / 2, 16), v = 5 + fmt(w.len).length * 2.4, d = Math.min(v / (Math.abs(w.ux) + 1e-6), 6 / (Math.abs(w.uy) + 1e-6)), e = P.along(w, w.len / 2 - d, 16), f = P.along(w, w.len / 2 + d, 16); h += `<path stroke="#5d7a6c" stroke-width=".7" d="M${n(a.x)} ${n(a.y)}L${n(e.x)} ${n(e.y)}M${n(f.x)} ${n(f.y)}L${n(c.x)} ${n(c.y)}"/><text x="${n(t.x)}" y="${n(t.y + 2.8)}">${esc(fmt(w.len))}</text>`; } return h + '</svg>';
+}
+const dataText = () => JSON.stringify({ app: 'Room Lab E', length: 'inches, inside face to inside face', floors: S.floors.map(f => ({ name: f.name, corners: f.room.p.map(p => [+p.x.toFixed(3), +p.y.toFixed(3)]), walls: P.walls(f.room).map(w => ({ length: +w.len.toFixed(3), known: P.known(f.room)[w.id] })), openings: f.room.o.map(o => ({ kind: o.kind, wall: f.room.w.findIndex(w => w.id === o.wall), left: +o.pos.toFixed(3), width: o.width, sill: o.up, height: o.tall })), ceiling: { height: f.room.h.v, measured: f.room.h.set } })) }, null, 1);
+function copyText(kind) { const t = { words, svg: svgText, data: dataText }[kind](), done = ok => { const b = veil.querySelector(`[data-act="copytext:${kind}"] span`); if (b) b.textContent = ok ? 'Copied' : 'Copying is blocked here. Hold the text to select it.'; if (!ok) { let p = veil.querySelector('pre'); if (!p) { p = document.createElement('pre'); veil.firstElementChild.append(p); } p.textContent = t; } say(ok ? 'Copied' : 'Copying is blocked here'); }; try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch { done(false); } }
+function openSheet(k) {
+  stopTyping(); sheet = k; const top = t => `<header><h2>${t}</h2><button data-act="x" aria-label="Close">${ic('close')}</button></header>`, body = {
+    menu: () => top('Menu') + '<h3>Sizes in</h3>' + seg('unit', [['in', 'in'], ['ft', 'ft + in'], ['cm', 'cm'], ['m', 'm']], S.unit) + '<h3>Look</h3>' + seg('look', [['auto', 'Same as phone'], ['navy', 'Navy'], ['sage', 'Sage']], S.look) + '<div style="height:8px"></div>' + bigB('help', 'hand', 'How it works') + bigB('again', 'reset', 'Start over'),
+    help: () => top('How it works') + '<dl>' + [['Sizes', 'Measure from wall to wall. Tap a number, type, OK. Typed sizes are locked. A “?” is not measured yet.'], ['Move', 'Pull a wall, a corner, a door or a window. The numbers change while you pull.'], ['Parts', 'Drag a part from the bar to its place. Or tap it.'], ['Draw', 'Go around the room with one finger. Or tap each corner.'], ['3D', 'A small model opens beside the plan. Make it large, turn it, tap a wall to face it.'], ['Zoom', 'Two fingers.'], ['Bar', 'Swipe it to the right to hide it.']].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('') + '</dl>',
+    share: () => top('Share') + `<pre>${esc(words())}</pre>` + bigB('copytext:words', 'copy', 'Copy the text'), export: () => top('Export') + '<p>In this test page a file can’t be saved, so it is copied as text. Paste it into a file.</p>' + bigB('copytext:svg', 'export', 'Copy the drawing (SVG)') + bigB('copytext:data', 'export', 'Copy the data (JSON), all floors'),
+    floors: () => { const free3 = FLOORS.map((n, i) => [n, i]).filter(([n]) => !S.floors.some(f => f.name === n)); return top('Floors') + S.floors.map((f, i) => `<div class="floor"><button class="big" data-act="floor:${i}" aria-current="${i === S.at}"><span>${f.name}</span><small>${areaText(f.room)}</small></button>${S.floors.length > 1 ? `<button class="bin" data-act="dropfloor:${i}" aria-label="Delete ${f.name}">${ic('del')}</button>` : ''}</div>`).join('') + (free3.length ? '<h3>Add a floor</h3>' + `<button class="big" data-act="same" aria-pressed="${same}">${ic(same ? 'check' : 'square')}<span>Start with the same walls</span></button>` + free3.map(([n, i]) => bigB(`newfloor:${i}:${same ? 1 : 0}`, 'plus', n)).join('') : ''); }
+  }[k]; const was = veil.querySelector('.sheet'), y = was && veil.dataset.k === k ? was.scrollTop : 0; veil.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${body()}</div>`; veil.dataset.k = k; veil.hidden = false; veil.firstElementChild.scrollTop = y; refresh();
+}
+function closeSheet() { sheet = ''; veil.hidden = true; veil.innerHTML = ''; refresh(); }
+
+/* ---------- fingers ---------- */
+const ptr = new Map(), here = (e, q = stage) => { const b = q.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; }; let one = null, pinch = null, press = null, handled = -1e9;
+const choose = s => { sel = s; refresh(); if (s && mode === 'plan') refit(260); };
+function tapStage(q) {
+  if (typing) { if (typing.t.length) enter(true); else stopTyping(); return; } if (clash) return tell('Tap the size that is wrong, or keep it as it was.'); const h = q.mini ? [...mhits].reverse().find(k => inPoly(k.s, q.x0, q.y0)) : hit(q.x0, q.y0); if (q.mini) { if (h) { if (h.t === 'o') sel = { t: 'o', id: h.id }; enterFace(h.t === 'o' ? openOf(F().room, h.id).wall : h.id); } else enterModel(); return; }
+  if (mode === 'model') { if (h) { const id = h.t === 'o' ? openOf(F().room, h.id).wall : h.id; if (h.t === 'o') sel = { t: 'o', id: h.id }; enterFace(id); } return; } unnote(); const was = sel; choose(h && (h.t === 'w' || h.t === 'c' || h.t === 'o' || h.t === 'e') ? { t: h.t === 'e' ? 'o' : h.t, id: h.id } : null); if (!sel || !was || was.id !== sel.id) alone = ''; if (sel) tick(6); refresh(); if (sel) say(sel.t === 'w' ? sideName(wallOf(F().room, sel.id)) : sel.t === 'c' ? 'Corner' : openOf(F().room, sel.id).kind);
+}
+function numTap(k) { const e = lines.find(e => e.key === k); if (!e) return; if (clash) { const a = clash.ask.find(a => 'len:' + a.id === k); if (a) { const q = a.room; clash = null; tick(14); commit(q); return tell('Changed. The others stay as you typed them.'); } return tell('Tap one of the marked sizes, or keep it as it was.'); } if (typing && typing.key === k) return; const auto = e.field.k === 'len' && /ask/.test(e.cls) && (!sel || sel.t !== 'o'); if (e.field.k === 'len' && mode === 'plan' && !auto) sel = { t: 'w', id: e.field.id }; else if (e.field.k === 'len') sel = null; openNum(k, e.field, auto && mode === 'plan', true); }
+addEventListener('pointerdown', e => {
+  const t = e.target.closest('button,[data-key]'); if (t && t.dataset.key) { e.preventDefault(); handled = performance.now(); return key(t.dataset.key); } if (t && !t.closest('#nums')) { press = { b: t, id: e.pointerId, x: e.clientX, y: e.clientY }; return; } if (sheet) { if (e.target === veil) press = { b: null, id: e.pointerId, x: e.clientX, y: e.clientY }; return; } if (e.target.closest('#bar')) { press = { b: null, bar: true, id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
+  if (!e.target.closest('#stage,#mini')) return; const m = e.target.closest('#mini'), q = here(e, m || stage); ptr.set(e.pointerId, { ...q, sx: here(e).x, sy: here(e).y });
+  if (ptr.size === 2 && !carry) { if (drag) { live = null; drag = null; guides = []; } if (pen && pen.drawing) { pen.drawing = false; } one = null; const [a, b] = [...ptr.values()]; goal = null; pinch = { d: Math.hypot(a.sx - b.sx, a.sy - b.sy) || 1, x: (a.sx + b.sx) / 2, y: (a.sy + b.sy) / 2, c: { ...cam }, z: hold3.zoom, m: !!m }; refresh(); return; }
+  if (ptr.size > 2 || carry) return; if (goal && mode !== 'plan') { trig(cam, goal.to); goal = null; } one = { id: e.pointerId, x0: q.x, y0: q.y, mini: !!m, num: t && t.dataset.num, moved: false }; if (pen && !m) penDown(q.x, q.y);
+}, true);
+addEventListener('pointermove', e => {
+  if (carry && press && e.pointerId === press.id) return moveCarry(e.clientX, e.clientY);
+  if (press && e.pointerId === press.id) { const dx = e.clientX - press.x, dy = e.clientY - press.y, kind = press.b && press.b.dataset.piece, inBar = press.bar || press.b && press.b.closest('#bar,#tab'); if (inBar && dx > 24 && dx > 1.4 * Math.abs(dy)) { press = null; handled = performance.now(); if (S.bar) act('bar'); } else if (press.b && press.b.id === 'tab' && dx < -20) { press = null; handled = performance.now(); if (!S.bar) act('bar'); } else if (kind && Math.hypot(dx, dy) > 11 && dx < 12) startCarry(kind, e.clientX, e.clientY); else if (!kind && Math.hypot(dx, dy) > 18 && !press.bar) press = null; return; }
+  const p = ptr.get(e.pointerId); if (!p) return; const m = one && one.mini ? $('#mini') : null, q = here(e, m || stage); Object.assign(p, q, { sx: here(e).x, sy: here(e).y });
+  if (pinch && ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a.sx - b.sx, a.sy - b.sy), k = d / pinch.d, x = (a.sx + b.sx) / 2, y = (a.sy + b.sy) / 2; if (mode === 'model' || pinch.m) { hold3.zoom = P.clamp(pinch.z * k, .6, 3); if (mode === 'model') trig(cam, modelNow()); draw(); return; } if (mode === 'face') return; const s = P.clamp(pinch.c.s * k, .2, 14), f = s / pinch.c.s; trig(cam, { s, ox: x + (pinch.c.ox - pinch.x) * f, oy: y + (pinch.c.oy - pinch.y) * f }); if (!pen) zoomed = true; draw(); return; }
+  if (!one || e.pointerId !== one.id) return; if (pen && !one.mini) { one.moved = one.moved || Math.hypot(q.x - one.x0, q.y - one.y0) > 7; return penTo(q.x, q.y); } if (!one.moved) { if (Math.hypot(q.x - one.x0, q.y - one.y0) < 7) return; one.moved = true; unnote(); if (!typing && !clash) { if (one.mini) { const f = hold3.phi, t = hold3.tau; drag = { k: 'spin', move(x, y) { hold3.phi = f - (x - one.x0) * .0095; hold3.tau = P.clamp(t - (y - one.y0) * .006, .35, 1.52); draw(); } }; } else if (!startDrag(hit(one.x0, one.y0), one.x0, one.y0)) { drag = null; one = null; refresh(); return; } } } if (drag && drag.move) drag.move(q.x, q.y);
+}, true);
+function lift(e, gone) {
+  if (carry && press && e.pointerId === press.id) { press = null; handled = performance.now(); endCarry(!gone); return; }
+  if (press && e.pointerId === press.id) { const b = press.b; press = null; if (gone) return; if (b) { const at = document.elementFromPoint(e.clientX, e.clientY); if (at && (b.contains(at) || Math.hypot(e.clientX - b.getBoundingClientRect().x, 0) < 0)) { handled = performance.now(); run(b); } } else if (sheet) { handled = performance.now(); closeSheet(); } return; }
+  if (!ptr.delete(e.pointerId)) return; if (pinch) { if (ptr.size === 0) { pinch = null; refresh(); } return; } const q = one; if (!q || e.pointerId !== q.id) return; one = null; handled = performance.now(); if (pen && !q.mini) { if (gone) { pen.drawing = false; refresh(); } else penUp(); return; }
+  if (!q.moved) { if (gone) return; return q.num ? numTap(q.num) : tapStage(q); } if (!drag) return refresh(); const d = drag; if (d.end && d.end()) { drag = null; return refresh(); } const r = live; drag = null; guides = []; if (gone || !r) { live = null; refresh(); return; } live = null; commit(P.tidy(r)); if (d.k === 'pan') zoomed = true;
+}
+addEventListener('pointerup', e => lift(e), true); addEventListener('pointercancel', e => lift(e, true), true); addEventListener('contextmenu', e => { if (!e.target.closest('pre')) e.preventDefault(); });
+const run = b => b.dataset.piece ? place(b.dataset.piece) : b.dataset.act ? act(b.dataset.act) : b.dataset.num ? numTap(b.dataset.num) : 0;
+// the browser's own click comes late and may land on something new: only clicks without a touch before them count (keyboard, screen reader)
+addEventListener('click', e => { if (e.isTrusted && e.detail && performance.now() - handled < 700) { e.stopImmediatePropagation(); e.preventDefault(); return; } const b = e.target.closest('button'); if (!b) return; if (b.dataset.key) key(b.dataset.key); else run(b); }, true);
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (sheet) closeSheet(); else if (typing) stopTyping(); else if (mode !== 'plan') toPlan(); else { sel = null; refresh(); } return; } if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return act(e.shiftKey ? 'redo' : 'undo'); } if (typing) { if (/^\d$/.test(e.key) || e.key === '.') { e.preventDefault(); key(e.key); } else if (e.key === 'Backspace') key('<'); else if (e.key === 'Enter') { e.preventDefault(); key('OK'); } else if (e.key === 'f' || e.key === "'") key('ft'); return; } if (e.key === 'Delete' && sel && !sheet) act('del'); });
+setInterval(() => { if (pen && pen.drawing) penEdge(); }, 24);
+
+/* ---------- start ---------- */
+$('#fit').innerHTML = ic('fit'); $('#fit').dataset.act = 'fit'; $('#menu').innerHTML = ic('menu'); $('#menu').dataset.act = 'menu'; $('#tab').innerHTML = ic('side'); $('#grow').innerHTML = ic('big'); $('#grow').dataset.act = 'grow'; $('#shut').innerHTML = ic('close'); $('#shut').dataset.act = 'shut';
+function look() { if (S.look === 'auto') delete document.documentElement.dataset.look; else document.documentElement.dataset.look = S.look; inks(); draw(); }
+let wide = 0, high = 0; function measure() { const w = stage.clientWidth, h = stage.clientHeight; barW = $('#bar').offsetWidth || 74; if (w === wide && h === high) { inks(); draw(); return; } wide = w; high = h; inks(); refresh(); if (pen) return; if (mode === 'plan') { zoomed = false; refit(0, true); } else refit(0); refresh(); }
+function begin(d) { let v = d && d.floors ? d : null; if (!v) try { v = JSON.parse(localStorage.getItem(KEY)); } catch { } if (!/^en$|-(US|LR)$/i.test(navigator.language || 'en-US')) { S.unit = 'cm'; S.floors[0].room = stock('square'); } if (v && Array.isArray(v.floors) && v.floors.length && v.floors.every(f => f && f.room && !P.check(f.room))) for (const k in S) if (k in v) S[k] = v[k]; S.at = P.clamp(S.at | 0, 0, S.floors.length - 1); look(); wide = 0; measure(); }
+const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(pack); hot && hot.ready ? hot.ready(begin) : begin(hot && hot.data || {});
+new ResizeObserver(measure).observe(stage); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { inks(); draw(); }); new MutationObserver(() => { inks(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); document.fonts && document.fonts.ready.then(() => { widths.clear(); wide = 0; measure(); });
+window.__t = { P, S, F, cam, hold3, room, act, free, nextStep, get mode() { return mode; }, get mini() { return mini; }, get sel() { return sel; }, set sel(v) { choose(v); }, get lines() { return lines; }, get typing() { return typing; }, get clash() { return clash; }, get drag() { return drag; }, get live() { return live; }, get pen() { return pen; }, get goal() { return goal; }, get guides() { return guides; }, get note() { return note; }, get sheet() { return sheet; }, get hits() { return hits; }, get mhits() { return mhits; }, get zoomed() { return zoomed; }, get faceAt() { return faceAt; }, pr, X, Y, openNum, refresh, commit, put(q) { F().room = q; sel = null; live = null; refresh(); refit(0, true); refresh(); } };
+}
+</script>
+</body>
+</html>
