@@ -3,7 +3,7 @@
    Places are px on the page, y down. An angle points from the touched spot to where the thumb comes from: 0 is from the right, 90 degrees
    (pi / 2) from straight below, 180 degrees from the left. It is kept in radians. */
 const Fit = (() => {
-  const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), MOST = 48, FADE = .94, ALL = .5, OWN = .5, NEAR = 24000;   // ALL and OWN: how much the first guess still counts, in tries
+  const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), MOST = 48, FADE = .94, ALL = .5, AREA = .5, OWN = .5, NEAR = 24000;   // ALL, AREA and OWN: how much what was known before still counts, in tries
   const down = a => ((a % PI) + PI) % PI, turn = a => a - PI * Math.round(a / PI);          // the lower end of an axis; the way between two axes, at most 90 degrees
   // where the base of a thumb is before anything is known: beside the lower part of the phone, a little outside of it
   const start = (hand, w, h, wide) => ({ x: hand === 'l' ? -60 : w + 60, y: wide ? h * .72 : h - 180 });
@@ -34,17 +34,17 @@ const Fit = (() => {
     const k = { x: r1(t.x), y: r1(t.y) }; if (t.id) k.id = t.id; if (t.w > 0 && t.a !== null && t.a !== undefined) { k.a = Math.round(t.a * 1000) / 1000; k.w = Math.round(t.w * 100) / 100; } if (t.long) { k.long = r1(t.long); k.short = r1(t.short); } if (t.dx !== undefined && Math.hypot(t.dx, t.dy) < 60) { k.dx = r1(t.dx); k.dy = r1(t.dy); }
     list.push(k); if (list.length > MOST) list.splice(0, list.length - MOST); return list;
   }
-  /* The thumb at one place: its angle, the size of its touch, and how far beside its target it lands. Every try turns the whole hand a little; the
-     tries made close by, and those with the same handle, count most, so each point gets its own fit. Old tries fade: a new grip soon wins. */
+  /* The thumb at one place: its angle, the size of its touch, and how far beside its target it lands. Every try teaches a little about the whole
+     hand, more about the places close by, and most about the handle it was made with: that one gets its own fit. Old tries fade: a new grip soon wins. */
   function at(list, p0, x, y, id) {
     const to = (u, v) => Math.atan2(Math.max(p0.y - v, 12), p0.x - u), n = list.length; let G = 0, g = 0, f = 1; for (let i = n - 1; i >= 0; i--, f *= FADE) { const t = list[i]; if (t.a !== undefined) { g += f * t.w; G += f * t.w * turn(t.a - to(t.x, t.y)); } } G /= g + ALL;
-    let S = 0, R = 0, L = 1.5 * 46, H = 1.5 * 36, W = 1.5, dx = 0, dy = 0, V = 2, q = 2 * 25, m = 2; f = 1;
+    let S = 0, R = 0, S1 = 0, R1 = 0, L = 1.5 * 46, H = 1.5 * 36, W = 1.5, dx = 0, dy = 0, V = 2, q = 2 * 25, m = 2; f = 1;
     for (let i = n - 1; i >= 0; i--, f *= FADE) {
-      const t = list[i], d2 = (t.x - x) ** 2 + (t.y - y) ** 2, own = id && t.id === id ? .7 : 0; if (t.a !== undefined) { const k = f * t.w * Math.max(own, Math.exp(-d2 / NEAR)); S += k; R += k * turn(t.a - to(t.x, t.y) - G); }
+      const t = list[i], d2 = (t.x - x) ** 2 + (t.y - y) ** 2, own = id && t.id === id ? .7 : 0; if (t.a !== undefined) { const v = turn(t.a - to(t.x, t.y) - G), k = f * t.w * (own ? 1 : Math.exp(-d2 / NEAR)); if (own) { S1 += k; R1 += k * v; } else { S += k; R += k * v; } }
       if (t.long) { const k = f * Math.max(own, .35 + .65 * Math.exp(-d2 / 28800)); W += k; L += k * t.long; H += k * t.short; } if (t.dx !== undefined) { const k = f * Math.max(own, .25 + .75 * Math.exp(-d2 / 28800)); V += k; dx += k * t.dx; dy += k * t.dy; }
     }
-    dx /= V; dy /= V; for (const t of list) if (t.dx !== undefined) { m++; q += ((t.dx - dx) ** 2 + (t.dy - dy) ** 2) / 2; } const far = Math.hypot(dx, dy), k = far > 14 ? 14 / far : 1;
-    return { a: clamp(to(x, y) + G + R / (S + OWN), .14, PI - .14), long: L / W, short: H / W, dx: dx * k, dy: dy * k, wide: clamp(8 + .9 * Math.sqrt(q / m), 11, 18) };
+    const area = R / (S + AREA), mine = S1 ? (R1 / S1 - area) * S1 / (S1 + OWN) : 0; dx /= V; dy /= V; for (const t of list) if (t.dx !== undefined) { m++; q += ((t.dx - dx) ** 2 + (t.dy - dy) ** 2) / 2; } const far = Math.hypot(dx, dy), k = far > 14 ? 14 / far : 1;
+    return { a: clamp(to(x, y) + G + area + mine, .14, PI - .14), long: L / W, short: H / W, dx: dx * k, dy: dy * k, wide: clamp(8 + .9 * Math.sqrt(q / m), 11, 18) };
   }
   // the handle that suits a touch: as large as the thumb on the glass and a rim around it
   const handle = t => ({ l: clamp(t.long * 1.2 + 16, 62, 92), h: clamp(t.short * 1.2 + 8, 46, 70) });

@@ -49,6 +49,12 @@ test('each point keeps its own fit: tries at one handle turn that handle, not on
   const a = Fit.at(list, p0, 90, 120, 'top').a - a0, b = Fit.at(list, p0, 330, 400, 'right').a - b0; assert.ok(a > .3 && a < .55, 'top: ' + a); assert.ok(b < -.15 && b > -.35, 'right: ' + b);
   const c = Fit.at(list, p0, 300, 90, 'top').a - Fit.at(list, p0, 300, 90, 'other').a; assert.ok(Math.abs(c) > .02, 'the handle takes its fit along when it stands elsewhere: ' + c);
 });
+test('four handles that are each touched at an angle of their own end up at that angle', () => {
+  const H4 = [['top', 207, 133], ['left', 74, 164], ['right', 340, 227], ['bottom', 207, 323]], off = n => { let e = 0, m = 0; for (let s = 1; s <= 200; s++) {
+    const r = random(s * 31), base = { x: 430 + 60 * bell(r), y: 640 + 60 * bell(r) }, own = H4.map(() => 25 * bell(r) * Math.PI / 180), p0 = Fit.start('r', W, H), list = [], real = i => Math.atan2(base.y - H4[i][2], base.x - H4[i][1]) + own[i];
+    for (let k = 0; k < n; k++) H4.forEach(([id, x, y], i) => Fit.learn(list, { x: x + 5 * bell(r), y: y + 5 * bell(r), id, a: real(i) + 8 * bell(r) * Math.PI / 180, w: .9 })); H4.forEach(([id, x, y], i) => { m++; e += near(Fit.at(list, p0, x, y, id).a, real(i)); }); } return e / m; }, v = [0, 1, 3, 8].map(off);
+  console.log(`# each handle touched at its own angle: ${v[0].toFixed(1)} degrees off at first, after 1, 3, 8 tries each ${v.slice(1).map(v => v.toFixed(1)).join(', ')}`); assert.ok(v[2] < v[0] * .4 && v[3] < 5, v.join());
+});
 test('landing beside the target is learned and corrected, by at most 14 px', () => {
   const { list, p0 } = run(9, { x: 454, y: 630 }, 'place', 14), t = Fit.at(list, p0, 200, 250), a = Math.atan2(380, 254); assert.ok(Math.abs(t.dx - 9 * Math.cos(a)) < 4 && Math.abs(t.dy - 9 * Math.sin(a)) < 4, JSON.stringify(t)); const far = []; for (let k = 0; k < 20; k++) Fit.learn(far, { x: 200, y: 200, dx: 40, dy: 30 }); const f = Fit.at(far, p0, 200, 200); assert.ok(Math.hypot(f.dx, f.dy) <= 14.01);
 });
