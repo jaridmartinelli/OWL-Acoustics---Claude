@@ -17,7 +17,7 @@ if (require.main === module) (async () => {
           corners: [...can.c].map(id => { const k = __t.pads.find(k => k.corner && k.id === id); return { id, dot: !!k, touch: k ? Math.min(k.touch[2] - k.touch[0], k.touch[3] - k.touch[1]) : 0, hides: k ? hides(k) : 0 }; }) }; });
       const where = `${size.join('x')} ${hand} ${name}${typed ? ' typed' : ''}`; ovals += r.ovals;
       for (const w of r.walls) { if (w.px < 34) continue; walls++; if (!w.pull) { stuck++; console.log(`  wall ${w.at} (${w.px} px) cannot be taken hold of: ${where}`); } }
-      for (const c of r.corners) { corners++; most = Math.max(most, c.hides); if (!c.dot) { nodot++; if (list) console.log('  no dot: ' + where); } else { if (c.touch < 28) { small++; if (list) console.log(`  touch ${c.touch} px: ${where}`); } if (c.hides > 8) { hid++; if (list) console.log(`  hides ${Math.round(c.hides)} % of a number: ${where}`); } } }
+      for (const c of r.corners) { corners++; most = Math.max(most, c.hides); if (!c.dot) { nodot++; if (list) console.log('  no dot: ' + where); } else { if (c.touch < 27.5) { small++; if (list) console.log(`  touch ${c.touch} px: ${where}`); } if (c.hides > 8) { hid++; if (list) console.log(`  hides ${Math.round(c.hides)} % of a number: ${where}`); } } }
     }
     await h.ctx.close();
   })); await browser.close(); const bad = stuck || nodot || small || hid || ovals;

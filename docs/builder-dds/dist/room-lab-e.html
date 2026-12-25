@@ -1011,7 +1011,7 @@ function faceLines(r, c, safe) {
 }
 // the handles of a wall you face: its two ends, its top, and the edges of the chosen opening
 function facePads(r, c) {
-  if (typing || clash || goal || S.down) return []; const w = P.walls(r)[faceIndex(r)], n = r.w.length, h = r.h.v, at = (d, z) => { const p = P.along(w, d); return pr(c, p.x, p.y, z); }, a = at(0, h), b = at(w.len, 0), can = canMove(F().room), o = sel && sel.t === 'o' && openOf(r, sel.id), out = [], os = r.o.filter(o => o.wall === w.id).map(o => { const p = at(o.pos, o.up + o.tall), q = at(o.pos + o.width, o.up); return [p.x, p.y, q.x, q.y]; });
+  if (typing || clash || goal) return []; const w = P.walls(r)[faceIndex(r)], n = r.w.length, h = r.h.v, at = (d, z) => { const p = P.along(w, d); return pr(c, p.x, p.y, z); }, a = at(0, h), b = at(w.len, 0), can = canMove(F().room), o = sel && sel.t === 'o' && openOf(r, sel.id), out = [], os = r.o.filter(o => o.wall === w.id).map(o => { const p = at(o.pos, o.up + o.tall), q = at(o.pos + o.width, o.up); return [p.x, p.y, q.x, q.y]; });
   const spot = (k, m, along, place) => {                             // the handle for one edge of the wall: `place` gives the point at a share of the edge, so far inside
     const id = 'face:' + (k.end || k.t), p0 = place(.5, 28), z = shape(p0.x, p0.y, id, m + Math.PI / 2); let best = null, low = 1e9;
     for (const q of SCALE) { const l = z.l * q, h2 = z.h * q, deep = reach(l, h2, z.a, m), half = reach(l, h2, z.a, m + Math.PI / 2); if (2 * half > along - 16 && q > .7) continue; for (const f of [.5, .64, .36, .76, .24]) { const p = place(f, 7 + deep), box = boxAt(p.x, p.y, l, h2, z.a, -3); let v = (1 - q) * 60 + Math.abs(f - .5) * 30 + Math.max(0, half + 8 - along * Math.min(f, 1 - f)) * 9; for (const b of os) v += hitArea(box, b) * .4; for (const b of out) v += hitArea(box, b.box); if (v < low) { low = v; best = { ...k, id: k.id || id, x: p.x, y: p.y, l, h: h2, a: z.a, m, wide: z.wide, box: boxAt(p.x, p.y, l, h2, z.a) }; } } } if (best && low < 400) out.push(best);
@@ -1558,7 +1558,8 @@ addEventListener('pointermove', e => {
   if (!one.moved) {
     if (Math.hypot(q.x - one.x0, q.y - one.y0) < 8) return; one.moved = true; unnote(); if (!typing && !clash) {
       if (one.mini) { const f = hold3.phi, t = hold3.tau; drag = { k: 'spin', move(x, y) { hold3.phi = f - (x - one.x0) * .0095; hold3.tau = P.clamp(t - (y - one.y0) * .006, .35, 1.52); draw(); } }; }
-      else { let h = S.down ? null : hit(one.ax, one.ay, !sel), x = one.x0, y = one.y0; if ((!h || h.leash) && sel && mode !== 'model') { const c = pt3(sel); h = { t: sel.t, id: sel.id }; one.dx = c.x - x; one.dy = c.y - y; x = c.x; y = c.y; } if (!startDrag(h, x, y)) { drag = null; one = null; finger = null; refresh(); return; } }
+      else { let h = hit(one.ax, one.ay, !sel),   // with the buttons hidden too (U-28)
+        x = one.x0, y = one.y0; if ((!h || h.leash) && sel && mode !== 'model') { const c = pt3(sel); h = { t: sel.t, id: sel.id }; one.dx = c.x - x; one.dy = c.y - y; x = c.x; y = c.y; } if (!startDrag(h, x, y)) { drag = null; one = null; finger = null; refresh(); return; } }
     }
   }
   if (drag && drag.move) { const own = !/spin|pan|swipe/.test(drag.k); finger = own ? q : null; drag.move(q.x + one.dx, q.y + one.dy); if (own && mode === 'plan') { one.q = q; one.at = toWorld(q.x + one.dx, q.y + one.dy); seen(); } }
