@@ -66,6 +66,7 @@ sleep 15
 check launch
 echo "home rows: $(texts | grep -o '11 · Live shape')"
 tap_text "Scan" "11 · Live shape"; check open-method-11
+echo "ARCore log lines:"; grep -iE "arcore|FatalException|UnsatisfiedLink|ar\.core|native_session" smoke/logcat-$step.txt | grep -v "^--" | head -40
 # expected: the ARCore check (no ARCore on this emulator image) or the screen itself
 t=$(texts)
 if echo "$t" | grep -q "Hold shape\|isn't available on this phone\|Google Play Services for AR\|Checking ARCore\|ARCore could not start"; then echo "- **method 11 reached**: ok" >> $S; else echo "- **method 11 reached**: FAIL ($t)" >> $S; failed=1; fi
