@@ -750,7 +750,7 @@ function totals(r, must) {
   const W = P.walls(r).filter(w => w.len > .05), kn = P.known(r), first = startWall(W), need = P.todo(r, first.id), out = need.map(id => ({ w: W.find(w => w.id === id), cls: 'ask' })).filter(e => e.w);
   const from = W.indexOf(first), turn = W.map((_, i) => W[(from + i) % W.length]);
   for (const c of ['set', 'worked']) for (const w of turn) if (!need.includes(w.id) && kn[w.id] === c && !out.some(e => twin(e.w, w))) out.push({ w, cls: c });
-  for (const w of W) if (must && (must.has(w.id) || must.soft && must.soft.has(w.id)) && !out.some(e => e.w === w || !must.has(w.id) && twin(e.w, w))) out.push({ w, cls: need.includes(w.id) ? 'ask' : kn[w.id], late: true });
+  for (const w of W) if (must && (must.has(w.id) || must.soft && must.soft.has(w.id)) && !out.some(e => e.w === w || !must.has(w.id) && !(sel && sel.t === 'w' && sel.id === w.id) && twin(e.w, w))) out.push({   /* a picked wall shows its own length even when an equal wall opposite carries it (E8) */ w, cls: need.includes(w.id) ? 'ask' : kn[w.id], late: true });
   return out;
 }
 // the parts of a wall between its corners, doors and windows
