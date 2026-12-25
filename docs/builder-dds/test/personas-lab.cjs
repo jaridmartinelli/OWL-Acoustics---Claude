@@ -40,10 +40,10 @@ async function cornerTo(h, i, deg) {
 }
 /* 3D edits to the floor (owner's choice 1, 2026-12-25: raised or sunken areas with typed heights): added on the plan, its height typed in the large 3D model */
 const floor3 = (h, name, typed, z, sunk) => step(name, async () => {
-  let s = await st(h); if (s.mode === 'face') { await h.tap('[data-act="leave"]'); await h.wait(500); s = await st(h); } if (s.mode === 'model') { await h.tap('[data-act="plan"]'); await h.wait(600); }
+  let s = await st(h); const was = s.mode; if (s.mode === 'face') { await done(h); await h.tap('[data-act="leave"]'); await h.wait(500); s = await st(h); } if (s.mode === 'model') { await done(h); await h.tap('[data-act="plan"]'); await h.wait(600); }
   await done(h); await K.pieceTap(h, 'level'); await h.wait(40); s = await st(h); const f = (s.room.f || []).slice(-1)[0]; must(f && s.sel === 'f', 'no raised floor was added: ' + s.sel); if (sunk) { await h.tap('[data-act="sink"]'); await h.wait(30); }
   await done(h); await show(h, 'view'); await h.tap('[data-act="large"]'); await h.wait(800); s = await st(h); must(s.mode === 'model', s.mode); await tapNum(h, { k: 'fz', id: f.id }); touches++; await put(h, typed); s = await st(h); const got = s.room.f.find(a => a.id === f.id).z; must(Math.abs(got - z) < .01, `height ${got}, wanted ${z}`); await rules(h, name);
-  await h.tap('[data-act="plan"]'); await h.wait(600); return `${got > 0 ? 'raised' : 'sunken'} ${Math.abs(got)} in, ${f.w} by ${f.d} in`;
+  await done(h); if (was === 'plan') { await h.tap('[data-act="plan"]'); await h.wait(600); } return `${got > 0 ? 'raised' : 'sunken'} ${Math.abs(got)} in, ${f.w} by ${f.d} in`;
 });
 const nextAsk = async h => { const s = await st(h); if (s.typing) return true; if (s.row.some(t => /^Type the/.test(t))) { await go(h); return (await st(h)).typing; } const k = await h.ev(() => { const e = __t.lines.find(e => /ask/.test(e.cls) && e.field && e.field.k === 'len'); return e && e.key; }); if (!k) return false; await h.tap(`.num[data-num="${k}"]`); await h.wait(40); return (await st(h)).typing; };
 

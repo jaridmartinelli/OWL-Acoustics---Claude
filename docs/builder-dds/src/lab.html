@@ -574,7 +574,8 @@ const levelFits = (r, a) => [[a.x, a.y], [a.x + a.w, a.y], [a.x + a.w, a.y + a.d
 function newLevel(r, at) {   /* a stage against the far wall when it fits, else where it fits; at puts its middle under a finger */
   const b = P.box(r), u = metric() ? 10 * CM : 12, k = v => Math.max(u * 2, Math.round(v / u) * u), w = Math.min(k((b.x1 - b.x0) * .4), 192), d = Math.min(k((b.y1 - b.y0) * .3), 120), a = { id: P.nid('f'), w, d, z: metric() ? 30 * CM : 12 }, cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
   const spots = at ? [[at.x - w / 2, at.y - d / 2]] : [[cx - w / 2, b.y0], [cx - w / 2, b.y1 - d], [cx - w / 2, cy - d / 2], [b.x0, cy - d / 2], [b.x1 - w, cy - d / 2]];
-  for (const [x, y] of spots) { a.x = Math.round(x); a.y = Math.round(y); if (levelFits(r, a)) return a; } if (at) { a.x = Math.round(at.x - w / 2); a.y = Math.round(at.y - d / 2); return a; } return null;
+  const W = P.walls(r), blocks = q => r.o.some(o => { const w = W.find(k => k.id === o.wall), p = P.along(w, o.pos), e = P.along(w, o.pos + o.width), lo = Math.min(p.x, e.x) - 1, hi = Math.max(p.x, e.x) + 1, lo2 = Math.min(p.y, e.y) - 1, hi2 = Math.max(p.y, e.y) + 1; return hi > q.x && lo < q.x + q.w && hi2 > q.y && lo2 < q.y + q.d; });   /* against a wall, a door or window there is kept clear */
+  let first = null; for (const [x, y] of spots) { a.x = Math.round(x); a.y = Math.round(y); if (!levelFits(r, a)) continue; if (at || !blocks(a)) return a; first = first || { x: a.x, y: a.y }; } if (first) return Object.assign(a, first); if (at) { a.x = Math.round(at.x - w / 2); a.y = Math.round(at.y - d / 2); return a; } return null;
 }
 function setLevel(r, id, ch) { const q = P.clone(r); q.f = levels(q); const a = levelOf(q, id); if (!a) return { bad: { type: 'cross' } }; Object.assign(a, ch); return { room: q }; }
 function levelMags(r, a, axis) {   /* an edge meets a wall that runs across it, or the level sits in the middle of the room */
