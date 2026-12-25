@@ -39,7 +39,7 @@ jobs:
         run: PART=${MATRIX_PART#journeys-}/3 node test/journeys-lab.cjs
         env:
           MATRIX_PART: ${{ matrix.part }}
-      - name: Every movable wall has a large handle
+      - name: Corner dots and walls you can take hold of (U-28)
         if: matrix.part == 'handles'
         run: node test/handles-lab.cjs list
       - name: A changing number is never under the thumb
