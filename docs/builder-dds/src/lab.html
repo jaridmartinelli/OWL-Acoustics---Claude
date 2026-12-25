@@ -746,7 +746,8 @@ function onThing(x, y) {
 }
 // the number meant by a finger: the nearest one within 14 px, unless the finger is on the thing itself
 function numAt(x, y) {
-  let best = null, near = 14; for (const e of lines) { if (!e.field || /still/.test(e.cls)) continue; const w = Math.max(e.lw, typing && typing.key === e.key ? typedW() : 0) / 2, d = Math.hypot(Math.max(0, Math.abs(x - e.x) - w), Math.max(0, Math.abs(y - e.y) - e.hh / 2)); if (d < near) { near = d; best = e; } } return best && (near < 1 || !onThing(x, y)) ? best.key : null;
+  let best = null, near = 14; for (const e of lines) { if (!e.field || /still/.test(e.cls)) continue; const w = Math.max(e.lw, typing && typing.key === e.key ? typedW() : 0) / 2, d = Math.hypot(Math.max(0, Math.abs(x - e.x) - w), Math.max(0, Math.abs(y - e.y) - e.hh / 2)); if (d < near) { near = d; best = e; } } if (best && sel && sel.t === 'c' && !(typing && typing.key === best.key)) { const h = hit(x, y); if (h && h.t === 'c' && h.id === sel.id) return null; }   // U-29: a second tap on the picked corner types its angle, even where a size lies over it
+  return best && (near < 1 || !onThing(x, y)) ? best.key : null;
 }
 
 /* ---------- moving things ----------
