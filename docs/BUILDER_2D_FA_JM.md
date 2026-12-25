@@ -329,13 +329,18 @@ try side buttons or scrollers like a laptop pointing stick. Made from `claude/ne
   `src/poly.js` (1200 in = 100 ft = 30.48 m) limits width and length in `Poly.check`, for every way of changing the room, and the
   hint says "A room can be up to 100′ across." **100 ft is the assistant's default, not an owner decision.** A room saved larger
   before this keeps its own size as its limit and can only get smaller.
+- **Custom consulting popup** (owner, same day: "If it's over a certain amount of ft, have the app setup a popup for custom consulting
+  with a phone number or button to contact"). When a pull, the side control, drawing or a typed size runs into the limit, a popup
+  opens once the finger is off, at most every two minutes. Its contact is one setting, `CONSULT` in `src/lab.html` (phone, email,
+  link). **Empty until the owner gives the real details**: then the popup says contact details are not set up yet. Closing it brings
+  back a size that was being typed. The threshold is the same 100 ft as the limit.
 - **Tape above the number keys** (design E's measurement slider; design C's wheel is unchanged): a journey now slides along it and
   checks that the roll of a lifting thumb does not change the mark.
 - **Side control (test).** Settings > Side control (test): Off (default), Stick, Tuner. Stick: push to keep the picked wall, corner,
   door or window moving, light push slow, far push fast (to 30 in/s), sixteenths kept. Tuner: roll a strip, one notch = one step
   (Snap > Step). The plan leaves it a strip of its own at the edge.
 - **CI.** `.github/workflows/builder-e.yml` runs the room rules, all journeys, the handle check and the finger check in GitHub Actions
-  on every push that touches `docs/builder-dds`. Result on the last push: rules pass, 69 of 69 journeys pass, handle check passes.
+  on every push that touches `docs/builder-dds`. Result on the last push: rules pass, 70 of 70 journeys pass, handle check passes.
   The finger check (U-26) fails with 1.7 % of changing numbers more than a quarter under the thumb (limit 1 %), the same as before
   these changes; worst on wide screens, `across` distances in U rooms and door/window gaps in slanted rooms.
 - **Android builder** unchanged (U-20). It has no room size limit either (zoom down to 5 px/m, no length check).
