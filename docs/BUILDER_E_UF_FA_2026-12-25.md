@@ -301,3 +301,21 @@ undo, only the undo step. Needs a real thumb: the magnifier, the panel position,
 kept to 1/100 inch (decide whether to keep exact); Reddit still unread.
 
 **7. Retest.** Every fix above was retested by the journey or test that found it, in the same CI run; all 14 checks green.
+
+## 9. JM round 3 (2026-12-25, commit 68c797c, CI run 51818515057, all 14 checks green; people and hands simulated)
+
+- Smart snapping, 42 sizes (the 40 plus 45° and 90°): a drag lands exactly on 42 of 42 with snapping on (was 34 of 40), 38 of 42 off, 42
+  of 42 typed. What closed the gap: press, nudge and hold starts fine moving from the size it had (U-38); in fine moving a corner holds a
+  whole degree within 0.06°. Still off with snapping off: 45° and 117° by drag, two others; snapping on is the default.
+- Ceiling drag facing a wall: the simulated hand was at fault (its first nudge was 7 px, under the 8 px a drag needs when nothing is
+  picked); with 10 px all ceiling sizes land.
+- E3: 45° and 90° land in one pull with snapping on.
+- E8: found that a picked wall showed no length when an equal wall opposite carried it (U, T, split rooms); fixed; every wall of six
+  rooms now reads on the plan or with one tap.
+- Check 18 (U-36): one swipe down on the buttons gives the whole drawing from all 8 states tested (nothing picked, wall picked, keys
+  open empty, keys with 150 typed (kept), small 3D, large 3D, facing a wall, pieces panel). Not during a question that needs an answer or
+  while drawing by finger.
+- Pieces panel position: just above the buttons beat the top for all three people by 0.1 to 0.4 s (reach model); the top position was
+  removed (U-33). It is still 1 to 2 s slower than the groups alone in the reach model while saving 2 to 8 touches.
+- E6 Unit key (test, U-37): 5 m typed while sizes show in ft-in takes 5 touches (open, 5, unit, unit, Done); 275 cm in 5 too.
+- Bluetooth laser: dropped (owner, relayed Dec 25 16:41 UTC).
