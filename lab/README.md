@@ -13,6 +13,8 @@ on a JVM host.
 | 6 | Spin: AI depth — Depth Anything V2 Small (Apache-2.0), scaled by the floor | phone height | — |
 | 7 | Door scale — sets phone height from a door of known height | door height | — |
 | 8 | Camera scan — automatic floor/wall/ceiling with a correction brush | 8 ft ceiling until a size is typed | — |
+| 9, 10A–10C | VGGT methods (see `docs/DECISIONS.md` U-11 to U-16) | typed ceiling | VGGT model import |
+| 11 | Live shape — ARCore + AI depth find floor, walls and ceiling live, no taps (U-31) | shape only; ARCore metres unchecked | ARCore |
 
 Method 2 here is model-free (no learned layout network). Method 3 (server) is paused.
 
@@ -45,6 +47,20 @@ including the distance between the phone and the point you turn around.
 
 Limits: stand and turn only (walking is not built); lens distortion is not corrected; doors and windows are not
 captured; automatic detection depends on the floor being visible at the bottom of the picture.
+
+## Method 11 · Live shape
+
+Not verified on a phone.
+
+1. Stand in the room and open **11 · Live shape**. Move the phone a little until it tracks, then point it at the
+   floor for a moment.
+2. Turn slowly and look at each wall, a little up now and then for the ceiling. Floor (cyan), walls (lime) and
+   ceiling (yellow) appear with a one-foot grid; white squares mark the corners. Nothing to tap.
+3. When every direction has a wall the outline closes and **Save** turns on. **3D** shows the room on its own
+   (capture pauses until you close it). **Hold shape** freezes it; **Restart** clears it after asking.
+4. **Test** switches: depth source (ARCore + AI, AI + floor only, ARCore only) and squaring of walls within 3°.
+
+The GitHub Actions build is called **OWL Lab Live** and installs beside the lab already on the phone.
 
 ## Build
 

@@ -38,6 +38,7 @@ earlier ones, as "Owner instruction/request" entries in the engineering log).
 | U-25 | 2026-12-25 | Owner, after seeing pictures of design E: "I can tell you from the screenshots, I can't stand the keyboard for the 1/16 and regular number pad. That needs to be optimized. / I can also tell you that the places where I tap are not nearly large enough. It should be very easy to tap and move walls because the handle is large. / One hand should be assumed. If you want to make a different version in settings that's fine, but keep that shit in settings and make sure the difference in robust enough between the two to warrant having it. / I hate the layout colors and font. I want proxima nova font and I want it clean and tidy. The interface doesn't need to be exactly like what I sent you, organize and group it accordingly. I want the canvas light or dark mode, which can be changed in settings." **Rules from this, for every design from now on:** (1) number entry is one large, normal number pad, fractions down to 1/16 without a wall of fraction keys; (2) touch places are large and look large, walls above all; (3) one-handed use is the design, not a mode: no one-hand button on the drawing, a second version only in Settings and only if it really differs; (4) font Proxima Nova; (5) clean, tidy, grouped by purpose, the owner's own page is no longer the template for the look; (6) canvas light or dark, chosen in Settings. U-23 and U-24 stay in force (features, numbers on their line, a typed field never moves). | Owner message |
 | U-26 | 2026-12-25 | Owner, while trying design E: "My finger is getting in the way of seeing the numbers and angles as I'm editing them, make sure to adjust for that. / Why isn't slanted wall in the shapes section ?" **Rules from this:** (1) a number or an angle that changes while something is moved is never under the finger or the thumb; (2) a slanted wall belongs to the shapes (my split into "Shape" and "Add" was wrong): everything that changes the outline of the room is one group, doors and windows are another. | Owner message |
 | U-27 | 2026-12-25 | Owner, while design E was being rebuilt: "Don't use just inches, use ft and inches. If they type in inches over 12, convert that automatically to ft. / Make the handles ux friendly. Make the angle and shape of the handle points adjust with how the user slides their finger. You should be able to gauge the angle and position of their thumb after a few attempts and keep each point customized to their finger or thumb print." **Rules from this:** (1) sizes are shown in feet and inches; a plain number that is typed is inches, and over 12 it turns into feet and inches by itself, in the same field on the line; (2) handles fit the person: after a few attempts each handle takes the angle, the shape and the place of that person's thumb and keeps them. **Told the owner the same day:** a touch screen cannot read a thumb print; it gives the place, the size and the direction of a touch, and those are what is learned. | Owner message |
+| U-31 | 2026-12-25 | Owner, on live capture: "See wire mesh on the left. Something like that would be great" (panel A of the owner's mockup "3D opens only when requested": live camera with floor, wall and ceiling grids) and "It doesn't need sizes if it can so geometry. Focus as if you only care about geometry". After the options were compared (ARCore planes, ARCore depth, on-phone AI depth, both joined, learned plane finders, VGGT), owner answered "Build it" to "Should I build the joined ARCore and AI depth capture as method 11?". **Method 11 is now:** ARCore tracking + ARCore depth + the on-phone depth model (Depth Anything V2 Small) joined into floor, walls and ceiling live, no taps, no photos, nothing uploaded (U-14 stays). Shape is the goal; sizes are shown nowhere. **Changes U-19:** the GPU server half is not needed for shape and is not built (still optional later). Numbered U-31 because U-28 to U-30 are used on the 2D builder branch (claude/project-thread-mzugos). | Owner messages (task thread) |
 
 ## 2. Routine defaults carried from the brief (BRIEF)
 
@@ -247,3 +248,34 @@ material owner decision.
   - Results are stored in the test page's own database. Its rule lets only the page's owner read or write. No names are
     asked for. If the owner shares the page, other people can't save results until that rule is changed.
   - The test page needs the internet because it is a web page. This says nothing about the app (U-14, U-16 unchanged).
+- E-020 (2026-12-25) **Method 11 · Live shape (U-31).** Phone side: ARCore session with depth on (AUTOMATIC);
+  per frame, while the worker is free, the CPU picture, ARCore's raw depth and confidence, its feature points, the
+  camera pose and the lowest large upward plane (floor) are copied; on one worker thread the picture is turned
+  upright, Depth Anything V2 Small runs on the CPU (252 × 336), and `domain/livescan` does the rest.
+  - **Depth fit (`DepthFit`):** 1/z = a·d + b (+ a tilt across the picture when ARCore depth covers all four quarters),
+    found by RANSAC on ARCore depth, feature points and, when the floor height is known, floor pixels in the lower
+    picture; so the AI depth covers blank walls where ARCore has none.
+  - **Shape (`LiveShape`):** points and surface directions every 3 pixels; level surfaces vote for floor and ceiling
+    height; upright surfaces vote into 5 cm plan cells (25 cm height slabs). Walls: facing-direction peaks give a
+    first guess, then each wall's angle is set from its points' positions (the angle where they stack most sharply,
+    because facing directions from noisy depth lean toward the camera), squared to the main wall only within 3°
+    (switch); only 1 m above the floor to just under the ceiling counts, so furniture up to about 1 m is ignored;
+    gaps up to 1.2 m in one wall line are bridged (doorways). The nearest wall in each 1° direction from the middle
+    of the phone's path gives the order; neighbouring walls meet at corners; closed when every direction has a wall.
+  - **Screen:** panel A look: floor cyan, walls lime, ceiling yellow, translucent with a one-foot grid, white square
+    corners, no sizes; Hold shape / 3D / Save at the bottom; 3D preview pauses capture; Restart asks first; test
+    switches for depth source (ARCore + AI, AI + floor, ARCore only) and squaring.
+  - **Evidence (simulation, JVM):** 15 shape tests on ray-cast rooms with a simulated AI depth (unknown scale and
+    shift, 4 % slow bend, 1 % noise) and simulated ARCore depth (textured surfaces only, 2 % noise, holes):
+    rectangle, two blank walls, L-shape, 45° cut corner, a wall 5° off square, furniture, 3° tracking drift with 5 %
+    ARCore noise, 6 random rooms each of rectangle and L; all closed with the right corner count, corners within
+    8 cm, angles within 0.3° (the 5° wall kept). ARCore depth alone could not close a room with two blank walls
+    (199 of 360 directions), which is why the AI depth is joined in. At an 8 % bend the AI-only mode was still
+    the right shape but 16 cm off. Phone-sized frame on this computer: 12 ms shape update + 8 ms room read; the
+    AI model's phone time is not measured. 8 rendered screen tests (Robolectric).
+  - **Not verified:** anything on a phone: real ARCore depth on the OnePlus Open (Google's device list says it
+    supports the Depth API), the real AI model's errors on real rooms, speed, heat, how it looks while turning.
+    Limits known now: a wall shorter than 0.6 m that is only weakly seen is dropped; furniture taller than 1 m standing
+    against a wall can be taken for the wall; a room with an open side (no wall in some direction) does not close.
+  - **CI build:** `-Powl.labIdSuffix=.live` gives `com.owlacoustics.capturelab.dev.live` ("OWL Lab Live"), so the
+    CI-signed APK installs beside the lab already on the phone instead of failing over a different signing key.

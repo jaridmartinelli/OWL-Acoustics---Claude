@@ -22,7 +22,11 @@ for x in glob.glob("*/build/test-results/**/*LiveShape*.xml", recursive=True) + 
             print("    " + line.strip())
 print()
 for lint in glob.glob("lab/build/reports/lint-results-debug.txt"):
-    print("- **lint**: " + open(lint).read().strip().splitlines()[-1])
+    lines = open(lint).read().strip().splitlines()
+    print("- **lint**: " + lines[-1])
+    for i, l in enumerate(lines):
+        if ": Warning:" in l or ": Error:" in l:
+            print("    " + l.split("/lab/")[-1][:220])
 for apk in glob.glob("lab/build/outputs/apk/debug/*.apk"):
     b = open(apk, "rb").read()
     print(f"- **APK** {os.path.basename(apk)}: {len(b)} bytes, SHA-256 {hashlib.sha256(b).hexdigest()}")

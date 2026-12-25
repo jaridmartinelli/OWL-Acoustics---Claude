@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -191,12 +194,15 @@ fun LiveShapeUi(state: LiveUiState, camera: CameraMats?, actions: LiveActions, c
         text = {
             Column {
                 Text("Depth (changing it starts the shape again)", style = MaterialTheme.typography.labelMedium)
-                for (m in ShapeDepth.entries) Row(verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(state.mode == m, { actions.onDepthMode(m) }); Text(m.label)
+                // the whole row is the target, not only the small circle or switch
+                for (m in ShapeDepth.entries) Row(Modifier.fillMaxWidth().height(48.dp)
+                    .selectable(state.mode == m, role = Role.RadioButton) { actions.onDepthMode(m) }, verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(state.mode == m, null); Text(m.label)
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().height(56.dp).toggleable(state.squareWalls, role = Role.Switch) { actions.onSquare(it) },
+                    verticalAlignment = Alignment.CenterVertically) {
                     Text("Square walls within 3° of the main wall", Modifier.weight(1f))
-                    Switch(state.squareWalls, { actions.onSquare(it) })
+                    Switch(state.squareWalls, null)
                 }
             }
         },
@@ -212,7 +218,16 @@ private fun mul(m: FloatArray, p: Vec3): FloatArray {
         m[2] * x + m[6] * y + m[10] * z + m[14], m[3] * x + m[7] * y + m[11] * z + m[15])
 }
 
-private fun vpOf(c: CameraMats): FloatArray { val vp = FloatArray(16); android.opengl.Matrix.multiplyMM(vp, 0, c.proj, 0, c.view, 0); return vp }
+/** proj · view, column-major (plain Kotlin, so it also runs off the phone). */
+fun vpOf(c: CameraMats): FloatArray {
+    val a = c.proj; val b = c.view; val r = FloatArray(16)
+    for (col in 0..3) for (row in 0..3) {
+        var s = 0f
+        for (k in 0..3) s += a[k * 4 + row] * b[col * 4 + k]
+        r[col * 4 + row] = s
+    }
+    return r
+}
 
 private const val NEAR_W = 0.05f
 
