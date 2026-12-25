@@ -344,3 +344,8 @@ try side buttons or scrollers like a laptop pointing stick. Made from `claude/ne
   The finger check (U-26) fails with 1.7 % of changing numbers more than a quarter under the thumb (limit 1 %), the same as before
   these changes; worst on wide screens, `across` distances in U rooms and door/window gaps in slanted rooms.
 - **Android builder** unchanged (U-20). It has no room size limit either (zoom down to 5 px/m, no length check).
+- **U-28, same day, after the owner tried the test page.** Small dots on the corners that can move (splits included) replace the
+  large ovals; walls are pulled by the wall itself. The dots show and dragging works with the buttons hidden (it was switched off
+  there). Face it and Face a wall are gone from the plan; the 3D view keeps Face a wall, and typing the ceiling height goes through
+  3D. Tests: journeys for each; the oval journeys are removed; `test/handles-lab.cjs` now checks dots and walls. CI now also checks
+  that every page's scripts parse (a comment once cut off the end of a function and the page did not run).
