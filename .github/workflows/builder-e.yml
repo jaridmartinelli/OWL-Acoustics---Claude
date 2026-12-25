@@ -1,0 +1,54 @@
+# Room builder design E (docs/builder-dds): room rules, then real-touch journeys in a phone-sized Chromium.
+# Runs on every push that touches the builder pages, and by hand from the Actions tab.
+name: Builder E checks
+on:
+  push:
+    paths: ['docs/builder-dds/**', '.github/workflows/builder-e.yml']
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger]
+    defaults:
+      run:
+        working-directory: docs/builder-dds
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright and Chromium
+        if: matrix.part != 'rules'
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm i playwright@1.63.0 >/dev/null
+          npx playwright install --with-deps chromium chromium-headless-shell
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: Build the pages (dist must match what is committed)
+        run: |
+          node build.mjs
+          git diff --stat --exit-code -- dist || { echo "::error::dist/ is not the build of src/: run node build.mjs and commit dist/"; exit 1; }
+      - name: Room rules
+        if: matrix.part == 'rules'
+        run: for t in poly fit core judge; do node --test test/$t.test.cjs; done
+      - name: Journeys
+        if: startsWith(matrix.part, 'journeys')
+        run: PART=${MATRIX_PART#journeys-}/3 node test/journeys-lab.cjs
+        env:
+          MATRIX_PART: ${{ matrix.part }}
+      - name: Every movable wall has a large handle
+        if: matrix.part == 'handles'
+        run: node test/handles-lab.cjs list
+      - name: A changing number is never under the thumb
+        if: matrix.part == 'finger'
+        run: node test/finger-lab.cjs
+      - name: Pictures of failed journeys
+        if: failure() && startsWith(matrix.part, 'journeys')
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-${{ matrix.part }}
+          path: docs/builder-dds/test/shots
+          if-no-files-found: ignore
