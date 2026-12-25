@@ -370,3 +370,30 @@ times (tap 0.3 s, drag 0.9 s, look 0.3 s). Nobody used a real phone or a real th
   a wall picked, a wall length edited in 3D, a second unit as another floor, Export.
 - **Snapping:** a simulated hand pulls a wall to 135″, 141 1/2″, 144 1/8″ and 150 5/16″ on firm and soft magnets with steps of
   1/2″, 1″ and 1/8″, with magnets off, with fine moving (hold still), and typed.
+
+**Result (CI run 51800592240, commit 112e2d3):** every required step passes in all three layouts; rules pass; 72 of 72 journeys pass;
+the handle check passes; the finger check still fails at 1.1 % (limit 1 %; it was 1.7 % before this branch).
+
+| Layout | Church | Guitar room | Apartment |
+|---|---|---|---|
+| Tap to edit | 134 touches, ~45.6 s | 379, ~115.2 s | 100, ~31.1 s |
+| With buttons (older) | 148, ~49.8 s | 391, ~118.8 s | 100, ~31.1 s |
+| Tap to edit, left hand | 136, ~46.2 s | 379, ~115.2 s | 98, ~30.5 s |
+
+Fastest way to each size (simulated hand, aim off by 1.5 px + 4 %): 135″ firm magnets with 1/2″ steps (~1.7 s); 141 1/2″ typed
+(~3 s); 144 1/8″ typed (~2.7 s); 150 5/16″ fine moving (~2.8 s). Dragging with any magnet setting missed three of four sizes in 8
+pulls: a correction under 8 px never starts a drag, so the hand gets stuck a few inches off. Fine moving reached every size.
+
+Changes made because of these runs, each tested in CI:
+1. Square corners offer Type angle (buttons layout); tap to edit types it on a second tap.
+2. An angle refused by typed sizes offers which typed wall to let change (one, else two together), or keep it.
+3. An angle that cannot turn the wall after a corner turns the wall before it (the church's 60° corner).
+4. Fine moving: hold still while dragging, then 8 px of finger is 1/16″ (1 mm in metric), from the size shown.
+5. A new slant in a large room is long enough to tap its two corners apart (it was 6–11 px in a 100 ft hall).
+6. A second tap on the picked corner types its angle even where another size's label lies over the corner.
+7. U-29 tap to edit (owner's request), compared with the older layout above.
+
+Findings not changed: with every size typed nothing can be dragged, so no dots show (as designed: typed sizes hold); after a size is
+typed the keys move on to the next size, so the next tap on the drawing only closes them; in 3D the floor can only be hidden or
+shown, not edited. Transparency: nothing lies over the drawing (the side control and the small 3D model have strips of their own),
+so see-through tools would only make numbers harder to read; none added.
