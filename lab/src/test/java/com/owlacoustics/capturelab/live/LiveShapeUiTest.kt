@@ -190,6 +190,13 @@ class LiveShapeUiTest {
         assertEquals(1, closes)
     }
 
+    /** Found on the emulator walk: on a narrow screen Restart and Close were pushed off the header. */
+    @Test @Config(qualifiers = "w320dp-h640dp-mdpi")
+    fun headerButtonsStayOnANarrowScreen() {
+        show(LiveUiState(room = closed, tracking = true, sessionError = null))
+        for (t in listOf("Test", "Restart", "Close", "Hold shape", "3D", "Save")) rule.onNodeWithText(t).assertIsDisplayed()
+    }
+
     @Test fun pausedStateOffersResume() {
         show(LiveUiState(room = closed, tracking = true, paused = true))
         rule.onNodeWithText("Resume").assertIsDisplayed()

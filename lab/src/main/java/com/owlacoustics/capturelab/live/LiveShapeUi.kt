@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.owlacoustics.domain.geometry.Vec2
@@ -104,7 +105,7 @@ fun kindColor(k: LiveSurfaces.Kind) = when (k) { LiveSurfaces.Kind.FLOOR -> Floo
 
 /** The one line that tells the person what to do next. */
 fun hint(s: LiveUiState): String = when {
-    s.sessionError != null -> "ARCore could not start: ${s.sessionError}"
+    s.sessionError != null -> "ARCore could not start (${s.sessionError}). Close and open method 11 again; if it keeps happening, update Google Play Services for AR."
     !s.tracking -> "Move the phone slowly so it can start tracking." + (if (s.trackingReason.isNotEmpty() && s.trackingReason != "NONE") " (${s.trackingReason.lowercase().replace('_', ' ')})" else "")
     s.paused -> "Shape held. Tap Resume to keep building it."
     s.room.floorY == null -> "Point the phone down at the floor for a moment."
@@ -145,13 +146,15 @@ fun LiveShapeUi(state: LiveUiState, camera: CameraMats?, actions: LiveActions, c
 
         // header and the next step
         Column(Modifier.fillMaxWidth().align(Alignment.TopCenter).safeDrawingPadding()) {
-            Row(Modifier.fillMaxWidth().background(Bar).padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("OWL ACOUSTICS", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                Text("  |  11 · Live shape", color = Color.White, fontSize = 14.sp)
-                Spacer(Modifier.weight(1f))
-                TextButton({ showSwitches = true }) { Text("Test", color = Color.White) }
-                OutlinedButton({ askRestart = true }, contentPadding = ButtonDefaults.TextButtonContentPadding) { Text("Restart", color = Color.White) }
-                TextButton(leave) { Text("Close", color = Color.White) }
+            // fits a 320 dp wide screen: the title gives way, the buttons never leave the screen
+            Row(Modifier.fillMaxWidth().background(Bar).padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("OWL ACOUSTICS", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1)
+                    Text("11 · Live shape", color = Color.White, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                TextButton({ showSwitches = true }, contentPadding = PaddingValues(horizontal = 6.dp)) { Text("Test", color = Color.White) }
+                OutlinedButton({ askRestart = true }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("Restart", color = Color.White, maxLines = 1) }
+                TextButton(leave, contentPadding = PaddingValues(horizontal = 6.dp)) { Text("Close", color = Color.White, maxLines = 1) }
             }
             Column(Modifier.fillMaxWidth().background(Color(0x99000000)).padding(horizontal = 12.dp, vertical = 6.dp)) {
                 Text(if (show3d) "Preview · capture paused. Close 3D to continue." else hint(state), color = Color.White, fontSize = 15.sp, modifier = Modifier.testTag("hint"))
