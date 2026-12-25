@@ -318,3 +318,24 @@ node test/tests-page.cjs [name]     # the test page: 14 tests and 13 things that
 node test/tests-look.cjs            # texts and buttons of the test page
 node test/notes.cjs                 # the notes: numbers that touch each other
 ```
+
+## 12. Design E: room size limit, tape check, side control test (2026-12-25, branch `claude/project-thread-mzugos`)
+
+Owner's list (2026-12-25): test the measurement wheel/button, check the thumb-angle handles, cap the room size ("like 4000 ft"),
+try side buttons or scrollers like a laptop pointing stick. Made from `claude/new-session-7qrh7s` at 24af9b2; that branch is untouched.
+
+- **Room size limit.** Cause: a wall pulled out of sight takes the view along (`seen()` in `src/lab.html`), so each pull to the
+  edge made the room larger with no end. Typing stopped at 200 ft; pulling, corners and drawing had no limit. Now `Poly.MAX` in
+  `src/poly.js` (1200 in = 100 ft = 30.48 m) limits width and length in `Poly.check`, for every way of changing the room, and the
+  hint says "A room can be up to 100′ across." **100 ft is the assistant's default, not an owner decision.** A room saved larger
+  before this keeps its own size as its limit and can only get smaller.
+- **Tape above the number keys** (design E's measurement slider; design C's wheel is unchanged): a journey now slides along it and
+  checks that the roll of a lifting thumb does not change the mark.
+- **Side control (test).** Settings > Side control (test): Off (default), Stick, Tuner. Stick: push to keep the picked wall, corner,
+  door or window moving, light push slow, far push fast (to 30 in/s), sixteenths kept. Tuner: roll a strip, one notch = one step
+  (Snap > Step). The plan leaves it a strip of its own at the edge.
+- **CI.** `.github/workflows/builder-e.yml` runs the room rules, all journeys, the handle check and the finger check in GitHub Actions
+  on every push that touches `docs/builder-dds`. Result on the last push: rules pass, 69 of 69 journeys pass, handle check passes.
+  The finger check (U-26) fails with 1.7 % of changing numbers more than a quarter under the thumb (limit 1 %), the same as before
+  these changes; worst on wide screens, `across` distances in U rooms and door/window gaps in slanted rooms.
+- **Android builder** unchanged (U-20). It has no room size limit either (zoom down to 5 px/m, no length check).
