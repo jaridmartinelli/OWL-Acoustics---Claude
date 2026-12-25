@@ -10,8 +10,8 @@ async function open(page, size, opt = {}) {
   const browser = opt.browser || await chromium.launch(); const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: true, isMobile: true, deviceScaleFactor: opt.dpr || 1, colorScheme: opt.dark ? 'dark' : 'light', locale: opt.locale || 'en-US', reducedMotion: opt.calm ? 'reduce' : 'no-preference' });
   const p = await ctx.newPage(); await p.addInitScript(fallThrough); p.setDefaultTimeout(1500); p.setDefaultNavigationTimeout(20000); const errors = []; p.on('pageerror', e => errors.push(String(e.stack || e).split('\n').slice(0, 4).map(l => l.trim().replace(/file:\S*\//, '')).join(' < '))); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errors.push(m.text()); });
   await p.goto('file://' + path.join(__dirname, 'pages', page + '.html')); await p.waitForTimeout(250);
-  const cdp = await ctx.newCDPSession(p), wait = ms => p.waitForTimeout(ms), T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i, radiusX: 12, radiusY: 12, force: 1 })) });
-  const h = { browser, ctx, p, cdp, errors, wait, T,
+  const cdp = await ctx.newCDPSession(p), wait = ms => p.waitForTimeout(ms), T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i, radiusX: 12, radiusY: 12, force: 1, ...h.finger })) });   // h.finger: how large a touch is and how it lies, where a test needs that
+  const h = { browser, ctx, p, cdp, errors, wait, T, finger: {},
     async tapAt(x, y, hold = 45) { await T('touchStart', [[x, y]]); await wait(hold); await T('touchEnd', []); await wait(60); },
     async mid(sel, i = 0) { const b = await p.locator(sel).nth(i).boundingBox().catch(() => null); if (!b) throw Error('not on screen: ' + sel); return [b.x + b.width / 2, b.y + b.height / 2]; },
     async tap(sel, i = 0) { await h.tapAt(...await h.mid(sel, i)); },
