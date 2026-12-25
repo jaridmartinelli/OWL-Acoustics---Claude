@@ -8,7 +8,7 @@ const only = process.argv[2], log = [], fails = [], notes = { like: [], dislike:
 let who = '', clock = 0, touches = 0;
 const say = (t) => { log.push(`  ${who}: ${t}`); console.log(`  ${who}: ${t}`); };
 const like = t => { notes.like.push(`${who}: ${t}`); say('LIKE ' + t); }, dislike = t => { notes.dislike.push(`${who}: ${t}`); say('DISLIKE ' + t); };
-let H = null; const reset = async h => { if (!h) return; const s = await st(h); if (s.sheet) { await h.p.keyboard.press('Escape'); await h.wait(40); } if ((await st(h)).typing) { await keys(h, 'x'); await h.wait(30); } if ((await st(h)).sel) await done(h); };
+let H = null; const reset = async h => { if (!h) return; const s = await st(h); if (s.sheet) { await h.p.keyboard.press('Escape'); await h.wait(40); } if ((await st(h)).typing) { await keys(h, 'x'); await h.wait(30); } if ((await st(h)).sel) await done(h); if ((await st(h)).down) { await h.tap('#up'); await h.wait(40); } };
 async function step(name, fn, required = true) {
   await reset(H).catch(() => {}); const t0 = clock, n0 = touches; try { const m = await fn(); say(`PASS  ${name}${m ? ' (' + m + ')' : ''} [${touches - n0} touches, ~${(clock - t0).toFixed(1)} s]`); return true; }
   catch (e) { const m = String(e.message).split('\n')[0].slice(0, 300); say(`FAIL  ${name}: ${m}`); if (required) fails.push(`${who}: ${name}: ${m}`); return false; }
@@ -42,16 +42,16 @@ async function snapRun(h) {
     await load(h, 'P.shape("square", 120, 120)', { set: false }); await h.ev(([m, k]) => { __t.S.mag = m === 'fine' ? 'firm' : m; __t.S.step = k; __t.refresh(); }, [mag, k]); await h.wait(40);
     const stepName = mag === 'fine' ? 'hold still' : await h.ev(() => __t.S.mag === 'off' ? 'none' : ['1/2″', '1″', '1/8″'][__t.S.step]);
     for (const [name, L] of TARGETS) {
-      await load(h, 'P.shape("square", 120, 120)', { set: false }); let tries = 0, best = 1e9, secs = 0;
+      await load(h, 'P.shape("square", 120, 120)', { set: false }); let tries = 0, best = 1e9, secs = 0; const trail = [];
       for (; tries < 8; tries++) {
-        const s = await st(h), i = s.side.indexOf('R'), cur = s.len[0], e = L - cur; best = Math.min(best, Math.abs(e)); if (Math.abs(e) < 1 / 32) break;
+        const s = await st(h), i = s.side.indexOf('R'), cur = await h.ev(() => __t.P.walls(__t.room())[0].len), e = L - cur; trail.push(+cur.toFixed(3)); best = Math.min(best, Math.abs(e)); if (Math.abs(e) < 1 / 32) break;
         const sc = await h.ev(() => __t.cam.s), px = e * sc, noise = (1.5 + .04 * Math.abs(px)) * rnd() * 2, a = await on(h, i, s.len[i] * .3, 1);
         if (mag !== 'fine') { await h.drag([a, [a[0] + px + noise, a[1]]], { wobble: 0, step: 6 }); secs += T.drag + T.read; await h.wait(40); continue; }
         /* fine: a coarse pull, hold still, read the number, then 8 px of finger for each 1/16 still missing, and lift */
         const x1 = a[0] + px + noise; await h.drag([a, [x1, a[1]]], { wobble: 0, step: 6, stay: true }); await h.wait(450); const now = (await h.ev(() => __t.P.walls(__t.room())[0].len)), miss = L - now, n16 = Math.round(miss * 16), fx = x1 + n16 * 8 + rnd() * 3;
         for (let q = 1; q <= 6; q++) { await h.T('touchMove', [[x1 + (fx - x1) * q / 6, a[1]]]); await h.wait(16); } await h.T('touchEnd', []); await h.wait(80); secs += T.drag + 2 * T.read + .6;
       }
-      const s = await st(h); best = Math.min(best, Math.abs(L - s.len[0])); out.push({ mag, step: stepName, name, tries, exact: best < 1 / 32, off: +best.toFixed(3), secs: +secs.toFixed(1) });
+      const s = await st(h); best = Math.min(best, Math.abs(L - s.len[0])); out.push({ mag, step: stepName, name, tries, exact: best < 1 / 32, off: +best.toFixed(3), secs: +secs.toFixed(1), trail });
     }
   }
   // typing each size, and the tuner with a 1/8″ step
@@ -121,7 +121,7 @@ const PEOPLE = {
 (async () => {
   const browser = await chromium.launch(); const results = {};
   for (const name of ['church', 'guitar', 'apartment']) { if (only && only !== name) continue; who = name; clock = 0; touches = 0; const h = counted(await open('room-lab-e', [414, 810], { browser, calm: true })); H = h; console.log(`\n== ${name} (simulated person)`); try { await PEOPLE[name](h); } catch (e) { fails.push(`${name}: stopped: ${e.message}`); say('STOPPED ' + e.message); } if (h.errors.length) { fails.push(`${name}: script error: ${h.errors[0]}`); say('SCRIPT ERROR ' + h.errors[0]); } results[name] = { touches, secs: +clock.toFixed(1) }; say(`total ${touches} touches, ~${clock.toFixed(0)} s (modelled)`); await h.ctx.close(); }
-  if (!only || only === 'snap') { who = 'snap'; const h = await open('room-lab-e', [414, 810], { browser, calm: true }); console.log('\n== snapping and magnets (simulated hand)'); const out = await snapRun(h); const by = {}; for (const r of out) (by[r.name] = by[r.name] || []).push(r); for (const [n, rs] of Object.entries(by)) { console.log(`  ${n}`); for (const r of rs) console.log(`    ${(r.mag + ' ' + r.step).padEnd(12)} ${r.exact ? 'exact' : 'NOT exact, ' + r.off + '″ off'} after ${r.tries} pull${r.tries === 1 ? '' : 's'}, ~${r.secs} s`); const best = rs.filter(r => r.exact).sort((a, b) => a.secs - b.secs)[0]; console.log(`    fastest: ${best ? best.mag + ' ' + best.step + ', ~' + best.secs + ' s' : 'none'}`); } results.snap = out; await h.ctx.close(); }
+  if (!only || only === 'snap') { who = 'snap'; const h = await open('room-lab-e', [414, 810], { browser, calm: true }); console.log('\n== snapping and magnets (simulated hand)'); const out = await snapRun(h); const by = {}; for (const r of out) (by[r.name] = by[r.name] || []).push(r); for (const [n, rs] of Object.entries(by)) { console.log(`  ${n}`); for (const r of rs) console.log(`    ${(r.mag + ' ' + r.step).padEnd(16)} ${r.exact ? 'exact' : 'NOT exact, ' + r.off + '″ off'} after ${r.tries} pull${r.tries === 1 ? '' : 's'}, ~${r.secs} s${r.trail ? '   lengths: ' + r.trail.join(' ') : ''}`); const best = rs.filter(r => r.exact).sort((a, b) => a.secs - b.secs)[0]; console.log(`    fastest: ${best ? best.mag + ' ' + best.step + ', ~' + best.secs + ' s' : 'none'}`); } results.snap = out; await h.ctx.close(); }
   await browser.close(); console.log('\n== notes'); for (const k of ['like', 'dislike']) for (const t of notes[k]) console.log(`  ${k}: ${t}`);
   console.log(`\n${fails.length ? '✗' : '✓'} ${fails.length} required step${fails.length === 1 ? '' : 's'} failed`); for (const f of fails) console.log('  ' + f);
   require('fs').writeFileSync(__dirname + '/personas-result.json', JSON.stringify({ results, notes, fails, log }, null, 1)); process.exit(fails.length ? 1 : 0);
