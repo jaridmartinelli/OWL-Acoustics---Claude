@@ -44,6 +44,7 @@ async function angleAim(h, deg) {
 async function setup(h, c, snap) {
   const x = c[5] || {}; await load(h, c[2], { set: false, unit: x.unit || 'ft', o: c[1] === 'gap' ? [['window', 0, 40, { width: 36 }]] : [] });
   await h.ev(([snap, hv]) => { __t.S.mag = snap ? 'smart' : 'off'; if (hv) { const r = __t.P.clone(__t.room()); r.h = { v: hv, set: false }; __t.put(r); } __t.act('fit'); }, [snap, x.h || 0]); await h.wait(250);
+  if (c[1] === 'ang') { await h.ev(() => { __t.sel = { t: 'c', id: __t.room().p[1].id }; __t.act('alone'); }); await h.wait(40); }
   if (c[1] === 'h') { const id = await h.ev(() => __t.room().w[0].id); await h.ev(id => { __t.sel = { t: 'w', id }; __t.act('large'); __t.sel = { t: 'w', id }; __t.act('face'); }, id); await h.wait(800); }
 }
 const exact = (c, v) => Math.abs(v - c[3]) < (c[1] === 'ang' ? .005 : (c[5] || {}).unit === 'cm' ? .02 * CM : 1e-3);
@@ -51,14 +52,23 @@ async function pull(h, c, from, to, how) {
   if (how === 'fine') { await h.T('touchStart', [from]); await h.wait(30); await h.T('touchMove', [[from[0] + Math.sign(to[0] - from[0] || 1) * 9, from[1] + Math.sign(to[1] - from[1]) * (to[1] === from[1] ? 0 : 9)]]); await h.wait(450); const D = Math.hypot(to[0] - from[0], to[1] - from[1]); if (D > 480) to = [from[0] + (to[0] - from[0]) * 480 / D, from[1] + (to[1] - from[1]) * 480 / D];   /* a thumb can't slide farther than the screen */ const steps = Math.max(1, Math.ceil(Math.min(D, 480) / 3)); for (let k = 1; k <= steps; k++) { await h.T('touchMove', [[from[0] + Math.sign(to[0] - from[0] || 1) * 9 + (to[0] - from[0]) * k / steps, from[1] + (to[1] === from[1] ? 0 : Math.sign(to[1] - from[1]) * 9) + (to[1] - from[1]) * k / steps]]); await h.wait(20); } await h.T('touchEnd', []); await h.wait(120); return; }
   await h.drag([from, to], how === 'fast' ? { step: 16, wobble: 0 } : { step: 2, wobble: 0, ms: 40 }); await h.wait(100);
 }
+async function fine(h, c, from) {   /* hold still, read the number, then 8 px of finger for each finest step still missing, and lift */
+  const dir = c[1] === 'h' ? [0, -1] : [1, 0]; await h.T('touchStart', [from]); await h.wait(30); const v0 = await value(h, c), sgn = c[1] === 'ang' ? 0 : Math.sign(c[3] - v0) || 1, p1 = [from[0] + dir[0] * 7 * sgn, from[1] + dir[1] * 7 * sgn + (c[1] === 'ang' ? 7 : 0)];
+  await h.T('touchMove', [p1]); await h.wait(500); await h.T('touchMove', [[p1[0] + .5, p1[1]]]); await h.wait(60); const now = await value(h, c), step = await h.ev(() => __t.S.unit === 'ft' ? 1 / 16 : .1 / 2.54);
+  let to; if (c[1] === 'ang') { const aim = await angleAim(h, c[3]), cur = await at(h, 1), f = step * await h.ev(() => __t.cam.s) / 8; to = [p1[0] + (aim[0] - cur[0]) / f, p1[1] + (aim[1] - cur[1]) / f]; }
+  else { const n = (c[3] - now) / step, g = c[1] === 'h' ? -1 : 1; to = [p1[0] + dir[0] * n * 8 * (c[1] === 'h' ? 0 : 1), p1[1] + (c[1] === 'h' ? -n * 8 * g * -1 : 0)]; }
+  const D = Math.hypot(to[0] - p1[0], to[1] - p1[1]); if (D > 480) to = [p1[0] + (to[0] - p1[0]) * 480 / D, p1[1] + (to[1] - p1[1]) * 480 / D]; const steps = Math.max(1, Math.ceil(Math.min(D, 480) / 3));
+  for (let k = 1; k <= steps; k++) { await h.T('touchMove', [[p1[0] + (to[0] - p1[0]) * k / steps, p1[1] + (to[1] - p1[1]) * k / steps]]); await h.wait(20); } await h.T('touchEnd', []); await h.wait(120);
+}
 async function run(h, c, snap) {
   await setup(h, c, snap); const trail = []; let secs = 0, pulls = 0, v = await value(h, c); trail.push(v); const px = await h.ev(() => __t.cam.s); let gain = c[1] === 'h' ? -px : px;
   const dir = c[1] === 'h' ? [0, 1] : [1, 0]; const aimLinear = async (err, noise) => { const g = await grab(h, c); if (!g) throw Error('nothing to grab'); const d = err * gain * (1 + .04 * rnd() * noise) + 1.5 * rnd() * noise; return [g, [g[0] + dir[0] * d, g[1] + dir[1] * d]]; };
+  let small = false;   /* once the size is closer than a finger can start a drag (6 px), the person holds still and uses fine moving */
   for (let k = 0; k < 9 && !exact(c, v); k++) {
-    const how = k === 0 ? 'fast' : k <= 4 ? 'slow' : 'fine'; let from, to;
+    let how = k === 0 ? 'fast' : k <= 4 ? 'slow' : 'fine', from, to; if (how === 'slow' && small) how = 'fine';
     if (c[1] === 'ang') { from = await at(h, 1); const aim = await angleAim(h, c[3]); const n = how === 'fast' ? 1 : .35; to = [aim[0] + 1.5 * rnd() * n + (aim[0] - from[0]) * .04 * rnd() * n, aim[1] + 1.5 * rnd() * n + (aim[1] - from[1]) * .04 * rnd() * n]; if (how === 'fine') { /* fine: 8 px of finger = finest step, so the move is scaled up */ const f = await h.ev(() => (__t.S.unit === 'ft' ? 1 / 16 : .1 / 2.54) * __t.cam.s / 8); to = [from[0] + (aim[0] - from[0]) / f, from[1] + (aim[1] - from[1]) / f]; } }
-    else { const err = c[3] - v; [from, to] = await aimLinear(err, how === 'fast' ? 1 : .35); if (how === 'slow' && Math.hypot(to[0] - from[0], to[1] - from[1]) < 1) to = [from[0] + dir[0] * Math.sign(err * gain), from[1] + dir[1] * Math.sign(err * gain)]; if (how === 'fine') { const f = await h.ev(() => (__t.S.unit === 'ft' ? 1 / 16 : .1 / 2.54) * Math.abs(__t.cam.s) / 8); to = [from[0] + dir[0] * err / f * Math.sign(gain), from[1] + dir[1] * err / f * Math.sign(gain)]; } }
-    const before = v; await pull(h, c, from, to, how); pulls++; secs += T[how] + T.read; v = await value(h, c); trail.push(+v.toFixed(4));
+    else { const err = c[3] - v; [from, to] = await aimLinear(err, how === 'fast' ? 1 : .35); if (how === 'slow' && Math.hypot(to[0] - from[0], to[1] - from[1]) < 6) { how = 'fine'; small = true; } if (how === 'fine') { const f = await h.ev(() => (__t.S.unit === 'ft' ? 1 / 16 : .1 / 2.54) * Math.abs(__t.cam.s) / 8); to = [from[0] + dir[0] * err / f * Math.sign(gain), from[1] + dir[1] * err / f * Math.sign(gain)]; } }
+    const before = v; if (how === 'fine') { await fine(h, c, from); } else await pull(h, c, from, to, how); pulls++; secs += T[how] + T.read; v = await value(h, c); trail.push(+v.toFixed(4));
     if (how !== 'fine' && c[1] !== 'ang' && Math.abs(v - before) > 1e-6) { const moved = (to[0] - from[0]) * dir[0] + (to[1] - from[1]) * dir[1]; if (Math.abs(moved) > 2) gain = moved / (v - before); }
   }
   return { exact: exact(c, v), pulls, secs: +secs.toFixed(1), off: +(v - c[3]).toFixed(4), trail };
@@ -66,7 +76,7 @@ async function run(h, c, snap) {
 async function typed(h, c) {
   await setup(h, c, true); const k = c[1] === 'len' ? { k: 'len', id: (await st(h)).room.w[0].id } : c[1] === 'gap' ? null : c[1] === 'h' ? { k: 'h' } : { k: 'ang', id: (await st(h)).room.p[1].id };
   await h.ev(([c, k]) => { const r = __t.room(); if (c[1] === 'gap') { const o = r.o[0]; __t.openNum(`gap:${o.id}:l`, { k: 'gap', id: o.id, side: 'l' }); } else __t.openNum(k.k === 'len' ? 'len:' + k.id : k.k === 'h' ? 'h' : 'ang:' + k.id, k); }, [c, k]); await h.wait(60);
-  await enter(h, c[4]); const v = await value(h, c); const n = (c[4].match(/ft|\[\d+\]|[⅛¼⅜½⅝¾⅞]|\d|\./g) || []).length + 1; return { exact: exact(c, v), secs: +(T.open + n * T.key).toFixed(1), got: v };
+  await enter(h, c[4]); if (await h.ev(() => !!__t.clash)) { await h.tap('#tray button'); await h.wait(40); } const v = await value(h, c), hint = await h.ev(() => document.querySelector('#place') ? document.querySelector('#place').textContent : ''); const n = (c[4].match(/ft|\[\d+\]|[⅛¼⅜½⅝¾⅞]|\d|\./g) || []).length + 1; return { exact: exact(c, v), secs: +(T.open + n * T.key).toFixed(1), got: v, off: +(v - c[3]).toFixed(4), ...(exact(c, v) ? {} : { hint }) };
 }
 (async () => {
   const browser = await chromium.launch(), out = []; let i = 0;

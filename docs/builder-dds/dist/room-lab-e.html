@@ -792,7 +792,7 @@ function planLines(r, c, safe, m) {
     R.forEach((q, k) => q.forEach(e => { e.wall = w.id; const px = (e.to - e.from) * c.s; put.push({ e, w, at0: at(P.along(w, e.from)), at1: at(P.along(w, e.to)), n: { x: w.nx * sides[k], y: w.ny * sides[k] }, off: off[k], slack: px - cover(e, { x: w.ux, y: w.uy }), back: 7 + reach(q) + (sides[k] < 0 ? 0 : T), give: !e.live && e.whole && e.part && e.cls !== 'ask' && !act.has(w.id) && !(m && m.has(w.id)) && !fits(e, w, c.s), late: !!e.late }); }));
   }
   // the angle of the corner you work on, and of the corners beside it when they turn with it
-  const ci = sel && sel.t === 'c' ? cornerAt(r, sel.id) : -1; if (safe && ci >= 0) for (const i of was ? [ci, P.mod(ci - 1, n), P.mod(ci + 1, n)] : [ci]) { const deg = P.angle(r, i), turns = !!was && was.get('ang:' + r.p[i].id) !== degText(deg); if (turns || i === ci) out.push(corner3(r, W, i, deg, at, taken, safe, bands, turns)); }
+  const ci = sel && sel.t === 'c' ? cornerAt(r, sel.id) : -1; if (safe && ci >= 0) for (const i of was ? [ci, P.mod(ci - 1, n), P.mod(ci + 1, n)] : [ci]) { const deg = P.angle(r, i), turns = !!was && was.get('ang:' + r.p[i].id) !== degText(deg); if (turns && Math.abs(deg - 180) > .5 || i === ci) out.push(corner3(r, W, i, deg, at, taken, safe, bands, turns)); }   /* a neighbour turned flat says nothing: it stays out from under the thumb */
   // the numbers that can hardly slide along their line are placed first, the others slide out of their way
   for (const { e, at0, at1, n, off, back, give } of put.sort((a, b) => a.give - b.give || !!b.e.live - !!a.e.live || a.late - b.late || a.slack - b.slack)) {
     const had = taken.length, side0 = sideWas.get(e.key); let hit = settle(span(e, at0, at1, n, off), taken, safe, false, bands);
@@ -1353,8 +1353,8 @@ function magnet(raw, mags, px = cam.s, to = even) {
 }
 /* Smart snapping (owner, 2026-12-25: "it just snaps and works"). No settings but on and off. Rules, in order:
    1. A line the thing lines up with (same length as another wall, in line with a corner, 45°, the middle, equal gaps) holds it when
-      the finger comes within 11 px (7 px for weaker lines). Moving slowly cuts that to a third, so a slow finger can stop right beside
-      a line. Once held, it lets go 40 % farther out than it caught (no flicker at the edge).
+      the finger comes within 11 px (7 px for weaker lines). Moving slowly cuts that to a third, and to no more than a third of one step
+      on the screen, so a slow finger can stop on the step right beside a line. Once held, it lets go 40 % farther out than it caught (no flicker at the edge).
    2. The line the thing started on does not hold it until the finger has left it by 16 px, so a small correction is never swallowed.
    3. Otherwise the size goes to the finest step that is at least 3 px apart on screen (whole inches at a normal zoom, finer when zoomed
       in; metric down to 1 mm), and a rounder size (whole feet, half feet, 3″; 1 m, 50, 10, 5 cm) wins only when the finger is within
@@ -1363,13 +1363,13 @@ function magnet(raw, mags, px = cam.s, to = even) {
 const NICE = () => metric() ? [100, 50, 10, 5, 1, .5, .1].map(v => v * CM) : [12, 6, 3, 1, .5, .25, .125, .0625];
 const niceStep = (px, sp) => { const tol = P.clamp(1.5 + (sp || 0) * .02, 1.5, 9), U = NICE(); let u = U[U.length - 1]; for (const k of U) if (k * px >= 3) u = k; return { u, tol, U }; };
 function smart(raw, mags, px, to, d) {
-  const sp = d && d.speed || 0, slow = sp < 60, reach = m => (m.p > 2 ? 11 : 7) * (slow ? .35 : 1);
+  const sp = d && d.speed || 0, slow = sp < 60, { tol, U } = niceStep(px, sp), A = U.filter(u => u * px >= 3), stepPx = (A.length ? A[A.length - 1] : U[0]) * px, reach = m => slow ? Math.min((m.p > 2 ? 11 : 7) * .35, .3 * stepPx) : m.p > 2 ? 11 : 7;   /* slow: a line holds only within a third of one step, so the steps beside it can be reached */
   if (d) { if (d.raw0 === undefined) d.raw0 = raw; if (!d.left && Math.abs(raw - d.raw0) * px > 16) d.left = true; }
   const home = m => d && !d.left && Math.abs(m.v - d.raw0) * px < 12;
   let hit = d && d.held && Math.abs(raw - d.held.v) * px < reach(d.held) * 1.4 ? d.held : null;
   if (!hit) { let bd = Infinity; for (const m of mags || []) { if (!isFinite(m.v) || home(m)) continue; const k = Math.abs(m.v - raw) * px; if (k < reach(m) && k < bd) { bd = k; hit = m; } } }
   if (d) d.held = hit; if (hit) return { v: hit.v, hit };
-  const { tol, U } = niceStep(px, sp), A = U.filter(u => u * px >= 3), f = P.clamp(sp / 400, .2, .45);   /* a rounder size wins only within part of the next finer step: a little when slow, a lot when fast */
+  const f = P.clamp(sp / 400, .2, .45);   /* a rounder size wins only within part of the next finer step: a little when slow, a lot when fast */
   for (let k = 0; k < A.length - 1; k++) { const c = to(raw, A[k]); if (Math.abs(c - raw) * px <= Math.min(tol, f * A[k + 1] * px)) return { v: c, hit: null }; }
   return { v: to(raw, A.length ? A[A.length - 1] : U[0]), hit: null };
 }
@@ -1679,7 +1679,7 @@ addEventListener('pointermove', e => {
   if (pinch && ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a.sx - b.sx, a.sy - b.sy), k = d / pinch.d, x = (a.sx + b.sx) / 2, y = (a.sy + b.sy) / 2; pinch.moved = pinch.moved || Math.abs(d - pinch.d) > 12 || Math.hypot(x - pinch.x, y - pinch.y) > 12; if (mode === 'model' || pinch.m) { hold3.zoom = P.clamp(pinch.z * k, .6, 3); if (mode === 'model') trig(cam, modelNow()); draw(); return; } if (mode === 'face') return; const s = P.clamp(pinch.c.s * k, .2, 14), f = s / pinch.c.s; trig(cam, { s, ox: x + (pinch.c.ox - pinch.x) * f, oy: y + (pinch.c.oy - pinch.y) * f }); if (!pen) zoomed = true; draw(); return; }
   if (!one || e.pointerId !== one.id) return; if (pen && !one.mini) { one.moved = one.moved || Math.hypot(q.x - one.x0, q.y - one.y0) > 7; finger = q; return penTo(q.x, q.y); }
   if (!one.moved) {
-    if (Math.hypot(q.x - one.x0, q.y - one.y0) < (sel && !one.mini && one.onSel ? 5 : 8)) return; one.moved = true;   /* FA: a small correction of the picked thing starts at 5 px */ unnote(); if (!typing && !clash) {
+    if (Math.hypot(q.x - one.x0, q.y - one.y0) < (sel && !one.mini && one.onSel ? 5 : 8)) return; one.moved = true;   /* FA: a small correction of the picked thing starts at 5 px */ unnote(); if (typing && !dirty() && !one.mini) stopTyping();   /* keys with nothing typed close, and the finger drags what it is on (one move, not two; found by the 40-size test) */ if (!typing && !clash) {
       if (one.mini) { const f = hold3.phi, t = hold3.tau; drag = { k: 'spin', move(x, y) { hold3.phi = f - (x - one.x0) * .0095; hold3.tau = P.clamp(t - (y - one.y0) * .006, .35, 1.52); draw(); } }; }
       else { let h = hit(one.ax, one.ay, !sel),   // with the buttons hidden too (U-28)
         x = one.x0, y = one.y0; if ((!h || h.leash) && sel && mode !== 'model') { const c = pt3(sel); h = { t: sel.t, id: sel.id }; one.dx = c.x - x; one.dy = c.y - y; x = c.x; y = c.y; } if (!startDrag(h, x, y)) { drag = null; one = null; finger = null; refresh(); return; } }
