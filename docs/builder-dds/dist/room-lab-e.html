@@ -477,8 +477,11 @@ const Poly = (() => {
     for (const t of c) { const q = moveCorner(r, i, t.x, t.y); if (!check(q)) return { room: q }; } return { bad: { type: 'cross' } };
   }
   // type the angle of a corner: the wall that stands odd turns about it, and its other end runs along the next wall
-  function setAngle(r, i, deg) {
-    const W = walls(r), n = W.length, a = W[mod(i - 1, n)], b = W[i], fwd = b.odd || !a.odd, w = fwd ? b : a, next = W[fwd ? (i + 1) % n : mod(i - 2, n)], t = (180 - deg) * Math.PI / 180, u = fwd ? a : b, s = fwd ? t : -t;
+  function setAngle(r, i, deg) {                                     // turns the wall after the corner; if that cannot work, the wall before it
+    const one = turnWall(r, i, deg, false); if (one.room || one.bad.type === 'sharp') return one; const two = turnWall(r, i, deg, true); return two.room ? two : one;
+  }
+  function turnWall(r, i, deg, back) {
+    const W = walls(r), n = W.length, a = W[mod(i - 1, n)], b = W[i], fwd = (b.odd || !a.odd) !== back, w = fwd ? b : a, next = W[fwd ? (i + 1) % n : mod(i - 2, n)], t = (180 - deg) * Math.PI / 180, u = fwd ? a : b, s = fwd ? t : -t;
     if (!(deg > 9 && deg < 351)) return { bad: { type: 'sharp' } }; if (r.w[w.i].set || r.w[next.i].set) return { bad: { type: 'set', w: r.w[w.i].set ? w.id : next.id } };
     const ux = u.ux * Math.cos(s) - u.uy * Math.sin(s), uy = u.ux * Math.sin(s) + u.uy * Math.cos(s), x = meet({ a: r.p[i], ux: fwd ? ux : -ux, uy: fwd ? uy : -uy }, next); if (!x || x.t < MIN) return { bad: { type: 'cross' } };
     const q = clone(r), far = q.p[fwd ? (i + 1) % n : mod(i - 1, n)]; far.x = x.x; far.y = x.y; q.w[w.i].dir = true; refit(r, q); const bad = check(q); return bad ? { bad } : { room: q };

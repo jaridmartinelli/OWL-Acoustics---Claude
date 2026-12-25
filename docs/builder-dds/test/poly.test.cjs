@@ -152,3 +152,8 @@ test('the largest room: 100 ft across, however it is made, and a room saved larg
   const old = P.make([[0, 0], [48000, 0], [48000, 120], [0, 120]]); assert.equal(P.check(old).type, 'long'); old.cap = Math.ceil(P.span(old)); assert.equal(P.check(old), null);
   const g = P.grip(old, 1); assert.equal(P.slide(old, g, -500).stop.type, 'long'); const smaller = P.slide(old, g, 46000); assert.ok(!smaller.stop); assert.ok(Math.abs(P.span(smaller.room) - 2000) < .2);
 });
+test('an angle that cannot turn the wall after the corner turns the wall before it (a 60° corner at the top left of a T)', () => {
+  const r = P.shape('t'), g = P.setAngle(r, 0, 60); assert.ok(g.room, JSON.stringify(g.bad)); assert.equal(P.check(g.room), null);
+  const W = P.walls(g.room), a = W[W.length - 1], b = W[0]; close(180 - Math.acos(a.ux * b.ux + a.uy * b.uy) * 180 / Math.PI, 60, 'corner 0');
+  close(W[1].len, 60, 'the wall after the corner keeps its length');
+});

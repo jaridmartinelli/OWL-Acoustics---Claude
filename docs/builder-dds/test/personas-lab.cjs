@@ -28,7 +28,7 @@ async function cornerTo(h, i, deg) {
   await done(h); await h.tapAt(...await at(h, i)); await h.wait(40); let s = await st(h); must(s.sel === 'c', 'the corner is not picked by a tap: ' + s.sel);
   if (s.tray.includes('Type angle')) await h.tap('[data-act="type"]'); else await h.tapAt(...await at(h, i)); await h.wait(30); s = await st(h); must(s.typing === 'ang', 'the angle does not open: ' + s.typing + ' ' + s.tray);
   await put(h, String(deg)); s = await st(h); if (s.clash) { say('  ' + s.hint + ' Tapping the first marked wall.'); await h.tap('#tray button'); await h.wait(40); }
-  const a = (await angles(h))[i]; must(Math.abs(a - deg) < .05, `angle ${a}, wanted ${deg}`); return `${a}°`;
+  const a = (await angles(h))[i]; must(Math.abs(a - deg) < .05, `angle ${a}, wanted ${deg} (hint "${(await st(h)).hint}")`); return `${a}°`;
 }
 const nextAsk = async h => { const s = await st(h); if (s.typing) return true; if (s.row.some(t => /^Type the/.test(t))) { await go(h); return (await st(h)).typing; } const k = await h.ev(() => { const e = __t.lines.find(e => /ask/.test(e.cls) && e.field && e.field.k === 'len'); return e && e.key; }); if (!k) return false; await h.tap(`.num[data-num="${k}"]`); await h.wait(40); return (await st(h)).typing; };
 
@@ -75,7 +75,7 @@ const PEOPLE = {
     await step('A 60° corner by the entrance', () => cornerTo(h, 0, 60));
     await step('A cut corner whose wall meets its neighbours at 63° and 27° (the corners at its ends typed 117° and 153°)', async () => {
       await done(h); const s0 = await st(h); await show(h, 'shape'); await h.tap('[data-piece="slant"]'); await h.wait(60); let s = await st(h); must(s.len.length === s0.len.length + 1, 'slant added'); const id = s.picked, k = s.room.w.findIndex(w => w.id === id); must(k >= 0, 'the slant is picked');
-      const ci = (k + 1) % s.room.p.length; await done(h); await h.tapAt(...await at(h, ci)); await h.wait(30); s = await st(h); if (s.tray.includes('Type angle')) await h.tap('[data-act="type"]'); else await h.tapAt(...await at(h, ci)); await h.wait(30); must((await st(h)).typing === 'ang', 'its angle does not open'); await put(h, '153'); s = await st(h); if (s.clash) { say('  the sizes clash'); }
+      const ci = (k + 1) % s.room.p.length; await done(h); await h.tapAt(...await at(h, ci)); await h.wait(30); s = await st(h); if (s.tray.includes('Type angle')) await h.tap('[data-act="type"]'); else await h.tapAt(...await at(h, ci)); await h.wait(30); { const q = await st(h); must(q.typing === 'ang', `its angle does not open (picked ${q.sel} ${q.picked}, corner ${s.room.p[ci].id}, tray ${q.tray}, hint "${q.hint}")`); } await put(h, '153'); s = await st(h); if (s.clash) { say('  the sizes clash'); }
       const A = await angles(h), j = (k + 1) % A.length, i0 = k, g = [180 - A[i0], 180 - A[j]].sort((a, b) => a - b); must(Math.abs(g[0] - 27) < .1 && Math.abs(g[1] - 63) < .1, `the wall meets its neighbours at ${g.map(v => v.toFixed(1))}°`); await rules(h, '63/27'); return `${A[i0]}° and ${A[j]}° inside, ${g[1].toFixed(1)}° and ${g[0].toFixed(1)}° against the walls`;
     });
     await step('3D: the large model, a 24 ft ceiling typed facing a wall', async () => {
