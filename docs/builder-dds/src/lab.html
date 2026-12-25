@@ -924,7 +924,7 @@ const levelGuide = (f, m) => { const y = f.y - m.hit.z * cam.s; return [G2({ x: 
 /* A wall that is pulled out of sight takes the view along: the room gets smaller on the screen. The size it has under the finger stays, and
    the finger goes on from there. */
 function seen() {
-  if (!drag || !live || mode !== 'plan' || goal || !/wall|corner/.test(drag.k)) return; const A = free(), b = P.box(live), w = drag.k === 'wall' && wallOf(live, drag.id), i = drag.k === 'corner' ? cornerAt(live, drag.id) : -1, out = q => { const p = pt(q); return p.x < A.x0 + 12 || p.x > A.x1 - 12 || p.y < A.y0 + 12 || p.y > A.y1 - 12; };
+  if (!drag || !live || mode !== 'plan' || goal || drag.fine || !/wall|corner/.test(drag.k)) return;   /* not while fine moving: a wall held still at the edge grew the room to its largest size (found by the 40-size test) */ const A = free(), b = P.box(live), w = drag.k === 'wall' && wallOf(live, drag.id), i = drag.k === 'corner' ? cornerAt(live, drag.id) : -1, out = q => { const p = pt(q); return p.x < A.x0 + 12 || p.x > A.x1 - 12 || p.y < A.y0 + 12 || p.y > A.y1 - 12; };
   if (!(zoomed ? w ? out(P.along(w, w.len / 2)) : i >= 0 && out(live.p[i]) : out({ x: b.x0, y: b.y0 }) || out({ x: b.x1, y: b.y1 }))) return; const c = planCam(live), k = .88, x = (A.x0 + A.x1) / 2, y = (A.y0 + A.y1) / 2; zoomed = false; fly(trig(c, { s: c.s * k, ox: x + (c.ox - x) * k, oy: y + (c.oy - y) * k }), 260);
 }
 function stick() { if (one && one.at && drag && mode === 'plan') { one.dx = X(one.at.x) - one.q.x; one.dy = Y(one.at.y) - one.q.y; } }
@@ -1084,7 +1084,7 @@ const panelOn = () => S.panel === 'on', panelBox = $('#pieces'), PANEL = [['door
 function panelPlace() {   /* the pieces panel sits at the thumb's edge; when the side control is on too, the two share its strip, the panel above */
   const on = panelOn() && mode === 'plan' && !typing && !pen && !carry && !clash && !S.down && !sheet; panelBox.hidden = !on; if (!on) return;
   const html = PANEL.filter(([k]) => !(S.away === 'pieces' && k !== 'door' && k !== 'window')).map(([k, i, t]) => `<button data-piece="${k}" aria-label="${t}: drag it into the room, or tap">${ic(i)}</button>`).join('') + `<button class="fold" data-act="pieces" aria-label="${S.panelOpen ? 'Fold the pieces away' : 'Show the pieces'}">${ic(S.panelOpen === (S.hand === 'l') ? 'prev' : 'post')}</button>`;
-  if (panelBox.dataset.html !== html) { panelBox.innerHTML = html; panelBox.dataset.html = html; } panelBox.classList.toggle('shut', !S.panelOpen);
+  if (panelBox.dataset.html !== html) { panelBox.innerHTML = html; panelBox.dataset.html = html; } panelBox.classList.toggle('shut', !S.panelOpen || !!sel && sideOn());   /* with something picked and the side control on, the panel folds: the strip is for adjusting then, and both no longer fit (found when the sixth piece came) */
   const w = panelBox.offsetWidth, top = stage.offsetTop + 12 + ($('#place').textContent ? 28 : 0); Object.assign(panelBox.style, { left: (S.hand === 'l' ? stage.offsetLeft + 4 : stage.offsetLeft + stage.clientWidth - w - 4) + 'px', top: top + 'px' });
 }
 const sideShown = () => sideOn() && mode === 'plan' && !typing && !pen && !carry && !clash && !S.down && !sheet;

@@ -42,6 +42,7 @@ async function angleAim(h, deg) {
   return h.ev(deg => { const r = __t.room(), p = r.p[0], q = r.p[2], c = r.p[1], L = Math.hypot(q.x - p.x, q.y - p.y), m = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }; let nx = -(q.y - p.y) / L, ny = (q.x - p.x) / L; if ((c.x - m.x) * nx + (c.y - m.y) * ny < 0) { nx = -nx; ny = -ny; } const t = deg * Math.PI / 180, R = L / (2 * Math.sin(t)), d = L / (2 * Math.tan(t)), O = { x: m.x + nx * d, y: m.y + ny * d }, v = Math.hypot(c.x - O.x, c.y - O.y) || 1, g = { x: O.x + (c.x - O.x) * R / v, y: O.y + (c.y - O.y) * R / v }, s = document.querySelector('#stage').getBoundingClientRect(); return [__t.X(g.x) + s.x, __t.Y(g.y) + s.y]; }, deg);
 }
 async function setup(h, c, snap) {
+  await h.ev(() => { if (__t.sheet) __t.act('x'); });
   const x = c[5] || {}; await load(h, c[2], { set: false, unit: x.unit || 'ft', o: c[1] === 'gap' ? [['window', 0, 40, { width: 36 }]] : [] });
   await h.ev(([snap, hv]) => { __t.S.mag = snap ? 'smart' : 'off'; if (hv) { const r = __t.P.clone(__t.room()); r.h = { v: hv, set: false }; __t.put(r); } __t.act('fit'); }, [snap, x.h || 0]); await h.wait(250);
   if (c[1] === 'ang') { await h.ev(() => { __t.sel = { t: 'c', id: __t.room().p[1].id }; __t.act('alone'); }); await h.wait(40); }
