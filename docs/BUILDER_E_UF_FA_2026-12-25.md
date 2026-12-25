@@ -244,3 +244,60 @@ drag its corners, face it to type its height, saved, undo); smart snapping (no s
 
 **Reddit:** missing. Blocked in this environment's browser; the owner's Chrome was allowed but has not connected. To be read there
 and added before the final JM report.
+
+## 8. JM (run 2026-12-25 on commit bca0106, CI run 51813960903, all 14 checks green)
+
+All results below come from GitHub Actions running the built page in headless Chromium with real touch events. The three people
+are SIMULATED (scripts with a modelled hand), not real users. Times are modelled (keys 0.35 s, taps 0.3 s, drags 1.2 s, plus a
+Fitts reach model), not measured on a phone. Pass/fail is used only for behaviour the scripts drove directly.
+
+**1. Who and success.** Church (72 ft nave, 24 ft ceiling, stage), guitar bedroom (135″ wall, sixteenths, 61°, drum riser), apartment
+in centimetres (500 cm wall, sunken living room, second unit). Success: each build finishes in the page with every owner item.
+
+**2. Newcomer.** First screen says "Pick the shape of your room. Then type its sizes."; sizes still to measure carry "?". Doors and
+windows sit in Add (and the pieces panel when on). Pass (journey "JM newcomer").
+
+**3. Complete tasks (all 18 builds × 3 people).** Every required step passed in tap, buttons, left hand, 360 × 640, see-through, groups
+on top, gestures, snapping off, the four panel builds and the magnifier build. New this round, passing for all three people: a raised
+or sunken floor typed in 3D (stage 24″, riser 8″, sunken 18 cm). Touches and modelled seconds (church / guitar / apartment):
+
+| Build | Drawing height | Church | Guitar | Apartment |
+|---|---|---|---|---|
+| Tap to edit (default) | 502 px | 153, ~44 s | 404, ~115 s | 121, ~34 s |
+| With buttons | 453 px | 171, ~48 s | 420, ~118 s | 125, ~35 s |
+| Left hand | 502 px | 155, ~46 s | 404, ~112 s | 119, ~35 s |
+| 360 × 640 phone | 355 px | 153, ~44 s | 404, ~126 s | 121, ~34 s |
+| See-through | 810 px | 155, ~46 s | 404, ~116 s | 119, ~35 s |
+| Groups on top | 502 px | 155, ~47 s | 404, ~117 s | 119, ~35 s |
+| Gestures on | 502 px | 155, ~46 s | 404, ~116 s | 119, ~34 s |
+| Pieces panel | 502 px | 150, ~46 s | 396, ~117 s | 115, ~35 s |
+| Panel + stick | 502 px | 150, ~48 s | 396, ~118 s | 115, ~36 s |
+| Magnifier on | 502 px | 155, ~47 s | 404, ~117 s | 119, ~36 s |
+
+(seconds are the reach model.) The pieces panel saves 2 to 8 touches but costs 1 to 3 s of reach, because it sits at the top of the
+screen, away from the thumb. Recommendation: test the panel lower, just above the groups.
+
+Smart snapping, 40 sizes (test/snap40-lab.cjs): dragging lands exactly on 34 of 40 with snapping on, 28 of 40 with it off, typing on 40
+of 40. Typing is fastest on 30 sizes, a smart drag on 10 (round sizes like 10′, 72′, 99′, 500 cm, 60°, 75° in one pull). Misses with
+snapping on: three ceilings dragged in the facing-a-wall view (both modes land at the far ends in fine moving: app or simulated hand,
+not yet known), a window 12 cm from a corner, a 51′ 6 1/2″ wall and 153° (within 0.02°).
+
+500 cm: typed in cm shows "500 cm" (stored 196.85 in = 499.999 cm: typed sizes are kept to 1/100 inch); ft-in shows "16′ 4 7/8″";
+back in cm still "500 cm" (no drift); 5 typed in metres shows "5.00 m"; a fast drag from 480 lands on 500 cm in one pull. Picture:
+room-lab-e-500cm.jpg (With buttons layout).
+
+**4. Mistakes and recovery.** Too-small and too-large sizes refused or asked; broken-off touches, a second finger, turning the screen,
+undo/redo of everything, keys closing on a tap or a drag, closed and opened again (room, floors, raised floors, settings): pass.
+Found and fixed this round: a tiny pull on a picked wall opened the keys and then no drag worked; holding a wall still at the screen
+edge in fine moving grew the room to 100 ft; a guide line with an end off screen crashed the drawing.
+
+**5. Layout, reach, accessibility.** 29+ journeys green including button names and 44 px sizes; every number on its line and none
+under the keys; thumb test 0.8 % of changing numbers under the thumb (limit 1 %, was 1.7 %); handles test green. Drag in the 100 ft hall
+20 to 21 ms per finger step (within two frames). Features taken away: without pieces, stepped walls, the 63/27 slant and the cubby
+cannot be made; without 3D, the ceiling and raised floors in 3D, the balcony floor cannot; without typing, most sizes cannot; without
+undo, only the undo step. Needs a real thumb: the magnifier, the panel position, fine moving, snapping feel.
+
+**6. Fixes by impact** (open): pieces panel lower (reach); ceiling drag in the facing view in fine moving (investigate); typed sizes
+kept to 1/100 inch (decide whether to keep exact); Reddit still unread.
+
+**7. Retest.** Every fix above was retested by the journey or test that found it, in the same CI run; all 14 checks green.
