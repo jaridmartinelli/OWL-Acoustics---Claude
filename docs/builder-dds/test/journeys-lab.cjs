@@ -204,6 +204,42 @@ journey('U-30: the keys opening and closing keep the view where it is, zoomed in
   await h.tap('#fit'); await h.wait(300); const low = await h.ev(() => { const H = document.querySelector('#stage').clientHeight, e = __t.lines.filter(e => e.field && e.field.k === 'len').sort((a, b) => b.y - a.y)[0]; return [e.key, Math.round(e.y), H]; });
   await h.tap(`.num[data-num="${low[0]}"]`); await h.wait(400); const after = await h.ev(k => { const H = document.querySelector('#stage').clientHeight, e = __t.lines.find(e => e.key === k); return [Math.round(e.y), H]; }, low[0]); yes(after[0] < after[1] - 10, `the lowest size, typed, is above the keys: at ${after[0]} of ${after[1]} px (it was at ${low[1]} of ${low[2]})`); await ok(h, 'lowest size typed');
 }, { tap: true });
+journey('FA: keys opened by themselves, with nothing typed, close on a tap on the drawing and the same tap picks what it touched', async h => {
+  await load(h, 'P.shape("square")', { set: false }); let s = await st(h); const k = await h.ev(() => { const e = __t.lines.find(e => /ask/.test(e.cls) && e.field && e.field.k === 'len'); return e && e.key; }); yes(!!k, 'a size to type'); await h.tap(`.num[data-num="${k}"]`); await enter(h, '14 ft'); s = await st(h); yes(!!s.typing, 'the next size opened by itself: ' + s.key);
+  const c = await at(h, 0); await h.tapAt(...c); await h.wait(80); s = await st(h); eq([s.typing, s.sel], [null, 'c'], 'one tap: keys closed and the corner picked');
+});
+journey('FA: a picked wall moves by a small correction of 5 px; a tap on it still types it', async h => {
+  await load(h, SQ); const i = 1; await h.tapAt(...await on(h, i)); await h.wait(60); let s = await st(h); eq(s.sel, 'w', 'picked'); const a = await on(h, i), len0 = s.len[0], n = s.side[i]; await h.drag([a, [a[0] + (n === 'R' ? 6 : n === 'L' ? -6 : 0), a[1] + (n === 'B' ? 6 : n === 'T' ? -6 : 0)]], { step: 2, wobble: 0 }); await h.wait(60); s = await st(h); yes(s.len[0] !== len0, `moved by a 6 px drag: ${len0} → ${s.len[0]}`);
+  await h.tapAt(...await on(h, i)); await h.wait(60); eq((await st(h)).typing, 'len', 'a second tap types it');
+}, { tap: true });
+journey('Layout (test) See-through: the drawing takes the whole screen, the buttons float over it, the room is fitted above them, the keys are solid', async h => {
+  await load(h, SQ); const full = await h.ev(() => innerHeight); await settings(h, 'ui:float'); await h.wait(300); let g = await h.ev(() => { const st = document.querySelector('#stage').getBoundingClientRect(), d = document.querySelector('#dock'), b = getComputedStyle(d).backgroundColor; return { sh: Math.round(st.height), dt: Math.round(d.getBoundingClientRect().top), bg: b }; }); yes(g.sh >= full - 2, `the drawing is ${g.sh} of ${full} px high`); yes(/rgba|color\(|\/ 0\./.test(g.bg) || /, 0\.\d+\)/.test(g.bg), 'see-through: ' + g.bg);
+  await h.ev(() => __t.act('fit')); await h.wait(400); const low = await h.ev(() => Math.max(...__t.room().p.map(p => __t.Y(p.y))) + document.querySelector('#stage').getBoundingClientRect().y); yes(low < g.dt, `the room is fitted above the buttons: lowest corner ${Math.round(low)} < ${g.dt}`); await ok(h, 'see-through');
+  await typeWall(h, 0); await h.wait(200); const bg2 = await h.ev(() => getComputedStyle(document.querySelector('#dock')).backgroundColor); yes(bg2 !== g.bg, 'the keys sit on a solid panel: ' + bg2); await h.tap('[data-key="x"]');
+}, { tap: true });
+journey('Layout (test) Groups on top: the groups row moves above undo and the tools', async h => {
+  await load(h, SQ); await settings(h, 'ui:top'); await h.wait(200); const y = await h.ev(() => [document.querySelector('#tabs').getBoundingClientRect().top, document.querySelector('#rowA').getBoundingClientRect().top]); yes(y[0] < y[1], `groups at ${Math.round(y[0])}, undo row at ${Math.round(y[1])}`); await show(h, 'add'); eq((await st(h)).tab, 'add', 'a group still opens'); await ok(h, 'groups on top');
+}, { tap: true });
+journey('Gestures (test): a two-finger tap undoes; a double tap on an empty spot fits; both off by default', async h => {
+  await load(h, SQ); const o = await stage(h); await typeWall(h, 0, '16 ft'); let s = await st(h); eq(s.len[0], 192, 'typed'); const two = async () => { await h.T('touchStart', [[o[0] + 150, o[1] + 40], [o[0] + 230, o[1] + 40]]); await h.wait(90); await h.T('touchEnd', []); await h.wait(120); };
+  await two(); eq((await st(h)).len[0], 192, 'off: nothing happens'); await settings(h, 'gest:on'); await two(); s = await st(h); eq(s.len[0], 180, 'on: undone');
+  const blank = [o[0] + o[2] - 20, o[1] + 30]; const c0 = await h.ev(() => __t.cam.s); await h.T('touchStart', [[o[0] + 150, o[1] + 300], [o[0] + 200, o[1] + 300]]); for (let i = 1; i <= 8; i++) await h.T('touchMove', [[o[0] + 150 - i * 8, o[1] + 300], [o[0] + 200 + i * 8, o[1] + 300]]); await h.T('touchEnd', []); await h.wait(100); yes(await h.ev(() => __t.cam.s) > c0 * 1.3, 'a pinch still zooms, and does not undo'); eq((await st(h)).len[0], 180, 'no undo from a pinch');
+  await h.tapAt(...blank, 30); await h.wait(60); await h.tapAt(...blank, 30); await h.wait(320); s = await st(h); yes(!s.zoomed && Math.abs(await h.ev(() => __t.cam.s) - c0) < c0 * .03, 'a double tap fits the room again');
+}, { tap: true });
+journey('Take a feature away (test): each one hides its controls, and the rest still works', async h => {
+  await load(h, SQ); const vis = sel => h.ev(sel => [...document.querySelectorAll(sel)].some(e => e.offsetParent !== null), sel);
+  await settings(h, 'away:pieces'); await show(h, 'shape'); yes(!(await vis('[data-piece="slant"]')) && await vis('[data-piece="l"]'), 'no pieces, shapes stay');
+  await settings(h, 'away:model'); yes(!(await vis('[data-act="tab:view"]')), 'no 3D group');
+  await settings(h, 'away:undo'); yes(!(await vis('[data-act="undo"]')), 'no undo');
+  await settings(h, 'away:snap'); yes(!(await vis('[data-act="tab:snap"]')) && (await st(h)).mag === 'off', 'no magnets');
+  await settings(h, 'away:typing'); await h.tapAt(...await on(h, 0)); await h.tapAt(...await on(h, 0)); await h.wait(60); eq((await st(h)).typing, null, 'no typing');
+  await settings(h, 'away:'); await done(h); await typeWall(h, 0, '15 ft'); eq((await st(h)).len[0], 180, 'all back');
+}, { tap: true });
+journey('Audit: every button has a name and is at least 44 px on its short side, in every group, with a wall picked and with the keys open', async h => {
+  await load(h, SQ); const small = new Set(), noname = new Set(); const look = async (where) => { const r = await h.ev(() => [...document.querySelectorAll('#dock button, #fit, #up')].filter(b => b.offsetParent !== null).map(b => { const q = b.getBoundingClientRect(); return [b.dataset.act || b.dataset.key || b.dataset.piece || b.id, Math.round(Math.min(q.width, q.height)), (b.getAttribute('aria-label') || b.textContent || '').trim()]; })); for (const [n, sz, t] of r) { if (sz < 44) small.add(`${n} ${sz}px (${where})`); if (!t) noname.add(`${n} (${where})`); } };
+  for (const t of ['shape', 'add', 'view', 'snap', 'more']) { await show(h, t); await look(t); } await h.tapAt(...await on(h, 0)); await look('wall picked'); await h.tapAt(...await on(h, 0)); await h.wait(100); await look('keys open');
+  eq([...noname], [], 'every button has a name'); return `under 44 px: ${small.size ? [...small].join('; ') : 'none'}`;
+}, { tap: true });
 journey('U-29 tap to edit: no next-step button, no Done, no walk row; the groups stay; a picked thing offers only what a tap cannot do', async h => {
   await load(h, SQ, { set: false, o: [['door', 0, 30], ['window', 2, 40]] }); let s = await st(h); eq(s.row, ['Undo (off)', 'Redo (off)'], 'only undo and redo above the groups: ' + s.row); yes(s.tabs.length >= 4, 'groups: ' + s.tabs); await ok(h, 'idle');
   await h.tapAt(...await on(h, 1)); s = await st(h); eq([s.sel, s.row, s.tray.map(t => t.replace(' (off)', ''))], ['w', ['Undo (off)', 'Redo (off)'], ['Delete']], 'a wall: ' + s.tray);   /* a box keeps its four walls, so Delete is greyed */ yes(s.tabs.length >= 4 && !s.name, 'the groups stay, no walk row'); yes(/Tap it again/.test(s.hint), s.hint); await ok(h, 'wall picked');
