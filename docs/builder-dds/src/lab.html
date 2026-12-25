@@ -2,9 +2,7 @@
 <meta name="claude:search" content="A phone tool for making the floor plan of one room with one hand. Start from a ready shape or draw the room with a finger, type every size on the very line it measures, pull walls by large handles, carry doors, windows, slanted walls and nooks to their place, watch the distances change while things move, and turn the room in 3D to face a wall and edit it there. Also called a room builder or floor plan maker.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* Figtree, copyright 2022 The Figtree Project Authors (github.com/erikdkennedy/figtree), SIL Open Font License 1.1 (openfontlicense.org).
-   It stands in for Proxima Nova, which needs a paid licence. */
-@font-face{font-family:Figtree;src:url(data:font/woff2;base64,/*FIGTREE*/) format("woff2");font-weight:300 900;font-display:block}
+/*FONTS*/
 :root{color-scheme:light dark;
 --bg:light-dark(#f3f5f7,#0c0f13);--grid:light-dark(#e8ecf0,#14181e);--grid2:light-dark(#dde2e8,#1c222a);--floor:light-dark(#ffffff,#181d23);
 --ink:light-dark(#14181d,#f2f5f8);--ink2:light-dark(#56606e,#a7b1be);--dock:light-dark(#ffffff,#13171c);--tile:light-dark(#eef1f4,#222830);--press:light-dark(#dce2e9,#323a45);--grip:light-dark(#e4e9ef,#2c343f);--edge:light-dark(#d8dee5,#2a313a);
@@ -15,7 +13,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{background:var(--dock);color:var(--ink);font:500 16px/1.2 "Proxima Nova","proxima-nova",Figtree,"Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
+body{background:var(--dock);color:var(--ink);font:500 16px/1.2 "Proxima Nova",Figtree,"OWL Signs","Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
 button{position:relative;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:none}
 button:focus-visible,#tape:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -167,7 +165,7 @@ function strip() { if (!finger) return []; const t = thumb(finger.x, finger.y), 
 /* ---------- numbers: each one sits on the line it measures ----------
    A line has its two true ends (p, q), is moved off the wall by `off`, and is never shorter than its number needs (then its ends are
    spread and joined to the true ends). The number may slide along its line to stay in view or clear of another number, never off it. */
-const FONT = '"Proxima Nova","proxima-nova",Figtree,"Segoe UI",Roboto,Arial,sans-serif', SIZE = [[17, 700], [16, 600], [22, 700]], TALL = [34, 32, 42], LH = 34, pen2 = document.createElement('canvas').getContext('2d'), widths = new Map(), ruler = $('#ruler');
+const FONT = '"Proxima Nova",Figtree,"OWL Signs","Segoe UI",Roboto,Arial,sans-serif', SIZE = [[17, 700], [16, 600], [22, 700]], TALL = [34, 32, 42], LH = 34, pen2 = document.createElement('canvas').getContext('2d'), widths = new Map(), ruler = $('#ruler');
 const solid = (html, k) => { const id = 'h' + k + html; let w = widths.get(id); if (w === undefined) { ruler.style.fontSize = SIZE[k][0] + 'px'; ruler.style.fontWeight = SIZE[k][1]; ruler.innerHTML = html; widths.set(id, w = ruler.getBoundingClientRect().width); } return w; };
 function tw(t, k = 0) {                                              // how wide a number is: digits are all equally wide, a fraction is measured once
   const id = k + t; let w = widths.get(id); if (w !== undefined) return w; const h = frac(t), f = h.match(/<i>.*?<\/i>/), rest = f ? h.replace(f[0], '') : h, n = (rest.match(/\d/g) || []).length; pen2.font = `${SIZE[k][1]} ${SIZE[k][0]}px ${FONT}`;
@@ -612,7 +610,8 @@ function travel(a, b) { const f = F(); if (!f[a].length) { tell('Nothing to ' + 
 /* ---------- typing: on the line itself ----------
    One plain number pad with large keys, and above it one inch of tape measure: touch the mark you see on yours, or slide along it. */
 const isAng = () => typing.f.k === 'ang', plainKeys = () => metric() || isAng(), dirty = () => typing.t.length > 0 || typing.mark > 0, marks = () => metric() ? 10 : 16;
-function openNum(key, f, auto, tapped) { if (typing && typing.key !== key && dirty() && !enter(true)) return; unnote(); clash = null; stuck = null; if (/gap|ow|oh|up|top/.test(f.k)) sel = { t: 'o', id: f.id }; const seen = lines.find(e => e.key === key); typing = { key, f, auto, t: [], mark: 0, old: valueNow(f), hold: seen && linesAt && linesAt === viewKey(room()) ? { at: linesAt } : null }; refresh(); if (mode === 'plan' && !(seen && (tapped ? inside(seen) : onScreen(seen)))) refit(260, true); say(nameOf(f)); }
+function openNum(key, f, auto, tapped) { if (typing && typing.key !== key && dirty() && !enter(true)) return; unnote(); clash = null; stuck = null; if (/gap|ow|oh|up|top/.test(f.k)) sel = { t: 'o', id: f.id }; else if (f.k === 'len' && sel && (sel.t === 'o' ? openOf(room(), sel.id).wall : sel.id) !== f.id) sel = null;   // you turned to another wall
+  const seen = lines.find(e => e.key === key); typing = { key, f, auto, t: [], mark: 0, old: valueNow(f), hold: seen && linesAt && linesAt === viewKey(room()) ? { at: linesAt } : null }; refresh(); if (mode === 'plan' && !(seen && (tapped ? inside(seen) : onScreen(seen)))) refit(260, true); say(nameOf(f)); }
 const inside = e => { const A = free(); return e.x > A.x0 && e.x < A.x1 && e.y > A.y0 && e.y < A.H - 14; }, onScreen = e => { const A = free(), k = around(e); return k[0] > A.x0 - 4 && k[2] < A.x1 + 4 && k[1] > A.y0 - 10 && k[3] < A.H - 4; };
 function stopTyping() { if (typing) { typing = null; refresh(); } }
 function valueNow(f) { const r = F().room, o = f.id && openOf(r, f.id), i = f.k === 'leg' ? wallOf(r, f.id).i : -1; if (f.k === 'len') return wallOf(r, f.id).len; if (f.k === 'leg') { const g = P.legs(r, i); return f.side === 'a' ? g.a : g.b; } if (f.k === 'ang') return P.angle(r, cornerAt(r, f.id)); if (f.k === 'h') return r.h.v; if (f.k === 'gap') { const g = P.gaps(r, wallOf(r, o.wall), o); return f.side === 'l' ? g.left : g.right; } return { ow: o.width, oh: o.tall, up: o.up, top: r.h.v - o.up - o.tall }[f.k]; }
