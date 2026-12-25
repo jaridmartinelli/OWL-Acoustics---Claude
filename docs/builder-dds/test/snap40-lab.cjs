@@ -48,7 +48,7 @@ async function setup(h, c, snap) {
 }
 const exact = (c, v) => Math.abs(v - c[3]) < (c[1] === 'ang' ? .005 : (c[5] || {}).unit === 'cm' ? .02 * CM : 1e-3);
 async function pull(h, c, from, to, how) {
-  if (how === 'fine') { await h.T('touchStart', [from]); await h.wait(30); await h.T('touchMove', [[from[0] + Math.sign(to[0] - from[0] || 1) * 9, from[1] + Math.sign(to[1] - from[1]) * (to[1] === from[1] ? 0 : 9)]]); await h.wait(450); const steps = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / 2)); for (let k = 1; k <= steps; k++) { await h.T('touchMove', [[from[0] + Math.sign(to[0] - from[0] || 1) * 9 + (to[0] - from[0]) * k / steps, from[1] + (to[1] === from[1] ? 0 : Math.sign(to[1] - from[1]) * 9) + (to[1] - from[1]) * k / steps]]); await h.wait(25); } await h.T('touchEnd', []); await h.wait(120); return; }
+  if (how === 'fine') { await h.T('touchStart', [from]); await h.wait(30); await h.T('touchMove', [[from[0] + Math.sign(to[0] - from[0] || 1) * 9, from[1] + Math.sign(to[1] - from[1]) * (to[1] === from[1] ? 0 : 9)]]); await h.wait(450); const D = Math.hypot(to[0] - from[0], to[1] - from[1]); if (D > 480) to = [from[0] + (to[0] - from[0]) * 480 / D, from[1] + (to[1] - from[1]) * 480 / D];   /* a thumb can't slide farther than the screen */ const steps = Math.max(1, Math.ceil(Math.min(D, 480) / 3)); for (let k = 1; k <= steps; k++) { await h.T('touchMove', [[from[0] + Math.sign(to[0] - from[0] || 1) * 9 + (to[0] - from[0]) * k / steps, from[1] + (to[1] === from[1] ? 0 : Math.sign(to[1] - from[1]) * 9) + (to[1] - from[1]) * k / steps]]); await h.wait(20); } await h.T('touchEnd', []); await h.wait(120); return; }
   await h.drag([from, to], how === 'fast' ? { step: 16, wobble: 0 } : { step: 2, wobble: 0, ms: 40 }); await h.wait(100);
 }
 async function run(h, c, snap) {
@@ -70,8 +70,9 @@ async function typed(h, c) {
 }
 (async () => {
   const browser = await chromium.launch(), out = []; let i = 0;
+  const part = (process.env.PART || '1/1').split('/').map(Number);
   for (const c of CASES) {
-    i++; const h = await open('room-lab-e', [414, 810], { browser, calm: true }); const r = {};
+    i++; if ((i - 1) % part[1] !== part[0] - 1) continue; const h = await open('room-lab-e', [414, 810], { browser, calm: true }); const r = {};
     for (const [name, fn] of [['smart', () => run(h, c, true)], ['off', () => run(h, c, false)], ['typed', () => typed(h, c)]]) { try { r[name] = await fn(); } catch (e) { r[name] = { error: String(e.message).slice(0, 200) }; } }
     await h.ctx.close().catch(() => { }); out.push({ n: i, name: c[0], kind: c[1], ...r });
     const f = x => x.error ? 'ERROR ' + x.error : `${x.exact ? 'exact' : 'NOT exact (' + x.off + ' off)'} ${x.pulls !== undefined ? 'after ' + x.pulls + ' pull' + (x.pulls === 1 ? '' : 's') + ', ' : ''}~${x.secs} s${x.trail ? '  [' + x.trail.join(' ') + ']' : ''}`;
@@ -82,6 +83,6 @@ async function typed(h, c) {
   const one = out.filter(r => r.smart && r.smart.exact && r.smart.pulls === 1), fast = out.map(r => [r.name, ['smart', 'off', 'typed'].filter(k => r[k] && r[k].exact).sort((a, b) => r[a].secs - r[b].secs)[0]]);
   console.log(`\n== ${out.length} sizes: dragged with smart snapping, exact ${sm.length} (${one.length} in one pull); snapping off, exact ${of.length}; typed, exact ${ty.length}`);
   console.log('== fastest way that lands exactly: ' + ['smart', 'off', 'typed'].map(k => `${k} ${fast.filter(f => f[1] === k).length}`).join(', ') + `, none ${fast.filter(f => !f[1]).length}`);
-  require('fs').writeFileSync(__dirname + '/snap40-result.json', JSON.stringify(out, null, 1));
+  require('fs').writeFileSync(__dirname + `/snap40-result${process.env.PART ? '-' + process.env.PART.replace('/', 'of') : ''}.json`, JSON.stringify(out, null, 1));
   if (out.some(r => r.typed && !r.typed.exact) || out.some(r => ['smart', 'off', 'typed'].some(k => r[k] && r[k].error))) { console.log('✗ a typed size or a run failed'); process.exit(1); }
 })();
