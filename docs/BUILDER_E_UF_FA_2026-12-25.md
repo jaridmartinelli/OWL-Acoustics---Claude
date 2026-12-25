@@ -9,6 +9,12 @@ improvements. Owner, 15:06: "Fa is a requirement to Jm and [JM] is the entire in
 reported only part of the request. Cause: the request's items were not turned into a checklist before work started.
 Prevention: this file lists every item of the request with an acceptance check (section 5), and the JM report checks each off.
 
+**Repeat slip (logged, 🚩G🔧):** a `//` comment typed into the middle of a one-line statement swallowed the code after it, for the
+third time today. First it blanked the page (caught by the script parse check added then). Twice it was caught by that check before
+commit. Once (commit 0f6a798) it was valid code and switched off every persona build, so two CI runs reported the personas as
+passing with no build run; no result from those runs was given to the owner. Prevention, both in place and verified against the bad
+commit: `test/lint-comments.cjs` in CI fails on any line comment followed by code, and the persona run fails unless every build ran.
+
 ## 1. UF: what users say (sources read 2026-12-25 unless dated otherwise)
 
 Segment: phone and tablet floor-plan apps (iOS unless noted). Most reviews do not name the device. No Reddit (not reachable

@@ -32,6 +32,8 @@ jobs:
           node build.mjs
           git diff --stat --exit-code -- dist || { echo "::error::dist/ is not the build of src/: run node build.mjs and commit dist/"; exit 1; }
           # every script of every page must at least parse: one slip blanks the whole page
+          # no // comment may swallow the code after it on the same line (it switched off a page once and the persona builds twice)
+          node test/lint-comments.cjs
           node -e "for (const f of require('fs').readdirSync('dist').filter(f => f.endsWith('.html'))) { const s = require('fs').readFileSync('dist/' + f, 'utf8'); for (const m of s.matchAll(/<script>([\s\S]*?)<\/script>/g)) try { new Function(m[1]); } catch (e) { console.log('::error::' + f + ': ' + e.message); process.exitCode = 1; } }"
       - name: Room rules
         if: matrix.part == 'rules'
