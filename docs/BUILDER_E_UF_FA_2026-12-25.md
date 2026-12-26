@@ -343,7 +343,7 @@ did not change but moved, floor area jumps, and changes after the size was reach
 - After (commit efc7369, CI run 51983683039, all 16 checks green): 29 of 30 pulls end on the size. 20 ft lands 9 of 9 (three phone
   sizes) in about 4 to 5 s; 25 ft 3 of 3 in about 8 s; 12, 15, 16 ft, 6 m and 450 cm every time; 18 ft 6 in 2 of 3 (half feet at the
   edge are the hard case; typing or fine moving away from the edge reaches them). The number being pulled jumped 0 times in 29 pulls
-  and once in one; numbers that did not change never moved; the floor area never jumped. snap40: 42 of 42 by smart drag, 40 of 42 off,
+  and once in one; numbers that did not change never moved; the floor area never jumped. snap40: 42 of 42 by smart drag, 39 of 42 off,
   42 of 42 typed. Finger check: 0.6 % of changing numbers more than a quarter under the thumb.
 - Still needs the owner's thumb: how the catch and the 0.42 / 0.65 s stops at the edge feel on their phone; the simulated thumb is not
   a real one.
