@@ -1381,7 +1381,7 @@ function smart(raw, mags, px, to, d) {
      steps at least 4 px apart, and the size shown changes only when the finger is half a step plus 2 px past it, so a trembling thumb
      does not make the number flicker. Fine moving (hold still) reaches every 1/16″ or millimetre in between. */
   const F = U.filter(u => u * px >= 4), fu = F.length ? F[F.length - 1] : U[0], M = U.filter(u => u * px >= 14), mu = M.length ? M[M.length - 1] : null, big = M.length > 1 ? M[M.length - 2] : null;
-  if (d && d.round) { if (Math.abs(raw - d.round.v) * px <= d.round.r * 1.6) return { v: d.round.v, hit: null }; d.round = null; }
+  if (d && d.round) { if (Math.abs(raw - d.round.v) * px <= d.round.r * (edge ? 2.4 : 1.6)) return { v: d.round.v, hit: null }; d.round = null; }
   for (const [u, r] of [[big, 10], [mu, 7]]) { if (!u) continue; const c = to(raw, u), rr = Math.min(r, .35 * u * px); if (Math.abs(c - raw) * px < rr && !(d && !d.left && Math.abs(c - d.raw0) * px < 12)) { if (d) d.round = { v: c, r: rr }; return { v: c, hit: null }; } }
   let v = to(raw, fu); if (d && d.lastV !== undefined && d.lastStep === fu && Math.abs(raw - d.lastV) * px < .5 * fu * px + 2) v = d.lastV; if (d) d.lastStep = fu; return { v, hit: null };
 }
@@ -1468,18 +1468,19 @@ const levelGuide = (f, m) => { const y = f.y - m.hit.z * cam.s; return [G2({ x: 
 
 /* A wall that is pulled out of sight takes the view along: the room gets smaller on the screen. The size it has under the finger stays, and
    the finger goes on from there. */
-/* U-40: a wall or corner pulled to the edge of the drawing: the view zooms out smoothly while the finger stays in the last 24 px at that
-   edge, faster the closer it is to the edge, and the size under the finger grows with it. Moving the finger back out of that strip stops
+/* U-40: a wall or corner pulled to the edge of the screen: the view zooms out smoothly (at most 20 % a second) while the finger stays
+   in the last 24 px at that edge, faster the closer it is to the edge, and the size under the finger grows with it; a round size it
+   passes holds a little longer then, so the finger can lift on it. Moving the finger back out of that strip stops
    it at once. Before, the view jumped 12 % smaller each time the wall reached the edge, and every number on the screen jumped with it
    (owner, 2026-12-26: "The numbers moving all over the place gets annoying"). */
 let edge = null; const EDGE = 24;
 function seen() {
   edge = null; if (!drag || !live || mode !== 'plan' || goal || drag.fine || !one || !one.q || !/wall|corner/.test(drag.k)) return; const A = free(), f = { x: one.q.x + one.dx, y: one.q.y + one.dy }, w = drag.k === 'wall' && wallOf(live, drag.id), i = drag.k === 'corner' ? cornerAt(live, drag.id) : -1, at = w ? pt(P.along(w, w.len / 2)) : i >= 0 ? pt(live.p[i]) : null; if (!at) return;
-  const W = stage.clientWidth, depth = Math.max(EDGE - f.x, f.x - (W - EDGE), A.y0 + EDGE - f.y, f.y - (A.y1 - EDGE)),   /* the last 24 px before the side of the screen, or before the top or the buttons */ near = Math.min(at.x - A.x0, A.x1 - at.x, at.y - A.y0, A.y1 - at.y) < EDGE + 8;
-  if (depth > 0 && near && cam.s > (A.x1 - A.x0) / (P.MAX * 1.15)) edge = { t: performance.now(), k: Math.min(1, depth / EDGE) };
+  const W = stage.clientWidth, depth = Math.max(EDGE - f.x, f.x - (W - EDGE), A.y0 + EDGE - f.y, f.y - (A.y1 - EDGE));   /* the last 24 px before the side of the screen, or before the top or the buttons */
+  if (depth > 0 && cam.s > (A.x1 - A.x0) / (P.MAX * 1.15)) edge = { t: performance.now(), k: Math.min(1, depth / EDGE) };
 }
 function edgeStep(t) {   /* one frame of the zoom at the edge, around the middle of the drawing; the size under the finger is worked out again */
-  if (!edge || !drag || !drag.move || !one || !one.q) { edge = null; return; } const dt = Math.min(.05, Math.max(0, (t - edge.t) / 1000)); edge.t = t; if (!dt) { draw(); return; } const A = free(), x = (A.x0 + A.x1) / 2, y = (A.y0 + A.y1) / 2, k = 1 - .55 * edge.k * dt;
+  if (!edge || !drag || !drag.move || !one || !one.q) { edge = null; return; } const dt = Math.min(.05, Math.max(0, (t - edge.t) / 1000)); edge.t = t; if (!dt) { draw(); return; } const A = free(), x = (A.x0 + A.x1) / 2, y = (A.y0 + A.y1) / 2, k = 1 - .2 * edge.k * dt;   /* at most 20 % a second, so a size can be read and the finger lifted on it */
   trig(cam, { s: cam.s * k, ox: x + (cam.ox - x) * k, oy: y + (cam.oy - y) * k }); zoomed = false; const fx = one.q.x + one.dx, fy = one.q.y + one.dy; drag.move(fx, fy); one.at = toWorld(fx, fy); seen(); draw();
 }
 function stick() { if (one && one.at && drag && mode === 'plan') { one.dx = X(one.at.x) - one.q.x; one.dy = Y(one.at.y) - one.q.y; } }
