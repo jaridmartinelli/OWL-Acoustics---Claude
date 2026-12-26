@@ -243,6 +243,14 @@ journey('Layout (test) See-through: the drawing takes the whole screen, the butt
   await h.ev(() => __t.act('fit')); await h.wait(400); const low = await h.ev(() => Math.max(...__t.room().p.map(p => __t.Y(p.y))) + document.querySelector('#stage').getBoundingClientRect().y); yes(low < g.dt, `the room is fitted above the buttons: lowest corner ${Math.round(low)} < ${g.dt}`); await ok(h, 'see-through');
   await typeWall(h, 0); await h.wait(200); const bg2 = await h.ev(() => getComputedStyle(document.querySelector('#dock')).backgroundColor); yes(bg2 !== g.bg, 'the keys sit on a solid panel: ' + bg2); await h.tap('[data-key="x"]');
 }, { tap: true });
+journey('U-42: split a wall in the tap layout: tap the wall, Split is beside Delete, the new corner sits at the middle and pulls into a step; the Corner piece from Shape splits too', async h => {
+  await load(h, SQ, { set: false }); await h.tapAt(...await on(h, 0, 40)); let s = await st(h); yes(s.sel === 'w' && s.tray.some(t => /^Split/.test(t)), 'a picked wall offers Split: ' + s.tray); const n0 = s.len.length;
+  await h.tap('[data-act="split"]'); s = await st(h); eq([s.len.length, s.sel, s.bad], [n0 + 1, 'c', null], 'split: one wall more, the new corner picked'); await ok(h, 'split');
+  await done(h); const a = await on(h, 0, 30); await h.drag([a, [a[0], a[1] + 34]], { wobble: 0 }); s = await st(h); eq([s.len.length, s.bad], [n0 + 2, null], 'pulling one half makes a step: ' + s.len); await ok(h, 'step');
+  await h.tap('[data-act="undo"]'); await h.tap('[data-act="undo"]'); s = await st(h); eq(s.len.length, n0, 'undo twice: back to the box');
+  await carry(h, 'corner', await on(h, 2, 50)); await h.wait(150); s = await st(h); eq([s.len.length, s.bad], [n0 + 1, null], 'the Corner piece dragged onto a wall splits it');
+  return 'Split beside Delete; the Corner piece from Shape splits too';
+}, { tap: true });
 journey('Layout (test) Groups on top: the groups row moves above undo and the tools', async h => {
   await load(h, SQ); await settings(h, 'ui:top'); await h.wait(200); const y = await h.ev(() => [document.querySelector('#tabs').getBoundingClientRect().top, document.querySelector('#rowA').getBoundingClientRect().top]); yes(y[0] < y[1], `groups at ${Math.round(y[0])}, undo row at ${Math.round(y[1])}`); await show(h, 'add'); eq((await st(h)).tab, 'add', 'a group still opens'); await ok(h, 'groups on top');
 }, { tap: true });
@@ -286,7 +294,7 @@ journey('Pieces panel (test): at the thumb edge, see-through; a door dragged fro
 }, { tap: true });
 journey('U-29 tap to edit: no next-step button, no Done, no walk row; the groups stay; a picked thing offers only what a tap cannot do', async h => {
   await load(h, SQ, { set: false, o: [['door', 0, 30], ['window', 2, 40]] }); let s = await st(h); eq(s.row, ['Undo (off)', 'Redo (off)'], 'only undo and redo above the groups: ' + s.row); yes(s.tabs.length >= 4, 'groups: ' + s.tabs); await ok(h, 'idle');
-  await h.tapAt(...await on(h, 1)); s = await st(h); eq([s.sel, s.row, s.tray.map(t => t.replace(' (off)', ''))], ['w', ['Undo (off)', 'Redo (off)'], ['Delete']], 'a wall: ' + s.tray);   /* a box keeps its four walls, so Delete is greyed */ yes(s.tabs.length >= 4 && !s.name, 'the groups stay, no walk row'); yes(/Tap it again/.test(s.hint), s.hint); await ok(h, 'wall picked');
+  await h.tapAt(...await on(h, 1)); s = await st(h); eq([s.sel, s.row, s.tray.map(t => t.replace(' (off)', ''))], ['w', ['Undo (off)', 'Redo (off)'], ['Split', 'Delete']], 'a wall: ' + s.tray);   /* a box keeps its four walls, so Delete is greyed */ yes(s.tabs.length >= 4 && !s.name, 'the groups stay, no walk row'); yes(/Tap it again/.test(s.hint), s.hint); await ok(h, 'wall picked');
   await done(h); await h.tapAt(...await at(h, 1)); s = await st(h); eq([s.sel, s.tray.map(t => t.replace(' (off)', ''))], ['c', ['Move alone', 'Delete']], 'a corner: ' + s.tray); yes(Object.keys(s.nums).some(k => k.startsWith('ang:')), 'its angle shows, 90° too');
   await done(h); const d = s.room.o[0]; await h.ev(id => { __t.sel = { t: 'o', id }; }, d.id); s = await st(h); eq(s.tray, ['Turn', 'Copy', 'Delete'], 'a door'); await done(h);
 }, { tap: true });

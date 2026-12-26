@@ -1138,11 +1138,11 @@ function tray() {
   if (sel && sel.t === 'f') { const a = levelOf(r, sel.id); return [...(buttons() ? [tile('type', 'keys', 'Type height')] : []), tile('sink', 'level', a && a.z < 0 ? 'Make it raised' : 'Make it sunken'), tile('del', 'del', 'Delete', { red: 1 })]; }
   if (sel && !buttons()) {   // U-29: what a tap on the canvas cannot do; sizes and angles are typed by tapping their numbers, or the picked thing again
     if (o) return [...(o.kind === 'door' ? [tile('flip', 'turn', 'Turn')] : []), tile('copy', 'copy', 'Copy'), tile('del', 'del', 'Delete', { red: 1 })];
-    if (sel.t === 'w') return [tile('del', 'del', 'Delete', { red: 1, dead: !canDrop(r) })];
+    if (sel.t === 'w') return [tile('split', 'corner', 'Split'), tile('del', 'del', 'Delete', { red: 1, dead: !canDrop(r) })];   /* owner, 2026-12-26: "why can't I split the wall anymore?" A tap cannot split a wall, so Split stays beside Delete (U-42) */
     const i = cornerAt(r, sel.id), a = P.angle(r, i), sq = Math.abs(a % 180 - 90) < .05; return [sq ? tile('alone', 'free', 'Move alone', { on: alone === sel.id }) : tile('square', 'corner', 'Make square'), tile('del', 'del', 'Delete', { red: 1, dead: !canDrop(r) })];
   }
   if (o) return [tile('type', 'keys', 'Type place'), lockTile('lock:o', 'Size', o.set), lockTile('pin:o', 'Place', o.pin), ...(plan && o.kind === 'door' ? [tile('flip', 'turn', 'Turn')] : []), tile('copy', 'copy', 'Copy'), tile('del', 'del', 'Delete', { red: 1 })];
-  if (sel && sel.t === 'w') { const q = r.w[wallOf(r, sel.id).i]; return [tile('type', 'keys', 'Type size'), lockTile('lock:w', 'Size', q.set), lockTile('pin:w', 'Place', q.pin), tile('split', 'corner', 'Add corner'), tile('del', 'del', 'Delete', { red: 1, dead: !canDrop(r) })]; }
+  if (sel && sel.t === 'w') { const q = r.w[wallOf(r, sel.id).i]; return [tile('type', 'keys', 'Type size'), lockTile('lock:w', 'Size', q.set), lockTile('pin:w', 'Place', q.pin), tile('split', 'corner', 'Split'), tile('del', 'del', 'Delete', { red: 1, dead: !canDrop(r) })]; }
   if (sel) { const i = cornerAt(r, sel.id), a = P.angle(r, i), sq = Math.abs(a % 180 - 90) < .05, flat = Math.abs(a - 180) < .05, del = tile('del', 'del', 'Delete', { red: 1, dead: !canDrop(r) }); return flat ? [del] : sq ? [tile('type', 'keys', 'Type angle'), tile('cut', 'slant', 'Slant'), tile('alone', 'free', 'Move alone', { on: alone === sel.id }), del] : [tile('type', 'keys', 'Type angle'), tile('cut', 'slant', 'Slant'), tile('square', 'corner', 'Make square'), del]; }
   switch (S.tab) {
     case 'add': return [piece('door', 'door', 'Door'), piece('window', 'window', 'Window'), piece('level', 'level', 'Raised floor'), ...(S.clip ? [tile('paste', 'paste', 'Paste ' + S.clip.kind)] : [])];

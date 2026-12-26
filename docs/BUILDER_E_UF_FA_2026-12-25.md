@@ -347,3 +347,11 @@ did not change but moved, floor area jumps, and changes after the size was reach
   42 of 42 typed. Finger check: 0.6 % of changing numbers more than a quarter under the thumb.
 - Still needs the owner's thumb: how the catch and the 0.42 / 0.65 s stops at the edge feel on their phone; the simulated thumb is not
   a real one.
+
+## 11. Split a wall (2026-12-26, owner: "why can't I split the wall anymore?")
+
+- Cause: U-29 (tap to edit, Dec 25) left a picked wall with only Delete and kept splitting under Shape > Corner (drag it onto a wall).
+  That was my call, and the owner could not find it on the phone. Nothing failed because the split journey ran only in the older
+  layout with buttons. Logged as a regression caught by the owner.
+- Fix (U-42): Split beside Delete on a picked wall in tap to edit; the tile is called Split in both layouts.
+- Prevention: a tap-layout journey splits a wall with Split, pulls one half into a step, undoes, and splits with the Corner piece.
