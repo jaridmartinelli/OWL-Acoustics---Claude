@@ -20,7 +20,7 @@ const SEEDS = [3, 17, 29];
 function rng(seed) { let s = seed; const u = () => (s = s * 16807 % 2147483647) / 2147483647; return { u, g: () => { let a = 0; for (let i = 0; i < 6; i++) a += u(); return a - 3; } }; }
 const read = h => h.ev(() => {
   const { P } = __t, r = __t.room(), W = P.walls(r), top = W.find(w => w.ny > .7), e = __t.lines.find(e => e.key === 'len:' + top.id), m = { x: __t.X((top.a.x + top.b.x) / 2), y: __t.Y((top.a.y + top.b.y) / 2) };
-  return { len: top.len, text: e ? e.text : null, x: e ? e.x : null, y: e ? e.y : null, mx: m.x, my: m.y, s: __t.cam.s, want: null, others: __t.lines.filter(q => q.field && q !== e).map(q => [q.key, q.text, q.x, q.y]) };
+  return { len: top.len, text: e ? e.text : null, x: e ? e.x : null, y: e ? e.y : null, mx: m.x, my: m.y, s: __t.cam.s, want: null, others: __t.lines.filter(q => q.field && q !== e).map(q => [q.key, q.text, q.x, q.y]), area: (__t.lines.find(q => q.area && !q.field) || null) && [__t.lines.find(q => q.area && !q.field).x, __t.lines.find(q => q.area && !q.field).y] };
 });
 async function pull(h, want, seed) {
   const R = rng(seed), wantText = await h.ev(([v, u]) => __t.P.fmt(v, u), [want, await h.ev(() => __t.S.unit)]);
@@ -41,12 +41,13 @@ async function pull(h, want, seed) {
   const roll = [R.g() * 1.5, R.g() * 1.5]; await h.T('touchMove', [[x + roll[0], y + roll[1]]]); await h.wait(16); await h.T('touchEnd', []); await h.wait(120);
   const end = await read(h);
   /* jumps of the number being pulled: against the middle of its own wall */
-  let jumps = 0, flips = 0, moved = 0, flick = 0; const zooms = new Set(frames.map(f => f.s.toFixed(4))).size - 1;
+  let jumps = 0, flips = 0, moved = 0, flick = 0, area = 0; const zooms = new Set(frames.map(f => f.s.toFixed(4))).size - 1;
   for (let k = 1; k < frames.length; k++) { const a = frames[k - 1], b = frames[k]; if (a.x !== null && b.x !== null) { if (Math.hypot((b.x - b.mx) - (a.x - a.mx), (b.y - b.my) - (a.y - a.my)) > 12) jumps++; if (Math.sign(a.y - a.my) !== Math.sign(b.y - b.my)) flips++; }
+    if (a.area && b.area && Math.hypot(a.area[0] - b.area[0], a.area[1] - b.area[1]) > 8) area++;
     const pa = new Map(a.others.map(o => [o[0], o])); for (const o of b.others) { const p = pa.get(o[0]); if (p && p[1] === o[1] && Math.hypot(p[2] - o[2], p[3] - o[3]) > 8 && a.s === b.s) moved++; } }
   if (okAt) for (let k = okAt; k < frames.length; k++) if (frames[k].text !== frames[k - 1].text) flick++;
   const texts = frames.map(f => f.text), changes = texts.filter((v, k) => k && v !== texts[k - 1]).length;
-  return { ok: end.text === wantText && Math.abs(end.len - want) < (wantText.includes('cm') ? .2 : .02), got: end.text, len: +end.len.toFixed(3), fixes, ms: t, jumps, flips, moved, flick, zooms, changes };
+  return { ok: end.text === wantText && Math.abs(end.len - want) < (wantText.includes('cm') ? .2 : .02), got: end.text, len: +end.len.toFixed(3), fixes, ms: t, jumps, flips, moved, flick, area, zooms, changes };
 }
 (async () => {
   const browser = await chromium.launch(), all = [];
@@ -54,9 +55,9 @@ async function pull(h, want, seed) {
     const h = await open('room-lab-e', size, { browser, calm: true }); if (unit !== 'ft') { await h.ev(u => { __t.act('unit:' + u); __t.act('x'); }, unit); await h.wait(150); }
     let r; try { r = await pull(h, want, seed); } catch (e) { r = { ok: false, error: String(e.message).slice(0, 160) }; }
     if (h.errors.length) r.error = 'script error: ' + h.errors[0]; await h.ctx.close().catch(() => {}); all.push({ name, seed, ...r });
-    console.log(`${r.ok ? 'PASS' : 'MISS'}  ${name} (thumb ${seed}): ${r.error || `ended at ${r.got} (${r.len} in) after ${r.fixes} correction${r.fixes === 1 ? '' : 's'}, ~${(r.ms / 1000).toFixed(1)} s; number of the pulled wall jumped ${r.jumps}×, changed side ${r.flips}×; still numbers moved ${r.moved}×; flicker while held on the size ${r.flick}×; view zoomed ${r.zooms}×; the number changed ${r.changes}×`}`);
+    console.log(`${r.ok ? 'PASS' : 'MISS'}  ${name} (thumb ${seed}): ${r.error || `ended at ${r.got} (${r.len} in) after ${r.fixes} correction${r.fixes === 1 ? '' : 's'}, ~${(r.ms / 1000).toFixed(1)} s; number of the pulled wall jumped ${r.jumps}×, changed side ${r.flips}×; still numbers moved ${r.moved}×; the floor area jumped ${r.area}×; flicker while held on the size ${r.flick}×; view zoomed ${r.zooms}×; the number changed ${r.changes}×`}`);
   }
   await browser.close(); const n = all.length, ok = all.filter(r => r.ok).length, sum = k => all.reduce((a, r) => a + (r[k] || 0), 0);
-  console.log(`\n== ${ok} of ${n} pulls end on the size wanted; corrections ${sum('fixes')}; pulled number jumps ${sum('jumps')}, side changes ${sum('flips')}; still numbers moved ${sum('moved')}; flicker on the size ${sum('flick')}; zooms during a pull ${sum('zooms')}`);
+  console.log(`\n== ${ok} of ${n} pulls end on the size wanted; corrections ${sum('fixes')}; pulled number jumps ${sum('jumps')}, side changes ${sum('flips')}; still numbers moved ${sum('moved')}; floor area jumps ${sum('area')}; flicker on the size ${sum('flick')}; zooms during a pull ${sum('zooms')}`);
   const bad = ok < n || sum('jumps') + sum('flips') + sum('flick') > 0 || all.some(r => r.error); console.log(bad ? '✗ the feel is not right yet' : '✓ every pull lands and holds, and the numbers stay still'); if (STRICT && bad) process.exit(1);
 })();

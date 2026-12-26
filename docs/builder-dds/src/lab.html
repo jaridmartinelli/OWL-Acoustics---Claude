@@ -200,14 +200,15 @@ function span(e, p, q, n, off) {
   const dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy), u = L > .5 ? { x: dx / L, y: dy / L } : { x: -n.y, y: n.x }; e.lw = e.lw || boxW(e); e.hh = e.hh || tall(e); e.cover = cover(e, u); const more = Math.max(0, (e.cover + ends(e) - L) / 2);
   return Object.assign(e, { p, q, n, off, u, L: L + 2 * more, a: { x: p.x + n.x * off - u.x * more, y: p.y + n.y * off - u.y * more }, b: { x: q.x + n.x * off + u.x * more, y: q.y + n.y * off + u.y * more } });
 }
+const placed = new Map();   /* where each number stood in the frame before, while something moves: it stays there unless that place is taken (owner, 2026-12-26: "The numbers moving all over the place gets annoying") */
 function settle(e, taken, safe, still, bands = []) {
-  let best = null, low = Infinity; const n = e.n || { x: 0, y: 0 }, away = e.live ? hide : [], half = (e.field && !e.live ? Math.max(e.lw, fieldW(e)) : e.lw) / 2 + 2, hh = e.hh / 2, far = away.length ? 13 : 30;   // a field is wider than its number: it opens without moving
+  const prev = (drag || carry) && placed.get(e.key); let best = null, low = Infinity; const n = e.n || { x: 0, y: 0 }, away = e.live ? hide : [], half = (e.field && !e.live ? Math.max(e.lw, fieldW(e)) : e.lw) / 2 + 2, hh = e.hh / 2, far = away.length ? 13 : 30;   // a field is wider than its number: it opens without moving
   for (let k = 0; k < (still ? 1 : away.length ? 11 : 4) && low > (far - 4) * k; k++) {
     if (k) span(e, e.p, e.q, n, e.off + 13); const mx = (e.a.x + e.b.x) / 2, my = (e.a.y + e.b.y) / 2, room = Math.max(0, (e.L - e.cover) / 2 - 6), st = Math.max(8, room / 16), T = [0]; for (let t = st; t <= room; t += st) T.push(t, -t); if (room > 1) T.push(room, -room);
     if (safe) { const c = (P.clamp(mx, safe.x0 + half, safe.x1 - half) - mx) * e.u.x + (P.clamp(my, safe.y0 + hh, safe.y1 - hh) - my) * e.u.y; if (Math.abs(c) <= room) T.push(c); }
-    for (const t of T) { const x = mx + e.u.x * t, y = my + e.u.y * t, b = [x - e.lw / 2 - 2, y - hh - 2, x + e.lw / 2 + 2, y + hh + 2]; let c = k * far + Math.abs(t) * .12; for (const o of taken) c += hitArea(b, o) * 2; for (const o of bands) c += hitArea(b, o) * .3; for (const o of away) c += hitArea(b, o) * 1.1; if (safe) c += (Math.max(0, safe.x0 + half - x) + Math.max(0, x + half - safe.x1) + Math.max(0, safe.y0 - b[1]) + Math.max(0, b[3] - safe.y1)) * 40; if (c < low) { low = c; best = { x, y, b, a: e.a, bb: e.b, off: e.off }; } }
+    for (const t of T) { const x = mx + e.u.x * t, y = my + e.u.y * t, b = [x - e.lw / 2 - 2, y - hh - 2, x + e.lw / 2 + 2, y + hh + 2]; let c = k * far + Math.abs(t) * .12 + (prev ? (k !== prev.k ? 40 : 0) + Math.abs(t - prev.t) * .8 : 0); for (const o of taken) c += hitArea(b, o) * 2; for (const o of bands) c += hitArea(b, o) * .3; for (const o of away) c += hitArea(b, o) * 1.1; if (safe) c += (Math.max(0, safe.x0 + half - x) + Math.max(0, x + half - safe.x1) + Math.max(0, safe.y0 - b[1]) + Math.max(0, b[3] - safe.y1)) * 40; if (c < low) { low = c; best = { x, y, b, a: e.a, bb: e.b, off: e.off, k, t }; } }
   }
-  e.x = best.x; e.y = best.y; e.a = best.a; e.b = best.bb; e.off = best.off; e.low = low; taken.push(best.b); return e;
+  e.x = best.x; e.y = best.y; e.a = best.a; e.b = best.bb; e.off = best.off; e.low = low; taken.push(best.b); if ((drag || carry) && e.key) placed.set(e.key, { k: best.k, t: best.t }); return e;
 }
 const twin = (v, w) => { const f = v.ux * w.ux + v.uy * w.uy, o = f < 0 ? w.b : w.a; return Math.abs(v.len - w.len) < .02 && Math.abs(Math.abs(f) - 1) < 1e-5 && Math.abs((o.x - v.a.x) * v.ux + (o.y - v.a.y) * v.uy) < .02; };
 // measuring starts at the wall furthest to the left
@@ -532,13 +533,13 @@ const rectOf = q => q.hidden || !q.offsetWidth ? null : [q.offsetLeft - 4, q.off
 function safeArea() { const A = free(); return { ...A, taken: [$('#place'), $('#fit')].map(rectOf).filter(Boolean) }; }
 const viewKey = r => [cam.s, cam.ox, cam.oy, cam.phi, cam.tau, stage.clientWidth, stage.clientHeight, S.down, S.unit, S.hand, mode, r.p.map(p => p.x + ',' + p.y), r.h.v, r.o.map(o => [o.pos, o.width, o.up, o.tall])].join();
 function paint() {
-  const w = stage.clientWidth, h = stage.clientHeight, r = room(); if (!w || !h || !ink.bg) return; dpr = Math.min(3, devicePixelRatio || 1); fitCanvas(cv, w, h); G.setTransform(dpr, 0, 0, dpr, 0, 0); G.fillStyle = ink.bg; G.fillRect(0, 0, w, h); hide = strip();
+  const w = stage.clientWidth, h = stage.clientHeight, r = room(); if (!w || !h || !ink.bg) return; dpr = Math.min(3, devicePixelRatio || 1); fitCanvas(cv, w, h); G.setTransform(dpr, 0, 0, dpr, 0, 0); G.fillStyle = ink.bg; G.fillRect(0, 0, w, h); hide = strip(); if (!drag && !carry) placed.clear();
   if (cam.tau < .5) { G.globalAlpha = 1 - soft(cam.tau / .5); grid(G, w, h); G.globalAlpha = 1; } const safe = safeArea(), was = lines, still = typing && typing.hold && typing.hold.at === viewKey(r) && typing.hold; lines = []; pads = []; if (drag && drag.pad && mode === 'plan') for (const k of padSpots(r, cam, [])) safe.taken.push(k.box);   // the numbers keep clear of the handle you hold
   if (pen) { lines = penLines(safe); paintLines(G, lines); paintPen(G); }
   else if (cam.tau < .02) {
     sideWas = new Map(drag || carry ? was.map(e => [e.key, !!e.alt]) : []); lines = still ? was : mark(planLines(r, cam, safe, must())); sideWas = new Map(); pads = padSpots(r, cam); swung(); paintPlan(G, r); paintLines(G, lines); for (const k of pads) paintPad(G, k); paintGuides(G); loupe(G, w, h);
     if (!still) lines.push(...levelLines(r, cam));
-    if (!still && r.o.length < 9 && !carry && !(drag && /open|end/.test(drag.k))) { const e = floorSpot(r, P.walls(r), cam, lines); if (e) lines.push(e); }
+    if (!still && r.o.length < 9 && !carry && !(drag && /open|end|wall|corner|level/.test(drag.k))) { const e = floorSpot(r, P.walls(r), cam, lines); if (e) lines.push(e); }
   } else {
     if (mode === 'face') { G.globalAlpha = P.clamp((cam.tau - 1.25) / .3, 0, 1); G.fillStyle = ink.cWall; G.fillRect(0, 0, w, h); G.globalAlpha = 1; }   // where the ceiling or the floor of a bent room ends, you see a wall, not the paper
     hits = []; scene(G, r, cam, hits);
@@ -720,7 +721,7 @@ function act(name) {
   switch (a) {
     case 'undo': if (pen && pen.pts.length) return penBack(); if (pen) return stopPen(); return travel('past', 'next'); case 'redo': return pen ? 0 : travel('next', 'past');
     case 'tab': S.tab = x; sel = null; save(); if (mode === 'model' && /shape|add/.test(x) || mode === 'face' && x === 'shape') return toPlan(); return refresh(); case 'done': sel = null; alone = ''; refresh(); return refit(260); case 'walk': return walk(+x); case 'type': return typePicked(); case 'fix': return numTap('len:' + x);
-    case 'mag': S.mag = x === 'off' ? 'off' : 'smart'; save(); tell(S.mag === 'off' ? 'No snapping: sizes follow your finger to 1/16″.' : 'Snaps by itself: round sizes when you move fast, exact ones when you move slowly, and lines it meets.'); return refresh(); case 'free': return unlock(stuck); case 'thumb': S.fit.on = x === '1'; save(); refresh(); return openSheet('settings'); case 'relearn': S.fit = { on: true, told: false, at: {} }; save(); refresh(); return openSheet('settings');
+    case 'mag': S.mag = x === 'off' ? 'off' : 'smart'; save(); tell(S.mag === 'off' ? 'No snapping: sizes follow your finger to 1/16″.' : (metric() ? 'Snaps by itself: round sizes like 4.5 m catch and hold, and lines it meets. Hold still for the millimetres in between.' : 'Snaps by itself: whole feet catch and hold, and lines it meets. Hold still for the inches in between.')); return refresh(); case 'free': return unlock(stuck); case 'thumb': S.fit.on = x === '1'; save(); refresh(); return openSheet('settings'); case 'relearn': S.fit = { on: true, told: false, at: {} }; save(); refresh(); return openSheet('settings');
     case 'see': S.see[x] = !S.see[x]; save(); return refresh(); case 'pen': return pen ? stopPen() : startPen(); case 'close': return canClose() ? closePen() : tell('Draw at least three walls first.'); case 'penback': return penBack(); case 'main': return doNext(nextStep(r)); case 'alt': F()[nextStep(r).do === 'door' ? 'noDoor' : 'noWindow'] = true; follow(); save(); return refresh(); case 'keep': clash = null; return refresh();
     case 'sink': { const a = levelOf(r, sel.id); return commit(setLevel(r, sel.id, { z: -a.z }).room, { still: true }); } case 'del': return remove(); case 'split': return splitWall(); case 'cut': return cutCorner(cornerAt(r, sel.id)); case 'square': { const g = P.square(r, cornerAt(r, sel.id)); return g.room ? (tick(), commit(g.room)) : tell(WHY[g.bad.type], true); } case 'alone': alone = alone === sel.id ? '' : sel.id; return refresh();
     case 'flip': { const o = openOf(r, sel.id); return commit(P.setOpening(r, sel.id, { flip: (o.flip + 1) % 4 }).room, { still: true }); } case 'lock': case 'pin': return lock(a, x); case 'face': return enterFace(sel.t === 'o' ? openOf(r, sel.id).wall : sel.id);
@@ -838,9 +839,15 @@ function smart(raw, mags, px, to, d) {
   let hit = d && d.held && Math.abs(raw - d.held.v) * px < reach(d.held) * 1.4 ? d.held : null;
   if (!hit) { let bd = Infinity; for (const m of mags || []) { if (!isFinite(m.v) || home(m)) continue; const k = Math.abs(m.v - raw) * px; if (k < reach(m) && k < bd) { bd = k; hit = m; } } }
   if (d) d.held = hit; if (hit) return { v: hit.v, hit };
-  const f = P.clamp(sp / 400, .2, .45);   /* a rounder size wins only within part of the next finer step: a little when slow, a lot when fast */
-  for (let k = 0; k < A.length - 1; k++) { const c = to(raw, A[k]); if (Math.abs(c - raw) * px <= Math.min(tol, f * A[k + 1] * px)) return { v: c, hit: null }; }
-  return { v: to(raw, A.length ? A[A.length - 1] : U[0]), hit: null };
+  /* U-39 (owner, 2026-12-26: "when I try to slide a wall to 20 ft ... It doesn't snap the way I would expect"): round sizes catch at any
+     speed and hold. The roundest step at least 14 px apart on the screen (whole feet at a normal zoom; 50 cm, 10 cm in metric) catches
+     within 7 px, the one above it within 10 px, and either holds until the finger is 60 % farther out. Between them the size moves in
+     steps at least 4 px apart, and the size shown changes only when the finger is half a step plus 2 px past it, so a trembling thumb
+     does not make the number flicker. Fine moving (hold still) reaches every 1/16″ or millimetre in between. */
+  const F = U.filter(u => u * px >= 4), fu = F.length ? F[F.length - 1] : U[0], M = U.filter(u => u * px >= 14), mu = M.length ? M[M.length - 1] : null, big = M.length > 1 ? M[M.length - 2] : null;
+  if (d && d.round) { if (Math.abs(raw - d.round.v) * px <= d.round.r * 1.6) return { v: d.round.v, hit: null }; d.round = null; }
+  for (const [u, r] of [[big, 10], [mu, 7]]) { if (!u) continue; const c = to(raw, u), rr = Math.min(r, .35 * u * px); if (Math.abs(c - raw) * px < rr && !(d && !d.left && Math.abs(c - d.raw0) * px < 12)) { if (d) d.round = { v: c, r: rr }; return { v: c, hit: null }; } }
+  let v = to(raw, fu); if (d && d.lastV !== undefined && d.lastStep === fu && Math.abs(raw - d.lastV) * px < .5 * fu * px + 2) v = d.lastV; if (d) d.lastStep = fu; return { v, hit: null };
 }
 /* Smart snapping of a corner's angle: when no line holds the corner, its angle goes to 15° steps on a fast move, or to a whole degree
    on a slow one (only where one degree is at least 3 px of movement), within the same reach as sizes. The corner slides onto the arc of
