@@ -935,14 +935,14 @@ const levelGuide = (f, m) => { const y = f.y - m.hit.z * cam.s; return [G2({ x: 
 
 /* A wall that is pulled out of sight takes the view along: the room gets smaller on the screen. The size it has under the finger stays, and
    the finger goes on from there. */
-/* U-40: a wall or corner pulled to the edge of the drawing: the view zooms out smoothly while the finger stays in the last 32 px at that
+/* U-40: a wall or corner pulled to the edge of the drawing: the view zooms out smoothly while the finger stays in the last 24 px at that
    edge, faster the closer it is to the edge, and the size under the finger grows with it. Moving the finger back out of that strip stops
    it at once. Before, the view jumped 12 % smaller each time the wall reached the edge, and every number on the screen jumped with it
    (owner, 2026-12-26: "The numbers moving all over the place gets annoying"). */
-let edge = null; const EDGE = 32;
+let edge = null; const EDGE = 24;
 function seen() {
   edge = null; if (!drag || !live || mode !== 'plan' || goal || drag.fine || !one || !one.q || !/wall|corner/.test(drag.k)) return; const A = free(), f = { x: one.q.x + one.dx, y: one.q.y + one.dy }, w = drag.k === 'wall' && wallOf(live, drag.id), i = drag.k === 'corner' ? cornerAt(live, drag.id) : -1, at = w ? pt(P.along(w, w.len / 2)) : i >= 0 ? pt(live.p[i]) : null; if (!at) return;
-  const depth = Math.max(A.x0 + EDGE - f.x, f.x - (A.x1 - EDGE), A.y0 + EDGE - f.y, f.y - (A.y1 - EDGE)), near = Math.min(at.x - A.x0, A.x1 - at.x, at.y - A.y0, A.y1 - at.y) < EDGE + 8;
+  const W = stage.clientWidth, depth = Math.max(EDGE - f.x, f.x - (W - EDGE), A.y0 + EDGE - f.y, f.y - (A.y1 - EDGE)),   /* the last 24 px before the side of the screen, or before the top or the buttons */ near = Math.min(at.x - A.x0, A.x1 - at.x, at.y - A.y0, A.y1 - at.y) < EDGE + 8;
   if (depth > 0 && near && cam.s > (A.x1 - A.x0) / (P.MAX * 1.15)) edge = { t: performance.now(), k: Math.min(1, depth / EDGE) };
 }
 function edgeStep(t) {   /* one frame of the zoom at the edge, around the middle of the drawing; the size under the finger is worked out again */
