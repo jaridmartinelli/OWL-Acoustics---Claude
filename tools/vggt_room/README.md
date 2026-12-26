@@ -62,7 +62,9 @@ python tools/vggt_room/vggt_room.py ROOM.mp4 --tape "15 0 1/8" \
 The report then has `from_mapanything_<label>` blocks, `mapanything_only.<label>`, a `plan_mapanything_<label>.png` per
 checkpoint, and `checkpoint_comparison`: for each checkpoint, the room in metres two ways (VGGT's shape sized by that
 checkpoint, and that checkpoint's own room), the percentage difference from the first checkpoint, and with `--tape` the
-longest-wall error against the tape. Only the tape rows measure accuracy; the difference between checkpoints does not.
+longest-wall error against the tape, and with `--ceiling` the ceiling-height error against your measured ceiling (use this
+when the walls can't be taped). Only the rows against the tape or the measured ceiling measure accuracy; the difference
+between checkpoints does not. A stepped (tray) ceiling may be found at a different step than the one you measured.
 One room is one sample. With one `--mapanything` the report is laid out exactly as before.
 
 Offline check of this comparison (no weights; a synthetic 15' x 12' room and two fake checkpoints, one 3% too large):

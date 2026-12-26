@@ -87,7 +87,7 @@ def main():
     vggt_room.run_vggt = run_vggt
     vggt_room.run_mapanything = run_ma
     out = os.path.join(tmp, "out")
-    sys.argv = ["vggt_room.py", frames, "--out", out, "--tape", "15 0",
+    sys.argv = ["vggt_room.py", frames, "--out", out, "--tape", "15 0", "--ceiling", "8 0",
                 "--mapanything", f"nc={tmp}/ma_nc", "--mapanything", f"apache={tmp}/ma_apache"]
     vggt_room.main()
     rep = json.load(open(os.path.join(out, "report.json")))
@@ -111,6 +111,10 @@ def main():
         check(f"apache own-room {k} % vs nc", ap["own_room_pct_vs_nc"].get(k), 3.0, 1.0)
     check("apache VGGT-shape longest wall vs tape, %", ap["vggt_shape_longest_wall_vs_tape"]["error_pct"], 3.0, 1.2)
     check("apache metres per VGGT unit", ap["metres_per_vggt_unit"], 3.1 * 1.03, 0.01)
+    # measured ceiling (--ceiling 8 0): exact checkpoint ~0, 3% checkpoint ~ +3%
+    check("nc ceiling vs measured, inches", nc["vggt_shape_ceiling_vs_measured"]["error_inches"], 0, 1)
+    check("apache ceiling vs measured, %", ap["vggt_shape_ceiling_vs_measured"]["error_pct"], 3.0, 0.5)
+    check("apache own-room ceiling vs measured, %", ap["own_room_ceiling_vs_measured"]["error_pct"], 3.0, 1.0)
     for f in ("plan.png", "plan_mapanything_nc.png", "plan_mapanything_apache.png"):
         if not os.path.isfile(os.path.join(out, f)):
             fails.append(f)

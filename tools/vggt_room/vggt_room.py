@@ -211,11 +211,13 @@ def _dims(res, k):
     return d
 
 
-def compare_checkpoints(vggt_res, runs, tape_m=None):
+def compare_checkpoints(vggt_res, runs, tape_m=None, ceiling_m=None):
     """Same frames, several MapAnything checkpoints. For each: room sizes in metres two ways
     (VGGT's shape sized by that checkpoint's depth, and that checkpoint's own room), the percentage difference from
-    the first checkpoint, and, with a tape, the error of the longest wall against the tape.
-    The first checkpoint is the reference only for the differences; the tape is the only ground truth."""
+    the first checkpoint, and, with a tape, the error of the longest wall against the tape; with a measured ceiling
+    height (--ceiling), the error of the ceiling height against it.
+    The first checkpoint is the reference only for the differences; the tape and the measured ceiling are the only
+    ground truth."""
     ref = None
     table = []
     for r in runs:
@@ -236,9 +238,16 @@ def compare_checkpoints(vggt_res, runs, tape_m=None):
                 err = b["longest_wall"] - tape_m
                 row[kind.replace("_m", "_longest_wall_vs_tape")] = {
                     "error_inches": err / 0.0254, "error_pct": 100.0 * err / tape_m}
+            if ceiling_m and b.get("ceiling_height"):
+                err = b["ceiling_height"] - ceiling_m
+                row[kind.replace("_m", "_ceiling_vs_measured")] = {
+                    "error_inches": err / 0.0254, "error_pct": 100.0 * err / ceiling_m}
     return {"reference": ref["label"],
             "tape_longest_wall_m": tape_m,
-            "note": "Differences between checkpoints are not accuracy; only the tape rows are. One room is one sample.",
+            "measured_ceiling_m": ceiling_m,
+            "note": "Differences between checkpoints are not accuracy; only the rows against your tape or measured "
+                    "ceiling are. One room is one sample. A stepped ceiling may be found at a different step than the "
+                    "one you measured.",
             "checkpoints": table}
 
 
@@ -513,7 +522,7 @@ def main():
               "model_units": res, "in_feet": in_feet,
               "mapanything_only": ma_report}
     if len(runs) > 1:
-        report["checkpoint_comparison"] = compare_checkpoints(res if draw else None, runs, tape_m)
+        report["checkpoint_comparison"] = compare_checkpoints(res if draw else None, runs, tape_m, parse_feet(a.ceiling) if a.ceiling else None)
     with open(os.path.join(out, "report.json"), "w") as f:
         json.dump(report, f, indent=2, default=float)
     if draw:
