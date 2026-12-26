@@ -18,6 +18,8 @@ const CASES = [
 ];
 const SEEDS = [3, 17, 29];
 function rng(seed) { let s = seed; const u = () => (s = s * 16807 % 2147483647) / 2147483647; return { u, g: () => { let a = 0; for (let i = 0; i < 6; i++) a += u(); return a - 3; } }; }
+/* the page records every frame itself, so the thumb's timing is real: the test only reads the screen when the person looks */
+const record = h => h.ev(() => { window.__feel = []; window.__feelOn = true; const f = () => { if (!window.__feelOn) return; const { P } = __t, r = __t.room(), W = P.walls(r), top = W.find(w => w.ny > .7), e = __t.lines.find(e => e.key === 'len:' + top.id), a = __t.lines.find(q => q.area && !q.field); window.__feel.push({ t: performance.now(), len: top.len, text: e ? e.text : null, x: e ? e.x : null, y: e ? e.y : null, mx: __t.X((top.a.x + top.b.x) / 2), my: __t.Y((top.a.y + top.b.y) / 2), s: __t.cam.s, others: __t.lines.filter(q => q.field && q !== e).map(q => [q.key, q.text, q.x, q.y]), area: a ? [a.x, a.y] : null }); requestAnimationFrame(f); }; requestAnimationFrame(f); });
 const read = h => h.ev(() => {
   const { P } = __t, r = __t.room(), W = P.walls(r), top = W.find(w => w.ny > .7), e = __t.lines.find(e => e.key === 'len:' + top.id), m = { x: __t.X((top.a.x + top.b.x) / 2), y: __t.Y((top.a.y + top.b.y) / 2) };
   return { len: top.len, text: e ? e.text : null, x: e ? e.x : null, y: e ? e.y : null, mx: m.x, my: m.y, s: __t.cam.s, want: null, others: __t.lines.filter(q => q.field && q !== e).map(q => [q.key, q.text, q.x, q.y]), area: (__t.lines.find(q => q.area && !q.field) || null) && [__t.lines.find(q => q.area && !q.field).x, __t.lines.find(q => q.area && !q.field).y] };
@@ -28,31 +30,32 @@ async function pull(h, want, seed) {
   const box = await h.ev(() => { const b = document.querySelector('#stage').getBoundingClientRect(); return [b.left, b.right]; }), lo = box[0] + 4, hi = box[1] - 4;   /* the zoom strip is the last 14 px: lo + 10 and hi - 10 are in it */   /* a thumb cannot go past the edge of the screen */
   const frames = []; let t = 0, x = grab[0], y = grab[1], ph = R.u() * 6, waits = 0;
   const shake = () => [1.1 * Math.sin(2 * Math.PI * 9 * t / 1000 + ph) + .5 * R.g(), .8 * Math.cos(2 * Math.PI * 8 * t / 1000 + ph) + .5 * R.g()];
-  const step = async (nx, ny) => { x = Math.min(hi, Math.max(lo, nx)); y = ny; const [a, b] = shake(); await h.T('touchMove', [[x + a, y + b]]); await h.wait(16); t += 16; frames.push({ t, ...(await read(h)) }); };
+  const step = async (nx, ny) => { x = Math.min(hi, Math.max(lo, nx)); y = ny; const [a, b] = shake(); await h.T('touchMove', [[x + a, y + b]]); await h.wait(16); t += 16; };
+  const look = async () => { const f = await read(h); frames.push({ t, ...f }); return f; };
   const go = async (dx, ms) => { const x0 = x, n = Math.max(2, Math.round(ms / 16)); for (let k = 1; k <= n; k++) { const s = k / n, f = 10 * s ** 3 - 15 * s ** 4 + 6 * s ** 5; await step(x0 + dx * f, y); } };   /* minimum jerk */
   const hold = async ms => { for (let k = 0; k < ms / 16; k++) await step(x, y); };
-  await h.T('touchStart', [grab]); await h.wait(40); t += 40; let f0 = await read(h); frames.push({ t, ...f0 });
+  await record(h); await h.T('touchStart', [grab]); await h.wait(40); t += 40; const f0 = await look(); let okT = null;
   const dist0 = (want - f0.len) * f0.s; await go(dist0 * (1 + .08 * R.g()) + (dist0 > 0 ? 1 : -1) * 6, 420 + Math.abs(dist0) * 1.2);   // a quick reach, a little past
-  let fixes = 0, okAt = null;
+  let fixes = 0;
   for (; fixes < 10; fixes++) {
-    await hold(180); const f = frames[frames.length - 1];
-    if (f.text === wantText) { okAt = frames.length; await hold(320); const g = frames[frames.length - 1]; if (g.text === wantText) break; okAt = null; continue; }
+    await hold(180); const f = await look();
+    if (f.text === wantText) { okT = await h.ev(() => performance.now()); await hold(320); const g = await look(); if (g.text === wantText) break; okT = null; continue; }
     let d = (want - f.len) * f.s; const atEdge = x >= hi - 10 || x <= lo + 10;
     if (atEdge && waits < 80) {   /* in the edge strip the view zooms out and the size grows: watch it, lift the moment it reads right; if it went past, back out of the strip */
-      if (f.len < want) { waits++; fixes--; await hold(100); const g = frames[frames.length - 1]; if (g.text === wantText) { await hold(140); break; } continue; }
+      if (f.len < want) { waits++; fixes--; await hold(100); const g = await look(); if (g.text === wantText) { okT = await h.ev(() => performance.now()); await hold(250); break; } continue; }   /* 250 ms to react and lift */
       await go(x >= hi - 10 ? -24 : 24, 260); fixes--; continue; }
     if (Math.abs(d) < 2.5) d = Math.sign(d || 1) * 2.5; await go(d * (1 + .1 * R.g()), 220 + Math.abs(d) * 4);
   }
   const roll = [R.g() * 1.5, R.g() * 1.5]; await h.T('touchMove', [[x + roll[0], y + roll[1]]]); await h.wait(16); await h.T('touchEnd', []); await h.wait(120);
-  const end = await read(h);
+  const end = await read(h); const rec = await h.ev(() => { window.__feelOn = false; return window.__feel; }); const T0 = rec.length ? rec[0].t : 0;
   /* jumps of the number being pulled: against the middle of its own wall */
-  let jumps = 0, flips = 0, moved = 0, flick = 0, area = 0; const zooms = new Set(frames.map(f => f.s.toFixed(4))).size - 1;
-  for (let k = 1; k < frames.length; k++) { const a = frames[k - 1], b = frames[k]; if (a.x !== null && b.x !== null) { if (Math.hypot((b.x - b.mx) - (a.x - a.mx), (b.y - b.my) - (a.y - a.my)) > 12) jumps++; if (Math.sign(a.y - a.my) !== Math.sign(b.y - b.my)) flips++; }
+  let jumps = 0, flips = 0, moved = 0, flick = 0, area = 0; const zooms = new Set(rec.map(f => f.s.toFixed(4))).size - 1;
+  for (let k = 1; k < rec.length; k++) { const a = rec[k - 1], b = rec[k]; if (a.x !== null && b.x !== null) { if (Math.hypot((b.x - b.mx) - (a.x - a.mx), (b.y - b.my) - (a.y - a.my)) > 12) jumps++; if (Math.sign(a.y - a.my) !== Math.sign(b.y - b.my)) flips++; }
     if (a.area && b.area && Math.hypot(a.area[0] - b.area[0], a.area[1] - b.area[1]) > 8) area++;
     const pa = new Map(a.others.map(o => [o[0], o])); for (const o of b.others) { const p = pa.get(o[0]); if (p && p[1] === o[1] && Math.hypot(p[2] - o[2], p[3] - o[3]) > 8 && a.s === b.s) moved++; } }
-  if (okAt) for (let k = okAt; k < frames.length; k++) if (frames[k].text !== frames[k - 1].text) flick++;
-  const texts = frames.map(f => f.text), changes = texts.filter((v, k) => k && v !== texts[k - 1]).length;
-  return { waits, ok: end.text === wantText && Math.abs(end.len - want) < (wantText.includes('cm') ? .2 : .02), got: end.text, len: +end.len.toFixed(3), fixes, ms: t, jumps, flips, moved, flick, area, zooms, changes };
+  if (okT) for (let k = 1; k < rec.length; k++) if (rec[k].t > okT && rec[k].text !== rec[k - 1].text) flick++;
+  const texts = rec.map(f => f.text), changes = texts.filter((v, k) => k && v !== texts[k - 1]).length;
+  return { waits, ok: end.text === wantText && Math.abs(end.len - want) < (wantText.includes('cm') ? .2 : .02), got: end.text, len: +end.len.toFixed(3), fixes, ms: rec.length ? Math.round(rec[rec.length - 1].t - T0) : t, jumps, flips, moved, flick, area, zooms, changes };
 }
 (async () => {
   const browser = await chromium.launch(), all = [];
