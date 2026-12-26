@@ -64,6 +64,19 @@ adb logcat -c
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null
 sleep 15
 check launch
+# phone test Dec 26: the home title drew under the status bar (Android 15+ draws apps edge to edge)
+python3 - <<'PY' >> $S
+import re, subprocess
+s = open("smoke/ui.xml").read()
+m = re.search(r'text="OWL Capture Lab"[^>]*?bounds="\[(\d+),(\d+)\]', s)
+dens = subprocess.run(["adb", "shell", "wm", "density"], capture_output=True, text=True).stdout
+d = int(re.findall(r"(\d+)", dens)[-1]) / 160
+if not m: print("- **home title clear of the status bar**: FAIL title not found")
+else:
+    top = int(m.group(2)) / d
+    print(f"- **home title clear of the status bar**: {'ok' if top >= 24 else 'FAIL'} (title top {top:.0f} dp, status bar 24 dp)")
+PY
+grep -q "status bar\*\*: FAIL" $S && failed=1
 echo "home rows: $(texts | grep -o '11 · Live shape')"
 tap_text "Scan" "11 · Live shape"; check open-method-11
 echo "ARCore log lines:"; grep -iE "arcore|FatalException|UnsatisfiedLink|ar\.core|native_session" smoke/logcat-$step.txt | grep -v "^--" | head -40
@@ -75,6 +88,8 @@ if echo "$t" | grep -q "Hold shape"; then
   tap_text "Test"; check test-switches
   tap_text "AI depth + floor only"; check pick-ai-only
   tap_text "Done"; check switches-closed
+  tap_text "Test"; tap_text "Share log"; check share-log
+  adb shell dumpsys window | grep -q "ChooserActivity\|ResolverActivity" && { adb shell input keyevent 4; sleep 1; } || true
   tap_text "Restart"; check restart-asks
   tap_text "Keep it"; check restart-kept
   tap_text "3D" && check 3d-disabled-before-a-room || true

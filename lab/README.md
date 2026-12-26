@@ -50,15 +50,17 @@ captured; automatic detection depends on the floor being visible at the bottom o
 
 ## Method 11 · Live shape
 
-Not verified on a phone.
+First phone test (0.5.3, Dec 26) drifted while walking; 0.5.4 fixes that in simulation, not yet on a phone.
 
-1. Stand in the room and open **11 · Live shape**. Move the phone a little until it tracks, then point it at the
+1. Open **11 · Live shape** in the room. Move the phone a little until it tracks, then point it at the
    floor for a moment.
-2. Turn slowly and look at each wall, a little up now and then for the ceiling. Floor (cyan), walls (lime) and
+2. Walk round the room as you need to (round the bed or other furniture) and look at each wall, a little up now
+   and then for the ceiling. Walls seen in pieces from different places are joined. Floor (cyan), walls (lime) and
    ceiling (yellow) appear with a one-foot grid; white squares mark the corners. Nothing to tap.
 3. When every direction has a wall the outline closes and **Save** turns on. **3D** shows the room on its own
    (capture pauses until you close it). **Hold shape** freezes it; **Restart** clears it after asking.
 4. **Test** switches: depth source (ARCore + AI, AI + floor only, ARCore only) and squaring of walls within 3°.
+   **Share log** sends a text log of the run (positions, depth fit, shape; no pictures) if something looks wrong.
 
 The GitHub Actions build is called **OWL Lab Live** and installs beside the lab already on the phone.
 

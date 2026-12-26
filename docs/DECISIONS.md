@@ -287,3 +287,37 @@ material owner decision.
     installs beside the lab already on the phone (and keeps its imported VGGT model) instead of failing over a
     different signing key. These builds sign with the committed `lab/ci-debug.keystore` (debug key, Android's public
     default password), so each new CI build installs over the last.
+- E-021 (2026-12-26) **Method 11 while walking, from the first phone test.** Owner's report: it worked, but the
+  grid drifted off the walls while walking; walking has to stay ("my bed is in the middle of the room, I can't just
+  stand in the middle and turn"). Two videos of the room (seated on the bed turning; walking round) and the owner's
+  note (walls 8.1 ft to the ceiling, the ceiling steps up twice) were used to build simulated tests of that room.
+  - **Drift:** cause judged from the report (no log yet): ARCore corrects its map as you walk, method 11 kept every
+    wall where it was first seen. Now an upright ARCore anchor is made every 0.6 m of walking (at most 48); what each
+    frame sees is kept relative to its anchor and moved with it whenever ARCore moves the anchor.
+  - **Outline from every place you stood:** the floor seen from each place the phone has been (24 places at most,
+    40 cm apart), bounded by the nearest wall facing it in each 1° direction, is joined on a 6 cm grid; its edge is
+    followed round and each stretch given to the wall it lies on; corners are where neighbouring walls cross, so the
+    grid does not limit their accuracy. Replaces the single sweep from the middle of the path.
+  - **Bad frames skipped:** AI depth that agrees with under 35 % of ARCore's samples; a fit with fewer than 40
+    agreeing samples all at about one distance (under 1.35× apart) when ARCore gives under 20 (a strip of floor in
+    front of a plain wall, close up); depth past 1.6× the farthest agreeing sample is not used.
+  - **From the videos:** plain painted walls, a TV standing out from one wall to about 1.65 m, the floor mostly
+    hidden from the bed. A wall must be seen above 1.75 m (or 0.5 m under the ceiling), with at least 8 % of its
+    weight there; a wall-facing surface just in front of another with much less height seen is furniture; a weak
+    slanted line next to a much stronger wall is a smear of it; the wall's offset is now searched only near its own
+    peak (a TV 25 cm in front had been taken for the wall).
+  - **Stepped ceiling:** ceiling heights are found as levels; the walls meet the level seen farthest out from the
+    middle (not the strongest, not the lowest: a fan hangs lower in the middle), and the levels above it are listed.
+    Where each higher level sits in the plan is not found yet, so the ceiling is still drawn flat at the walls' top.
+  - **Share log** (Test switches): one text line per frame (position, anchor, depth fit, shape), kept in the app's
+    own folder (newest 10), shared only when the owner presses it. No pictures. **Home title** kept clear of the
+    status bar (seen in the owner's screenshot; Android 15 draws apps edge to edge); the CI emulator moved to
+    Android 15 with a check for it.
+  - **Evidence (simulation, JVM, 23 shape tests, 180 domain tests pass):** walking round a bed: corners within 1 cm;
+    walking into both arms of an L: 1 cm; ARCore drifting 8° and 30 cm over the walk: shape error 0.5 cm with
+    anchors, 13 to 16 cm without; owner's room seated on the bed, walking round, and with the stepped ceiling and a
+    fan, each with 8 different noise seeds: all 24 closed with 4 corners, corners within 11 cm (seated, seed 0)
+    and 4 cm otherwise; wall height 2.46 to 2.49 m for the true 2.47 m; the two steps found in 7 of 8 runs.
+    Phone-sized frame on this computer: about 11 ms shape update + 7 ms room read.
+  - **Not verified:** all of it on the phone: real ARCore anchor corrections, the real AI depth on plain walls,
+    whether 0.6 m anchor spacing is right, how the outline behaves in the owner's actual room.

@@ -103,7 +103,8 @@ private fun Home(store: LabStore, go: (Screen) -> Unit) {
     val st by store.state.collectAsState()
     val ctx = LocalContext.current
     val ar = remember { ArCoreApk.getInstance().checkAvailability(ctx) }
-    Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // the phone draws the app edge to edge (Android 15+), so keep the title clear of the status bar (phone test Dec 26)
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("OWL Capture Lab", style = MaterialTheme.typography.headlineSmall)
         Text("Test build. Try each camera method in the same room, then compare them against your tape measure.", style = MaterialTheme.typography.bodySmall)
         Card(Modifier.fillMaxWidth()) {
@@ -170,7 +171,7 @@ private fun Results(store: LabStore, back: () -> Unit) {
     val st by store.state.collectAsState()
     val truth = st.truth
     val ranked = st.results.sortedWith(compareBy(nullsLast()) { scoreOf(it, truth)?.meanAbsErrorM })
-    Column(Modifier.fillMaxSize().padding(12.dp)) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Results", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
             TextButton(back) { Text("Back") }

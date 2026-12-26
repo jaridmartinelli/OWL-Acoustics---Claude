@@ -56,6 +56,8 @@ class Grab(
     val points: FloatArray?,
     val floorY: Double?,
     val timeNs: Long,
+    /** The ARCore anchor this frame belongs to, and ARCore's current poses of every anchor (column-major 4×4). */
+    val keyId: Int = 0, val keyPoses: Map<Int, FloatArray> = emptyMap(),
 )
 
 object FrameBuild {
@@ -122,6 +124,7 @@ object FrameBuild {
         val ar = if (useAr) arDepth(g, map) else null
         return ShapeFrame(map.gw, map.gh, doubleArrayOf(g.pose[12].toDouble(), g.pose[13].toDouble(), g.pose[14].toDouble()), rays(g, map),
             disparity = disparity, arDepth = ar?.first, arConfidence = ar?.second,
-            anchors = if (useAr) anchors(g, map) else emptyList(), floorHintY = g.floorY)
+            anchors = if (useAr) anchors(g, map) else emptyList(), floorHintY = g.floorY,
+            keyId = g.keyId, keyPose = g.keyPoses[g.keyId])
     }
 }

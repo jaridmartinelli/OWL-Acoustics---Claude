@@ -94,6 +94,7 @@ class LiveActions(
     val onDepthMode: (ShapeDepth) -> Unit = {},
     val onSquare: (Boolean) -> Unit = {},
     val onSave: (List<Vec2>) -> Unit = {},
+    val onShareLog: () -> Unit = {},
 )
 
 val FloorColor = Color(0xFF00E5FF)
@@ -225,6 +226,7 @@ fun LiveShapeUi(state: LiveUiState, camera: CameraMats?, actions: LiveActions, c
             }
         },
         confirmButton = { TextButton({ showSwitches = false }) { Text("Done") } },
+        dismissButton = { TextButton({ showSwitches = false; actions.onShareLog() }) { Text("Share log") } },
     )
 }
 

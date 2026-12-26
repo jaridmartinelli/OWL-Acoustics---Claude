@@ -11,7 +11,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.platform.LocalContext
+import com.google.ar.core.Anchor
 import com.google.ar.core.Frame
+import com.google.ar.core.Pose
 import com.google.ar.core.Plane
 import com.google.ar.core.TrackingState
 import com.owlacoustics.capturelab.DepthEstimator
@@ -54,6 +56,7 @@ fun LiveShapeScreen(store: LabStore, onDone: () -> Unit) = ArGate(onDone) {
         c.frameTap = { f -> engine.offer(f, c) }
         onDispose { c.frameTap = null; engine.close() }
     }
+    val share = { engine.shareLog() }
     val started = remember { System.currentTimeMillis() }
     LiveShapeUi(
         state = ui.copy(tracking = snap.tracking, trackingReason = snap.trackingReason, sessionError = if (ok) null else c.error ?: "AR session failed"),
@@ -64,6 +67,7 @@ fun LiveShapeScreen(store: LabStore, onDone: () -> Unit) = ArGate(onDone) {
             onPause = { engine.setPaused(it) },
             onDepthMode = { engine.setMode(it) },
             onSquare = { engine.setSquare(it) },
+            onShareLog = { share() },
             onSave = { corners ->
                 store.addResult(LabResult(UUID.randomUUID().toString(), Method.LIVE_SHAPE, System.currentTimeMillis(),
                     System.currentTimeMillis() - started, 0, corners.map { P(it.x, it.y) },
@@ -90,15 +94,24 @@ class LiveEngine(private val ctx: Context) : AutoCloseable {
     @Volatile private var rotation: Int? = null
     private var lastDone = 0L
     @Volatile private var closed = false
+    // ARCore anchors, one every ANCHOR_STEP of walking, made and read on the drawing thread only. What method 11
+    // finds is kept relative to them, so when ARCore corrects its map while you walk the walls move with it
+    // (phone test Dec 26: the grid drifted off the walls while walking).
+    private val anchors = ArrayList<Anchor>()
+    @Volatile private var dropAnchors = false
+    private val log = RunLog(ctx)
 
     fun setPaused(p: Boolean) { paused.set(p); state.value = state.value.copy(paused = p) }
-    fun setMode(m: ShapeDepth) { mode = m; resetWanted = true; state.value = state.value.copy(mode = m) }
-    fun setSquare(s: Boolean) { square = s; resetWanted = true; state.value = state.value.copy(squareWalls = s) }
-    fun restart() { resetWanted = true; paused.set(false); state.value = state.value.copy(paused = false) }
+    fun setMode(m: ShapeDepth) { mode = m; resetWanted = true; dropAnchors = true; state.value = state.value.copy(mode = m) }
+    fun setSquare(s: Boolean) { square = s; resetWanted = true; dropAnchors = true; state.value = state.value.copy(squareWalls = s) }
+    fun restart() { resetWanted = true; dropAnchors = true; paused.set(false); state.value = state.value.copy(paused = false) }
+    fun shareLog() = log.share()
 
     /** Called on the drawing thread for every ARCore frame; copies what it needs only when the worker is free. */
     fun offer(frame: Frame, c: ArController) {
-        if (closed || paused.get() || frame.camera.trackingState != TrackingState.TRACKING) return
+        if (closed) return
+        if (dropAnchors && !busy.get()) { dropAnchors = false; anchors.forEach { it.detach() }; anchors.clear() }
+        if (paused.get() || frame.camera.trackingState != TrackingState.TRACKING) return
         if (!busy.compareAndSet(false, true)) return
         if (rotation == null) rotation = sensorOrientation(ctx, c.session?.cameraConfig?.cameraId)
         val grab = try { grab(frame, c) } catch (e: Exception) { null }
@@ -140,11 +153,31 @@ class LiveEngine(private val ctx: Context) : AutoCloseable {
                 }
             }
         }
+        val (keyId, keyPoses) = anchorFor(c, pose) ?: (0 to emptyMap())
         val pts = if (mode != ShapeDepth.AI_ONLY) runCatching {
             frame.acquirePointCloud().use { pc -> val b = pc.points; b.rewind(); FloatArray(b.remaining()).also { b.get(it) } }
         }.getOrNull() else null
         return Grab(yuv, yStride, uvStride, uvPix, w, h, doubleArrayOf(fl[0] * sx, fl[1] * sy, pp[0] * sx, pp[1] * sy), pose,
-            dmm, dconf, dw, dh, pts, floorY(c, pose[13].toDouble()), frame.timestamp)
+            dmm, dconf, dw, dh, pts, floorY(c, pose[13].toDouble()), frame.timestamp, keyId, keyPoses)
+    }
+
+    /**
+     * The anchor for a frame taken at [pose]: the nearest one within ANCHOR_STEP, or a new upright one at the phone
+     * (at most MAX_ANCHORS; past that, the nearest). Returns its index and the current poses of all anchors ARCore
+     * still tracks. Null when ARCore can't make an anchor (the frame then goes in world coordinates).
+     */
+    private fun anchorFor(c: ArController, pose: FloatArray): Pair<Int, Map<Int, FloatArray>>? {
+        val s = c.session ?: return null
+        fun dist(a: Anchor): Float { val p = a.pose; val dx = p.tx() - pose[12]; val dz = p.tz() - pose[14]; return dx * dx + dz * dz }
+        var best = anchors.indices.filter { anchors[it].trackingState == TrackingState.TRACKING }.minByOrNull { dist(anchors[it]) }
+        if ((best == null || dist(anchors[best]) > ANCHOR_STEP * ANCHOR_STEP) && anchors.size < MAX_ANCHORS) {
+            val made = runCatching { s.createAnchor(Pose.makeTranslation(pose[12], pose[13], pose[14])) }.getOrNull()
+            if (made != null) { anchors += made; best = anchors.size - 1 }
+        }
+        val b = best ?: return null
+        val poses = HashMap<Int, FloatArray>()
+        for ((i, a) in anchors.withIndex()) if (a.trackingState == TrackingState.TRACKING) poses[i + 1] = FloatArray(16).also { a.pose.toMatrix(it, 0) }
+        return (b + 1) to poses
     }
 
     /** Height of ARCore's floor: the lowest large upward-facing plane well below the phone. */
@@ -159,7 +192,8 @@ class LiveEngine(private val ctx: Context) : AutoCloseable {
 
     private fun process(g: Grab) {
         if (closed) return
-        if (resetWanted) { resetWanted = false; shape = LiveShape(LiveShape.Settings(squareWalls = square)); lastDone = 0L }
+        if (shape.frames == 0 && !log.open) log.start(mode.name, square)
+        if (resetWanted) { resetWanted = false; shape = LiveShape(LiveShape.Settings(squareWalls = square)); lastDone = 0L; log.start(mode.name, square) }
         val rot = rotation ?: 90
         val map = GridMap(g.imgW, g.imgH, rot, DepthEstimator.W, DepthEstimator.H)
         val t0 = System.currentTimeMillis()
@@ -174,8 +208,10 @@ class LiveEngine(private val ctx: Context) : AutoCloseable {
         }
         val modelMs = System.currentTimeMillis() - t0
         val f = FrameBuild.frame(g, map, disparity, useAr = mode != ShapeDepth.AI_ONLY)
+        shape.updateKeyPoses(g.keyPoses)
         val info = shape.add(f)
         val room = shape.room()
+        log.frame(g, info, room, shape.anchorCount, modelMs)
         val now = System.currentTimeMillis()
         val fps = if (lastDone > 0) 1000.0 / (now - lastDone).coerceAtLeast(1) else 0.0
         lastDone = now
@@ -186,7 +222,12 @@ class LiveEngine(private val ctx: Context) : AutoCloseable {
 
     override fun close() {
         closed = true
+        // anchors belong to the drawing thread; they go when the AR session closes
+        worker.execute { log.close() }
         worker.execute { depth?.close(); depth = null }
         worker.shutdown()
     }
 }
+
+private const val ANCHOR_STEP = 0.6f
+private const val MAX_ANCHORS = 48

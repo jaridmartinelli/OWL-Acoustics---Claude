@@ -171,6 +171,16 @@ class LiveShapeUiTest {
         assertFalse(squares.isNotEmpty())
     }
 
+    /** Dec 26: a drift seen on the phone can be traced from the run's log. */
+    @Test fun shareLogIsInTheTestSwitches() {
+        var shares = 0
+        show(LiveUiState(room = closed, tracking = true), LiveActions(onShareLog = { shares++ }))
+        rule.onNodeWithText("Test").performClick()
+        rule.onNodeWithText("Share log").performClick()
+        assertEquals(1, shares)
+        rule.onNodeWithText("Test switches").assertDoesNotExist()
+    }
+
     @Test fun leavingAnUnsavedShapeAsksFirst() {
         var closes = 0
         show(LiveUiState(room = closed, tracking = true, frames = 12), LiveActions(onClose = { closes++ }))

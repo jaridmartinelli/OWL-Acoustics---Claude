@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Method 9 runs (raw model output + the 8 photos) can be shared by the owner for checking on a computer. -->
+<!-- Method 9 runs and method 11 logs (raw model output + the 8 photos) can be shared by the owner for checking on a computer. -->
 <paths>
     <external-files-path name="runs" path="runs/" />
+    <!-- method 11 logs fall back here when the phone has no external files folder -->
+    <files-path name="runs_internal" path="runs/" />
 </paths>
