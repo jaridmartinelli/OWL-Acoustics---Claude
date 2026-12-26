@@ -63,7 +63,7 @@ async function snapRun(h) {
         const sc = await h.ev(() => __t.cam.s), px = e * sc, noise = (1.5 + .04 * Math.abs(px)) * rnd() * 2, a = await on(h, i, s.len[i] * .3, 1);
         if (mag !== 'fine') { await h.drag([a, [a[0] + px + noise, a[1]]], { wobble: 0, step: 6 }); secs += T.drag + T.read; await h.wait(40); continue; }
         /* fine: a coarse pull, hold still, read the number, then 8 px of finger for each 1/16 still missing, and lift */
-        const x1 = a[0] + px + noise; await h.drag([a, [x1, a[1]]], { wobble: 0, step: 6, stay: true }); await h.wait(450); const now = (await h.ev(() => __t.P.walls(__t.room())[0].len)), miss = L - now, n16 = Math.round(miss * 16), fx = x1 + n16 * 8 + rnd() * 3;
+        const x1 = a[0] + px + noise; await h.drag([a, [x1, a[1]]], { wobble: 0, step: 6, stay: true }); await h.wait(900); const now = (await h.ev(() => __t.P.walls(__t.room())[0].len)), miss = L - now, n16 = Math.round(miss * 16), fx = x1 + n16 * 8 + rnd() * 3;
         for (let q = 1; q <= 6; q++) { await h.T('touchMove', [[x1 + (fx - x1) * q / 6, a[1]]]); await h.wait(16); } await h.T('touchEnd', []); await h.wait(80); secs += T.drag + 2 * T.read + .6;
       }
       const s = await st(h); best = Math.min(best, Math.abs(L - s.len[0])); out.push({ mag, step: stepName, name, tries, exact: best < 1 / 32, off: +best.toFixed(3), secs: +secs.toFixed(1), trail });

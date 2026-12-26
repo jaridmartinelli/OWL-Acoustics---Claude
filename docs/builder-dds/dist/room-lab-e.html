@@ -1342,9 +1342,12 @@ function numAt(x, y) {
 const finest = () => metric() ? .1 * CM : 1 / 16, even = (v, s) => Math.round(v / s) * s;
 /* Fine moving (owner's request for a fine-tuner, 2026-12-25): hold the finger still for a moment while dragging, and from then on every 8 px
    of finger movement is one sixteenth of an inch (one millimetre in metric), with no magnets, until the finger lifts. */
-const FINE = { wait: 350 }, FINE_PX = 8;   // a test that reads the page between finger steps sets FINE.wait higher, as its finger is slower than any person's
+const FINE = { wait: 800 }, FINE_PX = 8;   /* U-41: 800 ms, not 350: a thumb that paused to read the number went into fine moving by itself, and the next pull hardly moved (the feel test found it, 2026-12-26) */   // a test that reads the page between finger steps sets FINE.wait higher, as its finger is slower than any person's
 function fineDrag(x, y) {
-  const d = drag, now = performance.now(), map = () => { const k = finest() * cam.s / FINE_PX; return [d.fine.x + (x - d.fine.x) * k, d.fine.y + (y - d.fine.y) * k]; }; if (d.fine) return map();
+  const d = drag, now = performance.now(), map = () => { const k = finest() * cam.s / FINE_PX; return [d.fine.x + (x - d.fine.x) * k, d.fine.y + (y - d.fine.y) * k]; };
+  if (d.fine) { const f = d.fine, v = f.lt && now > f.lt ? Math.hypot(x - f.lx, y - f.ly) / (now - f.lt) * 1000 : 0; f.sp = f.sp === undefined ? v : f.sp * .6 + v * .4; f.lx = x; f.ly = y; f.lt = now;
+    if (f.sp > 300 && Math.hypot(x - f.x, y - f.y) > 30 && one) { const m = map(); one.dx += m[0] - x; one.dy += m[1] - y; d.fine = null; d.rest = null; d.last = { x: m[0], y: m[1], t: now }; d.speed = f.sp; note = ''; hint(); return m; }   /* a quick pull leaves fine moving, from the size shown */
+    return map(); }
   const held = d.last && d.moved && (now - d.last.t >= FINE.wait || d.rest && Math.hypot(x - d.rest.x, y - d.rest.y) <= 4 && now - d.rest.t >= FINE.wait);   // no movement for a moment, or only a tremble
   if (held) { const o = one && { x: one.x0 + one.dx, y: one.y0 + one.dy }, small = o && Math.hypot(d.last.x - o.x, d.last.y - o.y) < 16; d.fine = small ? { x: o.x, y: o.y, home: true, off: 0, c: { x: 0, y: 0 } } : { x: d.last.x, y: d.last.y }; tick(12);   /* press, nudge and hold: fine moving starts from the size it had, not from the nudge (a 5 px nudge is a foot in a large room) */ tell(metric() ? 'Fine: 8 px of your finger is 1 mm. Lift to finish.' : 'Fine: 8 px of your finger is 1/16″. Lift to finish.'); return map(); }
   if (d.last && now > d.last.t) { const v = Math.hypot(x - d.last.x, y - d.last.y) / (now - d.last.t) * 1000; d.speed = d.speed === undefined ? v : d.speed * .6 + v * .4; }   /* finger speed, px/s, for smart snapping */
