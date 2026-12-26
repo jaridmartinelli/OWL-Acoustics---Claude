@@ -96,5 +96,6 @@ async function typed(h, c) {
   console.log(`\n== ${out.length} sizes: dragged with smart snapping, exact ${sm.length} (${one.length} in one pull); snapping off, exact ${of.length}; typed, exact ${ty.length}`);
   console.log('== fastest way that lands exactly: ' + ['smart', 'off', 'typed'].map(k => `${k} ${fast.filter(f => f[1] === k).length}`).join(', ') + `, none ${fast.filter(f => !f[1]).length}`);
   require('fs').writeFileSync(__dirname + `/snap40-result${process.env.PART ? '-' + process.env.PART.replace('/', 'of') : ''}.json`, JSON.stringify(out, null, 1));
+  if (out.some(r => r.smart && !r.smart.exact)) { console.log('✗ a size dragged with smart snapping did not land (owner, 2026-12-25: it "just snaps and works")'); process.exit(1); }   /* every smart-snapped size has to land, so a slip cannot pass unnoticed again (it did on Dec 26) */
   if (out.some(r => r.typed && !r.typed.exact) || out.some(r => ['smart', 'off', 'typed'].some(k => r[k] && r[k].error))) { console.log('✗ a typed size or a run failed'); process.exit(1); }
 })();
