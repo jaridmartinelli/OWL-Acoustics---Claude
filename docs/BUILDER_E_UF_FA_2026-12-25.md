@@ -353,5 +353,6 @@ did not change but moved, floor area jumps, and changes after the size was reach
 - Cause: U-29 (tap to edit, Dec 25) left a picked wall with only Delete and kept splitting under Shape > Corner (drag it onto a wall).
   That was my call, and the owner could not find it on the phone. Nothing failed because the split journey ran only in the older
   layout with buttons. Logged as a regression caught by the owner.
-- Fix (U-42): Split beside Delete on a picked wall in tap to edit; the tile is called Split in both layouts.
+- Fix (U-42): Split beside Delete on a picked wall in tap to edit; the tile is called Split in both layouts. Same gap found for
+  Slant on a corner (also only under Shape): a picked corner offers Slant now.
 - Prevention: a tap-layout journey splits a wall with Split, pulls one half into a step, undoes, and splits with the Corner piece.
