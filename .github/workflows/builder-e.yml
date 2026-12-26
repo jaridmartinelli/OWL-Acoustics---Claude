@@ -57,7 +57,7 @@ jobs:
           SNAP: ${{ matrix.part == 'personas-1' && '1' || '0' }}
       - name: Every action reachable in the default layout (owner, 2026-12-26)
         if: matrix.part == 'inventory'
-        run: node test/inventory-lab.cjs
+        run: node test/inventory-lab.cjs && node test/probe-lab.cjs
       - name: A real thumb's feel (owner, 2026-12-26)
         if: matrix.part == 'feel'
         run: node test/feel-lab.cjs
