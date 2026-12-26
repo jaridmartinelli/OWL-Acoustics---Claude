@@ -1,0 +1,82 @@
+# Room Lab E: every action and how a phone user reaches it (default layout, tap to edit)
+
+Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update it with every change; the check fails on any action of act() left out, on any control tap to edit loses against the layout with buttons in 19 states, and on any [proved] route that does not work.
+
+| Action | How to reach it |
+|---|---|
+| undo | tile: undo row |
+| redo | tile: undo row |
+| tab | tile: the groups (Shape, Add, View, Snap, More) |
+| done | tap an empty spot (U-29) [proved] |
+| walk | removed by the owner (U-29: "including the other options for editing when I can just tap what I want to edit") |
+| type | tap the number, or the picked thing again (U-29) [proved] |
+| fix | tap the number on the plan [proved] |
+| mag | tile: Snap group |
+| free | tile: the offer that shows when a held wall is pulled |
+| thumb | tile: Settings |
+| relearn | tile: Settings |
+| see | tile: View group in 3D |
+| pen | tile: Shape > Draw it |
+| close | tile: Close the room, while drawing |
+| penback | undo while drawing |
+| main | removed by the owner (U-29: "[Type the wall left] button is unnecessary") |
+| alt | removed with the next-step button (U-29) |
+| keep | tile: Keep it as it was, after a clash |
+| sink | tile: picked raised or sunken floor |
+| del | tile: Delete on anything picked |
+| split | tile: Split on a picked wall (U-42); also drag Shape > Corner onto a wall [proved] |
+| cut | tile: Slant on a picked corner (U-42); also drag Shape > Slant [proved] |
+| square | tile: Make square on a picked corner that is not square |
+| alone | tile: Move alone on a picked square corner |
+| flip | tile: Turn on a picked door |
+| lock | a typed size holds by itself (U-29) [proved]; pulling it offers to unlock |
+| pin | a typed place holds by itself (U-29) [proved] |
+| face | tap a wall in the large 3D view (U-28) |
+| copy | tile: Copy on a picked door or window |
+| paste | tile: Add > Paste after Copy |
+| small | tile: small 3D above the plan |
+| large | tap the small 3D, or View |
+| wall | tile: View > a wall |
+| plan | tile: Back to the plan |
+| leave | tile: Back |
+| turn | tile: turn buttons while facing a wall |
+| down | swipe down on the buttons (U-36) |
+| up | swipe up / the handle |
+| fit | tile: fit the room |
+| settings | tile: More > Settings |
+| share | tile: More > Share |
+| export | tile: More > Export |
+| floors | tile: More > Floors |
+| help | tile: ? |
+| x | tile: close a sheet |
+| unit | tile: Settings > units |
+| look | tile: Settings |
+| hand | tile: Settings |
+| ui | tile: Settings > Layout (test) |
+| gest | tile: Settings |
+| loupe | tile: Settings |
+| ukey | tile: Settings |
+| panel | tile: Settings |
+| pieces | tile: the pieces panel handle |
+| away | tile: Settings |
+| side | tile: Settings |
+| again | tile: Settings > Start over |
+| floor | tile: Floors sheet |
+| newfloor | tile: Floors sheet |
+| dropfloor | tile: Floors sheet |
+| same | tile: Floors sheet |
+| copytext | tile: Share sheet |
+| piece:door | drag or tap Add > Door [proved] |
+| piece:window | drag or tap Add > Window [proved] |
+| piece:level | drag or tap Add > Raised floor [proved] |
+| piece:slant | drag Shape > Slant onto a corner [proved] |
+| piece:nook | drag or tap Shape > Nook [proved] |
+| piece:corner | drag Shape > Corner onto a wall [proved] |
+| piece:square | tile: Shape > Square |
+| piece:l | tile: Shape > L shape |
+| piece:u | tile: Shape > U shape |
+| piece:t | tile: Shape > T shape |
+| drag:wall | pull a wall by the wall itself [proved] |
+| drag:corner | pull a corner dot [proved] |
+| drag:opening | slide a door or window along its wall [proved] |
+| pinch | two fingers zoom and move the plan (journeys) |
