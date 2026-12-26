@@ -319,3 +319,24 @@ kept to 1/100 inch (decide whether to keep exact); Reddit still unread.
   removed (U-33). It is still 1 to 2 s slower than the groups alone in the reach model while saving 2 to 8 touches.
 - E6 Unit key (test, U-37): 5 m typed while sizes show in ft-in takes 5 touches (open, 5, unit, unit, Done); 275 cm in 5 too.
 - Bluetooth laser: dropped (owner, relayed Dec 25 16:41 UTC).
+
+## 10. Feel on a phone (2026-12-26, owner: "The numbers moving all over the place gets annoying and when I try to slide a wall to 20 ft, it's annoying. It doesn't snap the way I would expect")
+
+Simulated, not a real phone. New check `test/feel-lab.cjs` (CI job "feel"): on the opening room, a thumb with tremor (1.1 px at 9 Hz),
+a quick reach that misses by 8 % and overshoots 6 px, pauses to read, corrections, and a small roll at lift pulls the right wall until
+the top wall reads the size: 20 ft on 414 x 810, 360 x 780 and 840 x 900, 16, 12 (shrinking), 25, 15, 18 ft 6 in, 6 m and 450 cm, each
+with 3 thumbs. Every frame is recorded while the finger is down: number jumps against its wall, numbers that change side, numbers that
+did not change but moved, floor area jumps, and changes after the size was reached.
+
+- Before (commit 9dadf24): 0 of 30 pulls ended on the size. The view jumped 12 % smaller up to 7 times in one pull at the screen
+  edge; a pause to read the number switched on fine moving after 0.35 s, so the next pull hardly moved; slow pulls skipped whole feet.
+- Causes fixed: U-39 (whole feet catch at any speed and hold; zoomed out they still catch; numbers keep their place; area hidden while
+  dragging), U-40 (smooth edge zoom, stopping 0.65 s on each whole foot; the next foot takes over from the held one while zooming; its
+  clock is not reset by each finger move, which had stopped it on a phone; a wall let go at the edge re-fits the view), U-41 (fine
+  moving after 0.8 s still; a quick pull leaves it).
+- Found by the trace a miss now prints: 19 ft stayed held while the view zoomed, so 20 ft went by without stopping; on a 360 px phone
+  the view zoomed out past the point where feet were 14 px apart, so no whole foot caught.
+- Internally caught slip (prevention in place): the edge zoom stopped fine moving for a press in the edge strip, and the snap40 check
+  dropped from 42 to 36 smart sizes without failing (it only reported). snap40 now fails CI when any smart-snapped size misses.
+- Phone builders (help pages read Dec 26): Live Home 3D mentions snapping only to line up with other objects; magicplan gives exact
+  sizes by typing in "Change Measurement"; Houzz uses alignment guides and typed lengths. None documents snapping lengths to whole feet.
