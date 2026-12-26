@@ -37,10 +37,10 @@ async function pull(h, want, seed) {
   for (; fixes < 10; fixes++) {
     await hold(180); const f = frames[frames.length - 1];
     if (f.text === wantText) { okAt = frames.length; await hold(320); const g = frames[frames.length - 1]; if (g.text === wantText) break; okAt = null; continue; }
-    let d = (want - f.len) * f.s; const atEdge = x >= hi - 20 || x <= lo + 20;
+    let d = (want - f.len) * f.s; const atEdge = x >= hi - 8 || x <= lo + 8;
     if (atEdge && waits < 80) {   /* in the edge strip the view zooms out and the size grows: watch it, lift the moment it reads right; if it went past, back out of the strip */
       if (f.len < want) { waits++; fixes--; await hold(100); const g = frames[frames.length - 1]; if (g.text === wantText) { await hold(140); break; } continue; }
-      await go(x >= hi - 20 ? -34 : 34, 260); fixes--; continue; }
+      await go(x >= hi - 8 ? -24 : 24, 260); fixes--; continue; }
     if (Math.abs(d) < 2.5) d = Math.sign(d || 1) * 2.5; await go(d * (1 + .1 * R.g()), 220 + Math.abs(d) * 4);
   }
   const roll = [R.g() * 1.5, R.g() * 1.5]; await h.T('touchMove', [[x + roll[0], y + roll[1]]]); await h.wait(16); await h.T('touchEnd', []); await h.wait(120);

@@ -815,10 +815,10 @@ function fineDrag(x, y) {
   if (d.fine) { const f = d.fine, v = f.lt && now > f.lt ? Math.hypot(x - f.lx, y - f.ly) / (now - f.lt) * 1000 : 0; f.sp = f.sp === undefined ? v : f.sp * .6 + v * .4; f.lx = x; f.ly = y; f.lt = now;
     if (f.sp > 300 && Math.hypot(x - f.x, y - f.y) > 30 && one) { const m = map(); one.dx += m[0] - x; one.dy += m[1] - y; d.fine = null; d.rest = null; d.last = { x: m[0], y: m[1], t: now }; d.speed = f.sp; note = ''; hint(); return m; }   /* a quick pull leaves fine moving, from the size shown */
     return map(); }
-  const held = d.last && d.moved && (now - d.last.t >= FINE.wait || d.rest && Math.hypot(x - d.rest.x, y - d.rest.y) <= 4 && now - d.rest.t >= FINE.wait);   // no movement for a moment, or only a tremble
+  const held = !edge && d.last && d.moved && (now - d.last.t >= FINE.wait || d.rest && Math.hypot(x - d.rest.x, y - d.rest.y) <= 4 && now - d.rest.t >= FINE.wait);   // no movement for a moment, or only a tremble
   if (held) { const o = one && { x: one.x0 + one.dx, y: one.y0 + one.dy }, small = o && Math.hypot(d.last.x - o.x, d.last.y - o.y) < 16; d.fine = small ? { x: o.x, y: o.y, home: true, off: 0, c: { x: 0, y: 0 } } : { x: d.last.x, y: d.last.y }; tick(12);   /* press, nudge and hold: fine moving starts from the size it had, not from the nudge (a 5 px nudge is a foot in a large room) */ tell(metric() ? 'Fine: 8 px of your finger is 1 mm. Lift to finish.' : 'Fine: 8 px of your finger is 1/16″. Lift to finish.'); return map(); }
   if (d.last && now > d.last.t) { const v = Math.hypot(x - d.last.x, y - d.last.y) / (now - d.last.t) * 1000; d.speed = d.speed === undefined ? v : d.speed * .6 + v * .4; }   /* finger speed, px/s, for smart snapping */
-  if (!d.rest || Math.hypot(x - d.rest.x, y - d.rest.y) > 4) d.rest = { x, y, t: now }; d.last = { x, y, t: now }; return [x, y];
+  if (!d.rest || edge || Math.hypot(x - d.rest.x, y - d.rest.y) > 4) d.rest = { x, y, t: now };   /* resting in the edge strip is waiting for the zoom, not asking for fine moving */ d.last = { x, y, t: now }; return [x, y];
 }
 function magnet(raw, mags, px = cam.s, to = even) {
   const d = drag; if (d && d.fine) { if (d.fine.off === undefined) d.fine.off = d.lastV === undefined ? 0 : d.lastV - d.lastRaw; return { v: to(raw + d.fine.off, finest()), hit: null }; }   // fine goes on from the size shown, not from the finger
@@ -936,14 +936,14 @@ const levelGuide = (f, m) => { const y = f.y - m.hit.z * cam.s; return [G2({ x: 
 /* A wall that is pulled out of sight takes the view along: the room gets smaller on the screen. The size it has under the finger stays, and
    the finger goes on from there. */
 /* U-40: a wall or corner pulled to the edge of the screen: the view zooms out smoothly (at most 20 % a second) while the finger stays
-   in the last 24 px at that edge, faster the closer it is to the edge, and the size under the finger grows with it; a round size it
+   in the last 14 px at that edge, faster the closer it is to the edge, and the size under the finger grows with it; a round size it
    passes holds a little longer then, so the finger can lift on it. Moving the finger back out of that strip stops
    it at once. Before, the view jumped 12 % smaller each time the wall reached the edge, and every number on the screen jumped with it
    (owner, 2026-12-26: "The numbers moving all over the place gets annoying"). */
-let edge = null; const EDGE = 24;
+let edge = null; const EDGE = 14;
 function seen() {
   edge = null; if (!drag || !live || mode !== 'plan' || goal || drag.fine || !one || !one.q || !/wall|corner/.test(drag.k)) return; const A = free(), f = { x: one.q.x + one.dx, y: one.q.y + one.dy }, w = drag.k === 'wall' && wallOf(live, drag.id), i = drag.k === 'corner' ? cornerAt(live, drag.id) : -1, at = w ? pt(P.along(w, w.len / 2)) : i >= 0 ? pt(live.p[i]) : null; if (!at) return;
-  const W = stage.clientWidth, depth = Math.max(EDGE - f.x, f.x - (W - EDGE), A.y0 + EDGE - f.y, f.y - (A.y1 - EDGE));   /* the last 24 px before the side of the screen, or before the top or the buttons */
+  const W = stage.clientWidth, depth = Math.max(EDGE - f.x, f.x - (W - EDGE), A.y0 + EDGE - f.y, f.y - (A.y1 - EDGE));   /* the last 14 px before the side of the screen, or before the top or the buttons */
   if (depth > 0 && cam.s > (A.x1 - A.x0) / (P.MAX * 1.15)) edge = { t: performance.now(), k: Math.min(1, depth / EDGE) };
 }
 function edgeStep(t) {   /* one frame of the zoom at the edge, around the middle of the drawing; the size under the finger is worked out again */
