@@ -30,11 +30,11 @@ async function pull(h, want, seed) {
   const box = await h.ev(() => { const b = document.querySelector('#stage').getBoundingClientRect(); return [b.left, b.right]; }), lo = box[0] + 4, hi = box[1] - 4;   /* the zoom strip is the last 14 px: lo + 10 and hi - 10 are in it */   /* a thumb cannot go past the edge of the screen */
   const frames = []; let t = 0, x = grab[0], y = grab[1], ph = R.u() * 6, waits = 0;
   const shake = () => [1.1 * Math.sin(2 * Math.PI * 9 * t / 1000 + ph) + .5 * R.g(), .8 * Math.cos(2 * Math.PI * 8 * t / 1000 + ph) + .5 * R.g()];
-  const step = async (nx, ny) => { x = Math.min(hi, Math.max(lo, nx)); y = ny; const [a, b] = shake(); await h.T('touchMove', [[x + a, y + b]]); await h.wait(16); t += 16; };
+  const T00 = Date.now(), step = async (nx, ny) => { x = Math.min(hi, Math.max(lo, nx)); y = ny; t = Date.now() - T00; const [a, b] = shake(); await h.T('touchMove', [[x + a, y + b]]); await h.wait(12); };
   const look = async () => { const f = await read(h); frames.push({ t, ...f }); return f; };
-  const go = async (dx, ms) => { const x0 = x, n = Math.max(2, Math.round(ms / 16)); for (let k = 1; k <= n; k++) { const s = k / n, f = 10 * s ** 3 - 15 * s ** 4 + 6 * s ** 5; await step(x0 + dx * f, y); } };   /* minimum jerk */
-  const hold = async ms => { for (let k = 0; k < ms / 16; k++) await step(x, y); };
-  await record(h); await h.T('touchStart', [grab]); await h.wait(40); t += 40; const f0 = await look(); let okT = null;
+  const go = async (dx, ms) => { const x0 = x, t0 = Date.now(); for (;;) { const s = Math.min(1, (Date.now() - t0) / ms), f = 10 * s ** 3 - 15 * s ** 4 + 6 * s ** 5; await step(x0 + dx * f, y); if (s >= 1) break; } };   /* minimum jerk, by the clock: a step takes as long as the browser needs */
+  const hold = async ms => { const t0 = Date.now(); while (Date.now() - t0 < ms) await step(x, y); };
+  await record(h); const tA = await h.ev(() => performance.now()); await h.T('touchStart', [grab]); await h.wait(40); t += 40; const f0 = await look(); let okT = null;
   const dist0 = (want - f0.len) * f0.s; await go(dist0 * (1 + .08 * R.g()) + (dist0 > 0 ? 1 : -1) * 6, 420 + Math.abs(dist0) * 1.2);   // a quick reach, a little past
   let fixes = 0;
   for (; fixes < 10; fixes++) {
@@ -46,8 +46,8 @@ async function pull(h, want, seed) {
       await go(x >= hi - 10 ? -24 : 24, 260); fixes--; continue; }
     if (Math.abs(d) < 2.5) d = Math.sign(d || 1) * 2.5; await go(d * (1 + .1 * R.g()), 220 + Math.abs(d) * 4);
   }
-  const roll = [R.g() * 1.5, R.g() * 1.5]; await h.T('touchMove', [[x + roll[0], y + roll[1]]]); await h.wait(16); await h.T('touchEnd', []); await h.wait(120);
-  const end = await read(h); const rec = await h.ev(() => { window.__feelOn = false; return window.__feel; }); const T0 = rec.length ? rec[0].t : 0;
+  const roll = [R.g() * 1.5, R.g() * 1.5]; await h.T('touchMove', [[x + roll[0], y + roll[1]]]); await h.wait(16); const tB = await h.ev(() => performance.now()); await h.T('touchEnd', []); await h.wait(120);
+  const end = await read(h); const rec = (await h.ev(() => { window.__feelOn = false; return window.__feel; })).filter(f => f.t > tA + 60 && f.t < tB);   /* only while the finger is down */ const T0 = rec.length ? rec[0].t : 0;
   /* jumps of the number being pulled: against the middle of its own wall */
   let jumps = 0, flips = 0, moved = 0, flick = 0, area = 0; const zooms = new Set(rec.map(f => f.s.toFixed(4))).size - 1;
   for (let k = 1; k < rec.length; k++) { const a = rec[k - 1], b = rec[k]; if (a.x !== null && b.x !== null) { if (Math.hypot((b.x - b.mx) - (a.x - a.mx), (b.y - b.my) - (a.y - a.my)) > 12) jumps++; if (Math.sign(a.y - a.my) !== Math.sign(b.y - b.my)) flips++; }
