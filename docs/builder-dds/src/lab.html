@@ -157,7 +157,7 @@ const near0 = (a, b) => Math.abs(a.s / b.s - 1) < .004 && ['ox', 'oy'].every(k =
 function fly(to, ms = 380, then) { if (calm() || !ms || !goal && near0(cam, to)) { goal = null; trig(cam, to); then && then(); draw(); return; } const from = { ...cam }; while (to.phi - from.phi > Math.PI) from.phi += 2 * Math.PI; while (to.phi - from.phi < -Math.PI) from.phi -= 2 * Math.PI; goal = { from, to, t0: performance.now(), ms, then }; draw(); }
 function frame(t) {
   raf = 0; if (goal) { const q = goal, k = (t - q.t0) / q.ms; if (k >= 1) { goal = null; trig(cam, q.to); q.then && q.then(); } else { const e = k <= 0 ? 0 : k < .5 ? 4 * k * k * k : 1 - (2 - 2 * k) ** 3 / 2, o = { s: q.from.s * (q.to.s / q.from.s) ** e }; for (const n of NUMS) o[n] = q.from[n] + (q.to[n] - q.from[n]) * e; trig(cam, o); } draw(); }
-  spinOn(); stick(); paint();
+  spinOn(); if (edge) edgeStep(t); stick(); paint();
 }
 let ink = {}; const probe = $('#probe');
 function inks() { for (const n of ['bg', 'grid', 'grid2', 'floor', 'ink', 'ink2', 'tile', 'grip', 'hot', 'hotInk', 'hotSoft', 'wall', 'win', 'winEdge', 'door', 'red', 'warn', 'dim', 'line', 'equal', 'cFloor', 'cWall', 'cCeil', 'cDoor']) { probe.style.color = `var(--${n})`; ink[n] = getComputedStyle(probe).color; } }
@@ -932,9 +932,19 @@ const levelGuide = (f, m) => { const y = f.y - m.hit.z * cam.s; return [G2({ x: 
 
 /* A wall that is pulled out of sight takes the view along: the room gets smaller on the screen. The size it has under the finger stays, and
    the finger goes on from there. */
+/* U-40: a wall or corner pulled to the edge of the drawing: the view zooms out smoothly while the finger stays in the last 32 px at that
+   edge, faster the closer it is to the edge, and the size under the finger grows with it. Moving the finger back out of that strip stops
+   it at once. Before, the view jumped 12 % smaller each time the wall reached the edge, and every number on the screen jumped with it
+   (owner, 2026-12-26: "The numbers moving all over the place gets annoying"). */
+let edge = null; const EDGE = 32;
 function seen() {
-  if (!drag || !live || mode !== 'plan' || goal || drag.fine || !/wall|corner/.test(drag.k)) return;   /* not while fine moving: a wall held still at the edge grew the room to its largest size (found by the 40-size test) */ const A = free(), b = P.box(live), w = drag.k === 'wall' && wallOf(live, drag.id), i = drag.k === 'corner' ? cornerAt(live, drag.id) : -1, out = q => { const p = pt(q); return p.x < A.x0 + 12 || p.x > A.x1 - 12 || p.y < A.y0 + 12 || p.y > A.y1 - 12; };
-  if (!(zoomed ? w ? out(P.along(w, w.len / 2)) : i >= 0 && out(live.p[i]) : out({ x: b.x0, y: b.y0 }) || out({ x: b.x1, y: b.y1 }))) return; const c = planCam(live), k = .88, x = (A.x0 + A.x1) / 2, y = (A.y0 + A.y1) / 2; zoomed = false; fly(trig(c, { s: c.s * k, ox: x + (c.ox - x) * k, oy: y + (c.oy - y) * k }), 260);
+  edge = null; if (!drag || !live || mode !== 'plan' || goal || drag.fine || !one || !one.q || !/wall|corner/.test(drag.k)) return; const A = free(), f = { x: one.q.x + one.dx, y: one.q.y + one.dy }, w = drag.k === 'wall' && wallOf(live, drag.id), i = drag.k === 'corner' ? cornerAt(live, drag.id) : -1, at = w ? pt(P.along(w, w.len / 2)) : i >= 0 ? pt(live.p[i]) : null; if (!at) return;
+  const depth = Math.max(A.x0 + EDGE - f.x, f.x - (A.x1 - EDGE), A.y0 + EDGE - f.y, f.y - (A.y1 - EDGE)), near = Math.min(at.x - A.x0, A.x1 - at.x, at.y - A.y0, A.y1 - at.y) < EDGE + 8;
+  if (depth > 0 && near && cam.s > (A.x1 - A.x0) / (P.MAX * 1.15)) edge = { t: performance.now(), k: Math.min(1, depth / EDGE) };
+}
+function edgeStep(t) {   /* one frame of the zoom at the edge, around the middle of the drawing; the size under the finger is worked out again */
+  if (!edge || !drag || !drag.move || !one || !one.q) { edge = null; return; } const dt = Math.min(.05, Math.max(0, (t - edge.t) / 1000)); edge.t = t; if (!dt) { draw(); return; } const A = free(), x = (A.x0 + A.x1) / 2, y = (A.y0 + A.y1) / 2, k = 1 - .55 * edge.k * dt;
+  trig(cam, { s: cam.s * k, ox: x + (cam.ox - x) * k, oy: y + (cam.oy - y) * k }); zoomed = false; const fx = one.q.x + one.dx, fy = one.q.y + one.dy; drag.move(fx, fy); one.at = toWorld(fx, fy); seen(); draw();
 }
 function stick() { if (one && one.at && drag && mode === 'plan') { one.dx = X(one.at.x) - one.q.x; one.dy = Y(one.at.y) - one.q.y; } }
 

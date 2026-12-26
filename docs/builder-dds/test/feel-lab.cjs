@@ -25,9 +25,10 @@ const read = h => h.ev(() => {
 async function pull(h, want, seed) {
   const R = rng(seed), wantText = await h.ev(([v, u]) => __t.P.fmt(v, u), [want, await h.ev(() => __t.S.unit)]);
   const grab = await h.ev(() => { const { P } = __t, W = P.walls(__t.room()), w = W.find(w => w.nx < -.7), q = P.along(w, w.len / 2, 2), s = document.querySelector('#stage').getBoundingClientRect(); return [__t.X(q.x) + s.x, __t.Y(q.y) + s.y]; });
-  const frames = []; let t = 0, x = grab[0], y = grab[1], ph = R.u() * 6;
+  const box = await h.ev(() => { const b = document.querySelector('#stage').getBoundingClientRect(); return [b.left, b.right]; }), lo = box[0] + 4, hi = box[1] - 4;   /* a thumb cannot go past the edge of the screen */
+  const frames = []; let t = 0, x = grab[0], y = grab[1], ph = R.u() * 6, waits = 0;
   const shake = () => [1.1 * Math.sin(2 * Math.PI * 9 * t / 1000 + ph) + .5 * R.g(), .8 * Math.cos(2 * Math.PI * 8 * t / 1000 + ph) + .5 * R.g()];
-  const step = async (nx, ny) => { x = nx; y = ny; const [a, b] = shake(); await h.T('touchMove', [[x + a, y + b]]); await h.wait(16); t += 16; frames.push({ t, ...(await read(h)) }); };
+  const step = async (nx, ny) => { x = Math.min(hi, Math.max(lo, nx)); y = ny; const [a, b] = shake(); await h.T('touchMove', [[x + a, y + b]]); await h.wait(16); t += 16; frames.push({ t, ...(await read(h)) }); };
   const go = async (dx, ms) => { const x0 = x, n = Math.max(2, Math.round(ms / 16)); for (let k = 1; k <= n; k++) { const s = k / n, f = 10 * s ** 3 - 15 * s ** 4 + 6 * s ** 5; await step(x0 + dx * f, y); } };   /* minimum jerk */
   const hold = async ms => { for (let k = 0; k < ms / 16; k++) await step(x, y); };
   await h.T('touchStart', [grab]); await h.wait(40); t += 40; let f0 = await read(h); frames.push({ t, ...f0 });
@@ -36,7 +37,9 @@ async function pull(h, want, seed) {
   for (; fixes < 10; fixes++) {
     await hold(180); const f = frames[frames.length - 1];
     if (f.text === wantText) { okAt = frames.length; await hold(320); const g = frames[frames.length - 1]; if (g.text === wantText) break; okAt = null; continue; }
-    let d = (want - f.len) * f.s; if (Math.abs(d) < 2.5) d = Math.sign(d || 1) * 2.5; await go(d * (1 + .1 * R.g()), 220 + Math.abs(d) * 4);
+    let d = (want - f.len) * f.s; const atEdge = d > 0 ? x >= hi - 2 : x <= lo + 2;
+    if (atEdge && waits < 60) { waits++; if ((want - f.len) * Math.sign(d) > (wantText.includes('cm') ? 30 / 2.54 : 12)) { fixes--; continue; } await go(-Math.sign(d) * 38, 300); fixes--; continue; }   /* at the edge the view zooms out: wait, then ease back out of the edge strip near the size */
+    if (Math.abs(d) < 2.5) d = Math.sign(d || 1) * 2.5; await go(d * (1 + .1 * R.g()), 220 + Math.abs(d) * 4);
   }
   const roll = [R.g() * 1.5, R.g() * 1.5]; await h.T('touchMove', [[x + roll[0], y + roll[1]]]); await h.wait(16); await h.T('touchEnd', []); await h.wait(120);
   const end = await read(h);
@@ -47,7 +50,7 @@ async function pull(h, want, seed) {
     const pa = new Map(a.others.map(o => [o[0], o])); for (const o of b.others) { const p = pa.get(o[0]); if (p && p[1] === o[1] && Math.hypot(p[2] - o[2], p[3] - o[3]) > 8 && a.s === b.s) moved++; } }
   if (okAt) for (let k = okAt; k < frames.length; k++) if (frames[k].text !== frames[k - 1].text) flick++;
   const texts = frames.map(f => f.text), changes = texts.filter((v, k) => k && v !== texts[k - 1]).length;
-  return { ok: end.text === wantText && Math.abs(end.len - want) < (wantText.includes('cm') ? .2 : .02), got: end.text, len: +end.len.toFixed(3), fixes, ms: t, jumps, flips, moved, flick, area, zooms, changes };
+  return { waits, ok: end.text === wantText && Math.abs(end.len - want) < (wantText.includes('cm') ? .2 : .02), got: end.text, len: +end.len.toFixed(3), fixes, ms: t, jumps, flips, moved, flick, area, zooms, changes };
 }
 (async () => {
   const browser = await chromium.launch(), all = [];
@@ -55,7 +58,7 @@ async function pull(h, want, seed) {
     const h = await open('room-lab-e', size, { browser, calm: true }); if (unit !== 'ft') { await h.ev(u => { __t.act('unit:' + u); __t.act('x'); }, unit); await h.wait(150); }
     let r; try { r = await pull(h, want, seed); } catch (e) { r = { ok: false, error: String(e.message).slice(0, 160) }; }
     if (h.errors.length) r.error = 'script error: ' + h.errors[0]; await h.ctx.close().catch(() => {}); all.push({ name, seed, ...r });
-    console.log(`${r.ok ? 'PASS' : 'MISS'}  ${name} (thumb ${seed}): ${r.error || `ended at ${r.got} (${r.len} in) after ${r.fixes} correction${r.fixes === 1 ? '' : 's'}, ~${(r.ms / 1000).toFixed(1)} s; number of the pulled wall jumped ${r.jumps}×, changed side ${r.flips}×; still numbers moved ${r.moved}×; the floor area jumped ${r.area}×; flicker while held on the size ${r.flick}×; view zoomed ${r.zooms}×; the number changed ${r.changes}×`}`);
+    console.log(`${r.ok ? 'PASS' : 'MISS'}  ${name} (thumb ${seed}): ${r.error || `ended at ${r.got} (${r.len} in) after ${r.fixes} correction${r.fixes === 1 ? '' : 's'} and ${r.waits} waits at the edge, ~${(r.ms / 1000).toFixed(1)} s; number of the pulled wall jumped ${r.jumps}×, changed side ${r.flips}×; still numbers moved ${r.moved}×; the floor area jumped ${r.area}×; flicker while held on the size ${r.flick}×; view zoomed ${r.zooms}×; the number changed ${r.changes}×`}`);
   }
   await browser.close(); const n = all.length, ok = all.filter(r => r.ok).length, sum = k => all.reduce((a, r) => a + (r[k] || 0), 0);
   console.log(`\n== ${ok} of ${n} pulls end on the size wanted; corrections ${sum('fixes')}; pulled number jumps ${sum('jumps')}, side changes ${sum('flips')}; still numbers moved ${sum('moved')}; floor area jumps ${sum('area')}; flicker on the size ${sum('flick')}; zooms during a pull ${sum('zooms')}`);
