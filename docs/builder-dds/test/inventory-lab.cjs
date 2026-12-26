@@ -34,7 +34,8 @@ const INVENTORY = {
   'piece:slant': 'drag Shape > Slant onto a corner [proved]', 'piece:nook': 'drag or tap Shape > Nook [proved]', 'piece:corner': 'drag Shape > Corner onto a wall [proved]',
   'piece:square': 'tile: Shape > Square', 'piece:l': 'tile: Shape > L shape', 'piece:u': 'tile: Shape > U shape', 'piece:t': 'tile: Shape > T shape',
   'drag:wall': 'pull a wall by the wall itself [proved]', 'drag:corner': 'pull a corner dot [proved]', 'drag:opening': 'slide a door or window along its wall [proved]',
-  'pinch': 'two fingers zoom and move the plan (journeys)'
+  'pinch': 'two fingers zoom and move the plan (journeys)',
+  'grip:finger': 'while a point is pulled, a handle under the finger turns with it (U-43, test/edits-lab.cjs)', 'snap:90': 'a corner catches 90° and shows a square mark (U-43, test/edits-lab.cjs)', 'carry:preview': 'a carried piece marks its drop spot and draws what it adds (U-43, test/edits-lab.cjs)'
 };
 /* controls the layout with buttons has that tap to edit replaces with a route above; anything else missing fails */
 const REPLACED = { type: 1, done: 1, walk: 1, main: 1, alt: 1, lock: 1, pin: 1 };

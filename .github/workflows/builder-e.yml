@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory]
+        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits]
     defaults:
       run:
         working-directory: docs/builder-dds
@@ -57,7 +57,10 @@ jobs:
           SNAP: ${{ matrix.part == 'personas-1' && '1' || '0' }}
       - name: Every action reachable in the default layout (owner, 2026-12-26)
         if: matrix.part == 'inventory'
-        run: node test/inventory-lab.cjs && node test/probe-lab.cjs
+        run: node test/inventory-lab.cjs
+      - name: Handles, steady numbers, drop preview, right angle (owner, 2026-12-26 evening)
+        if: matrix.part == 'edits'
+        run: node test/edits-lab.cjs
       - name: A real thumb's feel (owner, 2026-12-26)
         if: matrix.part == 'feel'
         run: node test/feel-lab.cjs

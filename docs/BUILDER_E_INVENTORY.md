@@ -80,3 +80,6 @@ Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update 
 | drag:corner | pull a corner dot [proved] |
 | drag:opening | slide a door or window along its wall [proved] |
 | pinch | two fingers zoom and move the plan (journeys) |
+| grip:finger | while a point is pulled, a handle under the finger turns with it (U-43, test/edits-lab.cjs) |
+| snap:90 | a corner catches 90° and shows a square mark (U-43, test/edits-lab.cjs) |
+| carry:preview | a carried piece marks its drop spot and draws what it adds (U-43, test/edits-lab.cjs) |
