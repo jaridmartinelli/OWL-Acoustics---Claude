@@ -1,0 +1,111 @@
+// Every action of Room Lab E, and how a phone user reaches it in the default layout (tap to edit, U-29).
+// Owner, 2026-12-26: "why can't I split the wall anymore?" and "What happened to the full test I asked for". Split had gone from a
+// picked wall in tap to edit (U-29, Dec 25) and nothing failed, because the journeys ran in the older layout with buttons.
+// This check fails when:
+//  1. an action of act() is not in INVENTORY below (a new action has to be listed, with its route on a phone);
+//  2. a control the layout with buttons shows in some state is missing from the default layout in that state, and the
+//     inventory gives no other route for it that this check can prove works (or an owner's decision that removed it);
+//  3. any route listed here does not work in the default layout.
+// Real touch events on the built page (dist/room-lab-e.html), 414 x 810, like the owner's phone.
+const fs = require('fs'), path = require('path');
+const { open, chromium, load, SQ, at, on, carry, pieceTap, tapNum, lenOf, st, done } = require('./lab-kit.cjs');
+
+/* action → how a phone user reaches it in tap to edit. 'tile' = a visible button in that state; anything else is a gesture the check
+   below proves, or an owner decision. Keep this list in step with act() in src/lab.html: the check fails on any action left out. */
+const INVENTORY = {
+  undo: 'tile: undo row', redo: 'tile: undo row', tab: 'tile: the groups (Shape, Add, View, Snap, More)',
+  done: 'tap an empty spot (U-29) [proved]', walk: 'removed by the owner (U-29: "including the other options for editing when I can just tap what I want to edit")',
+  type: 'tap the number, or the picked thing again (U-29) [proved]', fix: 'tap the number on the plan [proved]',
+  mag: 'tile: Snap group', free: 'tile: the offer that shows when a held wall is pulled', thumb: 'tile: Settings', relearn: 'tile: Settings',
+  see: 'tile: View group in 3D', pen: 'tile: Shape > Draw it', close: 'tile: Close the room, while drawing', penback: 'undo while drawing',
+  main: 'removed by the owner (U-29: "[Type the wall left] button is unnecessary")', alt: 'removed with the next-step button (U-29)',
+  keep: 'tile: Keep it as it was, after a clash', sink: 'tile: picked raised or sunken floor', del: 'tile: Delete on anything picked',
+  split: 'tile: Split on a picked wall (U-42); also drag Shape > Corner onto a wall [proved]', cut: 'tile: Slant on a picked corner (U-42); also drag Shape > Slant [proved]',
+  square: 'tile: Make square on a picked corner that is not square', alone: 'tile: Move alone on a picked square corner',
+  flip: 'tile: Turn on a picked door', lock: 'a typed size holds by itself (U-29) [proved]; pulling it offers to unlock', pin: 'a typed place holds by itself (U-29) [proved]',
+  face: 'tap a wall in the large 3D view (U-28)', copy: 'tile: Copy on a picked door or window', paste: 'tile: Add > Paste after Copy',
+  small: 'tile: small 3D above the plan', large: 'tap the small 3D, or View', wall: 'tile: View > a wall', plan: 'tile: Back to the plan', leave: 'tile: Back',
+  turn: 'tile: turn buttons while facing a wall', down: 'swipe down on the buttons (U-36)', up: 'swipe up / the handle', fit: 'tile: fit the room',
+  settings: 'tile: More > Settings', share: 'tile: More > Share', export: 'tile: More > Export', floors: 'tile: More > Floors', help: 'tile: ?', x: 'tile: close a sheet',
+  unit: 'tile: Settings > units', look: 'tile: Settings', hand: 'tile: Settings', ui: 'tile: Settings > Layout (test)', gest: 'tile: Settings', loupe: 'tile: Settings',
+  ukey: 'tile: Settings', panel: 'tile: Settings', pieces: 'tile: the pieces panel handle', away: 'tile: Settings', side: 'tile: Settings', again: 'tile: Settings > Start over',
+  floor: 'tile: Floors sheet', newfloor: 'tile: Floors sheet', dropfloor: 'tile: Floors sheet', same: 'tile: Floors sheet', copytext: 'tile: Share sheet',
+  'piece:door': 'drag or tap Add > Door [proved]', 'piece:window': 'drag or tap Add > Window [proved]', 'piece:level': 'drag or tap Add > Raised floor [proved]',
+  'piece:slant': 'drag Shape > Slant onto a corner [proved]', 'piece:nook': 'drag or tap Shape > Nook [proved]', 'piece:corner': 'drag Shape > Corner onto a wall [proved]',
+  'piece:square': 'tile: Shape > Square', 'piece:l': 'tile: Shape > L shape', 'piece:u': 'tile: Shape > U shape', 'piece:t': 'tile: Shape > T shape',
+  'drag:wall': 'pull a wall by the wall itself [proved]', 'drag:corner': 'pull a corner dot [proved]', 'drag:opening': 'slide a door or window along its wall [proved]',
+  'pinch': 'two fingers zoom and move the plan (journeys)'
+};
+/* controls the layout with buttons has that tap to edit replaces with a route above; anything else missing fails */
+const REPLACED = { type: 1, done: 1, walk: 1, main: 1, alt: 1, lock: 1, pin: 1 };
+
+const acts = () => { const s = fs.readFileSync(path.join(__dirname, '../src/lab.html'), 'utf8'), i = s.indexOf('function act(name)'), j = s.indexOf('\nfunction ', i + 10); return [...new Set([...s.slice(i, j).matchAll(/case '([a-z]+)'/g)].map(m => m[1]))]; };
+const norm = a => a.split(':')[0];
+
+/* the states a phone user meets; each sets up a fresh page */
+const L = 'P.shape("l")';
+const STATES = [
+  ['nothing picked, Shape', SQ, async h => {}],
+  ['Add group', SQ, async h => h.ev(() => __t.act('tab:add'))],
+  ['View group', SQ, async h => h.ev(() => __t.act('tab:view'))],
+  ['Snap group', SQ, async h => h.ev(() => __t.act('tab:snap'))],
+  ['More group', SQ, async h => h.ev(() => __t.act('tab:more'))],
+  ['a wall picked (L room)', L, async h => h.ev(() => { __t.sel = { t: 'w', id: __t.P.walls(__t.room())[0].id }; __t.refresh(); })],
+  ['a square corner picked', L, async h => h.ev(() => { __t.sel = { t: 'c', id: __t.room().p[0].id }; __t.refresh(); })],
+  ['a slanted corner picked', SQ, async h => h.ev(() => { __t.sel = { t: 'c', id: __t.room().p[0].id }; __t.act('cut'); const r = __t.room(), p = r.p.find((p, i) => Math.abs(__t.P.angle(r, i) % 180 - 90) > 1 && Math.abs(__t.P.angle(r, i) - 180) > 1); __t.sel = { t: 'c', id: p.id }; __t.refresh(); })],
+  ['a flat corner picked (after Split)', SQ, async h => h.ev(() => { __t.sel = { t: 'w', id: __t.P.walls(__t.room())[0].id }; __t.act('split'); })],
+  ['a door picked', SQ, async h => h.ev(() => { const r = __t.room(), g = __t.P.addOpening(r, 'door', __t.P.walls(r)[0].id, 60, {}); __t.F().room = g.room; __t.sel = { t: 'o', id: g.room.o[g.room.o.length - 1].id }; __t.refresh(); })],
+  ['a window picked', SQ, async h => h.ev(() => { const r = __t.room(), g = __t.P.addOpening(r, 'window', __t.P.walls(r)[1].id, 50, {}); __t.F().room = g.room; __t.sel = { t: 'o', id: g.room.o[g.room.o.length - 1].id }; __t.refresh(); })],
+  ['a wall being typed', SQ, async h => h.ev(() => { __t.sel = { t: 'w', id: __t.P.walls(__t.room())[0].id }; __t.act('type'); })],
+  ['large 3D', SQ, async h => h.ev(() => __t.act('large'))],
+  ['facing a wall', SQ, async h => h.ev(() => { __t.act('large'); __t.sel = { t: 'w', id: __t.P.walls(__t.room())[0].id }; __t.act('face'); })],
+  ['drawing by finger', SQ, async h => h.ev(() => __t.act('pen'))],
+  ['Settings sheet', SQ, async h => h.ev(() => __t.act('settings'))],
+  ['Floors sheet', SQ, async h => h.ev(() => __t.act('floors'))],
+  ['Share sheet', SQ, async h => h.ev(() => __t.act('share'))],
+  ['Export sheet', SQ, async h => h.ev(() => __t.act('export'))],
+];
+const controls = h => h.ev(() => [...new Set([...document.querySelectorAll('[data-act],[data-piece]')].filter(b => { const r = b.getBoundingClientRect(); if (!r.width || !r.height || b.closest('[hidden]')) return false; const c = getComputedStyle(b); if (c.visibility === 'hidden' || c.display === 'none' || +c.opacity === 0) return false; return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; }).map(b => b.dataset.act ? b.dataset.act.split(':')[0] : 'piece:' + b.dataset.piece))]);
+
+async function stateRun(browser, ui, [name, code, set]) {
+  const h = await open('room-lab-e', [414, 810], { browser, calm: true });
+  try { await load(h, code); await h.ev(u => { __t.S.ui = u; __t.refresh(); }, ui); await h.wait(150); await set(h); await h.wait(400); return { c: await controls(h), err: h.errors[0] }; }
+  catch (e) { return { c: [], err: String(e.message).slice(0, 160) }; } finally { await h.ctx.close().catch(() => {}); }
+}
+
+/* routes in tap to edit that are not a tile: each is done here with real touches */
+const PROOFS = [
+  ['tap the picked wall again types its size', async h => { await load(h, SQ, { set: false }); const p = await on(h, 0, 40); await h.tapAt(...p); await h.wait(60); await h.tapAt(...p); await h.wait(80); const s = await st(h); return s.typing === 'len' || 'typing: ' + s.typing; }],
+  ['tap a wall number types it', async h => { await load(h, SQ, { set: false }); await tapNum(h, await lenOf(h, 0)); const s = await st(h); return s.typing === 'len' || 'typing: ' + s.typing; }],
+  ['tap an empty spot ends a pick', async h => { await load(h, SQ, { set: false }); await h.tapAt(...await on(h, 0, 40)); await h.wait(60); const m = await on(h, 0, 90, 72); await h.tapAt(...m); await h.wait(80); const s = await st(h); return !s.sel || 'still picked: ' + s.sel; }],
+  ['a typed size holds the wall by itself', async h => { await load(h, SQ, { set: false }); await tapNum(h, await lenOf(h, 0)); await h.ev(() => { for (const k of ['1', '6', 'ft', 'OK']) document.querySelector(`[data-key="${k}"]`).click(); }); await h.wait(120); const s = await h.ev(() => !!__t.room().w[0].set); return s || 'the typed wall is not held'; }],
+  ['Split on a picked wall', async h => { await load(h, SQ, { set: false }); const n = (await st(h)).len.length; await h.tapAt(...await on(h, 0, 40)); await h.wait(60); await h.tap('[data-act="split"]'); const s = await st(h); return s.len.length === n + 1 || 'walls: ' + s.len.length; }],
+  ['Slant on a picked corner', async h => { await load(h, SQ, { set: false }); const n = (await st(h)).len.length; await h.tapAt(...await at(h, 1)); await h.wait(60); await h.tap('[data-act="cut"]'); const s = await st(h); return s.len.length === n + 1 || 'walls: ' + s.len.length; }],
+  ['pull a wall by the wall itself', async h => { await load(h, SQ, { set: false }); const a = (await st(h)).len[1], p = await on(h, 1, 40); await h.drag([p, [p[0] + 40, p[1]]], { wobble: 0 }); const b = (await st(h)).len[1]; return a !== b || 'nothing changed: ' + a; }],
+  ['pull a corner dot', async h => { await load(h, SQ, { set: false }); const a = JSON.stringify((await st(h)).room.p[1]), p = await at(h, 1); await h.drag([p, [p[0] + 30, p[1] - 30]], { wobble: 0 }); const b = JSON.stringify((await st(h)).room.p[1]); return a !== b || 'the corner did not move'; }],
+  ['slide a door along its wall', async h => { await load(h, SQ, { o: [['door', 0, 50]] }); const a = (await st(h)).room.o[0].pos, p = await on(h, 0, 50 + 18); await h.drag([p, [p[0] + 30, p[1]], [p[0] + 60, p[1]]], { wobble: 0 }); const b = (await st(h)).room.o[0].pos; return a !== b || 'the door did not move'; }],
+  ...['door', 'window', 'level', 'nook'].map(k => [`tap Add/Shape > ${k}`, async h => { await load(h, SQ, { set: false }); const a = JSON.stringify((await st(h)).room); await pieceTap(h, k); await h.wait(120); const b = JSON.stringify((await st(h)).room); return a !== b || 'nothing added'; }]),
+  ...['door', 'window', 'corner'].map(k => [`drag ${k} onto a wall`, async h => { await load(h, SQ, { set: false }); const a = JSON.stringify((await st(h)).room); await carry(h, k, await on(h, 2, 60)); await h.wait(150); const b = JSON.stringify((await st(h)).room); return a !== b || 'nothing added'; }]),
+  ['drag Slant onto a corner', async h => { await load(h, SQ, { set: false }); const a = (await st(h)).len.length, c = await at(h, 1); await carry(h, 'slant', [c[0] - 12, c[1] + 12]); await h.wait(150); const b = (await st(h)).len.length; return b === a + 1 || 'walls: ' + b; }],
+];
+
+(async () => {
+  const browser = await chromium.launch(); let bad = 0; const line = (ok, t) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${t}`); };
+  /* 1. every action is in the inventory */
+  const all = acts(), left = all.filter(a => !INVENTORY[a]); line(!left.length, `every action of the builder is in the inventory (${all.length} actions)${left.length ? ': missing ' + left.join(', ') : ''}`);
+  /* 2. nothing the layout with buttons can reach is lost in tap to edit */
+  for (const s of STATES) {
+    const [b, t] = await Promise.all([stateRun(browser, 'buttons', s), stateRun(browser, 'tap', s)]);
+    if (b.err || t.err) { line(false, `${s[0]}: could not set up (${b.err || t.err})`); continue; }
+    const lost = b.c.filter(a => !t.c.includes(a) && !REPLACED[norm(a)]), gone = b.c.filter(a => !t.c.includes(a) && REPLACED[norm(a)]);
+    line(!lost.length, `${s[0]}: tap to edit shows ${t.c.length} controls${lost.length ? '; MISSING from tap to edit: ' + lost.join(', ') : ''}${gone.length ? '; replaced by a gesture: ' + [...new Set(gone.map(norm))].join(', ') : ''}`);
+  }
+  /* 3. the routes that are not tiles work */
+  for (const [name, fn] of PROOFS) {
+    const h = await open('room-lab-e', [414, 810], { browser, calm: true }); let r; try { r = await fn(h); } catch (e) { r = String(e.message).slice(0, 160); } if (h.errors.length) r = 'script error: ' + h.errors[0]; await h.ctx.close().catch(() => {});
+    line(r === true, `tap to edit: ${name}${r === true ? '' : ' — ' + r}`);
+  }
+  await browser.close();
+  console.log(`\n== inventory: ${Object.keys(INVENTORY).length} entries; ${bad ? bad + ' failed' : 'every action reachable in the default layout'}`);
+  if (bad) process.exit(1);
+})();
