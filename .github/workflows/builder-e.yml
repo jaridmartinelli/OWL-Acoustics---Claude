@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4]
+        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel]
     defaults:
       run:
         working-directory: docs/builder-dds
@@ -55,6 +55,9 @@ jobs:
         env:
           VARIANTS: ${{ matrix.part == 'personas-1' && 'tap,buttons,tap-left,tap-small' || matrix.part == 'personas-2' && 'float,top,gest,tap-nomag' || matrix.part == 'personas-4' && 'panel,panel-stick,panel-left,panel-small,loupe' || 'away-snap,away-pieces,away-model,away-typing,away-undo' }}
           SNAP: ${{ matrix.part == 'personas-1' && '1' || '0' }}
+      - name: A real thumb's feel (owner, 2026-12-26)
+        if: matrix.part == 'feel'
+        run: node test/feel-lab.cjs
       - name: Smart snapping on 40 sizes (drag, snapping off, typed)
         if: startsWith(matrix.part, 'snap40')
         run: node test/snap40-lab.cjs
