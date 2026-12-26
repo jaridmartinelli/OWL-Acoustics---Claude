@@ -25,7 +25,7 @@ const read = h => h.ev(() => {
 async function pull(h, want, seed) {
   const R = rng(seed), wantText = await h.ev(([v, u]) => __t.P.fmt(v, u), [want, await h.ev(() => __t.S.unit)]);
   const grab = await h.ev(() => { const { P } = __t, W = P.walls(__t.room()), w = W.find(w => w.nx < -.7), q = P.along(w, w.len / 2, 2), s = document.querySelector('#stage').getBoundingClientRect(); return [__t.X(q.x) + s.x, __t.Y(q.y) + s.y]; });
-  const box = await h.ev(() => { const b = document.querySelector('#stage').getBoundingClientRect(); return [b.left, b.right]; }), lo = box[0] + 4, hi = box[1] - 4;   /* a thumb cannot go past the edge of the screen */
+  const box = await h.ev(() => { const b = document.querySelector('#stage').getBoundingClientRect(); return [b.left, b.right]; }), lo = box[0] + 4, hi = box[1] - 4;   /* the zoom strip is the last 14 px: lo + 10 and hi - 10 are in it */   /* a thumb cannot go past the edge of the screen */
   const frames = []; let t = 0, x = grab[0], y = grab[1], ph = R.u() * 6, waits = 0;
   const shake = () => [1.1 * Math.sin(2 * Math.PI * 9 * t / 1000 + ph) + .5 * R.g(), .8 * Math.cos(2 * Math.PI * 8 * t / 1000 + ph) + .5 * R.g()];
   const step = async (nx, ny) => { x = Math.min(hi, Math.max(lo, nx)); y = ny; const [a, b] = shake(); await h.T('touchMove', [[x + a, y + b]]); await h.wait(16); t += 16; frames.push({ t, ...(await read(h)) }); };
@@ -37,10 +37,10 @@ async function pull(h, want, seed) {
   for (; fixes < 10; fixes++) {
     await hold(180); const f = frames[frames.length - 1];
     if (f.text === wantText) { okAt = frames.length; await hold(320); const g = frames[frames.length - 1]; if (g.text === wantText) break; okAt = null; continue; }
-    let d = (want - f.len) * f.s; const atEdge = x >= hi - 8 || x <= lo + 8;
+    let d = (want - f.len) * f.s; const atEdge = x >= hi - 10 || x <= lo + 10;
     if (atEdge && waits < 80) {   /* in the edge strip the view zooms out and the size grows: watch it, lift the moment it reads right; if it went past, back out of the strip */
       if (f.len < want) { waits++; fixes--; await hold(100); const g = frames[frames.length - 1]; if (g.text === wantText) { await hold(140); break; } continue; }
-      await go(x >= hi - 8 ? -24 : 24, 260); fixes--; continue; }
+      await go(x >= hi - 10 ? -24 : 24, 260); fixes--; continue; }
     if (Math.abs(d) < 2.5) d = Math.sign(d || 1) * 2.5; await go(d * (1 + .1 * R.g()), 220 + Math.abs(d) * 4);
   }
   const roll = [R.g() * 1.5, R.g() * 1.5]; await h.T('touchMove', [[x + roll[0], y + roll[1]]]); await h.wait(16); await h.T('touchEnd', []); await h.wait(120);
