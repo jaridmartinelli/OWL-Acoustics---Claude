@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import com.owlacoustics.capturelab.live.CameraMats
@@ -206,7 +207,12 @@ class SimpleCaptureUiTest {
         // the height box (a text field) keeps animating, so the test clock is stepped by hand from here
         rule.mainClock.autoAdvance = false
         rule.onNodeWithText("Change").performClick(); rule.mainClock.advanceTimeBy(600); rule.waitForIdle()
-        rule.onNodeWithText("Measure it with the camera").performClick(); assertEquals(1, measure)
+        rule.onNodeWithText("Measure it with the camera").press(); assertEquals(1, measure)
+    }
+
+    /** A press through the button's own click action (touches aren't delivered while the test clock is stepped by hand). */
+    private fun androidx.compose.ui.test.SemanticsNodeInteraction.press() {
+        performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); rule.mainClock.advanceTimeBy(600); rule.waitForIdle()
     }
 
     @Test fun heightTypedInItsOwnBox() {
@@ -216,7 +222,7 @@ class SimpleCaptureUiTest {
         rule.onNodeWithText("Height 8' 1", substring = true).performClick(); rule.mainClock.advanceTimeBy(600); rule.waitForIdle()
         rule.onNodeWithText("Use it").assertIsNotEnabled()
         rule.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput("8 3"); rule.mainClock.advanceTimeBy(600); rule.waitForIdle()
-        rule.onNodeWithText("Use it").assertIsEnabled().performClick(); rule.mainClock.advanceTimeBy(600); rule.waitForIdle()
+        rule.onNodeWithText("Use it").assertIsEnabled().press(); rule.mainClock.advanceTimeBy(600); rule.waitForIdle()
         assertEquals(1, heights.size); assertEquals(8.25 * 0.3048, heights[0], 1e-6)
     }
 
