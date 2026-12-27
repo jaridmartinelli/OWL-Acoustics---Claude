@@ -91,3 +91,5 @@ Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update 
 | fpc:pan | drag on empty canvas moves the view (U-45, test/fpc-lab.cjs) |
 | fpc:3dpan | two fingers move the 3D view (U-45, test/fpc-lab.cjs) |
 | fpc:thickness | tap a thickness number on a chained line and type it (U-45, test/fpc-lab.cjs) |
+| fpc:blueprint | the look of the Floor Plan Creator style: navy lines, numbers on the line, short pieces faint, dots at breaks, angle arcs, ring handles, AREA label in a clear spot, thickness in the room when no line carries it (U-46, test/fpc-lab.cjs) |
+| fpc:thickness-room | tap "walls 4½″" in a room with no thickness piece on its lines and type it (U-46, test/fpc-lab.cjs) |
