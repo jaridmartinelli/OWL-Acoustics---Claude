@@ -16,16 +16,20 @@ const { open, chromium, load, SQ, at, on, st, keys } = require('./lab-kit.cjs');
 const S0 = 'P.shape("square", 180, 144)';
 const look = h => h.ev(() => {
   const b = document.querySelector('#stage').getBoundingClientRect(), r = __t.room();
-  const nums = [...document.querySelectorAll('#nums .num')].filter(n => !n.classList.contains('gone')).map(n => { const q = n.getBoundingClientRect(); return { key: n.dataset.num, cls: n.className, t: n.textContent, box: [q.left - b.left, q.top - b.top, q.right - b.left, q.bottom - b.top] }; });
+  const nums = [...document.querySelectorAll('#nums .num')].filter(n => !n.classList.contains('gone')).map(n => { const q = n.getBoundingClientRect(); const m = /rotate\(([-\d.]+)deg\)/.exec(n.style.transform || ''); return { key: n.dataset.num, cls: n.className, t: n.textContent, box: [q.left - b.left, q.top - b.top, q.right - b.left, q.bottom - b.top], rot: m ? +m[1] : 0, w: n.offsetWidth, h: n.offsetHeight }; });
   return { W: b.width, H: b.height, sel: __t.sel && __t.sel.t, style: __t.S.style, nums, pads: __t.pads.map(k => ({ t: k.t, id: k.id, m: k.m, x: k.x, y: k.y, box: k.box, free: !!k.free, tie: !!k.tie })), lines: __t.lines.map(e => ({ key: e.key, text: e.text, cls: e.cls, field: e.field, side: e.side })), ink: { align: __t.fpcInk.align.length, chain: __t.fpcInk.chain.length, par: __t.fpcInk.par.length }, cam: { ox: __t.cam.ox, oy: __t.cam.oy, s: __t.cam.s }, room: JSON.parse(JSON.stringify(r)), angs: r.p.map((p, i) => +__t.P.angle(r, i).toFixed(2)), area: __t.P.area ? __t.P.area(r) : null, drag: __t.drag && __t.drag.k, mode: __t.mode, th: r.th };
 });
 const ov = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+/* a turned number is a turned box: two numbers, or a number and a handle, clash only where the turned boxes really cross by more than 2.5 px */
+const obb = n => { const a = (n.rot || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), cx = (n.box[0] + n.box[2]) / 2, cy = (n.box[1] + n.box[3]) / 2, hw = (n.w || n.box[2] - n.box[0]) / 2, hh = (n.h || n.box[3] - n.box[1]) / 2, P = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([x, y]) => [cx + x * c - y * s, cy + x * s + y * c]); P.ax = [[c, s], [-s, c]]; return P; };
+const rect = b => { const P = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]]; P.ax = [[1, 0], [0, 1]]; return P; };
+const depth = (A, B) => { let m = 1e9; for (const ax of [...A.ax, ...B.ax]) { const pa = A.map(p => p[0] * ax[0] + p[1] * ax[1]), pb = B.map(p => p[0] * ax[0] + p[1] * ax[1]), o = Math.min(Math.max(...pa), Math.max(...pb)) - Math.max(Math.min(...pa), Math.min(...pb)); if (o < m) m = o; } return m; };
 const shoelace = p => Math.abs(p.reduce((s, q, i) => { const o = p[(i + 1) % p.length]; return s + q.x * o.y - o.x * q.y; }, 0) / 2);
 (async () => {
   const browser = await chromium.launch(); let bad = 0; const line = (ok, t) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${t}`); };
   const tidy = (v, where) => {   // K: on the canvas, off the handles, not on each other
-    const off = v.nums.filter(n => n.box[0] < -1 || n.box[1] < -1 || n.box[2] > v.W + 1 || n.box[3] > v.H + 1), onPad = v.nums.filter(n => v.pads.some(k => ov(n.box, k.box) > 30)), over = [];
-    for (let i = 0; i < v.nums.length; i++) for (let j = i + 1; j < v.nums.length; j++) if (ov(v.nums[i].box, v.nums[j].box) > 30) over.push(v.nums[i].t + '/' + v.nums[j].t + ' ' + JSON.stringify([v.nums[i].box.map(Math.round), v.nums[i].cls, v.nums[j].box.map(Math.round), v.nums[j].cls]));
+    const off = v.nums.filter(n => n.box[0] < -1 || n.box[1] < -1 || n.box[2] > v.W + 1 || n.box[3] > v.H + 1), onPad = v.nums.filter(n => v.pads.some(k => depth(obb(n), rect(k.box)) > 2.5)), over = [];
+    for (let i = 0; i < v.nums.length; i++) for (let j = i + 1; j < v.nums.length; j++) if (depth(obb(v.nums[i]), obb(v.nums[j])) > 2.5) over.push(v.nums[i].t + '/' + v.nums[j].t + ' ' + JSON.stringify([v.nums[i].box.map(Math.round), v.nums[i].cls, v.nums[j].box.map(Math.round), v.nums[j].cls]));
     line(!off.length, `${where}: no number leaves the canvas (${off.map(n => n.t).join(', ') || 'none'})`); line(!onPad.length, `${where}: no number covers a handle (${onPad.map(n => n.t + ' ' + JSON.stringify(n.box.map(Math.round)) + ' pads ' + JSON.stringify(v.pads.map(k => k.box.map(Math.round)))).join(', ') || 'none'})`); line(!over.length, `${where}: numbers clear of each other (${over.join(', ') || 'none'})`);
   };
   for (const size of [[414, 810], [360, 780]]) {
