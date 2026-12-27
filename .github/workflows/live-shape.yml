@@ -1,10 +1,10 @@
 # Method 11 (live shape, U-31): builds Capture Lab, runs every test, and walks the new screen on an emulator.
 # Runs on GitHub's Ubuntu machines, which carry the Android SDK (it cannot be downloaded where Claude works).
-name: Live shape (method 11)
+name: Live shape (method 11) and simple capture (12–14)
 
 on:
   push:
-    branches: ["claude/project-thread-6iqfdc"]
+    branches: ["claude/project-thread-6iqfdc", "claude/project-thread-nwyxg4"]
   workflow_dispatch:
 
 concurrency:

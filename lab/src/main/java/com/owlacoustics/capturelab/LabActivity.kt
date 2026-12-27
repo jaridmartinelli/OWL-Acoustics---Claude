@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -43,6 +45,8 @@ import com.google.ar.core.ArCoreApk
 import com.owlacoustics.capturelab.ar.ArAutoScreen
 import com.owlacoustics.capturelab.ar.ArTraceScreen
 import com.owlacoustics.capturelab.ar.ArLiveVggtScreen
+import com.owlacoustics.capturelab.simple.SimpleCaptureScreen
+import com.owlacoustics.capturelab.simple.SimpleKind
 import com.owlacoustics.capturelab.trace.TraceScreen
 import com.owlacoustics.capturelab.vggt.VggtScanScreen
 import com.owlacoustics.capturelab.vggt.LiveMeshVggtScreen
@@ -53,7 +57,7 @@ import com.owlacoustics.domain.capturelab.Truth
 import java.text.DateFormat
 import java.util.Date
 
-enum class Screen { HOME, HEIGHT, AR_TRACE, SPIN, AIM, AR_AUTO, TRACE, VGGT, LIVE_A, LIVE_B, LIVE_C, LIVE_SHAPE, RESULTS }
+enum class Screen { HOME, HEIGHT, AR_TRACE, SPIN, AIM, AR_AUTO, TRACE, VGGT, LIVE_A, LIVE_B, LIVE_C, LIVE_SHAPE, FLOOR_TRACE, CEILING_TRACE, BOX_3D, RESULTS }
 
 class LabActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -87,6 +91,9 @@ class LabActivity : ComponentActivity() {
                         Screen.LIVE_B -> LiveMeshVggtScreen(store, home)
                         Screen.LIVE_C -> ProgressiveVggtScreen(store, home)
                         Screen.LIVE_SHAPE -> com.owlacoustics.capturelab.live.LiveShapeScreen(store, home)
+                        Screen.FLOOR_TRACE -> SimpleCaptureScreen(SimpleKind.FLOOR, store, home)
+                        Screen.CEILING_TRACE -> SimpleCaptureScreen(SimpleKind.CEILING, store, home)
+                        Screen.BOX_3D -> SimpleCaptureScreen(SimpleKind.BOX, store, home)
                         Screen.RESULTS -> Results(store, home)
                     }
                 }
@@ -104,7 +111,8 @@ private fun Home(store: LabStore, go: (Screen) -> Unit) {
     val ctx = LocalContext.current
     val ar = remember { ArCoreApk.getInstance().checkAvailability(ctx) }
     // the phone draws the app edge to edge (Android 15+), so keep the title clear of the status bar (phone test Dec 26)
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // 13 methods no longer fit one phone screen: the home screen scrolls (0.5.5)
+    Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("OWL Capture Lab", style = MaterialTheme.typography.headlineSmall)
         Text("Test build. Try each camera method in the same room, then compare them against your tape measure.", style = MaterialTheme.typography.bodySmall)
         Card(Modifier.fillMaxWidth()) {
@@ -123,7 +131,7 @@ private fun Home(store: LabStore, go: (Screen) -> Unit) {
             }
         }
         Text("3. Scan with each method", style = MaterialTheme.typography.titleSmall)
-        val rows = listOf(Method.LIVE_SHAPE to Screen.LIVE_SHAPE, Method.LIVE_A to Screen.LIVE_A, Method.LIVE_B to Screen.LIVE_B, Method.LIVE_C to Screen.LIVE_C, Method.VGGT_SCAN to Screen.VGGT, Method.TRACE to Screen.TRACE, Method.AR_TRACE to Screen.AR_TRACE, Method.AR_AUTO to Screen.AR_AUTO, Method.AIM_TILT to Screen.AIM, Method.SPIN_EDGE to Screen.SPIN)
+        val rows = listOf(Method.FLOOR_TRACE to Screen.FLOOR_TRACE, Method.CEILING_TRACE to Screen.CEILING_TRACE, Method.BOX_3D to Screen.BOX_3D, Method.LIVE_SHAPE to Screen.LIVE_SHAPE, Method.LIVE_A to Screen.LIVE_A, Method.LIVE_B to Screen.LIVE_B, Method.LIVE_C to Screen.LIVE_C, Method.VGGT_SCAN to Screen.VGGT, Method.TRACE to Screen.TRACE, Method.AR_TRACE to Screen.AR_TRACE, Method.AR_AUTO to Screen.AR_AUTO, Method.AIM_TILT to Screen.AIM, Method.SPIN_EDGE to Screen.SPIN)
         for ((m, s) in rows) {
             val label = if (m == Method.SPIN_EDGE) "2 + 6 · Spin (floor-line + AI depth)" else m.title
             val runs = st.results.filter { it.method == m || (m == Method.SPIN_EDGE && it.method == Method.SPIN_DEPTH) }.size
@@ -185,7 +193,7 @@ private fun Results(store: LabStore, back: () -> Unit) {
                     Column(Modifier.padding(10.dp)) {
                         Text(r.method.title, style = MaterialTheme.typography.titleSmall)
                         Text(DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(r.atMs)) + " · %.0f s · %d taps".format(r.durationMs / 1000.0, r.taps) +
-                            (r.eyeHeightM?.let { " · phone at ${ft(it)}" } ?: "") + (if (r.note.isNotEmpty()) " · ${r.note}" else ""), style = MaterialTheme.typography.labelSmall)
+                            (r.eyeHeightM?.let { " · phone at ${ft(it)}" } ?: "") + (r.heightM?.let { " · walls ${ft(it)} high" } ?: "") + (if (r.note.isNotEmpty()) " · ${r.note}" else ""), style = MaterialTheme.typography.labelSmall)
                         if (r.corners.size >= 3) {
                             OutlineDrawing(r.corners.map { it.v() }, Modifier.fillMaxWidth().height(180.dp))
                             Text("Walls: " + Scorecard.wallLengths(r.corners.map { it.v() }).joinToString(" · ") { ft(it) }, style = MaterialTheme.typography.bodySmall)

@@ -62,8 +62,8 @@ android {
         applicationId = "com.owlacoustics.capturelab.dev"
         minSdk = 26
         targetSdk = 36
-        versionCode = 17
-        versionName = "0.5.4-lab"
+        versionCode = 18
+        versionName = "0.5.5-lab"
         // -Powl.labIdSuffix=.live (GitHub Actions builds) installs beside the lab already on the phone instead of
         // replacing it: CI signs with its own debug key, so it could not install over a lab built elsewhere.
         providers.gradleProperty("owl.labIdSuffix").orNull?.let { applicationIdSuffix = it }

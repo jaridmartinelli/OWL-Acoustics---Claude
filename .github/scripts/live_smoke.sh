@@ -4,7 +4,7 @@
 set -u
 mkdir -p smoke
 S=smoke/summary.md
-echo "## Method 11 on the emulator" > $S
+echo "## Methods 11-14 on the emulator" > $S
 PKG=com.owlacoustics.capturelab.dev.live
 APK=$(ls apk/*.apk | head -1)
 failed=0
@@ -60,6 +60,27 @@ if [ -n "$ARC_URL" ] && curl -sL -o smoke/arcore.apk "$ARC_URL" && adb install -
 else
   echo "- **ARCore for emulators**: not installed ($(tail -1 smoke/arcore-install.txt 2>/dev/null)); method 11 will stop at the ARCore check" >> $S
 fi
+# methods 12-14 (0.5.5): each opens, its settings and dialogs work, and it closes back to the home screen.
+# ARCore does not track on the emulator, so the screens stay at their first step; tracing and the box need the phone.
+for m in "12 · Floor trace" "13 · Ceiling trace" "14 · 3D box"; do
+  n=${m%% *}
+  tap_text "Scan" "$m"; check "open-$n"
+  t=$(texts)
+  if echo "$t" | grep -q "Settings\|isn't available on this phone\|Google Play Services for AR\|Checking ARCore"; then echo "- **method $n reached**: ok" >> $S; else echo "- **method $n reached**: FAIL ($t)" >> $S; failed=1; fi
+  if echo "$t" | grep -q "Settings"; then
+    echo "$t" | grep -q "Done\|Place box" && echo "- **method $n main button shown**: ok" >> $S || { echo "- **method $n main button shown**: FAIL" >> $S; failed=1; }
+    tap_text "Settings"; check "settings-$n"
+    tap_text "Strong"; check "sticky-strong-$n"
+    if [ "$n" != "14" ]; then tap_text "Ghost corner only"; check "hidden-ghost-$n"; fi
+    adb shell input keyevent 4; sleep 1; check "settings-closed-$n"
+    if [ "$n" != "14" ]; then tap_text "Done"; check "done-before-tracking-$n"; fi
+    tap_text "Restart"; check "restart-asks-$n"
+    tap_text "Keep it"; check "restart-kept-$n"
+    adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null; check "back-from-home-screen-$n"
+  fi
+  tap_text "Close" || tap_text "Back" || true; check "closed-$n"
+  echo "$(texts)" | grep -q "OWL Capture Lab" && echo "- **method $n back home**: ok" >> $S || { echo "- **method $n back home**: FAIL" >> $S; failed=1; }
+done
 adb logcat -c
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null
 sleep 15

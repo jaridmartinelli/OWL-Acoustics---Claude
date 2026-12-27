@@ -39,6 +39,7 @@ earlier ones, as "Owner instruction/request" entries in the engineering log).
 | U-26 | 2026-12-25 | Owner, while trying design E: "My finger is getting in the way of seeing the numbers and angles as I'm editing them, make sure to adjust for that. / Why isn't slanted wall in the shapes section ?" **Rules from this:** (1) a number or an angle that changes while something is moved is never under the finger or the thumb; (2) a slanted wall belongs to the shapes (my split into "Shape" and "Add" was wrong): everything that changes the outline of the room is one group, doors and windows are another. | Owner message |
 | U-27 | 2026-12-25 | Owner, while design E was being rebuilt: "Don't use just inches, use ft and inches. If they type in inches over 12, convert that automatically to ft. / Make the handles ux friendly. Make the angle and shape of the handle points adjust with how the user slides their finger. You should be able to gauge the angle and position of their thumb after a few attempts and keep each point customized to their finger or thumb print." **Rules from this:** (1) sizes are shown in feet and inches; a plain number that is typed is inches, and over 12 it turns into feet and inches by itself, in the same field on the line; (2) handles fit the person: after a few attempts each handle takes the angle, the shape and the place of that person's thumb and keeps them. **Told the owner the same day:** a touch screen cannot read a thumb print; it gives the place, the size and the direction of a touch, and those are what is learned. | Owner message |
 | U-31 | 2026-12-25 | Owner, on live capture: "See wire mesh on the left. Something like that would be great" (panel A of the owner's mockup "3D opens only when requested": live camera with floor, wall and ceiling grids) and "It doesn't need sizes if it can so geometry. Focus as if you only care about geometry". After the options were compared (ARCore planes, ARCore depth, on-phone AI depth, both joined, learned plane finders, VGGT), owner answered "Build it" to "Should I build the joined ARCore and AI depth capture as method 11?". **Method 11 is now:** ARCore tracking + ARCore depth + the on-phone depth model (Depth Anything V2 Small) joined into floor, walls and ceiling live, no taps, no photos, nothing uploaded (U-14 stays). Shape is the goal; sizes are shown nowhere. **Changes U-19:** the GPU server half is not needed for shape and is not built (still optional later). Numbered U-31 because U-28 to U-30 are used on the 2D builder branch (claude/project-thread-mzugos). | Owner messages (task thread) |
+| U-46 | 2026-12-27 | Owner: "I was wondering if I could use a point in the middle of my screen to trace around the parameters of my floor and/or the parameters of my ceiling, tapping \"done\" Everytime I change direction with the line. Once I connect the entire line back to its original spot, it then builds the room by assuming its height. Is 8.1 ft" / "I would like to tray both, in fact, if I could just make a 3d box, that might be even better. I'm not sure until i try it" / sticky-targeting: "after I hit done, I want it to recognize the boundary and place the point to where I probably meant for it to be. That setting should be able to be turned off or made more aggressive. I'd say 3 settings" / "remember where I pin, that way if I have to move, the line stays pinned" / hidden corners, ghost corner or live 3D: "I want to test them all." **Built as lab methods 12 Floor trace, 13 Ceiling trace, 14 3D box (lab 0.5.5, E-022).** Sticky levels Off / Normal / Strong; hidden-corner help Ghost corner + live 3D / Ghost only / Live 3D only / Off, all switchable. Numbering: U-46 is the next number after U-45 on the builder branch (`claude/project-thread-mzugos`) as of this date. | Owner's messages, Dec 27 |
 
 ## 2. Routine defaults carried from the brief (BRIEF)
 
@@ -321,3 +322,40 @@ material owner decision.
     Phone-sized frame on this computer: about 11 ms shape update + 7 ms room read.
   - **Not verified:** all of it on the phone: real ARCore anchor corrections, the real AI depth on plain walls,
     whether 0.6 m anchor spacing is right, how the outline behaves in the owner's actual room.
+
+- E-022 (2026-12-27) **Methods 12–14: floor trace, ceiling trace, 3D box (U-46).** Branch `claude/project-thread-nwyxg4`
+  off 0.5.4 (`claude/project-thread-6iqfdc`). Domain code `domain/.../simplecapture` (plain Kotlin, tested on the JVM);
+  phone side `lab/.../simple` (ARCore session without depth; camera permission only, U-14 check unchanged).
+  - **Trace (12, 13):** the ray through the screen's middle meets the level plane of the floor (ARCore's floor) or
+    the ceiling (floor + wall height). Points 2 cm apart are kept per wall; Done ends a wall. Each wall is the line
+    most of its points agree with (lines through pairs of 24 spread points, 4 cm agreement, then a least-squares
+    refit), so a stretch traced along a dresser front or bed edge is ignored while it is under half the wall.
+    Corners are where neighbouring wall lines cross, so no corner has to be seen or aimed at; nearly parallel
+    neighbours (under 12°) become a step with two corners; walls within 6° of square with the longest wall are
+    squared (switch). The trace may start anywhere along a wall; after 2 finished walls, coming within 30 cm of the
+    first point closes the room by itself ("Close room" closes it early with 3+ walls). Undo reopens, drops the
+    wall being traced, or drops the last wall.
+  - **Pins stay put while walking:** each wall's points are stored relative to an upright ARCore anchor made where
+    that wall began, so ARCore's map corrections move them with the room. Simulated: a 12 cm / 2° map jump mid-trace
+    leaves wall lengths within 3 cm with anchors and over 5 cm off without.
+  - **Sticky targeting (Off / Normal / Strong):** each frame the camera's grey picture is searched across the wall
+    being traced (up and down before there is one) for the strongest brightness edge within 3.5 % (Normal) or 9 %
+    (Strong) of the picture's short side, weakest counted edge 9 / 5 grey levels a pixel, nearer edges preferred;
+    the dot's ray goes through that edge instead of the middle. Shown on screen as a pink ring joined to the dot.
+    It works per point, before Done, which is where it helps; Done's corner comes from the crossing walls anyway.
+  - **Hidden corners (owner: "test them all"):** ghost corner = where the wall being traced will meet the last one
+    (and, from wall 3, the first one), drawn as a dashed pink ring with its upright corner line; live 3D = the walls
+    drawn floor to wall height with a 1 ft grid as they are traced. Four options: both (default), ghost only, live 3D
+    only, off.
+  - **Ceiling trace and height:** plan size scales with the wall height used: simulated, 1 inch too high grows the
+    room ≈ 2.6 % with the phone at 1.5 m. So the height can be typed, measured (aim at a wall's floor line, Mark
+    floor, tilt straight up the same wall, Mark ceiling: the upper ray's height over the marked spot), or taken from
+    ARCore's ceiling plane when it finds one. Floor trace and the box use the height only for the walls' top.
+  - **3D box (14):** dropped at the dot square to the view, 2.4 × 2.4 m (7' 10.5"); each side moves alone (the opposite side
+    stays), by dragging its handle (finger ray to the floor) or Side here (the side the dot is beyond or inside
+    moves to the dot); two-finger twist or Turn ±1° turns it; Undo keeps 200 steps; smallest side 30 cm.
+  - **Stepped ceiling (owner's room):** none of the three captures the steps. All three build walls to the height
+    where the walls meet the lowest ceiling level (8' 1.2"); the raised trays above it are not in the result.
+  - **Home screen scrolls** (13 method rows no longer fit). Results show the wall height.
+  - **Not tested:** anything with ARCore tracking, the real camera picture for sticky targeting, how steady the dot
+    is in a hand, the owner's room. Tests are simulated rooms (domain) and JVM-drawn screens (Robolectric).

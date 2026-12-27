@@ -23,6 +23,9 @@ enum class Method(val title: String, val needsAr: Boolean, val summary: String) 
     LIVE_C("10C · VGGT builds the mesh", false, "Photos are taken automatically while you turn; VGGT runs on each new pair of photos and the wire mesh grows step by step; the room is measured after the circle closes."),
     LIVE_SHAPE("11 · Live shape", true, "Look around the room: ARCore tracking and depth plus the on-phone AI depth find the floor, walls and ceiling live, with no taps and no photos. Shape only; sizes are not checked."),
     LIVE_B("10B · Live mesh + VGGT", false, "Method 8's live mesh while you turn; 8 photos are taken automatically; VGGT measures the room after the turn."),
+    FLOOR_TRACE("12 · Floor trace", true, "Slide the dot in the middle of the screen along where the walls meet the floor; Done at each turn. Corners come from where the traced walls cross, so they never have to be seen. Walls are built to the wall height (8' 1.2\" unless changed)."),
+    CEILING_TRACE("13 · Ceiling trace", true, "The same along where the walls meet the ceiling, which furniture never hides. Plan size depends on the wall height being right: measure it or type it."),
+    BOX_3D("14 · 3D box", true, "Drop a box on the floor and push each side out to its wall, by dragging its dot or aiming and tapping Side here."),
 }
 
 @Serializable
@@ -38,6 +41,8 @@ data class LabResult(
     val corners: List<P>,
     val eyeHeightM: Double? = null,
     val note: String = "",
+    /** Wall height used by methods 12–14. */
+    val heightM: Double? = null,
 )
 
 @Serializable
