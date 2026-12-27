@@ -28,7 +28,7 @@ const CASES = [
   ['corner 153° (27° against the wall)', 'ang', R(120, 120), 153, '153'], ['corner 75°', 'ang', R(120, 120), 75, '75'], ['corner 45°', 'ang', R(120, 120), 45, '45'], ['corner 90° (from 81°)', 'ang', 'P.make([[0, 0], [120, 0], [100, 120], [0, 120]])', 90, '90'],
 ];
 const T = { pinch: .8, fast: .9, slow: 1.3, fine: 1.8, read: .4, open: .3, key: .35 };
-const offScreen = (h, q) => h.ev(q => { const b = document.querySelector('#stage').getBoundingClientRect(); return !q || q[0] < b.x + 20 || q[0] > b.right - 20 || q[1] < b.y + 20 || q[1] > b.bottom - 90; }, q);
+const offScreen = (h, q) => h.ev(q => { const b = document.querySelector('#stage').getBoundingClientRect(); return !q || q[0] < b.x + 20 || q[0] > b.right - 20 || q[1] < b.y + 20 || q[1] > b.bottom - 20; }, q);
 async function pinchOut(h) { const c = await h.ev(() => { const b = document.querySelector('#stage').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }); await h.T('touchStart', [[c[0] - 100, c[1]], [c[0] + 100, c[1]]]); await h.wait(40); for (let i = 1; i <= 10; i++) { await h.T('touchMove', [[c[0] - 100 + 2.5 * i, c[1]], [c[0] + 100 - 2.5 * i, c[1]]]); await h.wait(20); } await h.T('touchEnd', []); await h.wait(250); }
 async function value(h, c) {
   return h.ev(k => { const r = __t.room(), W = __t.P.walls(r); if (k === 'len') return W[0].len; if (k === 'gap') return r.o[0].pos; if (k === 'h') return r.h.v; return __t.P.angle(r, 1); }, c[1]);
