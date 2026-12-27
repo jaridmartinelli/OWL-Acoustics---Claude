@@ -100,11 +100,11 @@ class SimpleCaptureUiTest {
         return bmp
     }
 
-    /** Pixels near a colour (blended over grey allowed by [tol]). */
+    /** Pixels near a colour, in the camera picture between the header and the buttons (the Done button is the wall colour). */
     private fun count(b: Bitmap, c: Int, tol: Int = 40): Int {
         var n = 0
         val r0 = (c shr 16) and 255; val g0 = (c shr 8) and 255; val b0 = c and 255
-        for (y in 0 until b.height step 2) for (x in 0 until b.width step 2) {
+        for (y in (b.height * 0.18).toInt() until (b.height * 0.78).toInt() step 2) for (x in 0 until b.width step 2) {
             val p = b.getPixel(x, y)
             if (kotlin.math.abs(((p shr 16) and 255) - r0) < tol && kotlin.math.abs(((p shr 8) and 255) - g0) < tol && kotlin.math.abs((p and 255) - b0) < tol) n++
         }
@@ -143,6 +143,7 @@ class SimpleCaptureUiTest {
             val b = save("12-floor-hidden-${h.name.lowercase()}")
             res[h] = count(b, 0xFF6EC7) to count(b, 0xC6FF00, 60)
         }
+        println("hidden-corner colour counts (ghost, wall): $res")
         assertTrue("ghost drawn with Both and Ghost: $res", res[HiddenHelp.BOTH]!!.first > 20 && res[HiddenHelp.GHOST]!!.first > 20)
         assertTrue("no ghost with Live 3D and Off: $res", res[HiddenHelp.LIVE_3D]!!.first < 5 && res[HiddenHelp.OFF]!!.first < 5)
         assertTrue("3D walls with Both and Live 3D: $res", res[HiddenHelp.BOTH]!!.second > 50 && res[HiddenHelp.LIVE_3D]!!.second > 50)
@@ -196,7 +197,7 @@ class SimpleCaptureUiTest {
         show(stateOf(twoWallsAndAHiddenCorner()), SimpleActions(onSticky = { sticky = it }, onHidden = { hidden = it }, onSquare = { square = it },
             onMeasureStart = { measure++ }, onHeight = { heights += it }))
         rule.onNodeWithText("Settings").performClick()
-        save("12-floor-settings")
+        // no still here: the height box's blinking cursor never lets the screen go idle under Robolectric
         rule.onNodeWithText("Strong").performClick(); assertEquals(Sticky.STRONG, sticky)
         rule.onAllNodesWithText("Off")[0].performClick(); assertEquals(Sticky.OFF, sticky)
         rule.onNodeWithText("Ghost corner only").performClick(); assertEquals(HiddenHelp.GHOST, hidden)

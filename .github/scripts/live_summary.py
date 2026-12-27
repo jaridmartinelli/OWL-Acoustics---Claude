@@ -3,7 +3,7 @@
 (the log can be read through the GitHub API when artifacts cannot be downloaded)."""
 import glob, hashlib, os, re, subprocess, xml.etree.ElementTree as ET
 
-print("## Method 11 build summary\n")
+print("## Methods 11-14 build summary\n")
 for mod in ["domain", "lab"]:
     t = f = s = 0
     fails = []
@@ -15,10 +15,10 @@ for mod in ["domain", "lab"]:
                 f += 1; fails.append(tc.get("classname").split(".")[-1] + "." + tc.get("name"))
     print(f"- **{mod} tests**: {t} run, {f} failed, {s} skipped" + (": " + ", ".join(fails) if fails else ""))
 print()
-for x in glob.glob("*/build/test-results/**/*LiveShape*.xml", recursive=True) + glob.glob("*/build/test-results/**/*FrameGrab*.xml", recursive=True):
+for x in glob.glob("*/build/test-results/**/*LiveShape*.xml", recursive=True) + glob.glob("*/build/test-results/**/*FrameGrab*.xml", recursive=True) + glob.glob("*/build/test-results/**/*SimpleCapture*.xml", recursive=True):
     out = ET.parse(x).getroot().findtext("system-out") or ""
     for line in out.splitlines():
-        if re.search(r"corners found|closed=|phone-sized|colour shares", line):
+        if re.search(r"corners found|closed=|phone-sized|colour shares|colour counts", line):
             print("    " + line.strip())
 print()
 for lint in glob.glob("lab/build/reports/lint-results-debug.txt"):
