@@ -43,6 +43,16 @@ const C = [   /* name, room, corner pulled, target (world), what must hold after
     else { line(ok, `${tag}: catches (${after.deg !== undefined ? after.deg.toFixed(3) + '°' : after.n + ' corners, was ' + pts.length})`); if (!OLD) line(!!during && during !== 'no drag' && during.length > 0, `${tag}: shows the mark while held (${during || 'none'})`); }
     if (h.errors.length) line(false, `${tag}: script error ${h.errors[0]}`); await h.ctx.close();
   }
+  /* the room's turning handle: a room turned 25° is turned back to 2° short of square and lets go; a wall must end up square to the screen */
+  for (const short of [2, 3.5]) {
+    const h = await open(PAGE, [414, 810], { calm: true, browser, style: 'fpc' }); await h.ev(() => { if (__t.S.style !== 'fpc') __t.S.style = 'fpc'; __t.S.mag = 'smart'; }); await load(h, 'P.make(' + JSON.stringify(ROT) + ')', { set: false }); await h.ev(() => { __t.act('fit'); __t.sel = { t: 'r', id: 'room' }; __t.refresh(); }); await h.wait(250);
+    const g = await h.ev(() => { const b = document.querySelector('#stage').getBoundingClientRect(), r = __t.room(), cx = r.p.reduce((s, p) => s + p.x, 0) / r.p.length, cy = r.p.reduce((s, p) => s + p.y, 0) / r.p.length; for (const k of __t.pads) { const v = __t.hit(k.x, k.y); if (v && v.t === 'rot') return { h: [k.x + b.x, k.y + b.y], c: [__t.X(cx) + b.x, __t.Y(cy) + b.y] }; } return null; });
+    if (!g) { line(false, 'turning handle found on a picked room'); await h.ctx.close(); continue; }
+    const R = Math.hypot(g.h[0] - g.c[0], g.h[1] - g.c[1]), a0 = Math.atan2(g.h[1] - g.c[1], g.h[0] - g.c[0]), turn = (-25 + short) * Math.PI / 180;
+    await h.T('touchStart', [g.h]); await h.wait(30); for (let s = 1; s <= 18; s++) { const f = 1 - (1 - s / 18) ** 2, a = a0 + turn * f; await h.T('touchMove', [[g.c[0] + R * Math.cos(a), g.c[1] + R * Math.sin(a)]]); await h.wait(20 + s * 3); } await h.wait(400); await h.T('touchEnd', []); await h.wait(250);
+    const off = await h.ev(() => Math.min(...__t.P.walls(__t.room()).map(w => { const a = Math.abs(Math.atan2(w.uy, w.ux) * 180 / Math.PI) % 90; return Math.min(a, 90 - a); })));
+    line(off < .01, `turning handle: a room turned back to ${short}° short of square ends square to the screen (${off.toFixed(3)}° off)`); await h.ctx.close();
+  }
   await browser.close();
   if (OLD) { console.log(`older build ${PAGE}: ${bad} of ${n} checks fail`); process.exit(bad ? 0 : 1); }
   console.log(bad ? `${bad} FAILED of ${n}` : `all ${n} passed`); process.exit(bad ? 1 : 0);
