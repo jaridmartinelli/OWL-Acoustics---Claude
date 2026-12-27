@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import com.owlacoustics.capturelab.live.CameraMats
 import com.owlacoustics.domain.geometry.Vec2
@@ -197,12 +198,23 @@ class SimpleCaptureUiTest {
         show(stateOf(twoWallsAndAHiddenCorner()), SimpleActions(onSticky = { sticky = it }, onHidden = { hidden = it }, onSquare = { square = it },
             onMeasureStart = { measure++ }, onHeight = { heights += it }))
         rule.onNodeWithText("Settings").performClick()
-        // no still here: the height box's blinking cursor never lets the screen go idle under Robolectric
+        save("12-floor-settings")
         rule.onNodeWithText("Strong").performClick(); assertEquals(Sticky.STRONG, sticky)
         rule.onAllNodesWithText("Off")[0].performClick(); assertEquals(Sticky.OFF, sticky)
         rule.onNodeWithText("Ghost corner only").performClick(); assertEquals(HiddenHelp.GHOST, hidden)
         rule.onNodeWithText("Square walls", substring = true).performClick(); assertEquals(false, square)
+        rule.onNodeWithText("Change").performClick()
         rule.onNodeWithText("Measure it with the camera").performClick(); assertEquals(1, measure)
+    }
+
+    @Test fun heightTypedInItsOwnBox() {
+        val heights = ArrayList<Double>()
+        show(stateOf(twoWallsAndAHiddenCorner()), SimpleActions(onHeight = { heights += it }))
+        rule.onNodeWithText("Height 8' 1", substring = true).performClick()
+        rule.onNodeWithText("Use it").assertIsNotEnabled()
+        rule.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput("8 3")
+        rule.onNodeWithText("Use it").assertIsEnabled().performClick()
+        assertEquals(1, heights.size); assertEquals(8.25 * 0.3048, heights[0], 1e-6)
     }
 
     @Test fun measuringTheHeightOnScreen() {

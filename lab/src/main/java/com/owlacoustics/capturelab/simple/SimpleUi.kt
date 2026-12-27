@@ -262,6 +262,7 @@ private fun DrawScope.drawDot(s: SimpleUiState) {
 @Composable
 fun SimpleCaptureUi(state: SimpleUiState, camera: CameraMats?, actions: SimpleActions, cameraContent: @Composable () -> Unit) {
     var showSettings by remember { mutableStateOf(false) }
+    var showHeight by remember { mutableStateOf(false) }
     var askRestart by remember { mutableStateOf(false) }
     var askLeave by remember { mutableStateOf(false) }
     var show3d by remember { mutableStateOf(false) }
@@ -371,7 +372,7 @@ fun SimpleCaptureUi(state: SimpleUiState, camera: CameraMats?, actions: SimpleAc
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton({ show3d = !show3d }, Modifier.weight(1f).height(44.dp), enabled = t.room.walls.isNotEmpty() || show3d) { Text(if (show3d) "Close 3D" else "3D", color = Color.White) }
-                    OutlinedButton({ showSettings = true }, Modifier.weight(1f).height(44.dp)) { Text("Height " + ft(t.heightM), color = Color.White, maxLines = 1, fontSize = 13.sp) }
+                    OutlinedButton({ showHeight = true }, Modifier.weight(1f).height(44.dp)) { Text("Height " + ft(t.heightM), color = Color.White, maxLines = 1, fontSize = 13.sp) }
                 }
             } else if (b != null) {
                 if (b.corners.isEmpty()) Button(actions.onPlace, big.fillMaxWidth(), enabled = b.stage == BoxView.Stage.PLACE && b.hit != null, colors = pri) { Text("Place box", fontSize = 18.sp) }
@@ -413,16 +414,31 @@ fun SimpleCaptureUi(state: SimpleUiState, camera: CameraMats?, actions: SimpleAc
         confirmButton = { TextButton({ askLeave = false; actions.onClose() }) { Text("Leave") } },
         dismissButton = { TextButton({ askLeave = false }) { Text("Stay") } },
     )
+    if (showHeight) {
+        var typed by remember { mutableStateOf<Double?>(null) }
+        AlertDialog(
+            onDismissRequest = { showHeight = false },
+            title = { Text("Wall height") },
+            text = {
+                Column {
+                    Text("Floor to where the walls meet the ceiling. Now ${ft(state.heightM)}.", style = MaterialTheme.typography.bodySmall)
+                    FeetField("Height", "") { m, _ -> typed = m?.takeIf { it in 1.8..6.0 } }
+                    TextButton({ showHeight = false; actions.onMeasureStart() }) { Text("Measure it with the camera") }
+                    (t?.arCeilingM ?: b?.arCeilingM)?.let { ar -> TextButton({ showHeight = false; actions.onHeight(ar) }) { Text("ARCore found the ceiling at ${ft(ar)}: use it") } }
+                }
+            },
+            confirmButton = { TextButton({ typed?.let(actions.onHeight); showHeight = false }, enabled = typed != null) { Text("Use it") } },
+            dismissButton = { TextButton({ showHeight = false }) { Text("Cancel") } },
+        )
+    }
     if (showSettings) AlertDialog(
         onDismissRequest = { showSettings = false },
         title = { Text("Settings") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("Wall height", style = MaterialTheme.typography.labelMedium)
-                FeetField("Height", ft(state.heightM)) { m, _ -> if (m != null && m in 1.8..6.0) actions.onHeight(m) }
-                TextButton({ showSettings = false; actions.onMeasureStart() }) { Text("Measure it with the camera") }
-                (t?.arCeilingM ?: b?.arCeilingM)?.let { ar ->
-                    TextButton({ actions.onHeight(ar) }) { Text("ARCore found the ceiling at ${ft(ar)}: use it") }
+                Row(Modifier.fillMaxWidth().height(48.dp).selectable(false, role = Role.Button) { showSettings = false; showHeight = true },
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text("Wall height: ${ft(state.heightM)}", Modifier.weight(1f)); Text("Change", color = MaterialTheme.colorScheme.primary)
                 }
                 Text("Sticky targeting: pulls the dot onto the line you're aiming near", style = MaterialTheme.typography.labelMedium)
                 for (sv in Sticky.entries) Row(Modifier.fillMaxWidth().height(48.dp).selectable(state.sticky == sv, role = Role.RadioButton) { actions.onSticky(sv) },
