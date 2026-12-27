@@ -38,7 +38,9 @@ print(f"tapped {want} at {x},{y}")
 PY
 }
 show_row() { # $1 row title: from the top of the home screen, swipe until the row is fully on screen
-  for k in 1 2 3; do adb shell input swipe 500 700 500 1700 200; done; sleep 1
+  local wh; wh=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); local W=${wh%x*}; local H=${wh#*x}
+  local X=$((W / 2)) Y1=$((H * 3 / 10)) Y2=$((H * 8 / 10))
+  for k in 1 2 3; do adb shell input swipe $X $Y1 $X $Y2 200; done; sleep 1
   for k in 1 2 3 4 5 6; do
     adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb pull /sdcard/ui.xml smoke/ui.xml > /dev/null 2>&1
     if python3 - "$1" <<'PY'
@@ -49,7 +51,7 @@ h = int(re.findall(r"(\d+)", subprocess.run(["adb", "shell", "wm", "size"], capt
 sys.exit(0 if m and int(m.group(4)) < h * 0.9 and int(m.group(2)) > h * 0.05 else 1)
 PY
     then return 0; fi
-    adb shell input swipe 500 1500 500 900 300; sleep 1
+    adb shell input swipe $X $Y2 $X $((H * 5 / 10)) 400; sleep 1
   done
   echo "row not shown: $1"; return 1
 }
@@ -134,7 +136,7 @@ for m in "12 · Floor trace" "13 · Ceiling trace" "14 · 3D box"; do
     adb shell input keyevent 4; sleep 1; check "settings-closed-$n"
     if [ "$n" != "14" ]; then
       tap_text "Done"; check "done-before-tracking-$n"
-      tap_text "Height 8*"; check "height-box-$n"
+      tap_text "Height*"; check "height-box-$n"
       echo "$(texts)" | grep -q "Wall height" && echo "- **method $n height box opens**: ok" >> $S || { echo "- **method $n height box opens**: FAIL" >> $S; failed=1; }
       tap_text "Cancel"; check "height-box-closed-$n"
     fi
