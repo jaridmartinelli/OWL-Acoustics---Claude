@@ -37,6 +37,22 @@ subprocess.run(["adb", "shell", "input", "tap", str(x), str(y)])
 print(f"tapped {want} at {x},{y}")
 PY
 }
+show_row() { # $1 row title: from the top of the home screen, swipe until the row is fully on screen
+  for k in 1 2 3; do adb shell input swipe 500 700 500 1700 200; done; sleep 1
+  for k in 1 2 3 4 5 6; do
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb pull /sdcard/ui.xml smoke/ui.xml > /dev/null 2>&1
+    if python3 - "$1" <<'PY'
+import re, sys, subprocess
+s = open("smoke/ui.xml").read()
+m = re.search(r'text="' + re.escape(sys.argv[1]) + r'"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s)
+h = int(re.findall(r"(\d+)", subprocess.run(["adb", "shell", "wm", "size"], capture_output=True, text=True).stdout)[-1])
+sys.exit(0 if m and int(m.group(4)) < h * 0.9 and int(m.group(2)) > h * 0.05 else 1)
+PY
+    then return 0; fi
+    adb shell input swipe 500 1500 500 900 300; sleep 1
+  done
+  echo "row not shown: $1"; return 1
+}
 check() { # $1 label
   step=$((step + 1))
   sleep 4
@@ -47,7 +63,8 @@ check() { # $1 label
   if grep -E "FATAL EXCEPTION|ANR in $PKG" -A4 "smoke/logcat-$step.txt" | grep -q "$PKG"; then
     echo "- **$1**: FAIL crash or ANR" >> $S; failed=1; return 1
   fi
-  if [ -z "$(adb shell pidof $PKG | tr -d '\r')" ]; then echo "- **$1**: FAIL app not running" >> $S; failed=1; return 1; fi
+  if [ -z "$(adb shell pidof $PKG | tr -d '\r')" ]; then sleep 3; fi
+  if [ -z "$(adb shell pidof $PKG | tr -d '\r')" ]; then echo "- **$1**: FAIL app not running (top: $(adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tr -s ' '))" >> $S; failed=1; return 1; fi
   echo "- **$1**: ok. Screen text: ${t:0:300}" >> $S
 }
 
@@ -60,11 +77,53 @@ if [ -n "$ARC_URL" ] && curl -sL -o smoke/arcore.apk "$ARC_URL" && adb install -
 else
   echo "- **ARCore for emulators**: not installed ($(tail -1 smoke/arcore-install.txt 2>/dev/null)); method 11 will stop at the ARCore check" >> $S
 fi
+adb logcat -c
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null
+sleep 15
+check launch
+# phone test Dec 26: the home title drew under the status bar (Android 15+ draws apps edge to edge)
+python3 - <<'PY' >> $S
+import re, subprocess
+s = open("smoke/ui.xml").read()
+m = re.search(r'text="OWL Capture Lab"[^>]*?bounds="\[(\d+),(\d+)\]', s)
+dens = subprocess.run(["adb", "shell", "wm", "density"], capture_output=True, text=True).stdout
+d = int(re.findall(r"(\d+)", dens)[-1]) / 160
+if not m: print("- **home title clear of the status bar**: FAIL title not found")
+else:
+    top = int(m.group(2)) / d
+    print(f"- **home title clear of the status bar**: {'ok' if top >= 24 else 'FAIL'} (title top {top:.0f} dp, status bar 24 dp)")
+PY
+grep -q "status bar\*\*: FAIL" $S && failed=1
+echo "home rows: $(texts | grep -o '11 · Live shape')"
+show_row "11 · Live shape"; tap_text "Scan" "11 · Live shape"; check open-method-11
+echo "ARCore log lines:"; grep -iE "arcore|FatalException|UnsatisfiedLink|ar\.core|native_session" smoke/logcat-$step.txt | grep -v "^--" | head -40
+# expected: the ARCore check (no ARCore on this emulator image) or the screen itself
+t=$(texts)
+if echo "$t" | grep -q "Hold shape\|isn't available on this phone\|Google Play Services for AR\|Checking ARCore\|ARCore could not start"; then echo "- **method 11 reached**: ok" >> $S; else echo "- **method 11 reached**: FAIL ($t)" >> $S; failed=1; fi
+if echo "$t" | grep -q "Hold shape"; then
+  echo "- **live screen**: opened. $(echo "$t" | grep -o 'Move the phone slowly[^|]*\|Point the phone[^|]*' | head -1)" >> $S
+  tap_text "Test"; check test-switches
+  tap_text "AI depth + floor only"; check pick-ai-only
+  tap_text "Done"; check switches-closed
+  tap_text "Test"; tap_text "Share log"; check share-log
+  adb shell dumpsys window | grep -q "ChooserActivity\|ResolverActivity" && { adb shell input keyevent 4; sleep 1; } || true
+  tap_text "Restart"; check restart-asks
+  tap_text "Keep it"; check restart-kept
+  tap_text "3D" && check 3d-disabled-before-a-room || true
+  tap_text "Hold shape"; check hold
+  tap_text "Resume"; check resume
+  adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null; check back-from-home-screen
+fi
+# leave it the way the screen offers
+tap_text "Back" || tap_text "Close" || true; check back-home
+show_row "11 · Live shape"; tap_text "Scan" "11 · Live shape"; check open-again
+tap_text "Back" || tap_text "Close" || true; check back-again
 # methods 12-14 (0.5.5): each opens, its settings and dialogs work, and it closes back to the home screen.
 # ARCore does not track on the emulator, so the screens stay at their first step; tracing and the box need the phone.
 for m in "12 · Floor trace" "13 · Ceiling trace" "14 · 3D box"; do
   n=${m%% *}
-  tap_text "Scan" "$m"; check "open-$n"
+  show_row "$m"; tap_text "Scan" "$m"; check "open-$n"
+  echo "$(texts)" | grep -q "$m" && echo "- **method $n is the screen opened**: ok" >> $S || { echo "- **method $n is the screen opened**: FAIL" >> $S; failed=1; }
   t=$(texts)
   if echo "$t" | grep -q "Settings\|isn't available on this phone\|Google Play Services for AR\|Checking ARCore"; then echo "- **method $n reached**: ok" >> $S; else echo "- **method $n reached**: FAIL ($t)" >> $S; failed=1; fi
   if echo "$t" | grep -q "Settings"; then
@@ -86,47 +145,6 @@ for m in "12 · Floor trace" "13 · Ceiling trace" "14 · 3D box"; do
   tap_text "Close" || tap_text "Back" || true; check "closed-$n"
   echo "$(texts)" | grep -q "OWL Capture Lab" && echo "- **method $n back home**: ok" >> $S || { echo "- **method $n back home**: FAIL" >> $S; failed=1; }
 done
-adb logcat -c
-adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null
-sleep 15
-check launch
-# phone test Dec 26: the home title drew under the status bar (Android 15+ draws apps edge to edge)
-python3 - <<'PY' >> $S
-import re, subprocess
-s = open("smoke/ui.xml").read()
-m = re.search(r'text="OWL Capture Lab"[^>]*?bounds="\[(\d+),(\d+)\]', s)
-dens = subprocess.run(["adb", "shell", "wm", "density"], capture_output=True, text=True).stdout
-d = int(re.findall(r"(\d+)", dens)[-1]) / 160
-if not m: print("- **home title clear of the status bar**: FAIL title not found")
-else:
-    top = int(m.group(2)) / d
-    print(f"- **home title clear of the status bar**: {'ok' if top >= 24 else 'FAIL'} (title top {top:.0f} dp, status bar 24 dp)")
-PY
-grep -q "status bar\*\*: FAIL" $S && failed=1
-echo "home rows: $(texts | grep -o '11 · Live shape')"
-tap_text "Scan" "11 · Live shape"; check open-method-11
-echo "ARCore log lines:"; grep -iE "arcore|FatalException|UnsatisfiedLink|ar\.core|native_session" smoke/logcat-$step.txt | grep -v "^--" | head -40
-# expected: the ARCore check (no ARCore on this emulator image) or the screen itself
-t=$(texts)
-if echo "$t" | grep -q "Hold shape\|isn't available on this phone\|Google Play Services for AR\|Checking ARCore\|ARCore could not start"; then echo "- **method 11 reached**: ok" >> $S; else echo "- **method 11 reached**: FAIL ($t)" >> $S; failed=1; fi
-if echo "$t" | grep -q "Hold shape"; then
-  echo "- **live screen**: opened. $(echo "$t" | grep -o 'Move the phone slowly[^|]*\|Point the phone[^|]*' | head -1)" >> $S
-  tap_text "Test"; check test-switches
-  tap_text "AI depth + floor only"; check pick-ai-only
-  tap_text "Done"; check switches-closed
-  tap_text "Test"; tap_text "Share log"; check share-log
-  adb shell dumpsys window | grep -q "ChooserActivity\|ResolverActivity" && { adb shell input keyevent 4; sleep 1; } || true
-  tap_text "Restart"; check restart-asks
-  tap_text "Keep it"; check restart-kept
-  tap_text "3D" && check 3d-disabled-before-a-room || true
-  tap_text "Hold shape"; check hold
-  tap_text "Resume"; check resume
-  adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null; check back-from-home-screen
-fi
-# leave it the way the screen offers
-tap_text "Back" || tap_text "Close" || true; check back-home
-tap_text "Scan" "11 · Live shape"; check open-again
-tap_text "Back" || tap_text "Close" || true; check back-again
 adb logcat -c
 adb shell monkey -p $PKG -s 1111 --throttle 150 --pct-syskeys 0 --pct-appswitch 0 --pct-anyevent 0 -v 300 > smoke/monkey.txt 2>&1
 echo "monkey: $(grep -E 'Events injected|aborted|CRASH|NOT RESPONDING' smoke/monkey.txt | tr '\n' ' ')"
