@@ -929,7 +929,7 @@ function fpcLines(r, c) {
     if (w.len < .05) continue; const isBig = w.id === bigWall; if (!w.odd && !(isBig && !out.some(e => e.key === 'len:' + w.id))) continue;
     const o = { x: -w.nx, y: -w.ny }, k = t * c.s + 26 + (isBig ? 12 : 0), pa = at(w.a), pb = at(w.b), a2 = { x: pa.x + o.x * k, y: pa.y + o.y * k }, b2 = { x: pb.x + o.x * k, y: pb.y + o.y * k }; K.par.push([a2, b2]);
     for (const q of [a2, b2]) K.tick.push([{ x: q.x - o.x * 5, y: q.y - o.y * 5 }, { x: q.x + o.x * 5, y: q.y + o.y * 5 }]);
-    const e = fpcLab('len:' + w.id, fmt(w.len), 0, 0, isBig ? 'wlen' : 'chain' + (need.has(w.id) ? ' ask' : ''), { rot: upright(w.ux, w.uy), field: { k: 'len', id: w.id } }), m = { x: (a2.x + b2.x) / 2, y: (a2.y + b2.y) / 2 }, d = 0; e.x = m.x + o.x * d; e.y = m.y + o.y * d; e.ox = o.x; e.oy = o.y; e.pri = isBig ? 0 : 3; out.push(e);
+    const e = fpcLab('len:' + w.id, fmt(w.len), 0, 0, isBig ? 'wlen' : 'chain' + (need.has(w.id) ? ' ask' : ''), { rot: upright(w.ux, w.uy), field: { k: 'len', id: w.id } }), m = { x: (a2.x + b2.x) / 2, y: (a2.y + b2.y) / 2 }, d = 0; e.x = m.x + o.x * d; e.y = m.y + o.y * d; e.ox = o.x; e.oy = o.y; e.pri = isBig ? 0 : 2.5; out.push(e);   /* a slanted wall's turned number is placed before the short pieces, which have more ways to step aside */
   }
   const handled = i => sel && (sel.t === 'r' || sel.t === 'c' && sel.id === r.p[i].id || sel.t === 'w' && (W[i].id === sel.id || W[P.mod(i - 1, n)].id === sel.id));
   r.p.forEach((p, i) => {
