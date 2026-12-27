@@ -73,3 +73,28 @@ Settings > "Measurements and handles": **Like Floor Plan Creator** (the default)
 ## Testing
 
 The CI job `fpc` (test/fpc-lab.cjs) runs real touch events on 414×810 and 360×780 pages. It checks every state above (A to L) in a square room, and the at-rest state in L, U and T rooms. All earlier checks still run against Earlier style (test/hand.cjs opens the lab in Earlier style unless a check asks for `fpc`). None of this has been tried on a real phone.
+
+## FA (functional architecture audit)
+
+**Goal (owner):** the measurements and editing behave like FPC. Measurements are always on and give the same information (thickness, inside length, outside total as the chain, area). Handles appear by what is picked. Numbers never leave the canvas, never cover a handle, and never sit on each other.
+
+| Flow | Entry → exit | Feedback and state | Acceptance check (test/fpc-lab.cjs) |
+|---|---|---|---|
+| See the room | Open → nothing picked | Chained lines on 4 sides, area, no handles | A, first visit, L/U/T rooms |
+| Fix one corner | Tap the corner → drag its 4-way handle → let go | Angles show, dashed lines run along both walls, chains split, area is live. The handle turns green while held | B, E |
+| Move or measure one wall | Tap the wall → drag its 2-way middle (slides) or a 4-way end (corner goes any way). Tap the wall again to type its length | Length shown large; the wall's inside face is lit | C, C2, F |
+| Change the whole room | Tap the room middle → drag any handle, or the turning handle | Outline lit; every handle shown; the angle shows while turning | D, E, F, G |
+| Look around | Drag empty canvas / pinch | The view moves; the room stays the same | H |
+| Wall thickness | Tap a thickness number → type → OK | All 8 thickness numbers follow | I |
+| 3D | View > Large 3D → one finger turns, two fingers move, pinch zooms → Back to the plan | Same style on return | J |
+| Go back to the old look | Settings > Earlier style | Old corner dots and numbers | L |
+| Interrupted drag | The phone cancels a touch | Nothing changes | D2 |
+
+**Pending decision (asked of the owner):** the default wall thickness, 4½″ (chosen for now) or FPC's 14½″.
+
+**Not decided by evidence (guesses, listed above):** whether angles show at rest, the snap step while turning, the dashed lines on a corner drag, and FPC's 3D controls.
+
+## JM (journey mode)
+
+- **Runtime coverage:** the earlier style still runs all 91 journeys and 4 persona sets in CI (journeys-1..3, personas-1..4, snap40, feel, handles, finger, edits, inventory). The FPC style runs the journeys A to L, C2 and D2 at two phone sizes, plus a first visit and L, U and T rooms (CI job fpc).
+- **Not covered at runtime:** a real phone and a real thumb; dark mode in the FPC style; doors and windows on the chained lines (not built); a room with a raised floor turning (blocked on purpose, with a message).
