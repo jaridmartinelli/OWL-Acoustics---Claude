@@ -1496,7 +1496,7 @@ function magnet(raw, mags, px = cam.s, to = even) {
 const NICE = () => metric() ? [100, 50, 10, 5, 1, .5, .1].map(v => v * CM) : [12, 6, 3, 1, .5, .25, .125, .0625];
 const niceStep = (px, sp) => { const tol = P.clamp(1.5 + (sp || 0) * .02, 1.5, 9), U = NICE(); let u = U[U.length - 1]; for (const k of U) if (k * px >= 3) u = k; return { u, tol, U }; };
 function smart(raw, mags, px, to, d) {
-  const sp = d && d.speed || 0, slow = sp < 60, { tol, U } = niceStep(px, sp), A = U.filter(u => u * px >= 3), stepPx = (A.length ? A[A.length - 1] : U[0]) * px, reach = m => slow ? Math.min((m.p > 2 ? 14 : 10) * .35, .3 * stepPx) : m.p > 2 ? 14 : 10;   /* U-47: thumb-sized at any speed (a slow, careful finger used to get a third of this, so it felt like nothing caught); the step beside a line is reached by holding still (fine moving) */
+  const sp = d && d.speed || 0, slow = sp < 60, { tol, U } = niceStep(px, sp), A = U.filter(u => u * px >= 3), stepPx = (A.length ? A[A.length - 1] : U[0]) * px, reach = m => slow ? Math.min((m.p > 2 ? 14 : 10) * .25, .3 * stepPx) : m.p > 2 ? 14 : 10;   /* U-47: thumb-sized at any speed (a slow, careful finger used to get a third of this, so it felt like nothing caught); the step beside a line is reached by holding still (fine moving) */
   if (d) { if (d.raw0 === undefined) d.raw0 = raw; if (!d.left && Math.abs(raw - d.raw0) * px > 16) d.left = true; }
   const home = m => d && !d.left && Math.abs(m.v - d.raw0) * px < 12;
   let hit = d && d.held && Math.abs(raw - d.held.v) * px < reach(d.held) * 1.4 ? d.held : null;

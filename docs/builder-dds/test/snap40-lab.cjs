@@ -29,7 +29,7 @@ const CASES = [
 ];
 const T = { pinch: .8, fast: .9, slow: 1.3, fine: 1.8, read: .4, open: .3, key: .35 };
 const offScreen = (h, q) => h.ev(q => { const b = document.querySelector('#stage').getBoundingClientRect(); return !q || q[0] < b.x + 20 || q[0] > b.right - 20 || q[1] < b.y + 20 || q[1] > b.bottom - 90; }, q);
-async function pinchOut(h) { const c = await h.ev(() => { const b = document.querySelector('#stage').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }); await h.T('touchStart', [[c[0] - 100, c[1]], [c[0] + 100, c[1]]]); await h.wait(40); for (let i = 1; i <= 10; i++) { await h.T('touchMove', [[c[0] - 100 + 5 * i, c[1]], [c[0] + 100 - 5 * i, c[1]]]); await h.wait(20); } await h.T('touchEnd', []); await h.wait(250); }
+async function pinchOut(h) { const c = await h.ev(() => { const b = document.querySelector('#stage').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }); await h.T('touchStart', [[c[0] - 100, c[1]], [c[0] + 100, c[1]]]); await h.wait(40); for (let i = 1; i <= 10; i++) { await h.T('touchMove', [[c[0] - 100 + 2.5 * i, c[1]], [c[0] + 100 - 2.5 * i, c[1]]]); await h.wait(20); } await h.T('touchEnd', []); await h.wait(250); }
 async function value(h, c) {
   return h.ev(k => { const r = __t.room(), W = __t.P.walls(r); if (k === 'len') return W[0].len; if (k === 'gap') return r.o[0].pos; if (k === 'h') return r.h.v; return __t.P.angle(r, 1); }, c[1]);
 }
@@ -67,12 +67,12 @@ async function fine(h, c, from) {   /* hold still, read the number, then 8 px of
 async function run(h, c, snap) {
   await setup(h, c, snap); const trail = []; let secs = 0, pulls = 0, v = await value(h, c); trail.push(v); const px = await h.ev(() => __t.cam.s); let gain = c[1] === 'h' ? -px : px;
   const dir = c[1] === 'h' ? [0, 1] : [1, 0]; const aimLinear = async (err, noise) => { const g = await grab(h, c); if (!g) throw Error('nothing to grab'); const d = err * gain * (1 + .04 * rnd() * noise) + 1.5 * rnd() * noise; return [g, [g[0] + dir[0] * d, g[1] + dir[1] * d]]; };
-  let small = false, zooms = 0;   /* once the size is closer than a finger can start a drag (6 px), the person holds still and uses fine moving */
+  let small = false, zooms = 0, pinched = false, redo = false;   /* once the size is closer than a finger can start a drag (6 px), the person holds still and uses fine moving */
   for (let k = 0; k < 9 && !exact(c, v); k++) {
-    let how = k === 0 ? 'fast' : k <= 4 ? 'slow' : 'fine', from, to; if (how === 'slow' && small) how = 'fine';
+    if (!redo) pinched = false; redo = false; let how = k === 0 ? 'fast' : k <= 4 ? 'slow' : 'fine', from, to; if (how === 'slow' && small) how = 'fine';
     if (c[1] === 'ang') { from = await at(h, 1); const aim = await angleAim(h, c[3]); const n = how === 'fast' ? 1 : .35; to = [aim[0] + 1.5 * rnd() * n + (aim[0] - from[0]) * .04 * rnd() * n, aim[1] + 1.5 * rnd() * n + (aim[1] - from[1]) * .04 * rnd() * n]; if (how === 'fine') { /* fine: 8 px of finger = finest step, so the move is scaled up */ const f = await h.ev(() => (__t.S.unit === 'ft' ? 1 / 16 : .1 / 2.54) * __t.cam.s / 8); to = [from[0] + (aim[0] - from[0]) / f, from[1] + (aim[1] - from[1]) / f]; } }
     else { const err = c[3] - v; [from, to] = await aimLinear(err, how === 'fast' ? 1 : .35); if (how === 'slow' && Math.hypot(to[0] - from[0], to[1] - from[1]) < 6) { how = 'fine'; small = true; } if (how === 'fine') { const f = await h.ev(() => (__t.S.unit === 'ft' ? 1 / 16 : .1 / 2.54) * Math.abs(__t.cam.s) / 8); to = [from[0] + dir[0] * err / f * Math.sign(gain), from[1] + dir[1] * err / f * Math.sign(gain)]; } }
-    if (zooms < 4 && (await offScreen(h, from) || await offScreen(h, to))) { zooms++; await pinchOut(h); secs += T.pinch; gain = (c[1] === 'h' ? -1 : 1) * await h.ev(() => __t.cam.s); k--; continue; }   /* U-47: one finger never zooms, so a person whose aim is off the screen pinches out first */
+    if (zooms < 3 && !pinched && (await offScreen(h, from) || await offScreen(h, to))) { zooms++; pinched = true; await pinchOut(h); secs += T.pinch; gain = (c[1] === 'h' ? -1 : 1) * await h.ev(() => __t.cam.s); redo = true; k--; continue; }   /* U-47: one finger never zooms, so a person whose aim is off the screen pinches out first */
     const before = v; if (how === 'fine') { await fine(h, c, from); } else await pull(h, c, from, to, how); pulls++; secs += T[how] + T.read; v = await value(h, c); trail.push(+v.toFixed(4));
     if (how !== 'fine' && c[1] !== 'ang' && Math.abs(v - before) > 1e-6) { const moved = (to[0] - from[0]) * dir[0] + (to[1] - from[1]) * dir[1]; if (Math.abs(moved) > 2) gain = moved / (v - before); }
   }
