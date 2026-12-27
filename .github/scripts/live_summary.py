@@ -13,6 +13,8 @@ for mod in ["domain", "lab"]:
         for tc in r.iter("testcase"):
             if tc.find("failure") is not None or tc.find("error") is not None:
                 f += 1; fails.append(tc.get("classname").split(".")[-1] + "." + tc.get("name"))
+                el = tc.find("failure") if tc.find("failure") is not None else tc.find("error")
+                print("    FAIL " + tc.get("name") + ": " + (el.get("message") or "")[:600].replace("\n", " | "))
     print(f"- **{mod} tests**: {t} run, {f} failed, {s} skipped" + (": " + ", ".join(fails) if fails else ""))
 print()
 for x in glob.glob("*/build/test-results/**/*LiveShape*.xml", recursive=True) + glob.glob("*/build/test-results/**/*FrameGrab*.xml", recursive=True) + glob.glob("*/build/test-results/**/*SimpleCapture*.xml", recursive=True):
