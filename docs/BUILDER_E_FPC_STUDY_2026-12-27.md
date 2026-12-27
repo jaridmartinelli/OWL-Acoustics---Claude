@@ -90,11 +90,24 @@ The CI job `fpc` (test/fpc-lab.cjs) runs real touch events on 414×810 and 360×
 | Go back to the old look | Settings > Earlier style | Old corner dots and numbers | L |
 | Interrupted drag | The phone cancels a touch | Nothing changes | D2 |
 
-**Pending decision (asked of the owner):** the default wall thickness, 4½″ (chosen for now) or FPC's 14½″.
+**Decided (owner, 2026-12-27, relayed):** the default wall thickness stays 4½″.
+
+**Snapping in the FPC style (proved in CI job fpc, M and E to G):**
+
+| Handle | Snaps to | How strong | FPC |
+|---|---|---|---|
+| Corner (4-way) | Lines through other corners; 90°; whole degrees; 15° steps while moving fast (this covers 30°, 45° and 60°) | 90° catches within 10 px and holds until 16 px | 30° and 60°, plus "more snap angles" (changelog 2.1, 3.3.5) |
+| Wall middle (2-way) | Whole feet; in line with other walls; the same length as another wall | Whole feet catch and hold (U-39); the inches between come after the finger stays still 0.8 s | Snap distance for walls is a setting (2.7.3) |
+| Turning handle | Every 15° | Within 3° | The angle shows while turning (3.1.6) |
+| All of them | Snap > Snap off turns snapping off | | |
+
+There's no grid snap (FPC has one, 3.3.2). Whole feet do that job here.
+
+**Owner-relied features in the FPC style (CI job fpc, M):** Split on a picked wall, Slant on a picked corner, typing a size (tap the picked wall again; 13 ft typed), whole-foot snap (216 in and 228 in) and the 90° catch (65° back to 90°) all pass.
 
 **Not decided by evidence (guesses, listed above):** whether angles show at rest, the snap step while turning, the dashed lines on a corner drag, and FPC's 3D controls.
 
 ## JM (journey mode)
 
-- **Runtime coverage:** the earlier style still runs all 91 journeys and 4 persona sets in CI (journeys-1..3, personas-1..4, snap40, feel, handles, finger, edits, inventory). The FPC style runs the journeys A to L, C2 and D2 at two phone sizes, plus a first visit and L, U and T rooms (CI job fpc).
+- **Runtime coverage (run on commit 1c5f913, all 18 jobs green):** the FPC check has 134 passes and no fails. Inventory has 37 passes (87 entries). Edits has 43 passes. The earlier style still runs all 91 journeys (91 passes) and 4 persona sets in CI (journeys-1..3, personas-1..4, snap40, feel, handles, finger, edits, inventory). The FPC style runs the journeys A to L, C2 and D2 at two phone sizes, plus a first visit and L, U and T rooms (CI job fpc).
 - **Not covered at runtime:** a real phone and a real thumb; dark mode in the FPC style; doors and windows on the chained lines (not built); a room with a raised floor turning (blocked on purpose, with a message).
