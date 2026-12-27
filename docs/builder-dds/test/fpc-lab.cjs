@@ -139,7 +139,7 @@ const shoelace = p => Math.abs(p.reduce((s, q, i) => { const o = p[(i + 1) % p.l
      no number on another, and nothing dropped (every wall's length, every angle that isn't square, the thickness, the area). */
   {
     const info = async (h, v, where) => {
-      const x = await h.ev(() => { const r = __t.room(), W = __t.P.walls(r), A = r.p.map((p, i) => __t.P.angle(r, i)); return { walls: W.filter(w => w.len > .05).map(w => w.id), odd: r.p.map((p, i) => [p.id, A[i]]).filter(([, d]) => Math.abs(d - 90) > .05 && Math.abs(d - 270) > .05 && Math.abs(d - 180) > .05).map(([id]) => id), dots: __t.fpcInk.dot.length, arcs: __t.fpcInk.arc.length, color: (() => { const n = document.querySelector('#nums .num.chain:not(.still):not(.th):not(.ask)'); return n ? getComputedStyle(n).color : ''; })() }; });
+      const x = await h.ev(() => { const r = __t.room(), W = __t.P.walls(r), A = r.p.map((p, i) => __t.P.angle(r, i)); return { walls: W.filter(w => w.len > .05).map(w => w.id), odd: r.p.map((p, i) => [p.id, A[i]]).filter(([, d]) => Math.abs(d - 90) > .05 && Math.abs(d - 270) > .05 && Math.abs(d - 180) > .05).map(([id]) => id), dots: __t.fpcInk.dot.length, arcs: __t.fpcInk.arc.length, color: (() => { const d = document.createElement('i'); d.style.color = 'var(--chain)'; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; })() }; });
       const keys = new Set(v.lines.map(e => e.key)), miss = [...x.walls.filter(id => !keys.has('len:' + id)).map(id => 'wall ' + id), ...x.odd.filter(id => !keys.has('ang:' + id)).map(id => 'angle ' + id)];
       if (!v.lines.some(e => e.field && e.field.k === 'th')) miss.push('thickness'); if (!keys.has('area') && !v.drag) miss.push('area');
       line(!miss.length, `${where}: nothing dropped (${miss.join(', ') || 'all walls, angles, thickness and area shown'})`);
@@ -153,7 +153,7 @@ const shoelace = p => Math.abs(p.reduce((s, q, i) => { const o = p[(i + 1) % p.l
         await load(h, busy, { set: false }); await h.ev(t => { const r = __t.room(); r.th = t; __t.put(r); }, th); await h.wait(150);
         let v = await look(h), w = `${tag} busy slanted room, walls ${th}″`; const top = v.lines.filter(e => e.side === 'T').length;
         line(top >= 4, `${w}: the top line carries ${top} numbers (owner's busy case)`); tidy(v, w + ' at rest'); const x = await info(h, v, w + ' at rest');
-        if (th === 4.5) line(/rgb\(29, 47, 87\)|rgb\(220, 230, 250\)/.test(x.color), `${w}: numbers in Blueprint navy (${x.color})`);
+        if (th === 4.5) line(/rgb\(42, 77, 143\)|rgb\(143, 176, 238\)/.test(x.color), `${w}: lines and numbers in Blueprint navy (${x.color})`);
         const ids = await h.ev(() => { const r = __t.room(); return { w: r.w.map(k => k.id), c: r.p.map(k => k.id) }; });
         for (const [t, list] of [['w', ids.w], ['c', ids.c], ['r', ['room']]]) for (const id of list) { await h.ev(([t, id]) => { __t.sel = { t, id }; __t.refresh(); }, [t, id]); await h.wait(60); v = await look(h); const ww = `${w}, ${t === 'w' ? 'wall' : t === 'c' ? 'corner' : 'room'} picked`; tidy(v, ww); await info(h, v, ww); }
         await h.ev(() => { __t.sel = null; __t.refresh(); });
