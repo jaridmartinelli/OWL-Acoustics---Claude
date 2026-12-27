@@ -195,7 +195,7 @@ function tw(t, k = 0) {                                              // how wide
   widths.set(id, w = Math.ceil(pen2.measureText(rest.replace(/\d/g, '')).width + n * solid('0000000000', k) / 10 + (f ? solid(f[0], k) : 0))); return w;
 }
 const sizeOf = e => e.live ? 2 : e.part ? 1 : 0, padOf = e => e.live ? 12 : /ask|clash/.test(e.cls) ? 11 : e.part ? 5 : 7, tall = e => TALL[sizeOf(e)], boxW = e => tw(/ask/.test(e.cls) ? e.text + ' ?' : e.text, sizeOf(e)) + 2 * padOf(e), fieldW = e => Math.max(76, tw(e.v === undefined ? e.text : fmt(e.v), 2) + 31);
-const ends = e => e.part ? 2 : 14, brief = v => metric() ? fmt(v).replace(/ c?m$/, '') : fmt(v), cover = (e, u) => Math.min(e.lw / (Math.abs(u.x) + 1e-6), e.hh / (Math.abs(u.y) + 1e-6)), fits = (e, w, s) => (e.to - e.from) * s >= Math.min(boxW(e) / (Math.abs(w.ux) + 1e-6), tall(e) / (Math.abs(w.uy) + 1e-6)) + ends(e);
+const ends = e => e.part ? 2 : 14, brief = v => metric() ? fmt(v).replace(/ c?m$/, '') : fmtPlan(v), cover = (e, u) => Math.min(e.lw / (Math.abs(u.x) + 1e-6), e.hh / (Math.abs(u.y) + 1e-6)), fits = (e, w, s) => (e.to - e.from) * s >= Math.min(boxW(e) / (Math.abs(w.ux) + 1e-6), tall(e) / (Math.abs(w.uy) + 1e-6)) + ends(e);
 const hitArea = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])), Tk = c => P.clamp(4.5 * c.s, 7, 12), around = e => [e.x - e.lw / 2, e.y - e.hh / 2, e.x + e.lw / 2, e.y + e.hh / 2];
 function span(e, p, q, n, off) {
   const dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy), u = L > .5 ? { x: dx / L, y: dy / L } : { x: -n.y, y: n.x }; e.lw = e.lw || boxW(e); e.hh = e.hh || tall(e); e.cover = cover(e, u); const more = Math.max(0, (e.cover + ends(e) - L) / 2);
