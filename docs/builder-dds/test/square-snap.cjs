@@ -12,7 +12,7 @@ const C = [   /* name, room, corner pulled, target (world), what must hold after
   ['90° at the corner, slanted room', [[55.1, 48], [157.5, 0], [185, 165], [0, 143.5]], 2, null, { at: 2, deg: 90, kind: 'circle' }],
   ['270° at an inside corner (L room)', [[0, 0], [200, 0], [200, 80], [124, 104], [100, 160], [0, 160]], 3, [100, 80], { at: 3, deg: 270, kind: 'circle' }],
   ['90° next door: the corner before the pulled one, room turned 25°', ROT.map((p, i) => i === 2 ? [p[0] + 14, p[1] + 9] : i === 1 ? [p[0] + 6, p[1] - 10] : p), 2, 'nb90', { at: 1, deg: 90, kind: 'nb' }],
-  ['180° next door: the pulled corner lines up with the wall before it', [[0, 0], [200, 0], [200, 150], [100, 190], [0, 150]], 3, [200, 214], { merged: 2, kind: 'along' }],
+  ['180° next door: the pulled corner lines up with the wall before it', [[0, 0], [200, 0], [200, 150], [100, 190], [0, 150]], 3, [200, 240], { merged: 2, kind: 'along' }],
   ['180° at the corner: a bent wall pulled straight', [[0, 0], [200, 0], [200, 150], [100, 182], [0, 150]], 3, [100, 150], { merged: 3, kind: 'pq' }],
   ['90° next door on a rail (one wall square, one slanted)', [[55.1, 48], [157.5, 0], [157.5, 143.5], [0, 143.5]], 1, 'rail', { at: 0, deg: 90, kind: 'rail' }],
   ['the owner\'s folded room: the folded corner pulled straight', [[0, 0], [275, 0], [145, 47], [450, 0], [450, 385], [160, 385], [0, 262]], 2, [362, 0], { merged: 2, kind: 'pq' }],
@@ -25,7 +25,7 @@ const C = [   /* name, room, corner pulled, target (world), what must hold after
     const T = await h.ev(([ci, tgt]) => { const r = __t.room(), P = __t.P, n = r.p.length, Q = k => r.p[P.mod(k, n)];
       if (Array.isArray(tgt)) return { x: tgt[0], y: tgt[1] };
       if (tgt === null) { const p = Q(ci - 1), q = Q(ci + 1), c = r.p[ci], m = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, R = Math.hypot(q.x - p.x, q.y - p.y) / 2, v = Math.hypot(c.x - m.x, c.y - m.y); return { x: m.x + (c.x - m.x) * R / v, y: m.y + (c.y - m.y) * R / v }; }
-      if (tgt === 'nb90') { const b = Q(ci - 1), a = Q(ci - 2), c = r.p[ci], l = Math.hypot(b.x - a.x, b.y - a.y), ux = -(b.y - a.y) / l, uy = (b.x - a.x) / l, t = (c.x - b.x) * ux + (c.y - b.y) * uy; return { x: b.x + ux * t * .55, y: b.y + uy * t * .55 }; }
+      if (tgt === 'nb90') { const b = Q(ci - 1), a = Q(ci - 2), c = r.p[ci], l = Math.hypot(b.x - a.x, b.y - a.y), ux = -(b.y - a.y) / l, uy = (b.x - a.x) / l, t = (c.x - b.x) * ux + (c.y - b.y) * uy; return { x: b.x + ux * t * 1.25, y: b.y + uy * t * 1.25 }; }
       if (tgt === 'rail') { const c0 = Q(ci - 1), far = Q(ci - 2), c = r.p[ci], dx = c0.x - far.x, dy = c0.y - far.y, l = Math.hypot(dx, dy), ux = -dy / l, uy = dx / l, t = (c.x - c0.x) / ux; return { x: c.x, y: c0.y + uy * t }; }
     }, [ci, tgt]);
     const off = await h.ev(([ci, T, want]) => { const r = __t.room(), P = __t.P, n = r.p.length, Q = k => r.p[P.mod(k, n)], u = (x, y) => { const l = Math.hypot(x, y) || 1; return { x: x / l, y: y / l }; };   /* the way off the target: across the circle or line the target lies on, so a short finger is truly short */
