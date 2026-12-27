@@ -1,0 +1,157 @@
+  static start() { return [[55.1, 48], [157.5, 0], [157.5, 143.5], [0, 143.5]]; }
+  static fmt(v, mode) {
+    if (mode === 'in') { const r = Math.round(v * 4) / 4, w = Math.floor(r + 1e-9), f = ['', '¼', '½', '¾'][Math.round((r - w) * 4)]; return (w === 0 && f ? '' : String(w)) + f + '″'; }
+    const r = Math.round(v * 2) / 2, ft = Math.floor((r + 1e-9) / 12), rest = r - ft * 12, w = Math.floor(rest + 1e-9), h = rest - w > 0.25 ? '½' : '';
+    if (!ft) return (w === 0 && h ? '' : String(w)) + h + '″';
+    return ft + '′' + (w || h ? ' ' + w + h + '″' : '');
+  }
+  static geo(P, T) {
+    T = T || 4.5; const F0 = Component.FIT || { K: 1.2, X0: 110, Y0: 200.8 }, K = F0.K, n = P.length, X0 = F0.X0, Y0 = F0.Y0;
+    const S = (p) => [X0 + p[0] * K, Y0 + p[1] * K];
+    const E = [];
+    for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), d = [dx / L, dy / L]; E.push({ i, a, b, L, d, n: [d[1], -d[0]] }); }
+    const O = [];
+    for (let i = 0; i < n; i++) { const e1 = E[(i - 1 + n) % n], e2 = E[i], p = [e1.a[0] + e1.n[0] * T, e1.a[1] + e1.n[1] * T], q = [e2.a[0] + e2.n[0] * T, e2.a[1] + e2.n[1] * T], cr = e1.d[0] * e2.d[1] - e1.d[1] * e2.d[0], s = ((q[0] - p[0]) * e2.d[1] - (q[1] - p[1]) * e2.d[0]) / cr; O.push([p[0] + e1.d[0] * s, p[1] + e1.d[1] * s]); }
+    let A2 = 0, cx = 0, cy = 0;
+    E.forEach((e, i) => { e.A = O[i]; e.B = O[(i + 1) % n]; e.sa = S(e.a); e.sb = S(e.b); e.sA = S(e.A); e.sB = S(e.B); e.odd = Math.abs(e.d[0]) > 1e-4 && Math.abs(e.d[1]) > 1e-4; const c = e.a[0] * e.b[1] - e.b[0] * e.a[1]; A2 += c; cx += (e.a[0] + e.b[0]) * c; cy += (e.a[1] + e.b[1]) * c; });
+    return { E, O, S, K, T, area: A2 / 2 / 144, cen: S([cx / (3 * A2), cy / (3 * A2)]) };
+  }
+  static bounds(P) { return [Math.min(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[0])), Math.max(...P.map(p => p[1]))]; }
+  static angleAt(P, j) { const n = P.length, a = P[(j - 1 + n) % n], b = P[j], c = P[(j + 1) % n], u = [a[0] - b[0], a[1] - b[1]], v = [c[0] - b[0], c[1] - b[1]], cs = (u[0] * v[0] + u[1] * v[1]) / (Math.hypot(...u) * Math.hypot(...v)); return Math.acos(Math.max(-1, Math.min(1, cs))) * 180 / Math.PI; }
+  static ok(P, T) {
+    const n = P.length;
+    for (let i = 0; i < n; i++) { const a = P[(i - 1 + n) % n], b = P[i], c = P[(i + 1) % n], d1 = [b[0] - a[0], b[1] - a[1]], d2 = [c[0] - b[0], c[1] - b[1]]; if (d1[0] * d2[1] - d1[1] * d2[0] <= 0) return false; if (Math.hypot(...d2) < 54) return false; if (Component.angleAt(P, i) < 40) return false; }
+    const g = Component.geo(P, T); return g.O.every(o => { const s = g.S(o); return s[0] >= 58 && s[0] <= 332 && s[1] >= 96 && s[1] <= 450; });
+  }
+  static FONTS() { return { inter: ['Inter, system-ui, sans-serif', .6], grot: ['"Space Grotesk", Inter, sans-serif', .6], mono: ['"IBM Plex Mono", ui-monospace, monospace', .62], cond: ['"Barlow Condensed", "Arial Narrow", sans-serif', .47], man: ['Manrope, Inter, sans-serif', .61], serif: ['"Source Serif 4", Georgia, serif', .56] }; }
+  static styles() {
+    const H = (shape, fill, stroke, arrow, size, hold) => ({ shape, fill, stroke, arrow, size, hold });
+    return [
+      { name: 'Control', desc: 'Today’s Room Lab E look, redrawn: green chained lines, numbers beside the line, short pieces bumped out a row, slash ticks.', bg: '#EEF2F5', wall: '#7B756C', floor: '#DCD4AE', face: '#1D1C1A', pick: '#1FAE1F', line: '#3D8A38', ink: '#2E6B2A', angBg: 'rgba(220,212,174,.85)', area0: '#4A463F', wlenInk: '#1D1C1A', wlenBg: '#EEF2F5', wlenRing: '#1FAE1F', rad: 9, fs: 12, inW: 600, handle: H('round', 'rgba(0,0,0,.30)', 'none', '#FFFFFF', 42, 'rgba(31,174,31,.55)'), noFallback: true },
+      { name: '1 · Blueprint', desc: 'One navy ink. Numbers sit in a gap in the line; inside lengths bold, the short pieces faint. Dots at each break, arcs on angles, thin ring handles.', bg: '#F6F8FC', wall: '#C9D3E6', floor: '#FFFFFF', face: '#2A4D8F', pick: '#2A4D8F', line: '#2A4D8F', ink: '#1D2F57', mute: '#566C94', lw: 1, gap: 22, row: 18, place: 'gap', tick: 'dot', ang: 'arc', fsSm: 10, rad: 4, areaPre: 'AREA ', handle: H('ring', '#FFFFFF', '#2A4D8F', '#2A4D8F', 34, '#DCE6FA') },
+      { name: '2 · Two lanes', desc: 'Inside lengths in a lane by the wall, the outside total in a second lane. Wall thickness said once at the top. Square handles, orange when picked.', bg: '#F4F4F2', wall: '#8E8B86', floor: '#ECE7D6', face: '#2B2A28', pick: '#B9500F', line: '#8A8F98', ink: '#2B2A28', mute: '#5F636A', lw: 1.2, gap: 20, gap2: 48, mode: 'two', thick: 'legend', tick: 'bar', fs: 13, fsSm: 11, ang: 'badge', angLine: '#D6D2C8', rad: 14, handle: H('square', '#2B2A28', 'none', '#FFFFFF', 36, '#B9500F') },
+      { name: '3 · Chips', desc: 'Every number is a pill on its line: dark for inside lengths, light for thickness, outlined for the short pieces. Solid teal handles.', bg: '#F2F7F6', wall: '#9AA8A5', floor: '#FFFFFF', face: '#1F3B37', pick: '#237268', line: '#2F8F83', ink: '#1F3B37', lw: 2, gap: 24, row: 22, place: 'gap', box: 'chip', chipLt: '#D6ECE8', tick: 'cap', ang: 'badge', angLine: '#E9A23B', rad: 14, handle: H('solid', '#2F8F83', '#FFFFFF', '#FFFFFF', 40, '#1F6F65') },
+      { name: '4 · Inches, mono', desc: 'Floor Plan Creator’s units: inches with quarters, in a fixed-width font so digits line up. Short pieces flip to the inner side of the line.', bg: '#EEF1EC', wall: '#6E6A62', floor: '#E2DCBF', face: '#1C1B19', pick: '#2D7A2D', line: '#4C7A47', ink: '#24421F', mute: '#4E6A49', font: 'mono', fmt: 'in', small: 'alt', fs: 11, rad: 3, handle: H('round', '#24421F', 'none', '#FFFFFF', 40, '#2D7A2D') },
+      { name: '5 · Leaders', desc: 'Short pieces get pulled out a row with a thin leader line back to their spot, so the main row stays clean. Angles in outlined badges.', bg: '#F5F3F8', wall: '#8F8798', floor: '#ECE6F2', face: '#2C2236', pick: '#6B3FA0', line: '#6E5A86', ink: '#2C2236', mute: '#5D4E6D', font: 'grot', small: 'lead', row: 22, tick: 'bar', ang: 'badge', angLine: '#B79CD6', rad: 6, handle: H('diamond', '#6B3FA0', 'none', '#FFFFFF', 42, '#4B2A75') },
+      { name: '6 · Ends', desc: 'The thickness pieces sit past each end of the line, so the line itself only carries the long numbers. Warm paper, sepia ink.', bg: '#F7F1E6', wall: '#9A8462', floor: '#EFE3C8', face: '#3B2E1C', pick: '#9A5212', line: '#8A6A3F', ink: '#3B2E1C', mute: '#6E5636', font: 'man', place: 'gap', small: 'ends', tick: 'slash', rad: 8, handle: H('square', '#3B2E1C', 'none', '#FFFFFF', 38, '#9A5212') },
+      { name: '7 · Level text', desc: 'Every number reads level, even on the side lines, so you never tilt your head. Numbers in the line gap, dots at breaks.', bg: '#F3F3F3', wall: '#7D7D7D', floor: '#E9E4D8', face: '#1A1A1A', pick: '#D0342C', line: '#3A3A3A', ink: '#1A1A1A', mute: '#555555', place: 'gap', upright: true, tick: 'dot', gap: 26, rad: 5, handle: H('round', '#1A1A1A', 'none', '#FFFFFF', 40, '#D0342C') },
+      { name: '8 · Inner side', desc: 'Numbers sit between the wall and the line; anything that doesn’t fit jumps to the outer side. Thick ring handles.', bg: '#EFF3F8', wall: '#7F8C9D', floor: '#DDE5EE', face: '#1E2A3A', pick: '#2D6CDF', line: '#4F6A8C', ink: '#1E2A3A', mute: '#4A5A70', place: 'in', small: 'flip', gap: 40, tick: 'bar', rad: 6, handle: H('ring', '#FFFFFF', '#2D6CDF', '#2D6CDF', 40, '#D6E4FB') },
+      { name: '9 · Ruler band', desc: 'The chain is a wide pale band like a tape measure; numbers sit inside it. Short pieces move above the band.', bg: '#F6F4EE', wall: '#8C8576', floor: '#EDE7D5', face: '#2A261E', pick: '#8E6309', line: '#7A6A3E', ink: '#2A261E', mute: '#5B5139', band: '#F1D488', bw: 18, place: 'gap', box: 'none', tick: 'cap', gap: 26, row: 22, rad: 8, handle: H('solid', '#C48A12', '#FFFFFF', '#FFFFFF', 40, '#8E6309') },
+      { name: '10 · Brackets', desc: 'Each piece is its own bracket, so where one ends and the next starts is plain. Narrow numbers take less room.', bg: '#F2F2EF', wall: '#85837D', floor: '#E6E3D9', face: '#222220', pick: '#0F7B6C', line: '#4D4C48', ink: '#222220', mute: '#575652', font: 'cond', fs: 14, fsSm: 12, tick: 'bracket', box: 'none', rad: 4, handle: H('square', '#0F7B6C', 'none', '#FFFFFF', 38, '#0A5A4F') },
+      { name: '11 · Drafting', desc: 'Classic architect arrows at every break, serif numbers above the line, short pieces set outside the line ends.', bg: '#FBFAF7', wall: '#97938A', floor: '#F0ECE0', face: '#1F1D19', pick: '#9E2B25', line: '#3B3833', ink: '#1F1D19', mute: '#4F4B44', font: 'serif', fs: 13, tick: 'arrow', small: 'ends', box: 'none', rad: 3, handle: H('round', '#FFFFFF', '#1F1D19', '#1F1D19', 38, '#F3D9D7') },
+      { name: '12 · Floating', desc: 'No chain line at all, only break marks and the numbers. Area moves to the top so the room stays empty.', bg: '#FAFAFA', wall: '#B4B4B4', floor: '#F1F1F1', face: '#3C3C3C', pick: '#111111', line: '#9A9A9A', ink: '#222222', mute: '#666666', noLine: true, place: 'gap', small: 'alt', tick: 'bar', box: 'none', area: 'head', rad: 6, handle: H('round', '#111111', 'none', '#FFFFFF', 36, '#555555') },
+      { name: '13 · Night', desc: 'Dark canvas, bright cyan lines, numbers in the line gap. Glowing ring handles.', bg: '#14181E', wall: '#3C4655', floor: '#202833', face: '#9FB4CC', pick: '#2FD3E6', line: '#2FD3E6', ink: '#E6F4F8', mute: '#9FC3CC', angInk: '#FFD479', areaInk: '#E6F4F8', place: 'gap', tick: 'dot', ang: 'arc', rad: 6, wlenInk: '#0B1F24', handle: H('glow', '#14181E', '#2FD3E6', '#2FD3E6', 38, '#0E3A41') },
+      { name: '14 · Size ranks', desc: 'Inside lengths large, thickness and short pieces tiny and grey; nothing is bumped out, the size does the sorting.', bg: '#F5F5F4', wall: '#8A8987', floor: '#E8E6DF', face: '#141414', pick: '#141414', line: '#6F6F6F', ink: '#141414', mute: '#66645E', fs: 15, fsSm: 9, small: 'shrink', tick: 'slash', lw: 1, rad: 4, handle: H('square', '#FFFFFF', '#141414', '#141414', 38, '#E2E2E2') },
+      { name: '15 · Kind lanes', desc: 'Inside lengths on the line by the wall; thickness and short pieces on a second line further out.', bg: '#EFF6F3', wall: '#7E9890', floor: '#E0EDE7', face: '#16302A', pick: '#17735B', line: '#3F7466', ink: '#16302A', mute: '#466A60', mode: 'split', gap: 20, gap2: 44, tick: 'dot', rad: 8, handle: H('round', '#1F8A6E', 'none', '#FFFFFF', 40, '#14614D') },
+      { name: '16 · Tags', desc: 'Each number sits in a small square tag on the line, like a label on a drawing. Diamond handles.', bg: '#F1F2F8', wall: '#868AA3', floor: '#E4E6F2', face: '#1E2140', pick: '#3D45C9', line: '#555C99', ink: '#1E2140', mute: '#454B7A', font: 'grot', place: 'gap', box: 'tag', tick: 'cap', rad: 2, handle: H('diamond', '#3D45C9', 'none', '#FFFFFF', 42, '#262C8C') },
+      { name: '17 · Headline', desc: 'Area and wall thickness move to a headline at the top; the room keeps only angles. Angles in outlined badges.', bg: '#F7F3F6', wall: '#93808E', floor: '#EFE4EC', face: '#331C2D', pick: '#9B2F7A', line: '#7A5570', ink: '#331C2D', mute: '#634A5C', font: 'man', area: 'head', thick: 'legend', ang: 'badge', angLine: '#D6A9C8', rad: 10, handle: H('solid', '#9B2F7A', '#FFFFFF', '#FFFFFF', 40, '#6E1F56') },
+      { name: '18 · Corner tags', desc: 'Angles sit outside the room at each corner; short pieces get leader lines. The room’s inside stays clear for the area.', bg: '#F8F2EE', wall: '#9C8478', floor: '#F0E4DC', face: '#3A2118', pick: '#B34A1F', line: '#8A4F36', ink: '#3A2118', mute: '#6B4637', place: 'gap', small: 'lead', ang: 'outside', tick: 'slash', rad: 6, handle: H('ring', '#FFFFFF', '#B34A1F', '#B34A1F', 38, '#F6DACD') },
+      { name: '19 · Compact', desc: 'Narrow numbers in inches, a tight lane close to the wall, short pieces alternate sides. Smallest footprint.', bg: '#F3F4EC', wall: '#8A8C74', floor: '#E7E8D6', face: '#24261A', pick: '#5F7A12', line: '#5E6347', ink: '#24261A', mute: '#4F5339', font: 'cond', fmt: 'in', fs: 14, fsSm: 12, gap: 18, place: 'gap', small: 'alt', tick: 'bar', rad: 4, handle: H('square', '#5F7A12', 'none', '#FFFFFF', 34, '#435709') },
+      { name: '20 · Colour by kind', desc: 'Colour tells the kind: blue inside lengths, grey thickness, orange the short offsets. Numbers beside the line.', bg: '#F5F6F8', wall: '#8B8E94', floor: '#E8EAEE', face: '#1B1D22', pick: '#1F4FA8', line: '#6B707A', ink: '#1F4FA8', mute: '#6B6F76', kc: { th: '#5E6269', proj: '#B4500C' }, tick: 'dot', rad: 8, handle: H('round', '#1B1D22', 'none', '#FFFFFF', 40, '#1F4FA8') }
+    ];
+  }
+  static style(k) {
+    const d = { lw: 1.3, gap: 24, gap2: 0, row: 20, mode: 'one', place: 'out', small: 'row', tick: 'slash', fmt: 'ftin', upright: false, band: '', bw: 0, noLine: false, area: 'center', ang: 'plain', thick: 'chain', font: 'inter', fs: 12, box: 'knock' };
+    const st = Object.assign({}, d, Component.styles()[k]), fo = Component.FONTS()[st.font];
+    st.ff = fo[0]; st.fw = fo[1]; st.mute = st.mute || st.ink; st.k = k; return st;
+  }
+  static lk(st, kd) {
+    const ff = 'font-family:' + st.ff + ';', sm = kd === 'th' || kd === 'proj' || kd === 'out' || kd === 'legend';
+    let fs = kd === 'wlen' ? st.fs + 5 : kd === 'area' ? st.fs + 2 : sm ? (st.fsSm || st.fs - 1) : st.fs;
+    let col = (st.kc && st.kc[kd]) || (kd === 'ang' ? st.angInk || st.ink : kd === 'area' ? st.areaInk || st.area0 || st.ink : sm ? st.mute : st.ink);
+    const wt = kd === 'th' || kd === 'proj' || kd === 'legend' || kd === 'out' ? 600 : kd === 'in' || kd === 'par' ? (st.inW || 700) : 700;
+    let px = 1, py = 0, bd = 0, css = ff + 'font-size:' + fs + 'px;font-weight:' + wt + ';font-variant-numeric:tabular-nums;color:' + col + ';';
+    if (kd === 'wlen') { px = 8; py = 3; css += 'color:' + (st.wlenInk || '#FFFFFF') + ';background:' + (st.wlenBg || st.pick) + ';padding:3px 8px;border-radius:' + st.rad + 'px;' + (st.wlenRing ? 'box-shadow:inset 0 0 0 2px ' + st.wlenRing + ';' : ''); }
+    else if (kd === 'ang') { if (st.ang === 'badge' || st.ang === 'outside') { px = 6; py = 2; bd = 3; css += 'background:' + (st.k === 13 ? '#14181E' : '#FFFFFF') + ';padding:2px 6px;border-radius:10px;box-shadow:0 0 0 1.5px ' + (st.angLine || st.line) + ';'; } else if (st.angBg) { px = 5; py = 2; css += 'background:' + st.angBg + ';padding:2px 5px;border-radius:6px;'; } }
+    else if (kd === 'area' || kd === 'legend') { }
+    else if (st.box === 'knock') { px = 3; css += 'background:' + st.bg + ';padding:0 3px;border-radius:3px;'; }
+    else if (st.box === 'chip') { px = 7; py = 2; if (kd === 'in' || kd === 'par' || kd === 'out') css += 'color:#FFFFFF;background:' + st.ink + ';'; else if (kd === 'th') css += 'background:' + st.chipLt + ';'; else { css += 'background:#FFFFFF;box-shadow:0 0 0 1.5px ' + st.line + ';'; bd = 3; } css += 'padding:2px 7px;border-radius:10px;'; }
+    else if (st.box === 'tag') { px = 4; py = 1; bd = 2; css += 'background:#FFFFFF;border:1px solid ' + st.line + ';padding:1px 4px;border-radius:2px;'; }
+    else if (st.band) { }
+    return { css, fs, px, py, bd };
+  }
+  static build(P, k, sel, drag, T) {
+    const st = Component.style(k), g = Component.geo(P, T), F = v => Component.fmt(v, st.fmt), n = P.length, f1 = v => v.toFixed(1);
+    const seg = (a, b) => 'M' + f1(a[0]) + ' ' + f1(a[1]) + ' L' + f1(b[0]) + ' ' + f1(b[1]) + ' ', poly = q => q.map((p, i) => (i ? 'L' : 'M') + f1(p[0]) + ' ' + f1(p[1])).join(' ') + ' Z ';
+    const dotAt = (p, r) => 'M' + f1(p[0] - r) + ' ' + f1(p[1]) + ' a' + r + ' ' + r + ' 0 1 0 ' + (2 * r) + ' 0 a' + r + ' ' + r + ' 0 1 0 ' + (-2 * r) + ' 0 ';
+    const path = { band: '', floor: poly(g.E.map(e => e.sa)), face: poly(g.E.map(e => e.sa)), strip: '', chain: '', tick: '', dots: '', ext: '', lead: '', pick: '', align: '', arc: '', tie: '' };
+    g.E.forEach(e => { path.band += poly([e.sa, e.sb, e.sB, e.sA]); });
+    const L = [], dims = (kind, t, rot) => { const z = Component.lk(st, kind), w0 = t.length * z.fs * st.fw + 2 * z.px + z.bd + 2, h0 = z.fs * 1.25 + 2 * z.py + z.bd; return { z, w0, h0, rot }; };
+    const lab = (kind, t, x, y, o) => { const rot = (o && o.rot) || 0, D = dims(kind, t, rot), sn = Math.abs(Math.sin(rot * Math.PI / 180)), cs = Math.abs(Math.cos(rot * Math.PI / 180)); const e = { kind, t, x, y, rot, w: D.w0 * cs + D.h0 * sn, h: D.w0 * sn + D.h0 * cs, w0: D.w0, h0: D.h0, ox: 0, oy: 0, pri: 5, css: D.z.css, ...o }; L.push(e); return e; };
+    const bigWall = sel && sel.t === 'w' ? sel.i : drag && drag.t === 'w' ? drag.i : -1;
+    const ob = Component.bounds(g.O), sb0 = g.S([ob[0], ob[1]]), sb1 = g.S([ob[2], ob[3]]);
+    let alt = 0;
+    for (const [sd, faces] of [['T', e => e.n[1] < -.01], ['B', e => e.n[1] > .01], ['L', e => e.n[0] < -.01], ['R', e => e.n[0] > .01]]) {
+      const hz = sd === 'T' || sd === 'B', A = hz ? 0 : 1, v = [hz ? sb0[0] : sb0[1], hz ? sb1[0] : sb1[1]];
+      for (const e of g.E) if (faces(e)) v.push(e.sa[A], e.sb[A]);
+      v.sort((a, b) => a - b); const u = []; for (const q of v) if (!u.length || q - u[u.length - 1] > .06) u.push(q);
+      const fixed = hz ? (sd === 'T' ? sb0[1] : sb1[1]) : (sd === 'L' ? sb0[0] : sb1[0]), sg = sd === 'T' || sd === 'L' ? -1 : 1, at = (al, d) => hz ? [al, fixed + sg * d] : [fixed + sg * d, al], rot = hz || st.upright ? 0 : sd === 'L' ? -90 : 90;
+      const lanes = st.gap2 ? [st.gap, st.gap2] : [st.gap], u0 = u[0], u1 = u[u.length - 1], OX = hz ? 0 : sg, OY = hz ? sg : 0;
+      for (const d of lanes) {
+        path.ext += seg(at(u0, 4), at(u0, d + 4)) + seg(at(u1, 4), at(u1, d + 4));
+        if (st.band && d === st.gap) path.strip += seg(at(u0, d), at(u1, d));
+        if (st.tick === 'bracket') { for (let j = 0; j + 1 < u.length; j++) { const a = u[j] + 1.5, b = u[j + 1] - 1.5; if (b - a < 1) continue; path.chain += 'M' + at(a, d - 6).map(f1).join(' ') + ' L' + at(a, d).map(f1).join(' ') + ' L' + at(b, d).map(f1).join(' ') + ' L' + at(b, d - 6).map(f1).join(' ') + ' '; } }
+        else if (!st.noLine) path.chain += seg(at(u0, d), at(u1, d));
+        for (let j = 0; j < u.length; j++) { const q = u[j], p = at(q, d);
+          if (st.tick === 'slash') path.tick += seg(at(q, d - 5), at(q, d + 5)) + seg([p[0] - 4, p[1] + 4], [p[0] + 4, p[1] - 4]);
+          else if (st.tick === 'dot') path.dots += dotAt(p, 2.2);
+          else if (st.tick === 'bar') path.tick += seg(at(q, d - 4.5), at(q, d + 4.5));
+          else if (st.tick === 'cap') path.tick += seg(at(q, d - 3.5), at(q, d + 3.5));
+          else if (st.tick === 'arrow') { path.tick += seg(at(q, d - 5), at(q, d + 5)); for (const s of [-1, 1]) { if ((s < 0 && j === 0) || (s > 0 && j === u.length - 1)) continue; const room = Math.abs(u[j + s] - q); if (room < 7) continue; const t1 = at(q + s * 6, d - 2.3), t2 = at(q + s * 6, d + 2.3); path.dots += 'M' + p.map(f1).join(' ') + ' L' + t1.map(f1).join(' ') + ' L' + t2.map(f1).join(' ') + ' Z '; } }
+        }
+      }
+      if (st.mode === 'two') { const m = (u0 + u1) / 2, D = dims('out', 'x', rot); lab('out', 'out ' + F((u1 - u0) / g.K), ...at(m, st.gap2), { rot, side: sd, ox: OX, oy: OY, pri: 4 }); }
+      for (let j = 0; j + 1 < u.length; j++) {
+        const va = u[j], vb = u[j + 1], len = (vb - va) / g.K, wall = g.E.find(e => faces(e) && !e.odd && Math.abs(Math.min(e.sa[A], e.sb[A]) - va) < .1 && Math.abs(Math.max(e.sa[A], e.sb[A]) - vb) < .1), th = !wall && Math.abs(len - g.T) < .1 && (j === 0 || j === u.length - 2);
+        let kind = wall ? 'in' : th ? 'th' : 'proj'; if (kind === 'th' && st.thick === 'legend') continue; const big = wall && wall.i === bigWall; if (big) kind = 'wlen';
+        const t = F(len), D = dims(kind, t, rot), alongLen = !hz && st.upright ? D.h0 : D.w0, nHalf = (!hz && st.upright ? D.w0 : D.h0) / 2, fits = big || vb - va >= alongLen + 4, m = (va + vb) / 2;
+        const laneD = st.mode === 'split' && (kind === 'th' || kind === 'proj') ? st.gap2 : st.gap;
+        let side = st.place, extra = 0, am = m, lead = false;
+        if (!fits) {
+          if (st.small === 'row') extra = st.row;
+          else if (st.small === 'alt') { side = st.place === 'gap' ? (alt++ % 2 ? 'in' : 'out') : st.place === 'out' ? 'in' : 'out'; }
+          else if (st.small === 'lead') { extra = st.row + 6; lead = true; }
+          else if (st.small === 'flip') side = st.place === 'in' ? 'out' : 'in';
+          else if (st.small === 'ends') { if (j === 0) am = va - alongLen / 2 - 7; else if (j === u.length - 2) am = vb + alongLen / 2 + 7; else extra = st.row; }
+        }
+        const dd = (side === 'gap' ? laneD : side === 'out' ? laneD + 3 + nHalf : laneD - 3 - nHalf) + extra, inward = side === 'in';
+        const e = lab(kind, t, ...at(am, dd), { rot, side: sd, ox: inward ? -OX : OX, oy: inward ? -OY : OY, pri: big ? 0 : kind === 'in' ? 2 : 3, wall: wall ? wall.i : -1 });
+        if (lead) e.lead = at(m, laneD);
+      }
+    }
+    for (const e of g.E) {
+      if (!e.odd && e.i !== bigWall) continue; if (!e.odd && L.some(l => l.wall === e.i)) continue;
+      const o = e.n, kk = g.T * g.K + st.gap, a2 = [e.sa[0] + o[0] * kk, e.sa[1] + o[1] * kk], b2 = [e.sb[0] + o[0] * kk, e.sb[1] + o[1] * kk];
+      if (!st.noLine) path.chain += seg(a2, b2); if (st.band) path.strip += seg(a2, b2);
+      for (const q of [a2, b2]) path.tick += seg([q[0] - o[0] * 5, q[1] - o[1] * 5], [q[0] + o[0] * 5, q[1] + o[1] * 5]);
+      let r = Math.atan2(e.d[1], e.d[0]) * 180 / Math.PI; if (r > 90.5) r -= 180; if (r < -89.5) r += 180; if (st.upright) r = 0;
+      const kind = e.i === bigWall ? 'wlen' : 'par', t = F(e.L), D = dims(kind, t, r), half = (st.upright ? Math.abs(o[0]) * D.w0 + Math.abs(o[1]) * D.h0 : D.h0) / 2, dd = st.place === 'gap' && kind !== 'wlen' ? 0 : st.place === 'in' ? -(half + 3) : half + 3;
+      lab(kind, t, (a2[0] + b2[0]) / 2 + o[0] * dd, (a2[1] + b2[1]) / 2 + o[1] * dd, { rot: +r.toFixed(1), ox: o[0], oy: o[1], pri: kind === 'wlen' ? 0 : 3, wall: e.i });
+    }
+    const handled = i => sel && (sel.t === 'r' || sel.t === 'c' && sel.i === i || sel.t === 'w' && (sel.i === i || (sel.i + 1) % n === i));
+    P.forEach((p, i) => {
+      const deg = Component.angleAt(P, i), pk = sel && sel.t === 'c' && sel.i === i || drag && drag.t === 'c' && drag.i === i, odd = Math.abs(deg - 90) > .05 && Math.abs(deg - 180) > .05; if (!odd && !pk) return;
+      const a = P[(i - 1 + n) % n], b = P[(i + 1) % n], la = Math.hypot(a[0] - p[0], a[1] - p[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]); let dx = (a[0] - p[0]) / la + (b[0] - p[0]) / lb, dy = (a[1] - p[1]) / la + (b[1] - p[1]) / lb; const Lb = Math.hypot(dx, dy) || 1; dx /= Lb; dy /= Lb;
+      const q = g.S(p), txt = Math.round(deg * 10) / 10 + '°';
+      if (st.ang === 'outside') { const oq = g.S(g.O[i]); lab('ang', txt, oq[0] - dx * 22, oq[1] - dy * 22, { ox: -dx, oy: -dy, pri: 1 }); }
+      else { const R = handled(i) || pk ? 50 : 32; lab('ang', txt, q[0] + dx * R, q[1] + dy * R, { ox: dx, oy: dy, pri: 1 }); }
+      if (st.ang === 'arc') { const a0 = Math.atan2(a[1] - p[1], a[0] - p[0]), a1 = Math.atan2(b[1] - p[1], b[0] - p[0]), r0 = 16, s0 = [q[0] + Math.cos(a0) * r0, q[1] + Math.sin(a0) * r0], s1 = [q[0] + Math.cos(a1) * r0, q[1] + Math.sin(a1) * r0]; path.arc += 'M' + f1(s0[0]) + ' ' + f1(s0[1]) + ' A' + r0 + ' ' + r0 + ' 0 0 ' + (((a1 - a0 + 2 * Math.PI) % (2 * Math.PI)) < Math.PI ? 1 : 0) + ' ' + f1(s1[0]) + ' ' + f1(s1[1]) + ' '; }
+    });
+    const atxt = (st.areaPre || (st.area === 'head' ? 'Area ' : '')) + g.area.toFixed(1) + ' ft²', hasTh = L.some(e => e.kind === 'th');
+    let tline = st.thick === 'legend' ? 'Walls ' + F(g.T) + ' thick' : !hasTh && !st.noFallback ? 'walls ' + F(g.T) : '';
+    if (st.area === 'head') { const a = lab('area', atxt, 0, 22, { pri: 0, ox: 0, oy: 1 }); a.x = 14 + a.w / 2; if (tline) { const t = lab(st.thick === 'legend' ? 'legend' : 'th', tline, 0, 22, { pri: 0, ox: 0, oy: 1 }); t.x = 376 - t.w / 2; } }
+    else { lab('area', atxt, g.cen[0], g.cen[1], { pri: 1.5, ox: 0, oy: 1 }); if (tline) { if (st.thick === 'legend') lab('legend', tline, 195, 18, { pri: 0 }); else lab('th', tline, g.cen[0], g.cen[1] + 22, { pri: 1.6, ox: 0, oy: 1 }); } }
+    const hd = st.handle.size, H = [], mk = (t, i, p, m, on) => H.push({ t, i, x: +p[0].toFixed(1), y: +p[1].toFixed(1), m, on: !!on });
+    const midOf = e => [(e.sa[0] + e.sb[0]) / 2, (e.sa[1] + e.sb[1]) / 2], turnAt = () => { let y = sb1[1] + 70; if (y > 560) y = sb0[1] - 70; return [g.cen[0], y]; };
+    if (drag) { if (drag.t === 'c') mk('c', drag.i, g.S(P[drag.i]), null, true); if (drag.t === 'w') mk('w', drag.i, midOf(g.E[drag.i]), Math.atan2(g.E[drag.i].n[1], g.E[drag.i].n[0]) * 180 / Math.PI, true); if (drag.t === 'rot') mk('rot', 0, turnAt(), 'turn', true); }
+    else if (sel && sel.t === 'c') mk('c', sel.i, g.S(P[sel.i]), null);
+    else if (sel && sel.t === 'w') { const e = g.E[sel.i]; mk('c', sel.i, e.sa, null); mk('c', (sel.i + 1) % n, e.sb, null); mk('w', sel.i, midOf(e), Math.atan2(e.n[1], e.n[0]) * 180 / Math.PI); }
+    else if (sel && sel.t === 'r') { P.forEach((p, i) => mk('c', i, g.S(p), null)); g.E.forEach(e => mk('w', e.i, midOf(e), Math.atan2(e.n[1], e.n[0]) * 180 / Math.PI)); mk('rot', 0, turnAt(), 'turn'); path.tie = seg(g.cen, turnAt()); }
+    const lit = drag && drag.t === 'w' ? [drag.i] : sel && sel.t === 'w' ? [sel.i] : sel && sel.t === 'r' ? g.E.map(e => e.i) : []; for (const i of lit) path.pick += seg(g.E[i].sa, g.E[i].sb);
+    const along = e => { const ux = e.sb[0] - e.sa[0], uy = e.sb[1] - e.sa[1], l = Math.hypot(ux, uy) || 1; path.align += seg([e.sa[0] - ux / l * 900, e.sa[1] - uy / l * 900], [e.sb[0] + ux / l * 900, e.sb[1] + uy / l * 900]); };
+    if (drag && drag.t === 'w') along(g.E[drag.i]); if (drag && drag.t === 'c') { along(g.E[(drag.i - 1 + n) % n]); along(g.E[drag.i]); }
+    const busy = H.map(h => [h.x - hd / 2 - 2, h.y - hd / 2 - 2, h.x + hd / 2 + 2, h.y + hd / 2 + 2]), ov = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])), clamp = (e, q) => [Math.max(e.w / 2 + 4, Math.min(386 - e.w / 2, q[0])), Math.max(e.h / 2 + 4, Math.min(596 - e.h / 2, q[1]))];
+    for (const e of L.slice().sort((a, b) => a.pri - b.pri)) { let best = null; const ax = -e.oy, ay = e.ox; for (const s of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, -1, -2, -3]) { if (best && best.free) break; for (const sh of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 8, -8]) { const q = clamp(e, [e.x + e.ox * 13 * s + ax * 16 * sh, e.y + e.oy * 13 * s + ay * 16 * sh]), b = [q[0] - e.w / 2, q[1] - e.h / 2, q[0] + e.w / 2, q[1] + e.h / 2], hit = busy.reduce((t, o) => t + ov(b, o), 0), v = (hit ? 1e4 + hit : 0) + Math.abs(s) * 5 + Math.abs(sh) * 8; if (!best || v < best.v) best = { v, q, b, free: !hit }; if (!hit) break; } } e.x = +best.q[0].toFixed(1); e.y = +best.q[1].toFixed(1); busy.push(best.b); }
+    for (const e of L) if (e.lead) { const p = e.lead, c = [e.x, e.y], dx = c[0] - p[0], dy = c[1] - p[1], tx = dx ? (e.w / 2 + 1) / Math.abs(dx) : 1e9, ty = dy ? (e.h / 2 + 1) / Math.abs(dy) : 1e9, t = Math.max(0, 1 - Math.min(tx, ty, 1)); if (t > 0.02) path.lead += seg(p, [p[0] + dx * t, p[1] + dy * t]); }
+    return { st, path, labels: L, handles: H, g };
+  }

@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc]
+        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner]
     defaults:
       run:
         working-directory: docs/builder-dds
@@ -64,6 +64,9 @@ jobs:
       - name: Floor Plan Creator style (U-45)
         if: matrix.part == 'fpc'
         run: node test/fpc-lab.cjs
+      - name: The owner's own room, lab beside the picked Blueprint mockup (pictures in the log)
+        if: matrix.part == 'owner'
+        run: node test/owner-room.cjs
       - name: A real thumb's feel (owner, 2026-12-26)
         if: matrix.part == 'feel'
         run: node test/feel-lab.cjs

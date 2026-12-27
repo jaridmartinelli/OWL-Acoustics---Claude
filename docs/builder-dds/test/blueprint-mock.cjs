@@ -1,0 +1,13 @@
+// The Blueprint layout exactly as the owner picked it (2026-12-27, layout 1 of the 20-layout mockup), drawn on any room so the lab can be held against it.
+// blueprint-core.js.txt is the mockup's own drawing code, unchanged except that the room is fitted to the 390 x 600 stage instead of a fixed scale.
+const fs = require('fs'), C = new Function('return class Component {' + fs.readFileSync(__dirname + '/blueprint-core.js.txt', 'utf8') + '}')();
+const fit = (P, T = 4.5) => { const xs = P.map(p => p[0]), ys = P.map(p => p[1]), w = Math.max(...xs) - Math.min(...xs) + 2 * T, h = Math.max(...ys) - Math.min(...ys) + 2 * T, K = Math.min((390 - 2 * 82) / w, (600 - 2 * 82 - 40) / h); C.FIT = { K, X0: 195 - (Math.min(...xs) + Math.max(...xs)) / 2 * K, Y0: 280 - (Math.min(...ys) + Math.max(...ys)) / 2 * K }; };
+function build(P, sel, T = 4.5) { fit(P, T); return C.build(P, 1, sel || null, null, T); }
+function html(P, sel, T = 4.5) {
+  const b = build(P, sel, T), st = b.st, p = b.path, pth = (d, a) => d ? `<path d="${d}" ${a}></path>` : '';
+  const svg = `<svg width="390" height="600" style="position:absolute;left:0;top:0">${pth(p.band, `fill="${st.wall}" stroke="${st.wall}"`)}${pth(p.floor, `fill="${st.floor}"`)}${pth(p.face, `fill="none" stroke="${st.face}" stroke-width="1.5"`)}${pth(p.ext, `fill="none" stroke="${st.line}" opacity=".5"`)}${pth(p.chain, `fill="none" stroke="${st.line}" stroke-width="${st.lw}"`)}${pth(p.tick, `fill="none" stroke="${st.line}" stroke-width="${st.lw}"`)}${pth(p.dots, `fill="${st.line}"`)}${pth(p.lead, `fill="none" stroke="${st.line}" stroke-width=".9"`)}${pth(p.arc, `fill="none" stroke="${st.line}"`)}${pth(p.pick, `fill="none" stroke="${st.pick}" stroke-width="5" stroke-linecap="round"`)}</svg>`;
+  const labs = b.labels.map(l => `<div style="position:absolute;left:${l.x}px;top:${l.y}px;transform:translate(-50%,-50%) rotate(${l.rot}deg);white-space:nowrap;line-height:1.2;${l.css}">${l.t}</div>`).join('');
+  const hs = b.handles.map(h => `<div style="position:absolute;left:${h.x - 17}px;top:${h.y - 17}px;width:34px;height:34px;box-sizing:border-box;border-radius:50%;background:#fff;border:1.5px solid ${st.line}"></div>`).join('');
+  return `<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet"><style>body{margin:0;font-family:Inter,system-ui,sans-serif}</style></head><body><div style="position:relative;width:390px;height:600px;background:${st.bg};overflow:hidden">${svg}${labs}${hs}</div></body></html>`;
+}
+module.exports = { build, html, C };
