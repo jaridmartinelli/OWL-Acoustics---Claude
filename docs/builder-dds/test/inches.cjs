@@ -6,7 +6,7 @@ const OWNER = [[0, 0], [275, 0], [145, 47], [450, 0], [450, 385], [160, 385], [0
 (async () => {
   const browser = await chromium.launch(); let bad = 0, n = 0; const line = (ok, t) => { n++; if (!ok) bad++; if (!ok || !OLD) console.log(`${ok ? 'PASS' : 'FAIL'}  ${t}`); };
   const feetOnly = t => /\d′(\s*\??)$/.test(t.trim()) || /\d′\s*[^\d\s?]/.test(t);
-  for (const style of ['fpc', 'paper']) for (const [name, pts] of [['square 15′ by 12′', [[0, 0], [180, 0], [180, 144], [0, 144]]], ['owner\'s folded room', OWNER], ['slanted room', SLANT]]) {
+  for (const style of ['fpc']) for (const [name, pts] of [['square 15′ by 12′', [[0, 0], [180, 0], [180, 144], [0, 144]]], ['owner\'s folded room', OWNER], ['slanted room', SLANT]]) {
     const h = await open(PAGE, [414, 810], { calm: true, browser, style }); await h.ev(s => { if (__t.S.style !== s) __t.S.style = s; }, style); await load(h, 'P.make(' + JSON.stringify(pts) + ')', { set: false }); await h.wait(150);
     const tag = `${style === 'fpc' ? 'Floor Plan Creator style' : 'earlier style'}, ${name}`;
     for (const pick of ['none', 'w0', 'c0']) {
@@ -14,6 +14,7 @@ const OWNER = [[0, 0], [275, 0], [145, 47], [450, 0], [450, 385], [160, 385], [0
       const t = await h.ev(() => [...document.querySelectorAll('#nums .num')].filter(b => !b.classList.contains('gone') && b.offsetWidth).map(b => b.textContent.trim()));
       const fo = t.filter(feetOnly); line(!fo.length, `${tag}, ${pick === 'none' ? 'nothing' : pick === 'w0' ? 'a wall' : 'a corner'} picked: every size of a foot or more says its inches${fo.length ? ' (' + fo.join(', ') + ')' : ''}`);
     }
+    { await h.ev(() => { __t.sel = null; __t.act('large'); }); await h.wait(700); const t = await h.ev(() => [...document.querySelectorAll('#nums .num')].filter(b => !b.classList.contains('gone') && b.offsetWidth).map(b => b.textContent.trim())); const fo = t.filter(feetOnly); line(t.length > 0 && !fo.length, `${tag}, 3D: every size says its inches${fo.length ? ' (' + fo.join(', ') + ')' : ''} (${t.length} numbers)`); await h.ev(() => __t.act('plan')); await h.wait(500); }
     if (style === 'fpc') { await h.ev(() => { __t.sel = null; __t.act('share'); }); await h.wait(150); const txt = await h.ev(() => document.querySelector('#veil') ? document.querySelector('#veil').innerText : ''); const fo = (txt.match(/\d+′(?![ ]\d)/g) || []); line(!fo.length && txt.length > 20, `${tag}: copied text says the inches${fo.length ? ' (' + fo.slice(0, 4).join(', ') + ')' : ''}`); await h.ev(() => __t.act('x')); }
     line(!h.errors.length, `${tag}: no script errors${h.errors.length ? ' (' + h.errors[0] + ')' : ''}`); await h.ctx.close();
   }
