@@ -85,6 +85,8 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back virtualscene
           script: bash .github/scripts/live_smoke.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Summary
         if: ${{ !cancelled() }}
         run: cat smoke/summary.md >> "$GITHUB_STEP_SUMMARY" || true

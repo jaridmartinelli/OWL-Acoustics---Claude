@@ -73,7 +73,10 @@ check() { # $1 label
 adb install -r -g "$APK" > smoke/install.txt 2>&1 || { echo "- install FAILED: $(tail -1 smoke/install.txt)" >> $S; cat $S; exit 1; }
 # Google's ARCore build for emulators (x86), so method 11's screen itself opens; the virtual camera does not move
 # here, so ARCore does not start tracking and no room is found: that part needs the phone.
-ARC_URL=$(curl -s https://api.github.com/repos/google-ar/arcore-android-sdk/releases/latest | python3 -c "import sys,json; d=json.load(sys.stdin); print(next((a['browser_download_url'] for a in d.get('assets',[]) if 'x86_for_emulator' in a['name']), ''))" 2>/dev/null)
+AUTH=(); [ -n "${GH_TOKEN:-}" ] && AUTH=(-H "Authorization: Bearer $GH_TOKEN")   # unauthenticated API calls get rate-limited on shared runners
+ARC_URL=""
+for try in 1 2 3; do ARC_URL=$(curl -s "${AUTH[@]}" https://api.github.com/repos/google-ar/arcore-android-sdk/releases/latest | python3 -c "import sys,json; d=json.load(sys.stdin); print(next((a['browser_download_url'] for a in d.get('assets',[]) if 'x86_for_emulator' in a['name']), ''))" 2>/dev/null)
+  [ -n "$ARC_URL" ] && break; sleep 10; done
 if [ -n "$ARC_URL" ] && curl -sL -o smoke/arcore.apk "$ARC_URL" && adb install -r smoke/arcore.apk > smoke/arcore-install.txt 2>&1; then
   echo "- **ARCore for emulators**: installed ($(basename "$ARC_URL"))" >> $S
 else
