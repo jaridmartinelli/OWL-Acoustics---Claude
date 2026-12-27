@@ -51,7 +51,7 @@ const shoelace = p => Math.abs(p.reduce((s, q, i) => { const o = p[(i + 1) % p.l
     v = await look(h); const L1 = Math.hypot(v.room.p[2].x - v.room.p[1].x, v.room.p[2].y - v.room.p[1].y); line(tk === 'len:' + w1 && Math.abs(L1 - 156) < .01, `${tag} C2: the picked wall tapped again types its length (${tk}, now ${L1.toFixed(2)} in)`);
     await h.ev(() => { __t.act('undo'); __t.sel = null; }); await h.wait(100);
     /* D */
-    const midOf = () => h.ev(() => { const r = __t.room(), b = document.querySelector('#stage').getBoundingClientRect(), x = r.p.reduce((s, q) => s + q.x, 0) / r.p.length, y = r.p.reduce((s, q) => s + q.y, 0) / r.p.length; return [__t.X(x) + b.x + 30, __t.Y(y) + b.y + 40]; });
+    const midOf = () => h.ev(() => { const r = __t.room(), b = document.querySelector('#stage').getBoundingClientRect(), x = r.p.reduce((s, q) => s + q.x, 0) / r.p.length, y = r.p.reduce((s, q) => s + q.y, 0) / r.p.length; return [__t.X(x) + b.x + 10, __t.Y(y) + b.y + 12]; });
     let mid = await midOf(); await h.tapAt(...mid); await h.wait(120); v = await look(h);
     const rot = v.pads.find(k => k.t === 'rot'), cs = v.pads.filter(k => k.t === 'c'), ws = v.pads.filter(k => k.t === 'w');
     line(v.sel === 'r' && cs.length === 4 && ws.length === 4 && !!rot && rot.tie, `${tag} D: the room's middle tapped: ${cs.length} corner, ${ws.length} wall and ${rot ? 1 : 0} turning handles`);
