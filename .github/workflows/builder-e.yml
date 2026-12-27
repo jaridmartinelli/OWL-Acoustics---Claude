@@ -76,6 +76,7 @@ jobs:
           git fetch --no-tags --depth=1 origin a25921a37335b978f9df00b5aeb0f58d554a48a1
           git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-old.html
           PAGE=room-lab-e-old node test/blueprint-match.cjs
+          PAGE=room-lab-e-old node test/journeys-lab.cjs 'smart snapping' || true
       - name: A real thumb's feel (owner, 2026-12-26)
         if: matrix.part == 'feel'
         run: node test/feel-lab.cjs
