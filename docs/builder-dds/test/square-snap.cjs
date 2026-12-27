@@ -25,7 +25,7 @@ const C = [   /* name, room, corner pulled, target (world), what must hold after
     const T = await h.ev(([ci, tgt]) => { const r = __t.room(), P = __t.P, n = r.p.length, Q = k => r.p[P.mod(k, n)];
       if (Array.isArray(tgt)) return { x: tgt[0], y: tgt[1] };
       if (tgt === null) { const p = Q(ci - 1), q = Q(ci + 1), c = r.p[ci], m = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, R = Math.hypot(q.x - p.x, q.y - p.y) / 2, v = Math.hypot(c.x - m.x, c.y - m.y); return { x: m.x + (c.x - m.x) * R / v, y: m.y + (c.y - m.y) * R / v }; }
-      if (tgt === 'nb90') { const b = Q(ci - 1), a = Q(ci - 2), c = r.p[ci], l = Math.hypot(b.x - a.x, b.y - a.y), ux = -(b.y - a.y) / l, uy = (b.x - a.x) / l, t = (c.x - b.x) * ux + (c.y - b.y) * uy; return { x: b.x + ux * t * 1.25, y: b.y + uy * t * 1.25 }; }
+      if (tgt === 'nb90') { const b = Q(ci - 1), a = Q(ci - 2), c = r.p[ci], l = Math.hypot(b.x - a.x, b.y - a.y), ux = -(b.y - a.y) / l, uy = (b.x - a.x) / l, t = (c.x - b.x) * ux + (c.y - b.y) * uy; return { x: b.x + ux * t * .45, y: b.y + uy * t * .45 }; }
       if (tgt === 'rail') { const c0 = Q(ci - 1), far = Q(ci - 2), c = r.p[ci], dx = c0.x - far.x, dy = c0.y - far.y, l = Math.hypot(dx, dy), ux = -dy / l, uy = dx / l, t = (c.x - c0.x) / ux; return { x: c.x, y: c0.y + uy * t }; }
     }, [ci, tgt]);
     const off = await h.ev(([ci, T, want]) => { const r = __t.room(), P = __t.P, n = r.p.length, Q = k => r.p[P.mod(k, n)], u = (x, y) => { const l = Math.hypot(x, y) || 1; return { x: x / l, y: y / l }; };   /* the way off the target: across the circle or line the target lies on, so a short finger is truly short */
