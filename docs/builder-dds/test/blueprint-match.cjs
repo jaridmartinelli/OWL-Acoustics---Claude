@@ -46,7 +46,7 @@ const view = h => h.ev(() => {
     const h = await roomOpen(pts, theme); const tag = `${name}, ${theme}`;
     let v = await view(h); check(v, tag + ', nothing picked');
     if (theme === 'light' && pts !== SQUARE) {
-      const mock = M.build(pts, null), norm = t => glyph(t.replace(/ \?$/, '')), lab = v.lines.filter(e => /^(len|ch):/.test(e.key)).map(e => norm(e.text)).sort(), mk = mock.labels.filter(e => ['in', 'th', 'proj', 'par', 'wlen'].includes(e.kind)).map(e => e.t).sort();
+      const mock = M.build(pts, null), norm = t => glyph(t.replace(/ \?$/, '').replace(/′ 0″$/, '′')),   /* U-49: the lab says 4′ 0″ where the mockup said 4′ */ lab = v.lines.filter(e => /^(len|ch):/.test(e.key)).map(e => norm(e.text)).sort(), mk = mock.labels.filter(e => ['in', 'th', 'proj', 'par', 'wlen'].includes(e.kind)).map(e => e.t).sort();
       const labA = v.lines.filter(e => /^ang:/.test(e.key)).map(e => { const d = parseFloat(e.text); return +(d > 180 ? 360 - d : d).toFixed(1); }).sort((a, b) => a - b), mkA = mock.labels.filter(e => e.kind === 'ang').map(e => parseFloat(e.t)).sort((a, b) => a - b);
       const left = lab.slice(), lost = mk.filter(t => { const i = left.indexOf(t); if (i < 0) return true; left.splice(i, 1); return false; });
       line(!lost.length, `${tag}: every length the picked mockup shows, the lab shows (mockup ${mk.join(' | ')}${lost.length ? '; missing ' + lost.join(', ') : ''}${left.length ? '; the lab also shows ' + left.join(', ') + ', which the mockup drops' : ''})`);

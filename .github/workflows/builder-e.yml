@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old]
+        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old]
     defaults:
       run:
         working-directory: docs/builder-dds
@@ -85,6 +85,15 @@ jobs:
           git fetch --no-tags --depth=1 origin e12e9c5f4ec977ce3b340daca42e9073a361d504
           git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-e12.html
           PAGE=room-lab-e-e12 node test/square-snap.cjs
+      - name: Inches on every size, reachable while pulling (U-49)
+        if: matrix.part == 'inches'
+        run: node test/inches.cjs
+      - name: The same checks fail the build before U-49 (proof they bite)
+        if: matrix.part == 'inches-old'
+        run: |
+          git fetch --no-tags --depth=1 origin c2e128ed18a2d8bf5cd0c0610d3040fe9ac10ab0
+          git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-c2e.html
+          PAGE=room-lab-e-c2e node test/inches.cjs
       - name: A real thumb's feel (owner, 2026-12-26)
         if: matrix.part == 'feel'
         run: node test/feel-lab.cjs
