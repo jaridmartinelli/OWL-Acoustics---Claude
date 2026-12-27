@@ -206,7 +206,7 @@ class SimpleCaptureUiTest {
         rule.onNodeWithText("Square walls", substring = true).performClick(); assertEquals(false, square)
         // the height box (a text field) keeps animating, so the test clock is stepped by hand from here
         rule.mainClock.autoAdvance = false
-        rule.onNodeWithText("Change").performClick(); rule.mainClock.advanceTimeBy(600); rule.waitForIdle()
+        rule.onNodeWithText("Change").press()
         rule.onNodeWithText("Measure it with the camera").press(); assertEquals(1, measure)
     }
 
@@ -219,7 +219,7 @@ class SimpleCaptureUiTest {
         val heights = ArrayList<Double>()
         show(stateOf(twoWallsAndAHiddenCorner()), SimpleActions(onHeight = { heights += it }))
         rule.mainClock.autoAdvance = false   // the text field's cursor animates for ever; step the test clock by hand
-        rule.onNodeWithText("Height 8' 1", substring = true).performClick(); rule.mainClock.advanceTimeBy(600); rule.waitForIdle()
+        rule.onNodeWithText("Height 8' 1", substring = true).press()
         rule.onNodeWithText("Use it").assertIsNotEnabled()
         rule.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput("8 3"); rule.mainClock.advanceTimeBy(600); rule.waitForIdle()
         rule.onNodeWithText("Use it").assertIsEnabled().press(); rule.mainClock.advanceTimeBy(600); rule.waitForIdle()
