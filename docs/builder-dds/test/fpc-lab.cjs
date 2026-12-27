@@ -25,8 +25,8 @@ const shoelace = p => Math.abs(p.reduce((s, q, i) => { const o = p[(i + 1) % p.l
   const browser = await chromium.launch(); let bad = 0; const line = (ok, t) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${t}`); };
   const tidy = (v, where) => {   // K: on the canvas, off the handles, not on each other
     const off = v.nums.filter(n => n.box[0] < -1 || n.box[1] < -1 || n.box[2] > v.W + 1 || n.box[3] > v.H + 1), onPad = v.nums.filter(n => v.pads.some(k => ov(n.box, k.box) > 30)), over = [];
-    for (let i = 0; i < v.nums.length; i++) for (let j = i + 1; j < v.nums.length; j++) if (ov(v.nums[i].box, v.nums[j].box) > 30) over.push(v.nums[i].t + '/' + v.nums[j].t);
-    line(!off.length, `${where}: no number leaves the canvas (${off.map(n => n.t).join(', ') || 'none'})`); line(!onPad.length, `${where}: no number covers a handle (${onPad.map(n => n.t).join(', ') || 'none'})`); line(!over.length, `${where}: numbers clear of each other (${over.join(', ') || 'none'})`);
+    for (let i = 0; i < v.nums.length; i++) for (let j = i + 1; j < v.nums.length; j++) if (ov(v.nums[i].box, v.nums[j].box) > 30) over.push(v.nums[i].t + '/' + v.nums[j].t + ' ' + JSON.stringify([v.nums[i].box.map(Math.round), v.nums[i].cls, v.nums[j].box.map(Math.round), v.nums[j].cls]));
+    line(!off.length, `${where}: no number leaves the canvas (${off.map(n => n.t).join(', ') || 'none'})`); line(!onPad.length, `${where}: no number covers a handle (${onPad.map(n => n.t + ' ' + JSON.stringify(n.box.map(Math.round)) + ' pads ' + JSON.stringify(v.pads.map(k => k.box.map(Math.round)))).join(', ') || 'none'})`); line(!over.length, `${where}: numbers clear of each other (${over.join(', ') || 'none'})`);
   };
   for (const size of [[414, 810], [360, 780]]) {
     const tag = size.join('x'), h = await open('room-lab-e', size, { browser, calm: true, style: 'fpc' }); await load(h, S0, { set: false }); await h.wait(120);
