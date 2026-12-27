@@ -67,16 +67,17 @@ async function fine(h, c, from) {   /* hold still, read the number, then 8 px of
 async function run(h, c, snap) {
   await setup(h, c, snap); const trail = []; let secs = 0, pulls = 0, v = await value(h, c); trail.push(v); const px = await h.ev(() => __t.cam.s); let gain = c[1] === 'h' ? -px : px;
   const dir = c[1] === 'h' ? [0, 1] : [1, 0]; const aimLinear = async (err, noise) => { const g = await grab(h, c); if (!g) throw Error('nothing to grab'); const d = err * gain * (1 + .04 * rnd() * noise) + 1.5 * rnd() * noise; return [g, [g[0] + dir[0] * d, g[1] + dir[1] * d]]; };
-  let small = false, zooms = 0, pinched = false, redo = false;   /* once the size is closer than a finger can start a drag (6 px), the person holds still and uses fine moving */
+  const steps = []; let small = false, zooms = 0, pinched = false, redo = false;   /* once the size is closer than a finger can start a drag (6 px), the person holds still and uses fine moving */
   for (let k = 0; k < 9 && !exact(c, v); k++) {
     if (!redo) pinched = false; redo = false; let how = k === 0 ? 'fast' : k <= 4 ? 'slow' : 'fine', from, to; if (how === 'slow' && small) how = 'fine';
     if (c[1] === 'ang') { from = await at(h, 1); const aim = await angleAim(h, c[3]); const n = how === 'fast' ? 1 : .35; to = [aim[0] + 1.5 * rnd() * n + (aim[0] - from[0]) * .04 * rnd() * n, aim[1] + 1.5 * rnd() * n + (aim[1] - from[1]) * .04 * rnd() * n]; if (how === 'fine') { /* fine: 8 px of finger = finest step, so the move is scaled up */ const f = await h.ev(() => (__t.S.unit === 'ft' ? 1 / 16 : .1 / 2.54) * __t.cam.s / 8); to = [from[0] + (aim[0] - from[0]) / f, from[1] + (aim[1] - from[1]) / f]; } }
     else { const err = c[3] - v; [from, to] = await aimLinear(err, how === 'fast' ? 1 : .35); if (how === 'slow' && Math.hypot(to[0] - from[0], to[1] - from[1]) < 6) { how = 'fine'; small = true; } if (how === 'fine') { const f = await h.ev(() => (__t.S.unit === 'ft' ? 1 / 16 : .1 / 2.54) * Math.abs(__t.cam.s) / 8); to = [from[0] + dir[0] * err / f * Math.sign(gain), from[1] + dir[1] * err / f * Math.sign(gain)]; } }
     if (zooms < 8 && !pinched && (await offScreen(h, from) || await offScreen(h, to))) { zooms++; pinched = true; await pinchOut(h); secs += T.pinch; gain = (c[1] === 'h' ? -1 : 1) * await h.ev(() => __t.cam.s); redo = true; k--; continue; }   /* U-47: one finger never zooms, so a person whose aim is off the screen pinches out first */
+    steps.push(`${how}${zooms ? '/z' + zooms : ''}@${from.map(Math.round)}→${to.map(Math.round)}`);
     const before = v; if (how === 'fine') { await fine(h, c, from); } else await pull(h, c, from, to, how); pulls++; secs += T[how] + T.read; v = await value(h, c); trail.push(+v.toFixed(4));
     if (how !== 'fine' && c[1] !== 'ang' && Math.abs(v - before) > 1e-6) { const moved = (to[0] - from[0]) * dir[0] + (to[1] - from[1]) * dir[1]; if (Math.abs(moved) > 2) gain = moved / (v - before); }
   }
-  const fl = fineLog.splice(0); return { exact: exact(c, v), pulls, secs: +secs.toFixed(1), off: +(v - c[3]).toFixed(4), trail, ...(fl.length && !fl.every(x => x === 'F') ? { fine: fl.join(',') } : {}) };
+  const fl = fineLog.splice(0); return { steps: steps.join(' '), exact: exact(c, v), pulls, secs: +secs.toFixed(1), off: +(v - c[3]).toFixed(4), trail, ...(fl.length && !fl.every(x => x === 'F') ? { fine: fl.join(',') } : {}) };
 }
 async function typed(h, c) {
   await setup(h, c, true); const k = c[1] === 'len' ? { k: 'len', id: (await st(h)).room.w[0].id } : c[1] === 'gap' ? null : c[1] === 'h' ? { k: 'h' } : { k: 'ang', id: (await st(h)).room.p[1].id };
@@ -90,7 +91,7 @@ async function typed(h, c) {
     i++; if ((i - 1) % part[1] !== part[0] - 1) continue; const h = await open('room-lab-e', [414, 810], { browser, calm: true }); const r = {};
     for (const [name, fn] of [['smart', () => run(h, c, true)], ['off', () => run(h, c, false)], ['typed', () => typed(h, c)]]) { try { r[name] = await fn(); } catch (e) { r[name] = { error: String(e.message).slice(0, 200) }; } }
     await h.ctx.close().catch(() => { }); out.push({ n: i, name: c[0], kind: c[1], ...r });
-    const f = x => x.error ? 'ERROR ' + x.error : `${x.exact ? 'exact' : 'NOT exact (' + x.off + ' off)'} ${x.pulls !== undefined ? 'after ' + x.pulls + ' pull' + (x.pulls === 1 ? '' : 's') + ', ' : ''}~${x.secs} s${x.trail ? '  [' + x.trail.join(' ') + ']' : ''}${x.fine ? '  fine: ' + x.fine : ''}${x.hint ? '  hint: ' + x.hint : ''}`;
+    const f = x => x.error ? 'ERROR ' + x.error : `${x.exact ? 'exact' : 'NOT exact (' + x.off + ' off)'} ${x.pulls !== undefined ? 'after ' + x.pulls + ' pull' + (x.pulls === 1 ? '' : 's') + ', ' : ''}~${x.secs} s${x.trail ? '  [' + x.trail.join(' ') + ']' : ''}${x.fine ? '  fine: ' + x.fine : ''}${x.hint ? '  hint: ' + x.hint : ''}${!x.exact && x.steps ? '  steps: ' + x.steps : ''}`;
     console.log(`${String(i).padStart(2)}. ${c[0]}\n    smart: ${f(r.smart)}\n    off:   ${f(r.off)}\n    typed: ${f(r.typed)}`);
   }
   await browser.close();
