@@ -79,9 +79,10 @@ const shoelace = p => Math.abs(p.reduce((s, q, i) => { const o = p[(i + 1) % p.l
     v = await look(h); const ang = Math.atan2(v.room.p[1].y - v.room.p[0].y, v.room.p[1].x - v.room.p[0].x) * 180 / Math.PI, m15 = ((ang % 15) + 15) % 15;
     line(!!rp && Math.abs(ang) > 5 && (m15 < .05 || m15 > 14.95), `${tag} G: the turning handle turns the room and catches at 15 degrees (${ang.toFixed(2)}°)`);
     await h.ev(() => __t.act('undo')); await h.wait(100);
-    /* H */
-    await h.tapAt(b0.x + 20, b0.y + 120); await h.wait(100); const pre = await look(h);
-    let dragK = null; await h.T('touchStart', [[b0.x + 30, b0.y + 120]]); await h.wait(30); for (let i = 1; i <= 10; i++) { await h.T('touchMove', [[b0.x + 30 + 6 * i, b0.y + 120 + 2 * i]]); await h.wait(18); if (i === 5) dragK = await h.ev(() => __t.drag && __t.drag.k); } await h.T('touchEnd', []); await h.wait(120); v = await look(h);
+    /* H: an empty spot, away from every number and the room */
+    const spot = await h.ev(() => { const b = document.querySelector('#stage').getBoundingClientRect(), A = __t.free(), N = [...document.querySelectorAll('#nums .num')].map(n => n.getBoundingClientRect()), far = (x, y) => N.every(q => x < q.left - b.left - 30 || x > q.right - b.left + 30 || y < q.top - b.top - 30 || y > q.bottom - b.top + 30); for (const [x, y] of [[A.x0 + 24, A.y0 + 16], [A.x1 - 90, A.y0 + 16], [A.x0 + 24, A.y1 - 30], [A.x1 - 90, A.y1 - 30], [A.x0 + 24, (A.y0 + A.y1) / 2]]) if (far(x, y) && far(x + 60, y + 20)) return [x, y]; return [A.x0 + 24, A.y0 + 16]; });
+    await h.tapAt(b0.x + spot[0], b0.y + spot[1]); await h.wait(100); const pre = await look(h);
+    let dragK = null; await h.T('touchStart', [[b0.x + spot[0], b0.y + spot[1]]]); await h.wait(30); for (let i = 1; i <= 10; i++) { await h.T('touchMove', [[b0.x + spot[0] + 6 * i, b0.y + spot[1] + 2 * i]]); await h.wait(18); if (i === 5) dragK = await h.ev(() => __t.drag && __t.drag.k); } await h.T('touchEnd', []); await h.wait(120); v = await look(h);
     line(pre.sel === null && Math.abs(v.cam.ox - pre.cam.ox - 60) < 8 && JSON.stringify(v.room.p) === JSON.stringify(pre.room.p), `${tag} H: a drag on empty canvas moves the view by ${(v.cam.ox - pre.cam.ox).toFixed(0)} px and nothing else (picked before: ${pre.sel}, drag ${JSON.stringify(dragK)}, room same: ${JSON.stringify(v.room.p) === JSON.stringify(pre.room.p)})`);
     await h.ev(() => __t.act('fit')); await h.wait(300);
     /* I */
@@ -107,6 +108,9 @@ const shoelace = p => Math.abs(p.reduce((s, q, i) => { const o = p[(i + 1) % p.l
     line(!h.errors.length, `${tag}: no script errors${h.errors.length ? ' (' + h.errors[0] + ')' : ''}`);
     await h.ctx.close();
   }
+  /* first visit in the Floor Plan Creator style: the sizes still to type carry their ? on the chained lines */
+  { const h = await open('room-lab-e', [414, 810], { browser, calm: true, style: 'fpc' }); await h.ev(() => localStorage.clear()); await h.p.reload(); await h.wait(500); const v = await look(h);
+    line(v.style === 'fpc' && v.nums.some(n => /ask/.test(n.cls) && /\?/.test(n.t)), `first visit: Floor Plan Creator style, sizes still to type marked with ? (${v.nums.filter(n => /ask/.test(n.cls)).length})`); tidy(v, 'first visit'); line(!h.errors.length, `first visit: no script errors${h.errors.length ? ' (' + h.errors[0] + ')' : ''}`); await h.ctx.close(); }
   /* A and E on other rooms: L, U, T and a slanted one */
   for (const [name, code] of [['L', 'P.shape("l")'], ['U', 'P.shape("u")'], ['T', 'P.shape("t")']]) {
     const h = await open('room-lab-e', [414, 810], { browser, calm: true, style: 'fpc' }); await load(h, code, { set: false }); await h.wait(120); const v = await look(h);

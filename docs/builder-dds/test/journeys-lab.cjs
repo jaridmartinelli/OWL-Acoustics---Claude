@@ -276,7 +276,7 @@ journey('Audit: every button has a name and is at least 44 px on its short side,
   eq([...noname], [], 'every button has a name'); return `under 44 px: ${small.size ? [...small].join('; ') : 'none'}`;
 }, { tap: true });
 journey('JM newcomer: a first visit says what to do first, shows the sizes still to type, and the buttons can be swiped away', async h => {
-  await h.ev(() => localStorage.clear()); await h.p.reload(); await h.wait(500); let s = await st(h); const asks = await h.ev(() => __t.lines.filter(e => /ask/.test(e.cls)).length), hint = s.hint, grab = await h.ev(() => getComputedStyle(document.querySelector('#dock'), '::before').width);
+  await h.ev(() => localStorage.clear()); await h.p.reload(); await h.wait(500); await h.ev(() => { __t.S.style = 'paper'; __t.put(__t.F().room); }); await h.wait(100); let s = await st(h); const asks = await h.ev(() => __t.lines.filter(e => /ask/.test(e.cls)).length), hint = s.hint, grab = await h.ev(() => getComputedStyle(document.querySelector('#dock'), '::before').width);
   yes(!!hint && hint.length > 5, 'a first hint: ' + hint); yes(asks > 0, `sizes still to type are marked: ${asks}`); yes(grab !== 'auto' && parseFloat(grab) > 20, 'a grab bar on the buttons shows they can be swiped: ' + grab); await ok(h, 'first visit');
   return `hint "${hint}", ${asks} sizes marked to type`;
 }, { tap: true });

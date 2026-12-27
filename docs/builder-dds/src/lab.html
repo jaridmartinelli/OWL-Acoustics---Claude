@@ -376,26 +376,27 @@ function fpcLines(r, c) {
       const dup = wall && out.some(o => o.key === 'len:' + wall.id), e = fpcLab(wall && !dup ? 'len:' + wall.id : 'ch:' + sd + j, fmt(len), 0, 0, big && !dup ? 'big' : 'chain' + (wall && need.has(wall.id) ? ' ask' : '') + (wall || isTh ? '' : ' still'), { rot: hz ? 0 : sd === 'L' ? -90 : 90, field: wall ? { k: 'len', id: wall.id } : isTh ? { k: 'th' } : null }), lo = m - e.lw0 / 2 - 2, hi = m + e.lw0 / 2 + 2;
       const fits = px >= e.lw0 + 4, endA = false, endB = false, mm = endA ? Math.min(pa[A], pb[A]) - e.lw0 / 2 - 4 : endB ? Math.max(pa[A], pb[A]) + e.lw0 / 2 + 4 : m, lo2 = mm - e.lw0 / 2 - 2, hi2 = mm + e.lw0 / 2 + 2;
       let row = fits || endA || endB ? 0 : 1; while (taken.some(q => q.row === row && q.lo < hi2 && lo2 < q.hi)) row++; taken.push({ row, lo: lo2, hi: hi2 });
-      const d = GAP + 3 + e.hh0 / 2 + row * 17 + (big ? 1 : 0), q = off(hz ? { x: mm, y: pa.y } : { x: pa.x, y: mm }, d); e.x = q.x; e.y = q.y; e.side = sd; e.row = row; out.push(e);
+      const d = GAP + 3 + e.hh0 / 2 + row * 17 + (big ? 1 : 0), q = off(hz ? { x: mm, y: pa.y } : { x: pa.x, y: mm }, d); e.x = q.x; e.y = q.y; e.side = sd; e.row = row; e.ox = hz ? 0 : sg; e.oy = hz ? sg : 0; e.pri = big ? 0 : 2 + row; out.push(e);
     }
   }
   for (const w of W) {
     if (w.len < .05) continue; const isBig = w.id === bigWall; if (!w.odd && !(isBig && !out.some(e => e.key === 'len:' + w.id))) continue;
     const o = { x: -w.nx, y: -w.ny }, k = t * c.s + 26, pa = at(w.a), pb = at(w.b), a2 = { x: pa.x + o.x * k, y: pa.y + o.y * k }, b2 = { x: pb.x + o.x * k, y: pb.y + o.y * k }; K.par.push([a2, b2]);
     for (const q of [a2, b2]) K.tick.push([{ x: q.x - o.x * 5, y: q.y - o.y * 5 }, { x: q.x + o.x * 5, y: q.y + o.y * 5 }]);
-    const e = fpcLab('len:' + w.id, fmt(w.len), 0, 0, isBig ? 'big' : 'chain', { rot: upright(w.ux, w.uy), field: { k: 'len', id: w.id } }), m = { x: (a2.x + b2.x) / 2, y: (a2.y + b2.y) / 2 }, d = e.hh0 / 2 + 3; e.x = m.x + o.x * d; e.y = m.y + o.y * d; out.push(e);
+    const e = fpcLab('len:' + w.id, fmt(w.len), 0, 0, isBig ? 'big' : 'chain', { rot: upright(w.ux, w.uy), field: { k: 'len', id: w.id } }), m = { x: (a2.x + b2.x) / 2, y: (a2.y + b2.y) / 2 }, d = e.hh0 / 2 + 3; e.x = m.x + o.x * d; e.y = m.y + o.y * d; e.ox = o.x; e.oy = o.y; e.pri = isBig ? 0 : 3; out.push(e);
   }
   const handled = i => sel && (sel.t === 'r' || sel.t === 'c' && sel.id === r.p[i].id || sel.t === 'w' && (W[i].id === sel.id || W[P.mod(i - 1, n)].id === sel.id));
   r.p.forEach((p, i) => {
     const deg = P.angle(r, i), pk = sel && sel.t === 'c' && sel.id === p.id || typedAng === p.id || drag && drag.k === 'corner' && drag.id === p.id, odd = Math.abs(deg - 90) > .05 && Math.abs(deg - 270) > .05 && Math.abs(deg - 180) > .05; if (!odd && !pk) return;
     const a = r.p[P.mod(i - 1, n)], b = r.p[(i + 1) % n], la = Math.hypot(a.x - p.x, a.y - p.y) || 1, lb = Math.hypot(b.x - p.x, b.y - p.y) || 1; let dx = (a.x - p.x) / la + (b.x - p.x) / lb, dy = (a.y - p.y) / la + (b.y - p.y) / lb; const L = Math.hypot(dx, dy);
-    if (L < 1e-3) { dx = W[i].nx; dy = W[i].ny; } else { dx /= L; dy /= L; if (deg > 180) { dx = -dx; dy = -dy; } } const q = at(p), R = handled(i) || pk ? 50 : 30; out.push(fpcLab('ang:' + p.id, degText(deg), q.x + dx * R, q.y + dy * R, 'angle', { field: { k: 'ang', id: p.id } }));
+    if (L < 1e-3) { dx = W[i].nx; dy = W[i].ny; } else { dx /= L; dy /= L; if (deg > 180) { dx = -dx; dy = -dy; } } const q = at(p), R = handled(i) || pk ? 50 : 30; out.push(fpcLab('ang:' + p.id, degText(deg), q.x + dx * R, q.y + dy * R, 'angle', { field: { k: 'ang', id: p.id }, ox: dx, oy: dy, pri: 1 }));
   });
   const along = w => { const a = at(w.a), b = at(w.b), L = Math.hypot(b.x - a.x, b.y - a.y) || 1, ux = (b.x - a.x) / L, uy = (b.y - a.y) / L; K.align.push([{ x: a.x - ux * 4000, y: a.y - uy * 4000 }, { x: b.x + ux * 4000, y: b.y + uy * 4000 }]); };
   if (drag && drag.k === 'wall') { const w = W.find(k => k.id === drag.id); if (w) along(w); }
   if (drag && drag.k === 'corner') { const i = cornerAt(r, drag.id); if (i >= 0) { along(W[P.mod(i - 1, n)]); along(W[i]); } }
   if (drag && drag.k === 'turn') { const q = at(mid3(r)); out.push(fpcLab('turn', Math.round(drag.deg || 0) + '°', q.x, q.y - 30, 'angle still', {})); }
-  const F2 = free(); for (const e of out) { e.x = P.clamp(e.x, F2.x0 + e.lw / 2 + 3, F2.x1 - e.lw / 2 - 3); e.y = P.clamp(e.y, F2.y0 + e.hh / 2 + 3, F2.y1 - e.hh / 2 - 3); }   /* owner, 2026-12-26: numbers never leave the canvas; at its edge a number waits there */
+  const F2 = free(), done = padBoxes.slice(), bx = (e, x, y) => [x - e.lw / 2, y - e.hh / 2, x + e.lw / 2, y + e.hh / 2], keepIn = (e, q) => [P.clamp(q[0], F2.x0 + e.lw / 2 + 3, F2.x1 - e.lw / 2 - 3), P.clamp(q[1], F2.y0 + e.hh / 2 + 3, F2.y1 - e.hh / 2 - 3)];
+  for (const e of out.slice().sort((a, b) => (a.pri ?? 9) - (b.pri ?? 9))) { let best = null; for (let k = 0; k < 7; k++) { const q = keepIn(e, [e.x + (e.ox || 0) * 14 * k, e.y + (e.oy || 0) * 14 * k]), b = bx(e, q[0], q[1]), v = done.reduce((s, o) => s + hitArea(b, o), 0) + k * 6; if (!best || v < best.v) best = { v, q, b }; if (v === k * 6) break; } e.x = best.q[0]; e.y = best.q[1]; done.push(best.b); }   /* the most important first: a number that would sit on another, or on a handle, steps outward; none leaves the canvas */   /* owner, 2026-12-26: numbers never leave the canvas; at its edge a number waits there */
   return out;
 }
 function paintFpc(g) {
