@@ -18,3 +18,15 @@ What exactly feels off to the owner is still being asked; this list is what diff
 Tests holding this: snap40 (40 sizes reached by drag, smart and off), journeys (fast pull catches a window middle, slow pull stops
 beside it, whole inches), fpc (whole-foot and 90° snap in the FPC style), blueprint-match (pinch-only zoom, edge slide).
 Not tested: how it feels on the owner's phone.
+
+## U-48: square and straight corners (owner: "90° doesn't snap at all. I don't think 180° does either.")
+
+| Where | Before (e12e9c5) | Now |
+|---|---|---|
+| 90° at the pulled corner | Caught within 16 px, held to 24 px; off in fine moving | Same reach, also in fine moving and after a pause |
+| 270° at an inside corner, and any corner over 180° | Never (the check stopped at 179°) | Caught like 90° |
+| 180° at the pulled corner | Only if a line through another corner happened to fall there | Its own target: the line between the two neighbours |
+| 90° or 180° at a neighbour | Only if it lined up with the screen | Caught on the line square to, or carried on from, the neighbour's other wall |
+| On a rail | Only lining up with other corners | Each target where it crosses the rail |
+| Two at once | n/a | Nearest wins; if both meet near the finger, both hold |
+| Turning handle | 15° steps only | A wall square to the screen within 4° first |
