@@ -356,3 +356,14 @@ did not change but moved, floor area jumps, and changes after the size was reach
 - Fix (U-42): Split beside Delete on a picked wall in tap to edit; the tile is called Split in both layouts. Same gap found for
   Slant on a corner (also only under Shape): a picked corner offers Slant now.
 - Prevention: a tap-layout journey splits a wall with Split, pulls one half into a step, undoes, and splits with the Corner piece.
+
+## 12. Handles, steady numbers, drop preview, 90° (2026-12-26 evening, owner's phone list; U-43)
+
+- Probe first (414 x 810, simulated thumb): a corner drag moved numbers 42 times (square room) and 72 times (L room); angle numbers had
+  no hold at all and length numbers flipped sides of their wall; 90° had no snap or signal; carries did draw a preview, identical to
+  the room and well above the finger.
+- After (CI job edits): handle under the finger in 93 to 97 of every 98 frames, turning 30° then 70° with the touch; angles cover a
+  handle 0 times (4 drags, 5 room shapes at rest); numbers jump 0 times and never leave the drawing; all 10 pieces show a drop spot
+  and their preview; 90° catches, slides along the square, shows the mark, holds when let go.
+- Not tested on a real phone: whether the phone reports the touch's angle (the handle falls back to the thumb model if not), the
+  tick, and how the glide looks.
