@@ -45,13 +45,19 @@ const shoelace = p => Math.abs(p.reduce((s, q, i) => { const o = p[(i + 1) % p.l
     const ends = v.pads.filter(k => k.m === null), mids = v.pads.filter(k => typeof k.m === 'number');
     line(v.sel === 'w' && ends.length === 2 && mids.length === 1, `${tag} C: a tapped wall gets 4-way handles on both ends and one 2-way handle (${ends.length} + ${mids.length})`);
     line(mids.length === 1 && Math.abs(Math.cos(mids[0].m)) > .99, `${tag} C: the right wall's middle handle moves across the wall, left and right`);
-    line(v.nums.some(n => n.key === 'len:' + w1 && /big/.test(n.cls)), `${tag} C: the picked wall's length is shown large`); tidy(v, `${tag} C`);
+    line(v.nums.some(n => n.key === 'len:' + w1 && /wlen/.test(n.cls)), `${tag} C: the picked wall's length is shown large`); tidy(v, `${tag} C`);
+    /* C2 (JM): the picked wall tapped again opens its length to type (U-29 kept); 13 ft typed */
+    await h.tapAt(...await on(h, 1, null, -2)); await h.wait(150); const tk = await h.ev(() => __t.typing && __t.typing.key); if (tk === 'len:' + w1) { await keys(h, '13ftOK'); await h.wait(200); }
+    v = await look(h); const L1 = Math.hypot(v.room.p[2].x - v.room.p[1].x, v.room.p[2].y - v.room.p[1].y); line(tk === 'len:' + w1 && Math.abs(L1 - 156) < .01, `${tag} C2: the picked wall tapped again types its length (${tk}, now ${L1.toFixed(2)} in)`);
+    await h.ev(() => { __t.act('undo'); __t.sel = null; }); await h.wait(100);
     /* D */
     const mid = await h.ev(() => { const r = __t.room(), b = document.querySelector('#stage').getBoundingClientRect(), x = r.p.reduce((s, q) => s + q.x, 0) / r.p.length, y = r.p.reduce((s, q) => s + q.y, 0) / r.p.length; return [__t.X(x) + b.x + 30, __t.Y(y) + b.y + 40]; });
     await h.tapAt(...mid); await h.wait(120); v = await look(h);
     const rot = v.pads.find(k => k.t === 'rot'), cs = v.pads.filter(k => k.t === 'c'), ws = v.pads.filter(k => k.t === 'w');
     line(v.sel === 'r' && cs.length === 4 && ws.length === 4 && !!rot && rot.tie, `${tag} D: the room's middle tapped: ${cs.length} corner, ${ws.length} wall and ${rot ? 1 : 0} turning handles`);
     line(cs.every(k => k.m === null && k.free) && ws.every(k => typeof k.m === 'number'), `${tag} D: corner handles go any way, wall handles go across`); tidy(v, `${tag} D`);
+    /* D2 (JM): a drag on a handle that the phone cancels changes nothing */
+    { const keepP = JSON.stringify(v.room.p), kc = cs[0]; await h.T('touchStart', [[kc.x + b0.x, kc.y + b0.y]]); await h.wait(30); for (let i = 1; i <= 6; i++) { await h.T('touchMove', [[kc.x + b0.x + 5 * i, kc.y + b0.y + 4 * i]]); await h.wait(18); } await h.T('touchCancel', []); await h.wait(150); const vc = await look(h); line(JSON.stringify(vc.room.p) === keepP && !vc.drag, `${tag} D2: a cancelled drag leaves the room as it was`); }
     /* E: drag the corner 1 handle of the picked room */
     const before = v, area0 = shoelace(v.room.p), k1 = cs.find(k => k.id === v.room.p[1].id), from = [k1.x + b0.x, k1.y + b0.y], to = [from[0] + 34, from[1] + 46];
     await h.T('touchStart', [from]); await h.wait(40); for (let i = 1; i <= 14; i++) { await h.T('touchMove', [[from[0] + (to[0] - from[0]) * i / 14, from[1] + (to[1] - from[1]) * i / 14]]); await h.wait(18); }
