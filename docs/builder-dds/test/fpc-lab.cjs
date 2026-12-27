@@ -81,8 +81,8 @@ const shoelace = p => Math.abs(p.reduce((s, q, i) => { const o = p[(i + 1) % p.l
     await h.ev(() => __t.act('undo')); await h.wait(100);
     /* H */
     await h.tapAt(b0.x + 20, b0.y + 120); await h.wait(100); const pre = await look(h);
-    await h.drag([[b0.x + 30, b0.y + 120], [b0.x + 90, b0.y + 140]], { step: 6 }); await h.wait(120); v = await look(h);
-    line(pre.sel === null && Math.abs(v.cam.ox - pre.cam.ox - 60) < 8 && JSON.stringify(v.room.p) === JSON.stringify(pre.room.p), `${tag} H: a drag on empty canvas moves the view by ${(v.cam.ox - pre.cam.ox).toFixed(0)} px and nothing else`);
+    let dragK = null; await h.T('touchStart', [[b0.x + 30, b0.y + 120]]); await h.wait(30); for (let i = 1; i <= 10; i++) { await h.T('touchMove', [[b0.x + 30 + 6 * i, b0.y + 120 + 2 * i]]); await h.wait(18); if (i === 5) dragK = await h.ev(() => __t.drag && __t.drag.k); } await h.T('touchEnd', []); await h.wait(120); v = await look(h);
+    line(pre.sel === null && Math.abs(v.cam.ox - pre.cam.ox - 60) < 8 && JSON.stringify(v.room.p) === JSON.stringify(pre.room.p), `${tag} H: a drag on empty canvas moves the view by ${(v.cam.ox - pre.cam.ox).toFixed(0)} px and nothing else (picked before: ${pre.sel}, drag ${JSON.stringify(dragK)}, room same: ${JSON.stringify(v.room.p) === JSON.stringify(pre.room.p)})`);
     await h.ev(() => __t.act('fit')); await h.wait(300);
     /* I */
     const thKey = (await look(h)).lines.find(e => e.side === 'T' && e.field && e.field.k === 'th');

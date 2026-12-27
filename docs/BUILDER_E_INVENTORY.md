@@ -83,3 +83,11 @@ Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update 
 | dot:corner | one 28 px dot on every corner that can move, 48 px or more to the touch; press and slide it (U-44, test/edits-lab.cjs) |
 | snap:90 | a corner catches 90° and shows a square mark (U-43, test/edits-lab.cjs) |
 | carry:preview | a carried piece marks its drop spot and draws what it adds (U-43, test/edits-lab.cjs) |
+| style | tile: Settings > Measurements and handles (U-45) |
+| rot90 | tile: Turn 90° on a picked room (U-45, Floor Plan Creator style) |
+| fpc:chains | always on in the Floor Plan Creator style: chained lines outside every side, thickness \| inside length \| thickness (U-45, test/fpc-lab.cjs) |
+| fpc:handles | tap a corner, a wall or the room middle: its handles appear; nothing picked, none (U-45, test/fpc-lab.cjs) |
+| fpc:turn | pull the round handle below a picked room; catches every 15° (U-45, test/fpc-lab.cjs) |
+| fpc:pan | drag on empty canvas moves the view (U-45, test/fpc-lab.cjs) |
+| fpc:3dpan | two fingers move the 3D view (U-45, test/fpc-lab.cjs) |
+| fpc:thickness | tap a thickness number on a chained line and type it (U-45, test/fpc-lab.cjs) |
