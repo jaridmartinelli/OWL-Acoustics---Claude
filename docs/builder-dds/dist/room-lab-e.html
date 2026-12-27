@@ -1548,7 +1548,7 @@ function squareSnap(r, i, raw, fine, rail) {
   if (drag && !drag.sqLeft && Math.hypot(raw.x - c.x, raw.y - c.y) * px > 24) drag.sqLeft = true;
   const trueAtStart = k => k.R ? Math.abs(Math.hypot(c.x - k.m.x, c.y - k.m.y) - k.R) * px < 1 : Math.abs((c.x - k.o.x) * -k.uy + (c.y - k.o.y) * k.ux) * px < 1;   /* a corner that already makes this square or straight line at the start does not stick to it until the finger has left */
   if (drag && !drag.sqLeft) out = out.filter(k => !trueAtStart(k));
-  const held = drag && drag.sq && out.find(k => k.key === drag.sq && k.d <= 24), near = out.filter(k => k.d <= catchR).sort((a, b) => a.d - b.d)[0], best = held && !(near && near !== held && near.d + 8 < held.d) ? held : near; if (drag) drag.sq = best ? best.key : null; if (!best) return null;   /* a caught one holds to 24 px, also in fine moving, unless another is clearly nearer */
+  const held = drag && drag.sq && out.find(k => k.key === drag.sq && k.d <= 24), near = out.filter(k => k.d <= catchR).sort((a, b) => a.d - b.d)[0], best = held && !(near && near !== held && near.d + 4 < held.d) ? held : near; if (drag) drag.sq = best ? best.key : null; if (!best) return null;   /* a caught one holds to 24 px, also in fine moving, unless another is 4 px nearer */
   let at = { x: best.x, y: best.y }; const marks = [{ id: best.at, deg: best.deg }];
   if (!rail) for (const k of out.filter(k => k !== best && k.at !== best.at && k.d <= catchR).sort((a, b) => a.d - b.d)) {   /* both true at once, if the two meet near the finger */
     const x = best.ux !== undefined && k.ux !== undefined ? lineX(best, k) : best.R ? circX(best, k, raw) : k.R ? circX(k, best, raw) : null;
