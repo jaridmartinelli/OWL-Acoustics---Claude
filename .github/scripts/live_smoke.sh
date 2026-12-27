@@ -24,7 +24,7 @@ import re, sys, subprocess
 want, near = sys.argv[1], sys.argv[2]
 s = open("smoke/ui.xml").read()
 nodes = [(m[0], tuple(map(int, m[1:]))) for m in re.findall(r'text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s)]
-c = [(t, b) for t, b in nodes if t == want]
+c = [(t, b) for t, b in nodes if (t.startswith(want[:-1]) if want.endswith("*") else t == want)]
 if not c: print("NOT FOUND: " + want); sys.exit(1)
 if near:
     r = [b for t, b in nodes if t.startswith(near)]
@@ -73,7 +73,12 @@ for m in "12 · Floor trace" "13 · Ceiling trace" "14 · 3D box"; do
     tap_text "Strong"; check "sticky-strong-$n"
     if [ "$n" != "14" ]; then tap_text "Ghost corner only"; check "hidden-ghost-$n"; fi
     adb shell input keyevent 4; sleep 1; check "settings-closed-$n"
-    if [ "$n" != "14" ]; then tap_text "Done"; check "done-before-tracking-$n"; fi
+    if [ "$n" != "14" ]; then
+      tap_text "Done"; check "done-before-tracking-$n"
+      tap_text "Height 8*"; check "height-box-$n"
+      echo "$(texts)" | grep -q "Wall height" && echo "- **method $n height box opens**: ok" >> $S || { echo "- **method $n height box opens**: FAIL" >> $S; failed=1; }
+      tap_text "Cancel"; check "height-box-closed-$n"
+    fi
     tap_text "Restart"; check "restart-asks-$n"
     tap_text "Keep it"; check "restart-kept-$n"
     adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null; check "back-from-home-screen-$n"

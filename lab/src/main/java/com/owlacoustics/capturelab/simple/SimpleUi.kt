@@ -419,14 +419,7 @@ fun SimpleCaptureUi(state: SimpleUiState, camera: CameraMats?, actions: SimpleAc
         AlertDialog(
             onDismissRequest = { showHeight = false },
             title = { Text("Wall height") },
-            text = {
-                Column {
-                    Text("Floor to where the walls meet the ceiling. Now ${ft(state.heightM)}.", style = MaterialTheme.typography.bodySmall)
-                    FeetField("Height", "") { m, _ -> typed = m?.takeIf { it in 1.8..6.0 } }
-                    TextButton({ showHeight = false; actions.onMeasureStart() }) { Text("Measure it with the camera") }
-                    (t?.arCeilingM ?: b?.arCeilingM)?.let { ar -> TextButton({ showHeight = false; actions.onHeight(ar) }) { Text("ARCore found the ceiling at ${ft(ar)}: use it") } }
-                }
-            },
+            text = { HeightEditor(state.heightM, t?.arCeilingM ?: b?.arCeilingM, { typed = it }, { showHeight = false; actions.onMeasureStart() }, { showHeight = false; actions.onHeight(it) }) },
             confirmButton = { TextButton({ typed?.let(actions.onHeight); showHeight = false }, enabled = typed != null) { Text("Use it") } },
             dismissButton = { TextButton({ showHeight = false }) { Text("Cancel") } },
         )
@@ -457,6 +450,17 @@ fun SimpleCaptureUi(state: SimpleUiState, camera: CameraMats?, actions: SimpleAc
         },
         confirmButton = { TextButton({ showSettings = false }) { Text("Done") } },
     )
+}
+
+/** The wall height box's content: type it (1.8–6 m), measure it with the camera, or take ARCore's ceiling. */
+@Composable
+fun HeightEditor(now: Double, arCeiling: Double?, onTyped: (Double?) -> Unit, onMeasure: () -> Unit, onUseAr: (Double) -> Unit) {
+    Column {
+        Text("Floor to where the walls meet the ceiling. Now ${ft(now)}.", style = MaterialTheme.typography.bodySmall)
+        FeetField("Height", "") { m, _ -> onTyped(m?.takeIf { it in 1.8..6.0 }) }
+        TextButton(onMeasure) { Text("Measure it with the camera") }
+        arCeiling?.let { ar -> TextButton({ onUseAr(ar) }) { Text("ARCore found the ceiling at ${ft(ar)}: use it") } }
+    }
 }
 
 /** Handle index → side, for [SimpleActions.onDrag]. */

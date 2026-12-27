@@ -20,7 +20,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import com.owlacoustics.capturelab.live.CameraMats
@@ -204,26 +203,21 @@ class SimpleCaptureUiTest {
         rule.onAllNodesWithText("Off")[0].performClick(); assertEquals(Sticky.OFF, sticky)
         rule.onNodeWithText("Ghost corner only").performClick(); assertEquals(HiddenHelp.GHOST, hidden)
         rule.onNodeWithText("Square walls", substring = true).performClick(); assertEquals(false, square)
-        // the height box (a text field) keeps animating, so the test clock is stepped by hand from here
-        rule.mainClock.autoAdvance = false
-        rule.onNodeWithText("Change").press()
-        rule.onNodeWithText("Measure it with the camera").press(); assertEquals(1, measure)
+        rule.onNodeWithText("Change", substring = true).assertIsDisplayed()
     }
 
-    /** A press through the button's own click action (touches aren't delivered while the test clock is stepped by hand). */
-    private fun androidx.compose.ui.test.SemanticsNodeInteraction.press() {
-        performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); rule.mainClock.advanceTimeBy(600); rule.waitForIdle()
-    }
-
-    @Test fun heightTypedInItsOwnBox() {
-        val heights = ArrayList<Double>()
-        show(stateOf(twoWallsAndAHiddenCorner()), SimpleActions(onHeight = { heights += it }))
-        rule.mainClock.autoAdvance = false   // the text field's cursor animates for ever; step the test clock by hand
-        rule.onNodeWithText("Height 8' 1", substring = true).press()
-        rule.onNodeWithText("Use it").assertIsNotEnabled()
-        rule.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput("8 3"); rule.mainClock.advanceTimeBy(600); rule.waitForIdle()
-        rule.onNodeWithText("Use it").assertIsEnabled().press(); rule.mainClock.advanceTimeBy(600); rule.waitForIdle()
-        assertEquals(1, heights.size); assertEquals(8.25 * 0.3048, heights[0], 1e-6)
+    /**
+     * The height box's content on its own: under Robolectric a text field inside a dialog window never lets the test
+     * go idle, so the dialog itself is opened in the emulator walk instead.
+     */
+    @Test fun heightTypedMeasuredOrTakenFromArcore() {
+        val typed = ArrayList<Double?>(); var measure = 0; var ar: Double? = null
+        rule.setContent { MaterialTheme { HeightEditor(2.469, 2.41, { typed += it }, { measure++ }, { ar = it }) } }
+        rule.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput("8 3")
+        assertEquals(8.25 * 0.3048, typed.last()!!, 1e-6)
+        rule.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput("0")   // "8 30": 10 ft 6 in, still allowed
+        rule.onNodeWithText("Measure it with the camera").performClick(); assertEquals(1, measure)
+        rule.onNodeWithText("ARCore found the ceiling", substring = true).performClick(); assertEquals(2.41, ar!!, 1e-9)
     }
 
     @Test fun measuringTheHeightOnScreen() {
