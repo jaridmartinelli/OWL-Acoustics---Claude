@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old]
+        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old]
     defaults:
       run:
         working-directory: docs/builder-dds
@@ -76,6 +76,15 @@ jobs:
           git fetch --no-tags --depth=1 origin a25921a37335b978f9df00b5aeb0f58d554a48a1
           git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-old.html
           PAGE=room-lab-e-old node test/blueprint-match.cjs
+      - name: Square and straight corners catch (U-48, owner 2026-12-27)
+        if: matrix.part == 'square'
+        run: node test/square-snap.cjs
+      - name: The same checks fail the build the owner tried (proof they bite)
+        if: matrix.part == 'square-old'
+        run: |
+          git fetch --no-tags --depth=1 origin e12e9c5f4ec977ce3b340daca42e9073a361d504
+          git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-e12.html
+          PAGE=room-lab-e-e12 node test/square-snap.cjs
       - name: A real thumb's feel (owner, 2026-12-26)
         if: matrix.part == 'feel'
         run: node test/feel-lab.cjs
