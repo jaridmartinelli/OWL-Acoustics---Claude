@@ -45,7 +45,7 @@ const C = [   /* name, room, corner pulled, target (world), what must hold after
     const ok = want.merged !== undefined ? after.n < pts.length : after.n === pts.length && Math.abs(after.deg - want.deg) < .01, ctl = short >= 40;
     const tag = `${style === 'fpc' ? 'Floor Plan Creator style' : 'earlier style'}, ${name}, ${how}`;
     if (ctl) line(!ok, `${tag}: does not catch (${after.deg !== undefined ? after.deg.toFixed(2) + '°' : after.n + ' corners'})`);
-    else { line(ok, `${tag}: catches (${after.deg !== undefined ? after.deg.toFixed(3) + '°' : after.n + ' corners, was ' + pts.length})${ok ? '' : ' drag ' + dbg + ' angles ' + (after.all || '')}`); if (!OLD) line(!!during && during !== 'no drag' && during.length > 0, `${tag}: shows the mark while held (${during || 'none'})`); }
+    else { line(ok, `${tag}: catches (${after.deg !== undefined ? after.deg.toFixed(3) + '°' : after.n + ' corners, was ' + pts.length})${ok ? '' : ' drag ' + dbg + ' angles ' + (after.all || '') + ' T ' + JSON.stringify(T) + ' stage ' + G.b.map(Math.round) + ' handle ' + G.h.map(Math.round) + ' target ' + G.t.map(Math.round) + ' away ' + away.map(Math.round) + ' end ' + end.map(Math.round)}`); if (!OLD) line(!!during && during !== 'no drag' && during.length > 0, `${tag}: shows the mark while held (${during || 'none'})`); }
     if (h.errors.length) line(false, `${tag}: script error ${h.errors[0]}`); await h.ctx.close();
   }
   /* the room's turning handle: a room turned 25° is turned back to 2° short of square and lets go; a wall must end up square to the screen */
