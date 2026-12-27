@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits]
+        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc]
     defaults:
       run:
         working-directory: docs/builder-dds
@@ -61,6 +61,9 @@ jobs:
       - name: Handles, steady numbers, drop preview, right angle (owner, 2026-12-26 evening)
         if: matrix.part == 'edits'
         run: node test/edits-lab.cjs
+      - name: Floor Plan Creator style (U-45)
+        if: matrix.part == 'fpc'
+        run: node test/fpc-lab.cjs
       - name: A real thumb's feel (owner, 2026-12-26)
         if: matrix.part == 'feel'
         run: node test/feel-lab.cjs

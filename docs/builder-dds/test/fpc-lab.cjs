@@ -1,0 +1,118 @@
+// U-45 (owner, 2026-12-27, with six Floor Plan Creator screenshots: "I want you to change our app to this functionality").
+// Checks the Floor Plan Creator style with real touch events on 414 x 810 and 360 x 780 pages. Fails (exit 1) when any check fails.
+//   A. nothing picked: no handles; chained lines outside every side (thickness | inside length | thickness); the area in the room
+//   B. a tapped corner: one 4-way handle on the inside corner
+//   C. a tapped wall: 4-way handles on both ends, a 2-way handle across the wall at its middle, its length shown large
+//   D. the room's middle tapped: 4-way handles on every corner, 2-way handles on wall middles, a turning handle tied to the middle
+//   E. a corner handle dragged: the corner goes any way, angles show, the chained lines split, a dashed line runs along the walls, the area changes live
+//   F. a wall's middle handle: the wall slides and the room stays square
+//   G. the turning handle: the room turns, catching every 15 degrees
+//   H. a drag on empty canvas moves the view and nothing else
+//   I. the thickness typed on its chained number
+//   J. 3D: one finger turns, two fingers move and pinch
+//   K. every number stays on the canvas and off the handles in every state above; no script errors
+//   L. Settings > Earlier style brings back the old corner dots
+const { open, chromium, load, SQ, at, on, st, keys } = require('./lab-kit.cjs');
+const S0 = 'P.shape("square", 180, 144)';
+const look = h => h.ev(() => {
+  const b = document.querySelector('#stage').getBoundingClientRect(), r = __t.room();
+  const nums = [...document.querySelectorAll('#nums .num')].filter(n => !n.classList.contains('gone')).map(n => { const q = n.getBoundingClientRect(); return { key: n.dataset.num, cls: n.className, t: n.textContent, box: [q.left - b.left, q.top - b.top, q.right - b.left, q.bottom - b.top] }; });
+  return { W: b.width, H: b.height, sel: __t.sel && __t.sel.t, style: __t.S.style, nums, pads: __t.pads.map(k => ({ t: k.t, id: k.id, m: k.m, x: k.x, y: k.y, box: k.box, free: !!k.free, tie: !!k.tie })), lines: __t.lines.map(e => ({ key: e.key, text: e.text, cls: e.cls, field: e.field, side: e.side })), ink: { align: __t.fpcInk.align.length, chain: __t.fpcInk.chain.length, par: __t.fpcInk.par.length }, cam: { ox: __t.cam.ox, oy: __t.cam.oy, s: __t.cam.s }, room: JSON.parse(JSON.stringify(r)), angs: r.p.map((p, i) => +__t.P.angle(r, i).toFixed(2)), area: __t.P.area ? __t.P.area(r) : null, drag: __t.drag && __t.drag.k, mode: __t.mode, th: r.th };
+});
+const ov = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+const shoelace = p => Math.abs(p.reduce((s, q, i) => { const o = p[(i + 1) % p.length]; return s + q.x * o.y - o.x * q.y; }, 0) / 2);
+(async () => {
+  const browser = await chromium.launch(); let bad = 0; const line = (ok, t) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${t}`); };
+  const tidy = (v, where) => {   // K: on the canvas, off the handles, not on each other
+    const off = v.nums.filter(n => n.box[0] < -1 || n.box[1] < -1 || n.box[2] > v.W + 1 || n.box[3] > v.H + 1), onPad = v.nums.filter(n => v.pads.some(k => ov(n.box, k.box) > 30)), over = [];
+    for (let i = 0; i < v.nums.length; i++) for (let j = i + 1; j < v.nums.length; j++) if (ov(v.nums[i].box, v.nums[j].box) > 30) over.push(v.nums[i].t + '/' + v.nums[j].t);
+    line(!off.length, `${where}: no number leaves the canvas (${off.map(n => n.t).join(', ') || 'none'})`); line(!onPad.length, `${where}: no number covers a handle (${onPad.map(n => n.t).join(', ') || 'none'})`); line(!over.length, `${where}: numbers clear of each other (${over.join(', ') || 'none'})`);
+  };
+  for (const size of [[414, 810], [360, 780]]) {
+    const tag = size.join('x'), h = await open('room-lab-e', size, { browser, calm: true, style: 'fpc' }); await load(h, S0, { set: false }); await h.wait(120);
+    let v = await look(h); line(v.style === 'fpc', `${tag}: the lab opens in the Floor Plan Creator style`);
+    /* A */
+    line(v.pads.length === 0, `${tag} A: nothing picked, no handles (${v.pads.length})`);
+    const chain = sd => v.lines.filter(e => e.side === sd);
+    for (const sd of ['T', 'B', 'L', 'R']) { const c = chain(sd); line(c.length === 3 && c[0].field && c[0].field.k === 'th' && c[1].field && c[1].field.k === 'len' && c[2].field && c[2].field.k === 'th', `${tag} A: ${sd} side chained line reads thickness | inside length | thickness (${c.map(e => e.text).join(' | ')})`); }
+    line(v.lines.some(e => e.key === 'area'), `${tag} A: the area stands in the room`); line(v.ink.chain === 4, `${tag} A: four chained lines drawn (${v.ink.chain})`); tidy(v, `${tag} A`);
+    /* B */
+    const c1 = await at(h, 1); await h.tapAt(...c1); await h.wait(120); v = await look(h);
+    const b0 = await h.ev(() => document.querySelector('#stage').getBoundingClientRect().toJSON()), near = (k, p) => Math.hypot(k.x + b0.x - p[0], k.y + b0.y - p[1]);
+    line(v.sel === 'c' && v.pads.length === 1 && v.pads[0].m === null && near(v.pads[0], c1) < 2, `${tag} B: a tapped corner gets one 4-way handle on the inside corner (${v.sel}, ${v.pads.length} handles)`); tidy(v, `${tag} B`);
+    /* C */
+    await h.tapAt(...await on(h, 1, null, -2)); await h.wait(120); v = await look(h); const w1 = v.room.w[1].id;
+    const ends = v.pads.filter(k => k.m === null), mids = v.pads.filter(k => typeof k.m === 'number');
+    line(v.sel === 'w' && ends.length === 2 && mids.length === 1, `${tag} C: a tapped wall gets 4-way handles on both ends and one 2-way handle (${ends.length} + ${mids.length})`);
+    line(mids.length === 1 && Math.abs(Math.cos(mids[0].m)) > .99, `${tag} C: the right wall's middle handle moves across the wall, left and right`);
+    line(v.nums.some(n => n.key === 'len:' + w1 && /big/.test(n.cls)), `${tag} C: the picked wall's length is shown large`); tidy(v, `${tag} C`);
+    /* D */
+    const mid = await h.ev(() => { const r = __t.room(), b = document.querySelector('#stage').getBoundingClientRect(), x = r.p.reduce((s, q) => s + q.x, 0) / r.p.length, y = r.p.reduce((s, q) => s + q.y, 0) / r.p.length; return [__t.X(x) + b.x + 30, __t.Y(y) + b.y + 40]; });
+    await h.tapAt(...mid); await h.wait(120); v = await look(h);
+    const rot = v.pads.find(k => k.t === 'rot'), cs = v.pads.filter(k => k.t === 'c'), ws = v.pads.filter(k => k.t === 'w');
+    line(v.sel === 'r' && cs.length === 4 && ws.length === 4 && !!rot && rot.tie, `${tag} D: the room's middle tapped: ${cs.length} corner, ${ws.length} wall and ${rot ? 1 : 0} turning handles`);
+    line(cs.every(k => k.m === null && k.free) && ws.every(k => typeof k.m === 'number'), `${tag} D: corner handles go any way, wall handles go across`); tidy(v, `${tag} D`);
+    /* E: drag the corner 1 handle of the picked room */
+    const before = v, area0 = shoelace(v.room.p), k1 = cs.find(k => k.id === v.room.p[1].id), from = [k1.x + b0.x, k1.y + b0.y], to = [from[0] + 34, from[1] + 46];
+    await h.T('touchStart', [from]); await h.wait(40); for (let i = 1; i <= 14; i++) { await h.T('touchMove', [[from[0] + (to[0] - from[0]) * i / 14, from[1] + (to[1] - from[1]) * i / 14]]); await h.wait(18); }
+    v = await look(h); const mv = v;
+    line(v.drag === 'corner' && v.ink.align === 2, `${tag} E: while a corner moves, dashed lines run along both of its walls (${v.ink.align})`);
+    line(v.lines.some(e => /^ang:/.test(e.key) && e.text !== '90°'), `${tag} E: the angles that are not square show while it moves`);
+    line(Math.abs(shoelace(v.room.p) - area0) > 1, `${tag} E: the area changes while it moves`);
+    tidy(v, `${tag} E (moving)`);
+    await h.T('touchEnd', []); await h.wait(150); v = await look(h);
+    const p1 = v.room.p[1], q1 = before.room.p[1];
+    line(Math.abs(p1.x - q1.x) > 3 && Math.abs(p1.y - q1.y) > 3, `${tag} E: the corner went both ways (${(p1.x - q1.x).toFixed(1)}, ${(p1.y - q1.y).toFixed(1)} in)`);
+    line(v.angs.some(a => Math.abs(a - 90) > .5), `${tag} E: the room is no longer square (${v.angs.join(', ')})`);
+    line(['T', 'B', 'L', 'R'].some(sd => v.lines.filter(e => e.side === sd).length > 3), `${tag} E: a chained line splits where the moved corner stands`);
+    line(v.ink.par >= 1, `${tag} E: a slanted wall shows its own length on a line beside it (${v.ink.par})`);
+    line(v.sel === 'r', `${tag} E: the room stays picked after the drag (${v.sel})`); tidy(v, `${tag} E (after)`);
+    await h.ev(() => __t.act('undo')); await h.wait(100);
+    /* F */
+    await h.tapAt(...mid); await h.wait(100); v = await look(h); const wr = v.pads.find(k => k.t === 'w' && k.id === v.room.w[1].id), len0 = v.room.p[1].x - v.room.p[0].x;
+    if (wr) { await h.drag([[wr.x + b0.x, wr.y + b0.y], [wr.x + b0.x + 30, wr.y + b0.y + 6]], { step: 5 }); await h.wait(150); }
+    v = await look(h); line(!!wr && v.room.p[1].x - v.room.p[0].x > len0 + 5 && v.angs.every(a => Math.abs(a - 90) < .01), `${tag} F: the middle handle slides the wall out and the room stays square (${len0.toFixed(1)} to ${(v.room.p[1].x - v.room.p[0].x).toFixed(1)} in)`);
+    await h.ev(() => __t.act('undo')); await h.wait(100);
+    /* G */
+    await h.tapAt(...mid); await h.wait(100); v = await look(h); const rp = v.pads.find(k => k.t === 'rot');
+    if (rp) { const C = [rp.x + b0.x, rp.y + b0.y], cx = (await h.ev(() => { const r = __t.room(), b = document.querySelector('#stage').getBoundingClientRect(), x = r.p.reduce((s, q) => s + q.x, 0) / 4, y = r.p.reduce((s, q) => s + q.y, 0) / 4; return [__t.X(x) + b.x, __t.Y(y) + b.y]; })), R = Math.hypot(C[0] - cx[0], C[1] - cx[1]), a0 = Math.atan2(C[1] - cx[1], C[0] - cx[0]), pts = []; for (let i = 0; i <= 12; i++) { const a = a0 - i / 12 * (31 * Math.PI / 180); pts.push([cx[0] + Math.cos(a) * R, cx[1] + Math.sin(a) * R]); } await h.drag(pts, { step: 6 }); await h.wait(150); }
+    v = await look(h); const ang = Math.atan2(v.room.p[1].y - v.room.p[0].y, v.room.p[1].x - v.room.p[0].x) * 180 / Math.PI, m15 = ((ang % 15) + 15) % 15;
+    line(!!rp && Math.abs(ang) > 5 && (m15 < .05 || m15 > 14.95), `${tag} G: the turning handle turns the room and catches at 15 degrees (${ang.toFixed(2)}°)`);
+    await h.ev(() => __t.act('undo')); await h.wait(100);
+    /* H */
+    await h.tapAt(b0.x + 20, b0.y + 120); await h.wait(100); const pre = await look(h);
+    await h.drag([[b0.x + 30, b0.y + 120], [b0.x + 90, b0.y + 140]], { step: 6 }); await h.wait(120); v = await look(h);
+    line(pre.sel === null && Math.abs(v.cam.ox - pre.cam.ox - 60) < 8 && JSON.stringify(v.room.p) === JSON.stringify(pre.room.p), `${tag} H: a drag on empty canvas moves the view by ${(v.cam.ox - pre.cam.ox).toFixed(0)} px and nothing else`);
+    await h.ev(() => __t.act('fit')); await h.wait(300);
+    /* I */
+    const thKey = (await look(h)).lines.find(e => e.side === 'T' && e.field && e.field.k === 'th');
+    if (thKey) { const n = (await look(h)).nums.find(x => x.key === thKey.key); await h.tapAt(b0.x + (n.box[0] + n.box[2]) / 2, b0.y + (n.box[1] + n.box[3]) / 2); await h.wait(150); }
+    let ty = await h.ev(() => __t.typing && __t.typing.f.k); if (ty === 'th') { await keys(h, '6OK'); await h.wait(150); }
+    v = await look(h); line(ty === 'th' && v.th === 6 && v.lines.filter(e => e.field && e.field.k === 'th').length === 8, `${tag} I: the thickness is typed on its chained number (${ty}, ${v.th} in) and all eight thickness numbers follow`);
+    /* J */
+    await h.ev(() => __t.act('large')); await h.wait(800); const m0 = await h.ev(() => ({ phi: __t.hold3.phi, dx: __t.hold3.dx, dy: __t.hold3.dy, z: __t.hold3.zoom, mode: __t.mode }));
+    await h.drag([[b0.x + 200, b0.y + 300], [b0.x + 260, b0.y + 300]], { step: 6 }); await h.wait(200); const m1 = await h.ev(() => ({ phi: __t.hold3.phi }));
+    await h.T('touchStart', [[b0.x + 150, b0.y + 300], [b0.x + 250, b0.y + 300]]); await h.wait(40); for (let i = 1; i <= 10; i++) { await h.T('touchMove', [[b0.x + 150 + 5 * i, b0.y + 300 + 4 * i], [b0.x + 250 + 5 * i, b0.y + 300 + 4 * i]]); await h.wait(18); } await h.T('touchEnd', []); await h.wait(150);
+    const m2 = await h.ev(() => ({ dx: __t.hold3.dx, dy: __t.hold3.dy }));
+    await h.T('touchStart', [[b0.x + 150, b0.y + 300], [b0.x + 250, b0.y + 300]]); await h.wait(40); for (let i = 1; i <= 10; i++) { await h.T('touchMove', [[b0.x + 150 - 4 * i, b0.y + 300], [b0.x + 250 + 4 * i, b0.y + 300]]); await h.wait(18); } await h.T('touchEnd', []); await h.wait(150);
+    const m3 = await h.ev(() => ({ z: __t.hold3.zoom }));
+    line(m0.mode === 'model' && Math.abs(m1.phi - m0.phi) > .1, `${tag} J: in 3D one finger turns the room`);
+    line(Math.hypot(m2.dx - m0.dx, m2.dy - m0.dy) > 3, `${tag} J: in 3D two fingers move the view (${(m2.dx - m0.dx).toFixed(1)}, ${(m2.dy - m0.dy).toFixed(1)} in)`);
+    line(m3.z > m0.z * 1.2, `${tag} J: in 3D two fingers apart zoom in (${m0.z.toFixed(2)} to ${m3.z.toFixed(2)})`);
+    await h.ev(() => __t.act('plan')); await h.wait(700); v = await look(h); line(v.mode === 'plan' && v.style === 'fpc', `${tag} J: back to the plan in the same style`);
+    /* L */
+    await h.ev(() => { __t.act('style:paper'); __t.act('x'); }); await h.wait(200); v = await look(h);
+    line(v.style === 'paper' && v.pads.length > 0 && v.pads.every(k => k.t === 'c'), `${tag} L: Earlier style brings back the corner dots (${v.pads.length})`);
+    await h.ev(() => { __t.act('style:fpc'); __t.act('x'); }); await h.wait(200); v = await look(h); line(v.style === 'fpc' && v.pads.length === 0, `${tag} L: and Floor Plan Creator style puts them away again`);
+    line(!h.errors.length, `${tag}: no script errors${h.errors.length ? ' (' + h.errors[0] + ')' : ''}`);
+    await h.ctx.close();
+  }
+  /* A and E on other rooms: L, U, T and a slanted one */
+  for (const [name, code] of [['L', 'P.shape("l")'], ['U', 'P.shape("u")'], ['T', 'P.shape("t")']]) {
+    const h = await open('room-lab-e', [414, 810], { browser, calm: true, style: 'fpc' }); await load(h, code, { set: false }); await h.wait(120); const v = await look(h);
+    const sides = ['T', 'B', 'L', 'R'].map(sd => v.lines.filter(e => e.side === sd).length);
+    line(v.pads.length === 0 && sides.every(n => n >= 3), `${name} room: no handles at rest; every side has a chained line (${sides.join('/')})`);
+    tidy(v, `${name} room at rest`); line(!h.errors.length, `${name} room: no script errors${h.errors.length ? ' (' + h.errors[0] + ')' : ''}`); await h.ctx.close();
+  }
+  await browser.close(); console.log(bad ? `${bad} FAILED` : 'all passed'); process.exit(bad ? 1 : 0);
+})();
