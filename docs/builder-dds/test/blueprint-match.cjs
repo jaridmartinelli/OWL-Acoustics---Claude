@@ -13,10 +13,11 @@ const OWNER = [[0, 0], [275, 0], [145, 47], [450, 0], [450, 385], [160, 385], [0
 const obb = n => { const a = (n.rot || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), cx = (n.box[0] + n.box[2]) / 2, cy = (n.box[1] + n.box[3]) / 2, hw = n.w / 2, hh = n.h / 2, P = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([x, y]) => [cx + x * c - y * s, cy + x * s + y * c]); P.ax = [[c, s], [-s, c]]; return P; };
 const rect = b => { const P = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]]; P.ax = [[1, 0], [0, 1]]; return P; };
 const depth = (A, B) => { let m = 1e9; for (const ax of [...A.ax, ...B.ax]) { const pa = A.map(p => p[0] * ax[0] + p[1] * ax[1]), pb = B.map(p => p[0] * ax[0] + p[1] * ax[1]), o = Math.min(Math.max(...pa), Math.max(...pb)) - Math.max(Math.min(...pa), Math.min(...pb)); if (o < m) m = o; } return m; };
+const getVisible = e => !/ gone/.test(' ' + e.cls) && e.op !== '0' && e.vis !== 'hidden';   /* a number counts only if a person can see it */
 const glyph = t => t.replace(/(\d)? ?(\d+)\/(\d+)/g, (m, d, a, b) => (d || '') + ({ '1/2': '½', '1/4': '¼', '3/4': '¾' }[a + '/' + b] || a + '/' + b));
 const view = h => h.ev(() => {
   const st = document.querySelector('#stage'), b = st.getBoundingClientRect(), r = __t.room(), bg = getComputedStyle(st).backgroundColor;
-  const nums = [...document.querySelectorAll('#nums .num')].filter(n => !n.classList.contains('gone')).map(n => { const q = n.getBoundingClientRect(), m = /rotate\(([-\d.]+)deg\)/.exec(n.style.transform || ''), cs = getComputedStyle(n); return { key: n.dataset.num, cls: n.className, t: n.textContent, html: n.innerHTML, box: [q.left - b.left, q.top - b.top, q.right - b.left, q.bottom - b.top], rot: m ? +m[1] : 0, w: n.offsetWidth, h: n.offsetHeight, fs: parseFloat(cs.fontSize), bgc: cs.backgroundColor, col: cs.color, q: !!n.querySelector('.q') }; });
+  const nums = [...document.querySelectorAll('#nums .num')].filter(n => !n.classList.contains('gone')).map(n => { const q = n.getBoundingClientRect(), m = /rotate\(([-\d.]+)deg\)/.exec(n.style.transform || ''), cs = getComputedStyle(n); return { key: n.dataset.num, cls: n.className, t: n.textContent, html: n.innerHTML, box: [q.left - b.left, q.top - b.top, q.right - b.left, q.bottom - b.top], rot: m ? +m[1] : 0, w: n.offsetWidth, h: n.offsetHeight, fs: parseFloat(cs.fontSize), bgc: cs.backgroundColor, col: cs.color, op: cs.opacity, vis: cs.visibility, q: !!n.querySelector('.q') }; });
   return { W: b.width, H: b.height, bg, nums, pads: __t.pads.map(k => ({ box: k.box })), lines: __t.lines.map(e => ({ key: e.key, text: e.text, cls: e.cls, field: e.field, side: e.side, x: e.x, y: e.y, rx: e.rx, ry: e.ry, anchor: e.anchor, lead: !!e.lead, lw: e.lw, hh: e.hh })), grid: __t.gridShown, set: r.w.map(w => !!w.set), walls: __t.P.walls(r).filter(w => w.len > .05).map(w => w.id), angs: r.p.map((p, i) => [p.id, __t.P.angle(r, i)]), cam: __t.cam.s };
 });
 (async () => {
@@ -25,8 +26,8 @@ const view = h => h.ev(() => {
     const off = v.nums.filter(e => e.box[0] < -1 || e.box[1] < -1 || e.box[2] > v.W + 1 || e.box[3] > v.H + 1), onPad = v.nums.filter(e => v.pads.some(k => depth(obb(e), rect(k.box)) > 2.5)), over = [];
     for (let i = 0; i < v.nums.length; i++) for (let j = i + 1; j < v.nums.length; j++) if (depth(obb(v.nums[i]), obb(v.nums[j])) > 2.5) over.push(v.nums[i].t + ' / ' + v.nums[j].t);
     line(!off.length && !onPad.length && !over.length, `${where}: on the canvas, off the handles, clear of each other${off.length + onPad.length + over.length ? ' (' + [...off.map(e => 'off ' + e.t), ...onPad.map(e => 'on handle ' + e.t), ...over].join(', ') + ')' : ''}`);
-    const keys = new Set(v.lines.map(e => e.key)), odd = v.angs.filter(([, d]) => Math.abs(d - 90) > .05 && Math.abs(d - 270) > .05 && Math.abs(d - 180) > .05).map(([id]) => id), miss = [...v.walls.filter(id => !keys.has('len:' + id)).map(id => 'wall'), ...odd.filter(id => !keys.has('ang:' + id)).map(() => 'angle')];
-    if (!v.lines.some(e => e.field && e.field.k === 'th')) miss.push('thickness'); if (!keys.has('area')) miss.push('area'); line(!miss.length, `${where}: nothing dropped${miss.length ? ' (' + miss.join(', ') + ')' : ''}`);
+    const keys = new Set(v.nums.filter(e => e.w > 4 && e.h > 4 && getVisible(e)).map(e => e.key)), odd = v.angs.filter(([, d]) => Math.abs(d - 90) > .05 && Math.abs(d - 270) > .05 && Math.abs(d - 180) > .05).map(([id]) => id), miss = [...(o.wall ? [o.wall].filter(id => !keys.has('len:' + id)).map(() => 'the picked wall') : []), ...odd.filter(id => !keys.has('ang:' + id)).map(() => 'angle')];
+    if (!v.nums.some(e => /(^| )th( |$)/.test(e.cls) && getVisible(e))) miss.push('thickness'); if (!keys.has('area')) miss.push('area'); line(!miss.length, `${where}: nothing dropped (angles, thickness, area, the picked wall's length)${miss.length ? ' (' + miss.join(', ') + ')' : ''}`);
     const rule = v.lines.filter(e => /^(len|ch|ang|th):/.test(e.key)), stray = rule.filter(e => !(e.lead || (typeof e.rx === 'number' && Math.abs(e.x - e.rx) <= 1.5 && Math.abs(e.y - e.ry) <= 1.5) || (e.anchor && Math.hypot(e.x - e.anchor.x, e.y - e.anchor.y) <= Math.max(e.lw, e.hh) / 2 + 6))), far = rule.filter(e => !e.lead && e.anchor && Math.hypot(e.x - e.anchor.x, e.y - e.anchor.y) > 48);
     line(!stray.length && !far.length, `${where}: every number at its rule spot, touching its piece, or tied to it by a leader${stray.length + far.length ? ' (' + [...stray, ...far].map(e => e.text).join(', ') + ')' : ''}`);
     const fine = v.lines.filter(e => /^(len|ch):/.test(e.key) && /\d+\/(4|8|16)/.test(e.text) && !(e.field && e.field.k === 'len' && v.set[v.walls.indexOf(e.field.id)]));
@@ -52,7 +53,7 @@ const view = h => h.ev(() => {
       line(labA.length === mkA.length && labA.every((a, i) => Math.abs(a - mkA[i]) < .15), `${tag}: the same angles as the picked mockup (lab ${labA.join(', ')}; mockup ${mkA.join(', ')}; a folded corner is read from the other side)`);
     }
     const ids = await h.ev(() => ({ w: __t.room().w.length, c: __t.room().p.length }));
-    for (let i = 0; i < ids.w; i++) { await pick(h, 'w', `r.w[${i}].id`); await h.wait(40); check(await view(h), `${tag}, wall ${i + 1} picked`); }
+    for (let i = 0; i < ids.w; i++) { await pick(h, 'w', `r.w[${i}].id`); await h.wait(40); const wid = await h.ev(i => __t.room().w[i].id, i); check(await view(h), `${tag}, wall ${i + 1} picked`, { wall: wid }); }
     for (let i = 0; i < ids.c; i++) { await pick(h, 'c', `r.p[${i}].id`); await h.wait(40); check(await view(h), `${tag}, corner ${i + 1} picked`); }
     await pick(h, 'r', ''); await h.wait(40); check(await view(h), `${tag}, room picked`);
     line(!h.errors.length, `${tag}: no script errors${h.errors.length ? ' (' + h.errors[0] + ')' : ''}`); await h.ctx.close();
@@ -65,7 +66,7 @@ const view = h => h.ev(() => {
       await h.ev(t => { __t.act('look:' + t); __t.act('x'); }, rooms % 2 ? 'dark' : 'light'); await load(h, 'P.make(' + JSON.stringify(pts) + ')', { set: false }); await h.wait(60);
       const tag = `random room ${rooms} (${pts.length} corners, ${rooms % 2 ? 'dark' : 'light'})`; check(await view(h), tag + ', nothing picked');
       const sharp = await h.ev(() => { const r = __t.room(); let b = 0, bd = 999; r.p.forEach((p, i) => { const d = __t.P.angle(r, i), e = Math.min(d, 360 - d); if (e < bd) { bd = e; b = i; } }); return b; });
-      await pick(h, 'c', `r.p[${sharp}].id`); await h.wait(40); check(await view(h), tag + ', sharpest corner picked'); await pick(h, 'w', `r.w[${sharp}].id`); await h.wait(40); check(await view(h), tag + ', a wall at it picked'); await pick(h, 'r', ''); await h.wait(40); check(await view(h), tag + ', room picked');
+      await pick(h, 'c', `r.p[${sharp}].id`); await h.wait(40); check(await view(h), tag + ', sharpest corner picked'); await pick(h, 'w', `r.w[${sharp}].id`); await h.wait(40); check(await view(h), tag + ', a wall at it picked', { wall: await h.ev(i => __t.room().w[i].id, sharp) }); await pick(h, 'r', ''); await h.wait(40); check(await view(h), tag + ', room picked');
     }
     line(rooms >= 24, `${rooms} random rooms with folds or sharp corners checked`); line(!h.errors.length, `random rooms: no script errors${h.errors.length ? ' (' + h.errors[0] + ')' : ''}`); await h.ctx.close();
   }

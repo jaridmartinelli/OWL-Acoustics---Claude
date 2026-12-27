@@ -398,7 +398,7 @@ function fpcLines(r, c) {
     }
   }
   for (const w of W) {
-    if (w.len < .05) continue; const isBig = w.id === bigWall; if (out.some(e => e.key === 'len:' + w.id)) continue;   /* every wall says its length: a slanted wall, and a straight wall a fold hides from the outside lines, get their own line */
+    if (w.len < .05) continue; const isBig = w.id === bigWall; if (out.some(e => e.key === 'len:' + w.id) || !w.odd && !isBig) continue;   /* a slanted wall always has its own line; a straight wall whose length is no single piece of the outside lines (the picked Blueprint shows only the pieces) shows it when picked, on a line inside the room */
     const inner = !w.odd, o = inner ? { x: w.nx, y: w.ny } : { x: -w.nx, y: -w.ny }, k = inner ? GAP : t * c.s + GAP, pa = at(w.a), pb = at(w.b), a2 = { x: pa.x + o.x * k, y: pa.y + o.y * k }, b2 = { x: pb.x + o.x * k, y: pb.y + o.y * k }; K.par.push([a2, b2]);
     for (const q of [a2, b2]) K.tick.push([{ x: q.x - o.x * 5, y: q.y - o.y * 5 }, { x: q.x + o.x * 5, y: q.y + o.y * 5 }]);
     const e = fpcLab('len:' + w.id, fmt(r.w[w.i].set ? w.len : half(w.len)), 0, 0, isBig ? 'wlen' : 'chain' + (need.has(w.id) ? ' ask' : ''), { rot: upright(w.ux, w.uy), field: { k: 'len', id: w.id } }), m = { x: (a2.x + b2.x) / 2, y: (a2.y + b2.y) / 2 }, d = 0; e.x = m.x + o.x * d; e.y = m.y + o.y * d; e.anchor = m; e.ox = o.x; e.oy = o.y; e.pri = isBig ? 0 : 2.5; out.push(e);   /* a slanted wall's turned number is placed before the short pieces, which have more ways to step aside */
