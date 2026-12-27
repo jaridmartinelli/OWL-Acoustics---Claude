@@ -75,9 +75,9 @@ const shoelace = p => Math.abs(p.reduce((s, q, i) => { const o = p[(i + 1) % p.l
     line(v.sel === 'r', `${tag} E: the room stays picked after the drag (${v.sel})`); tidy(v, `${tag} E (after)`);
     await h.ev(() => __t.act('undo')); await h.wait(600);
     /* F */
-    mid = await midOf(); await h.tapAt(...mid); await h.wait(100); v = await look(h); const wr = v.pads.find(k => k.t === 'w' && k.id === v.room.w[1].id), len0 = v.room.p[1].x - v.room.p[0].x;
+    mid = await midOf(); await h.tapAt(...mid); await h.wait(100); v = await look(h); const fsel = v.sel, fpads = v.pads.length, wr = v.pads.find(k => k.t === 'w' && k.id === v.room.w[1].id), len0 = v.room.p[1].x - v.room.p[0].x;
     if (wr) { await h.drag([[wr.x + b0.x, wr.y + b0.y], [wr.x + b0.x + 30, wr.y + b0.y + 6]], { step: 5 }); await h.wait(150); }
-    v = await look(h); line(!!wr && v.room.p[1].x - v.room.p[0].x > len0 + 5 && v.angs.every(a => Math.abs(a - 90) < .01), `${tag} F: the middle handle slides the wall out and the room stays square (${len0.toFixed(1)} to ${(v.room.p[1].x - v.room.p[0].x).toFixed(1)} in)`);
+    v = await look(h); line(!!wr && v.room.p[1].x - v.room.p[0].x > len0 + 5 && v.angs.every(a => Math.abs(a - 90) < .01), `${tag} F: the middle handle slides the wall out and the room stays square (${len0.toFixed(1)} to ${(v.room.p[1].x - v.room.p[0].x).toFixed(1)} in; picked ${fsel}, handle ${JSON.stringify(wr && [Math.round(wr.x), Math.round(wr.y)])}, tap ${JSON.stringify(mid.map(Math.round))}, stage ${JSON.stringify([Math.round(b0.x), Math.round(b0.y)])}, pads ${fpads})`);
     await h.ev(() => __t.act('undo')); await h.wait(600);
     /* G */
     mid = await midOf(); await h.tapAt(...mid); await h.wait(100); v = await look(h); const rp = v.pads.find(k => k.t === 'rot');
