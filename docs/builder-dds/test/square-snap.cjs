@@ -36,7 +36,6 @@ const C = [   /* name, room, corner pulled, target (world), what must hold after
     const G = g2, tf = [G.t[0] + G.d[0], G.t[1] + G.d[1]], dir = [tf[0] - G.h[0], tf[1] - G.h[1]], L = Math.hypot(...dir) || 1, side = G.o, away = [tf[0] + side[0] * 45 - dir[0] / L * 20, tf[1] + side[1] * 45 - dir[1] / L * 20], end = [tf[0] + side[0] * short, tf[1] + side[1] * short];
     await h.T('touchStart', [G.h]); await h.wait(30);
     for (let s = 1; s <= 10; s++) { const f = s / 10; await h.T('touchMove', [[G.h[0] + (away[0] - G.h[0]) * f, G.h[1] + (away[1] - G.h[1]) * f]]); await h.wait(16); }
-    { const db = await h.ev(() => __t.drag && __t.drag.dbg); if (db) { const ox = db[0] + G.b[0] - away[0], oy = db[1] + G.b[1] - away[1]; if (Math.hypot(ox, oy) > 1) { end[0] -= ox; end[1] -= oy; } } }   /* the corner may sit off the finger (so the thumb doesn't hide it): a person aims the corner, not the thumb */
     const N = fast ? 5 : 16; for (let s = 1; s <= N; s++) { const f = 1 - (1 - s / N) ** 2; await h.T('touchMove', [[away[0] + (end[0] - away[0]) * f, away[1] + (end[1] - away[1]) * f]]); await h.wait(fast ? 16 : 24 + s * 4); }
     if (pause) { await h.wait(pause); await h.T('touchMove', [[end[0] + .6, end[1]]]); await h.wait(80); }
     const during = await h.ev(() => __t.drag ? (__t.drag.marks || []).map(m => m.deg).join(',') || (__t.drag.rightAt ? '90' : '') : 'no drag'), dbg = await h.ev(() => __t.drag ? __t.drag.k + ' ' + JSON.stringify(__t.drag.dbg || null) : 'no drag');
