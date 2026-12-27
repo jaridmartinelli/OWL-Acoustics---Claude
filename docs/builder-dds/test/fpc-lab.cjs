@@ -130,5 +130,41 @@ const shoelace = p => Math.abs(p.reduce((s, q, i) => { const o = p[(i + 1) % p.l
     line(v.pads.length === 0 && sides.every(n => n >= 3), `${name} room: no handles at rest; every side has a chained line (${sides.join('/')})`);
     tidy(v, `${name} room at rest`); line(!h.errors.length, `${name} room: no script errors${h.errors.length ? ' (' + h.errors[0] + ')' : ''}`); await h.ctx.close();
   }
+  /* Blueprint (owner, 2026-12-27, with a picture of layout 1: "I want you to use this layout"): one navy ink, numbers sit on the line, short pieces faint,
+     dots at the breaks, arcs on angles, thin ring handles. On the owner's busy slanted room and on random rooms: nothing off the canvas, nothing on a handle,
+     no number on another, and nothing dropped (every wall's length, every angle that isn't square, the thickness, the area). */
+  {
+    const info = async (h, v, where) => {
+      const x = await h.ev(() => { const r = __t.room(), W = __t.P.walls(r), A = r.p.map((p, i) => __t.P.angle(r, i)); return { walls: W.filter(w => w.len > .05).map(w => w.id), odd: r.p.map((p, i) => [p.id, A[i]]).filter(([, d]) => Math.abs(d - 90) > .05 && Math.abs(d - 270) > .05 && Math.abs(d - 180) > .05).map(([id]) => id), dots: __t.fpcInk.dot.length, arcs: __t.fpcInk.arc.length, color: (() => { const n = document.querySelector('#nums .num.chain:not(.still):not(.th):not(.ask)'); return n ? getComputedStyle(n).color : ''; })() }; });
+      const keys = new Set(v.lines.map(e => e.key)), miss = [...x.walls.filter(id => !keys.has('len:' + id)).map(id => 'wall ' + id), ...x.odd.filter(id => !keys.has('ang:' + id)).map(id => 'angle ' + id)];
+      if (!v.lines.some(e => e.field && e.field.k === 'th')) miss.push('thickness'); if (!keys.has('area') && !v.drag) miss.push('area');
+      line(!miss.length, `${where}: nothing dropped (${miss.join(', ') || 'all walls, angles, thickness and area shown'})`);
+      line(x.dots >= 8 && x.arcs >= x.odd.length, `${where}: dots at the breaks and arcs on the angles (${x.dots} dots, ${x.arcs} arcs for ${x.odd.length} angles)`);
+      return x;
+    };
+    const busy = 'P.make([[55.1, 48], [157.5, 0], [157.5, 143.5], [0, 143.5]])';
+    for (const size of [[414, 810], [360, 780]]) {
+      const tag = 'Blueprint ' + size.join('x'), h = await open('room-lab-e', size, { browser, calm: true, style: 'fpc' });
+      for (const th of [4.5, 14.5]) {
+        await load(h, busy, { set: false }); await h.ev(t => { const r = __t.room(); r.th = t; __t.put(r); }, th); await h.wait(150);
+        let v = await look(h), w = `${tag} busy slanted room, walls ${th}″`; const top = v.lines.filter(e => e.side === 'T').length;
+        line(top >= 4, `${w}: the top line carries ${top} numbers (owner's busy case)`); tidy(v, w + ' at rest'); const x = await info(h, v, w + ' at rest');
+        if (th === 4.5) line(/rgb\(29, 47, 87\)|rgb\(220, 230, 250\)/.test(x.color), `${w}: numbers in Blueprint navy (${x.color})`);
+        const ids = await h.ev(() => { const r = __t.room(); return { w: r.w.map(k => k.id), c: r.p.map(k => k.id) }; });
+        for (const [t, list] of [['w', ids.w], ['c', ids.c], ['r', ['room']]]) for (const id of list) { await h.ev(([t, id]) => { __t.sel = { t, id }; __t.refresh(); }, [t, id]); await h.wait(60); v = await look(h); const ww = `${w}, ${t === 'w' ? 'wall' : t === 'c' ? 'corner' : 'room'} picked`; tidy(v, ww); await info(h, v, ww); }
+        await h.ev(() => { __t.sel = null; __t.refresh(); });
+      }
+      line(!h.errors.length, `${tag}: no script errors${h.errors.length ? ' (' + h.errors[0] + ')' : ''}`); await h.ctx.close();
+    }
+    /* random rooms: four to six corners pushed about, each checked at rest, with a wall picked and with the room picked */
+    const h = await open('room-lab-e', [390, 780], { browser, calm: true, style: 'fpc' }); let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647; let tried = 0, rooms = 0;
+    while (rooms < 30 && tried < 400) {
+      tried++; const n = 4 + Math.floor(rnd() * 3), R0 = 70 + rnd() * 40, pts = []; for (let i = 0; i < n; i++) { const a = (i / n) * 2 * Math.PI + (rnd() - .5) * .5, rr = R0 * (.75 + rnd() * .4); pts.push([Math.round((90 + Math.cos(a) * rr) * 2) / 2, Math.round((80 + Math.sin(a) * rr) * 2) / 2]); }
+      const ok = await h.ev(p => { const r = __t.P.make(p); return !__t.P.check(r) && r.p.every((q, i) => { const d = __t.P.angle(r, i); return d > 35 && d < 300; }) && __t.P.walls(r).every(w => w.len > 30); }, pts); if (!ok) continue; rooms++;
+      await load(h, 'P.make(' + JSON.stringify(pts) + ')', { set: false }); await h.wait(80); const W = await h.ev(() => __t.room().w.map(k => k.id));
+      for (const [t, id] of [[null, null], ['w', W[rooms % W.length]], ['r', 'room']]) { await h.ev(([t, id]) => { __t.sel = t ? { t, id } : null; __t.refresh(); }, [t, id]); await h.wait(50); const v = await look(h), ww = `random room ${rooms} (${pts.length} corners)${t ? ', ' + (t === 'w' ? 'wall' : 'room') + ' picked' : ''}`; tidy(v, ww); await info(h, v, ww); }
+    }
+    line(rooms >= 30, `Blueprint: ${rooms} random rooms checked`); line(!h.errors.length, `random rooms: no script errors${h.errors.length ? ' (' + h.errors[0] + ')' : ''}`); await h.ctx.close();
+  }
   await browser.close(); console.log(bad ? `${bad} FAILED` : 'all passed'); process.exit(bad ? 1 : 0);
 })();
