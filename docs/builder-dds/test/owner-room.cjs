@@ -6,7 +6,7 @@ const dump = (name, buf) => { const s = buf.toString('base64'); console.log(`===
 (async () => {
   const browser = await chromium.launch();
   for (const theme of ['dark', 'light']) {
-    const h = await open('room-lab-e', [414, 810], { browser, calm: true, style: 'fpc' }); await h.ev(t => __t.act('look:' + t), theme); await load(h, 'P.make(' + JSON.stringify(ROOM) + ')', { set: false }); await h.wait(300);
+    const h = await open('room-lab-e', [414, 810], { browser, calm: true, style: 'fpc' }); await h.ev(t => { __t.act('look:' + t); __t.act('x'); }, theme); await load(h, 'P.make(' + JSON.stringify(ROOM) + ')', { set: false }); await h.wait(300);
     const box = await h.ev(() => { const b = document.querySelector('#stage').getBoundingClientRect(); return { x: b.x, y: b.y, width: b.width, height: b.height }; });
     dump(`lab-${theme}-rest`, await h.p.screenshot({ clip: box }));
     await h.ev(() => { const r = __t.room(), i = r.p.findIndex(p => Math.abs(p.x) < 1 && Math.abs(p.y - 262) < 1); __t.sel = { t: 'c', id: r.p[i].id }; __t.refresh(); }); await h.wait(300);
