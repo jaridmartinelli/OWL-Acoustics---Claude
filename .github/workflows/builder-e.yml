@@ -73,7 +73,7 @@ jobs:
       - name: The same checks fail the build before U-47 (proof they bite)
         if: matrix.part == 'match-old'
         run: |
-          git fetch --no-tags --depth=1 origin a25921a
+          git fetch --no-tags --depth=1 origin a25921a37335b978f9df00b5aeb0f58d554a48a1
           git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-old.html
           PAGE=room-lab-e-old node test/blueprint-match.cjs
       - name: A real thumb's feel (owner, 2026-12-26)
