@@ -51,8 +51,8 @@ const shoelace = p => Math.abs(p.reduce((s, q, i) => { const o = p[(i + 1) % p.l
     v = await look(h); const L1 = Math.hypot(v.room.p[2].x - v.room.p[1].x, v.room.p[2].y - v.room.p[1].y); line(tk === 'len:' + w1 && Math.abs(L1 - 156) < .01, `${tag} C2: the picked wall tapped again types its length (${tk}, now ${L1.toFixed(2)} in)`);
     await h.ev(() => { __t.act('undo'); __t.sel = null; }); await h.wait(100);
     /* D */
-    const mid = await h.ev(() => { const r = __t.room(), b = document.querySelector('#stage').getBoundingClientRect(), x = r.p.reduce((s, q) => s + q.x, 0) / r.p.length, y = r.p.reduce((s, q) => s + q.y, 0) / r.p.length; return [__t.X(x) + b.x + 30, __t.Y(y) + b.y + 40]; });
-    await h.tapAt(...mid); await h.wait(120); v = await look(h);
+    const midOf = () => h.ev(() => { const r = __t.room(), b = document.querySelector('#stage').getBoundingClientRect(), x = r.p.reduce((s, q) => s + q.x, 0) / r.p.length, y = r.p.reduce((s, q) => s + q.y, 0) / r.p.length; return [__t.X(x) + b.x + 30, __t.Y(y) + b.y + 40]; });
+    let mid = await midOf(); await h.tapAt(...mid); await h.wait(120); v = await look(h);
     const rot = v.pads.find(k => k.t === 'rot'), cs = v.pads.filter(k => k.t === 'c'), ws = v.pads.filter(k => k.t === 'w');
     line(v.sel === 'r' && cs.length === 4 && ws.length === 4 && !!rot && rot.tie, `${tag} D: the room's middle tapped: ${cs.length} corner, ${ws.length} wall and ${rot ? 1 : 0} turning handles`);
     line(cs.every(k => k.m === null && k.free) && ws.every(k => typeof k.m === 'number'), `${tag} D: corner handles go any way, wall handles go across`); tidy(v, `${tag} D`);
@@ -75,12 +75,12 @@ const shoelace = p => Math.abs(p.reduce((s, q, i) => { const o = p[(i + 1) % p.l
     line(v.sel === 'r', `${tag} E: the room stays picked after the drag (${v.sel})`); tidy(v, `${tag} E (after)`);
     await h.ev(() => __t.act('undo')); await h.wait(100);
     /* F */
-    await h.tapAt(...mid); await h.wait(100); v = await look(h); const wr = v.pads.find(k => k.t === 'w' && k.id === v.room.w[1].id), len0 = v.room.p[1].x - v.room.p[0].x;
+    mid = await midOf(); await h.tapAt(...mid); await h.wait(100); v = await look(h); const wr = v.pads.find(k => k.t === 'w' && k.id === v.room.w[1].id), len0 = v.room.p[1].x - v.room.p[0].x;
     if (wr) { await h.drag([[wr.x + b0.x, wr.y + b0.y], [wr.x + b0.x + 30, wr.y + b0.y + 6]], { step: 5 }); await h.wait(150); }
     v = await look(h); line(!!wr && v.room.p[1].x - v.room.p[0].x > len0 + 5 && v.angs.every(a => Math.abs(a - 90) < .01), `${tag} F: the middle handle slides the wall out and the room stays square (${len0.toFixed(1)} to ${(v.room.p[1].x - v.room.p[0].x).toFixed(1)} in)`);
     await h.ev(() => __t.act('undo')); await h.wait(100);
     /* G */
-    await h.tapAt(...mid); await h.wait(100); v = await look(h); const rp = v.pads.find(k => k.t === 'rot');
+    mid = await midOf(); await h.tapAt(...mid); await h.wait(100); v = await look(h); const rp = v.pads.find(k => k.t === 'rot');
     if (rp) { const C = [rp.x + b0.x, rp.y + b0.y], cx = (await h.ev(() => { const r = __t.room(), b = document.querySelector('#stage').getBoundingClientRect(), x = r.p.reduce((s, q) => s + q.x, 0) / 4, y = r.p.reduce((s, q) => s + q.y, 0) / 4; return [__t.X(x) + b.x, __t.Y(y) + b.y]; })), R = Math.hypot(C[0] - cx[0], C[1] - cx[1]), a0 = Math.atan2(C[1] - cx[1], C[0] - cx[0]), pts = []; for (let i = 0; i <= 12; i++) { const a = a0 - i / 12 * (31 * Math.PI / 180); pts.push([cx[0] + Math.cos(a) * R, cx[1] + Math.sin(a) * R]); } await h.drag(pts, { step: 6 }); await h.wait(150); }
     v = await look(h); const ang = Math.atan2(v.room.p[1].y - v.room.p[0].y, v.room.p[1].x - v.room.p[0].x) * 180 / Math.PI, m15 = ((ang % 15) + 15) % 15;
     line(!!rp && Math.abs(ang) > 5 && (m15 < .05 || m15 > 14.95), `${tag} G: the turning handle turns the room and catches at 15 degrees (${ang.toFixed(2)}°)`);
