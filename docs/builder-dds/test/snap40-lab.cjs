@@ -34,7 +34,7 @@ async function value(h, c) {
   return h.ev(k => { const r = __t.room(), W = __t.P.walls(r); if (k === 'len') return W[0].len; if (k === 'gap') return r.o[0].pos; if (k === 'h') return r.h.v; return __t.P.angle(r, 1); }, c[1]);
 }
 async function grab(h, c) {
-  if (c[1] === 'len') return on(h, 1, null, -3);
+  if (c[1] === 'len') return h.ev(() => { const r = __t.room(), w = __t.P.walls(r)[1], b = document.querySelector('#stage').getBoundingClientRect(); for (const f of [.5, .35, .65, .2, .8]) { const q = __t.P.along(w, w.len * f, 3 / __t.cam.s), x = __t.X(q.x), y = __t.Y(q.y), k = __t.hit(x, y); if (k && k.t === 'w' && k.id === w.id && x > 20 && x < b.width - 20 && y > 20 && y < b.height - 20) return [x + b.x, y + b.y]; } const q = __t.P.along(w, w.len / 2, 3 / __t.cam.s); return [__t.X(q.x) + b.x, __t.Y(q.y) + b.y]; });   /* a person takes hold of the wall where nothing else (a number) is under the thumb */
   if (c[1] === 'gap') return h.ev(() => { const r = __t.room(), o = r.o[0], w = __t.P.walls(r).find(w => w.id === o.wall), q = __t.P.along(w, o.pos + o.width / 2, 3), s = document.querySelector('#stage').getBoundingClientRect(); return [__t.X(q.x) + s.x, __t.Y(q.y) + s.y]; });
   if (c[1] === 'h') return h.ev(() => { const s = document.querySelector('#stage').getBoundingClientRect(), x = s.width / 2; for (let y = 10; y < s.height - 10; y++) { const k = __t.hit(x, y); if (k && k.t === 'ceil') return [s.x + x, s.y + y + 2]; } return null; });
   return at(h, 1);

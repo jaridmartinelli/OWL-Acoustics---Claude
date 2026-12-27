@@ -79,7 +79,8 @@ Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update 
 | drag:wall | pull a wall by the wall itself [proved] |
 | drag:corner | pull a corner dot [proved] |
 | drag:opening | slide a door or window along its wall [proved] |
-| pinch | two fingers zoom and move the plan (journeys) |
+| pinch | two fingers zoom and move the plan; the only way to zoom (U-47): also from a number, a handle or a wall, with something picked, as a second finger during a drag, and in 3D (journeys, blueprint-match) |
+| edge-slide | a wall or corner held at the screen edge: the view slides at the same zoom and the wall keeps growing; no re-fit on release (U-47, replaces U-40's zoom; blueprint-match) |
 | dot:corner | one 28 px dot on every corner that can move, 48 px or more to the touch; press and slide it (U-44, test/edits-lab.cjs) |
 | snap:90 | a corner catches 90° and shows a square mark (U-43, test/edits-lab.cjs) |
 | carry:preview | a carried piece marks its drop spot and draws what it adds (U-43, test/edits-lab.cjs) |
