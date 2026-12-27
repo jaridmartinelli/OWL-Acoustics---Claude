@@ -367,3 +367,11 @@ did not change but moved, floor area jumps, and changes after the size was reach
   and their preview; 90° catches, slides along the square, shows the mark, holds when let go.
 - Not tested on a real phone: whether the phone reports the touch's angle (the handle falls back to the thumb model if not), the
   tick, and how the glide looks.
+
+## 13. Handles are the corner dots (2026-12-27, owner's screenshot; U-44)
+
+- Cause of the second ring: two dots per corner, the handle dot at the inner corner and the plan's own dot at the wall's outer edge.
+- Fix: one 28 px dot per movable corner on the middle of the wall's corner, touch place 48 to 60 px; 90° mark moved inside the room,
+  clear of the dot; finger-angle oval removed (misread).
+- CI (job edits): dot count, size and touch place in 5 rooms on two phone sizes; no second ring when any corner is picked; the 90°
+  mark never touches a dot.
