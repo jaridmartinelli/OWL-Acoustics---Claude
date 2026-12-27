@@ -287,6 +287,8 @@ class SimpleCaptureUiTest {
         // a 320 dp wide screen (method 11's header was cut off there once)
         show(stateOf(twoWallsAndAHiddenCorner()))
         for (t in listOf("Settings", "Restart", "Close", "Undo", "Done", "Close room", "3D")) rule.onNodeWithText(t).assertIsDisplayed()
+        rule.onNodeWithText("Height 8'", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("Walls 8'", substring = true).assertIsDisplayed()
         save("12-floor-320dp")
         val (_, st) = boxState()
         show(st, cam = mats(boxEye, boxLook))

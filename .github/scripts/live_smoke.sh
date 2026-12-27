@@ -136,7 +136,18 @@ for m in "12 · Floor trace" "13 · Ceiling trace" "14 · 3D box"; do
     adb shell input keyevent 4; sleep 1; check "settings-closed-$n"
     if [ "$n" != "14" ]; then
       tap_text "Done"; check "done-before-tracking-$n"
-      tap_text "Height*"; check "height-box-$n"
+      # the height button shares a row with 3D; uiautomator may not list text holding a " mark, so tap its place if needed
+      tap_text "Height*" || python3 - <<'PY'
+import re, subprocess
+s = open("smoke/ui.xml").read()
+m = re.search(r'text="3D"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s)
+w = int(re.findall(r"(\d+)x", subprocess.run(["adb", "shell", "wm", "size"], capture_output=True, text=True).stdout)[-1])
+if m:
+    x = w - (int(m.group(1)) + int(m.group(3))) // 2; y = (int(m.group(2)) + int(m.group(4))) // 2
+    subprocess.run(["adb", "shell", "input", "tap", str(x), str(y)]); print(f"tapped the height button's place at {x},{y}")
+print("height-ish nodes: " + " ; ".join(re.findall(r'text="[^"]*(?:Height|Walls)[^>]{0,160}', s))[:600])
+PY
+      check "height-box-$n"
       echo "$(texts)" | grep -q "Wall height" && echo "- **method $n height box opens**: ok" >> $S || { echo "- **method $n height box opens**: FAIL" >> $S; failed=1; }
       tap_text "Cancel"; check "height-box-closed-$n"
     fi
