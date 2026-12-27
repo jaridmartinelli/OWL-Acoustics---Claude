@@ -461,7 +461,7 @@ const Poly = (() => {
   function fmt(v, unit = 'in') {
     v = Math.max(0, v); if (unit === 'cm') return +(v * 2.54).toFixed(1) + ' cm'; if (unit === 'm') return (v * .0254).toFixed(Math.abs(v * 2.54 - Math.round(v * 2.54)) < .03 ? 2 : 3) + ' m';
     const e = Math.round(v * 16), f = frac16(e % 16), inch = n => (n || !f ? n : '') + (n && f ? ' ' : '') + f + '″'; if (unit === 'in') return inch(Math.floor(e / 16));
-    const ft = Math.floor(e / 192), i = Math.floor(e % 192 / 16); return ft ? ft + '′ ' + inch(i) : inch(i);   /* U-49 (owner, 2026-12-27: "I need to see the inches in the measurements"): a whole foot still says its inches, 15′ 0″ */
+    const ft = Math.floor(e / 192), i = Math.floor(e % 192 / 16); return ft ? ft + '′ ' + (i === 0 && f ? '0 ' + f + '″' : inch(i)) : inch(i);   /* U-49 (owner, 2026-12-27: "I need to see the inches in the measurements"): a whole foot still says its inches, 15′ 0″ */
   }
   const fmtArea = (v, unit = 'in') => unit === 'cm' || unit === 'm' ? (v * .00064516).toFixed(1) + ' m²' : Math.round(v / 144) + ' ft²';
 

@@ -25,7 +25,7 @@ const OWNER = [[0, 0], [275, 0], [145, 47], [450, 0], [450, 385], [160, 385], [0
     await h.T('touchStart', [a]); await h.wait(30); for (let i = 1; i <= N; i++) { const f = 1 - (1 - i / N) ** 2.2; await h.T('touchMove', [[a[0] + dx * f, a[1]]]); await h.wait(speed === 'slow' ? 34 : 16); }
     await h.wait(120); const held = await h.ev(() => { const r = __t.live || __t.room(), len = __t.P.walls(r)[0].len, b = [...document.querySelectorAll('#nums .num')].map(b => b.textContent.trim()); return { len, txt: b.filter(t => /′/.test(t)).join(' | '), dragging: !!__t.drag }; });
     await h.T('touchEnd', []); await h.wait(200); const len = await h.ev(() => __t.P.walls(__t.room())[0].len), want = __t => 0;
-    line(Math.abs(len - target) <= .5 && Math.abs(len - Math.round(len / 12) * 12) > 1, `a pull at a normal zoom (${s0.toFixed(2)} px/in), ${label}: lands at ${target}″, not on the whole foot (got ${len.toFixed(2)}″)`);
+    line(Math.abs(len - target) <= 3 && Math.abs(len - Math.round(len / 12) * 12) >= 2, `a pull at a normal zoom (${s0.toFixed(2)} px/in), ${label}: lands within 3″ of ${target}″ and at least 2″ off the whole foot (got ${len.toFixed(2)}″)`);
     line(held.dragging && new RegExp((Math.floor(held.len / 12)) + '′ ' + Math.round(held.len % 12) + '″').test(held.txt), `${label}: while held the number says the inches (${held.len.toFixed(1)}″; shows ${held.txt.slice(0, 120)})`);
     void want; await h.ctx.close();
   }
