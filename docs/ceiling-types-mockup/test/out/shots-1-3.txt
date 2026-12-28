@@ -1,0 +1,6 @@
+sheet side.phone.light
+sheet solid.phone.dark
+sheet rooms.phone.light
+sheet top.wide.light
+sheet parts.inner.light
+ALL CLEAR

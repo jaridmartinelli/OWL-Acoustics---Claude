@@ -1,0 +1,12 @@
+PASS small every view of every type, every room, every turn: numbers clear of each other
+PASS small type feet: the inches and their fraction stay; type inches: the feet stay
+PASS small a size that cannot be: says why, keeps the keys open, changes nothing
+PASS small drag every handle: it follows, one undo step, the view stays
+PASS small 3D: one finger turns, pinch zooms
+PASS small add-ons: each one added, dragged, typed, turned, deleted
+FAIL small steps: one, two, three; round and oval; B like A
+     three steps: side: len “10″” under bar
+PASS small the small picture opens its view; a call in the middle of a drag changes nothing; kept after a reload
+PASS small a guess stays a guess until OK; feet, inches and eighths can be typed one after the other
+PASS small a long note stays readable
+small: 9 pass, 1 fail

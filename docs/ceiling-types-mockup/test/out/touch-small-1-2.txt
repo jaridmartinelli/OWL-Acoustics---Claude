@@ -1,0 +1,13 @@
+PASS small pick every type; each has its picture, its card and an undo step
+PASS small every size picked, in every type: its number is on the drawing, big, alone and clear
+FAIL small every size of every type typed by hand reads back
+     peak sb 7′ 7″: refused: wanted null, got {"key":"sb","at":"in","bad":"6′ 10⅛″ at most here."}
+PASS small Next goes through the sizes and saves each
+PASS small one finger pans, two fingers zoom, Fit brings it back; nothing else changes
+PASS small turn: A moves to the next wall and comes back; door and window under the slope are pointed out, moved and cut
+PASS small add-ons: tapped on the plan, and on every type
+PASS small note, Show Measurement, the view switches, start over
+PASS small typing on every size: the keys never hide the box or the number
+PASS small a size that pushes into the door says so; Fix shows the two ways out; the drawing does not jump
+PASS small big enough to hit
+small: 10 pass, 1 fail

@@ -1,0 +1,5 @@
+sheet solid.phone.light
+sheet sizes.small.light
+sheet picked.phone.dark
+sheet sizes.inner.light
+ALL CLEAR

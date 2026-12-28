@@ -1,0 +1,11 @@
+PASS inner every view of every type, every room, every turn: numbers clear of each other
+PASS inner type feet: the inches and their fraction stay; type inches: the feet stay
+PASS inner a size that cannot be: says why, keeps the keys open, changes nothing
+PASS inner drag every handle: it follows, one undo step, the view stays
+PASS inner 3D: one finger turns, pinch zooms
+PASS inner add-ons: each one added, dragged, typed, turned, deleted
+PASS inner steps: one, two, three; round and oval; B like A
+PASS inner the small picture opens its view; a call in the middle of a drag changes nothing; kept after a reload
+PASS inner a guess stays a guess until OK; feet, inches and eighths can be typed one after the other
+PASS inner a long note stays readable
+inner: 10 pass, 0 fail

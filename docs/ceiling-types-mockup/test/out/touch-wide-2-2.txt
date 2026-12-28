@@ -1,0 +1,11 @@
+PASS wide every view of every type, every room, every turn: numbers clear of each other
+PASS wide type feet: the inches and their fraction stay; type inches: the feet stay
+PASS wide a size that cannot be: says why, keeps the keys open, changes nothing
+PASS wide drag every handle: it follows, one undo step, the view stays
+PASS wide 3D: one finger turns, pinch zooms
+PASS wide add-ons: each one added, dragged, typed, turned, deleted
+PASS wide steps: one, two, three; round and oval; B like A
+PASS wide the small picture opens its view; a call in the middle of a drag changes nothing; kept after a reload
+PASS wide a guess stays a guess until OK; feet, inches and eighths can be typed one after the other
+PASS wide a long note stays readable
+wide: 10 pass, 0 fail
