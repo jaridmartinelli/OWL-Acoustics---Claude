@@ -1,4 +1,4 @@
-/* Piano rules: sizes, outlines, gaps to walls, fitting, snapping. No drawing, no page. Inches; x to the right, y down; angles in degrees, clockwise as seen on the plan.
+/* Piano rules: sizes, outlines, gaps to walls, fitting, search. No snapping, on purpose: people do not line pianos up. No drawing, no page. Inches; x to the right, y down; angles in degrees, clockwise as seen on the plan.
    A piano's own frame: u runs from the player's left hand to the right, v runs from the far end to the player. The keyboard front is at v = d/2.
    At 0 degrees the player sits at the bottom of the plan and looks up. The curved side of a grand is always on the player's right, so there is no mirror. */
 const Piano = (() => {
@@ -28,7 +28,7 @@ const Piano = (() => {
   };
   const SOURCES = {
     'ya-size': 'Yamaha, piano size comparison', 'ya-dp': 'Yamaha, digital piano spec pages', 'ka-gl': 'Kawai, GL series brochure', 'ka-k': 'Kawai, K series brochure', st: 'Steinway, design brochure', bo: 'Bösendorfer, model pages', ro: 'Roland, FP-30X specs', no: 'Nord, Stage 4 specs', ca: 'Casio, PX-S1100 specs',
-    bb: 'Blue Book of Pianos: height range and about 5 ft wide, 2 to 2½ ft deep. Measure yours', ch: 'One antique dealer listing. Measure yours', own: 'Your own size',
+    bb: 'Blue Book of Pianos: height range and about 5 ft wide, 2 to 2½ ft deep. Measure yours', ch: 'One antique dealer listing. Measure yours', own: 'Your own size', plain: 'A usual size of its class',
   };
   const model = id => { for (const t in LIST) { const m = LIST[t].find(k => k.id === id); if (m) return { ...m, type: t }; } return null; };
   const LIM = { w: [30, 100], d: [6, 130], h: [3, 90] };
@@ -160,19 +160,8 @@ const Piano = (() => {
     return out;
   }
 
-  /* ---- snapping ---- tol: how near counts, in inches (it follows the zoom) */
-  const HAND = 4, BOX = p => p.shape !== 'grand';
-  function snapMove(r, p, tol, unit = 1) {
-    const q = settleSoft(r, p); if (!q) return { p, hits: [] }; const G = pair(r, q), W = walls(r), hits = []; let m = { ...q }; const T = [];
-    G.forEach((g, n) => { const w = W[g.i], C = []; C.push([0, 'wall', tol * 1.2]); if (BOX(p)) C.push([HAND, 'hand', tol * .6]); C.push([Math.round(g.g / unit) * unit, '', unit]); let b = null; for (const [v, k, t] of C) if (Math.abs(g.g - v) <= t) { b = { v, k }; break; } T.push({ i: g.i, v: b ? b.v : g.g, k: b ? b.k : '' }); });
-    // the middle of a wall that the piano lies along
-    if (G.length === 2) for (const n of [0, 1]) { const g = G[n], o = G[1 - n], w = W[g.i]; if (!g.flat || across(w, W[o.i]) < .98) continue; const O = outline(m), t = O.map(k => (k.x - w.a.x) * w.ux + (k.y - w.a.y) * w.uy), mid = (Math.min(...t) + Math.max(...t)) / 2, off = w.len / 2 - mid; if (Math.abs(off) <= tol) { const s = (w.ux * W[o.i].nx + w.uy * W[o.i].ny); if (T[1 - n].k === '') { T[1 - n].v = o.g + off * s; T[1 - n].k = 'mid'; T[1 - n].on = g.i; } } }
-    for (let n = 0; n < T.length; n++) { const z = setGap(r, m, T[n].i, Math.max(0, T[n].v), T.length > 1 ? T[1 - n].i : null); if (z) m = z; } if (!inside(r.p, outline(m))) return { p: q, hits: [] }; for (const t of T) if (t.k) hits.push(t); return { p: m, hits };
-  }
-  const settleSoft = (r, p) => push(r, p);
-  function snapTurn(r, a, tol = 4) { let b = null; for (const w of walls(r)) { const k = Math.atan2(w.uy, w.ux) * 180 / Math.PI; for (let i = 0; i < 4; i++) { const t = norm(k + i * 90), d = Math.abs(norm(a - t + 180) - 180); if (d < tol && (!b || d < b.d)) b = { a: t, d, k: 'wall' }; } } if (b) return { a: +b.a.toFixed(9), k: 'wall' }; const s = Math.round(a / 15) * 15; if (Math.abs(a - s) < 3) return { a: norm(s), k: '15' }; return { a: norm(Math.round(a)), k: '' }; }
-
   /* ---- a first place ---- the best free spot for a piano added with a tap */
+  const HAND = 4;
   function firstPlace(r, p, all = []) {
     const W = walls(r), C = []; if (p.shape !== 'grand') for (const w of [...W].sort((a, b) => b.len - a.len)) for (const f of [.5, .3, .7, .2, .8]) C.push(() => { const g = toWall(r, { ...p, x: w.a.x + w.ux * w.len * f + w.nx * 30, y: w.a.y + w.uy * w.len * f + w.ny * 30 }, w.i, p.type === 'upright' || p.type === 'small' ? HAND : 0); return g; });
     else { const b = box(r.p), c = { x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2 }; for (const [fx, fy] of [[.5, .5], [.4, .5], [.6, .5], [.5, .4], [.5, .6], [.35, .4], [.65, .6], [.3, .6], [.7, .35]]) for (const a of [0, 45, 315, 90, 270, 180, 135, 225]) C.push(() => settle(r, { ...p, a, x: b[0] + (b[2] - b[0]) * fx, y: b[1] + (b[3] - b[1]) * fy })); }
@@ -185,6 +174,18 @@ const Piano = (() => {
   // a typed or pulled size: the side opposite to the one that moves stays. A listed piano becomes your own size.
   function resize(r, p, k, val, from) { const v = Math.min(LIM[k][1], Math.max(LIM[k][0], val)), q = { ...p, [k]: v }; if (p.model) { q.base = p.name; q.name = 'My ' + TYPES[p.type].name.toLowerCase(); q.model = null; q.src = 'own'; } if (k !== 'h') { const A = axes(p), s = (v - p[k]) / 2 * (from || (k === 'd' ? -1 : 1)); if (k === 'd') { q.x += A.vx * s; q.y += A.vy * s; } else { q.x += A.ux * s; q.y += A.uy * s; } } return q; }
 
+  /* ---- the plain sizes ---- all most people ever see. The names are the trade's own; no body fixes the lengths, so each size is a usual one of its class (STUDY.md) */
+  const SIZES = {
+    baby: { type: 'grand', name: 'Baby', full: 'Baby grand', w: 59, d: 63, h: 40 }, parlor: { type: 'grand', name: 'Parlor', full: 'Parlor grand', w: 59, d: 74, h: 40 }, concert: { type: 'grand', name: 'Concert', full: 'Concert grand', w: 62, d: 108, h: 40 },
+    console: { type: 'upright', name: 'Console', full: 'Console upright', w: 58, d: 24, h: 42 }, full: { type: 'upright', name: 'Full size', full: 'Full-size upright', w: 60, d: 25, h: 48 },
+  };
+  const KINDS = { grand: ['baby', 'parlor', 'concert'], upright: ['console', 'full'] };
+  function plain(key) { const z = SIZES[key]; return { id: uid(), type: z.type, size: key, model: null, name: z.full, shape: TYPES[z.type].shape, w: z.w, d: z.d, h: z.h, keys: 88, src: 'plain', x: 0, y: 0, a: 0, lid: 'closed' }; }
+  // a listed model; makers that give no height get the usual one
+  function listed(id) { const m = model(id); return m && { id: uid(), type: m.type, size: null, model: m.id, name: (m.brand + ' ' + m.name).trim(), shape: TYPES[m.type].shape, w: m.w, d: m.d, h: m.h || 40, keys: m.keys || 88, src: m.src, x: 0, y: 0, a: 0, lid: 'closed' }; }
+  // another piano in the same place: the middle of the keyboard stays, so the player's seat does not move
+  function become(r, p, n) { const q = { ...n, id: p.id, a: p.a }, f = place(p, 0, p.d / 2), A = axes(q); q.x = f.x - A.vx * q.d / 2; q.y = f.y - A.vy * q.d / 2; return settle(r, q) || q; }
+
   const ft = v => v * 12, RECT = (w, h) => [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }];
   const ROOMS = {
     living: { name: 'Living room', p: RECT(ft(18), ft(14)), o: [{ k: 'door', wall: 2, at: 18, w: 32, hinge: 'start' }, { k: 'window', wall: 0, at: 66, w: 72 }] },
@@ -192,6 +193,6 @@ const Piano = (() => {
     ell: { name: 'L-shape', p: [{ x: 0, y: 0 }, { x: ft(11), y: 0 }, { x: ft(11), y: ft(7) }, { x: ft(20), y: ft(7) }, { x: ft(20), y: ft(16) }, { x: 0, y: ft(16) }], o: [{ k: 'door', wall: 1, at: 30, w: 32, hinge: 'start' }, { k: 'window', wall: 4, at: 80, w: 72 }] },
     tiny: { name: 'Small room', p: RECT(ft(7), ft(6)), o: [{ k: 'door', wall: 2, at: 8, w: 28, hinge: 'start' }] },
   };
-  return { CM, LIST, TYPES, SOURCES, LIM, SEAT, BENCH, HAND, ROOMS, model, local, outline, axes, place, toLocal, sides, walls, wallName, inPoly, closest, area, box, inside, overlap, push, settle, anyFit, gapTo, allGaps, pair, setGap, maxGap, ends, setEnd, turn, toWall, door, ray, behind, seat, soundPoint, checks, snapMove, snapTurn, firstPlace, make, swap, resize, norm, across, turns };
+  return { CM, LIST, TYPES, SOURCES, LIM, SEAT, BENCH, HAND, ROOMS, model, local, outline, axes, place, toLocal, sides, walls, wallName, inPoly, closest, area, box, inside, overlap, push, settle, anyFit, gapTo, allGaps, pair, setGap, maxGap, ends, setEnd, turn, toWall, door, ray, behind, seat, soundPoint, checks, firstPlace, SIZES, KINDS, plain, listed, become, make, swap, resize, norm, across, turns };
 })();
 if (typeof module !== 'undefined') module.exports = Piano;
