@@ -56,6 +56,15 @@ Sizes are the ones in the owner's shots (metric defaults of Floor Plan Creator).
 - It goes to the nearest wall. Too wide for the gap: it is made narrower and says so (default). It never lies on another piece.
 - Other numbers stay when a piece is picked (default, as in the shots). The mockup's switch hides them.
 
+## Doors that swing outward (owner, Dec 28 10:24 UTC)
+
+"Make doors that swing outward show using a very very subtle underlay, this should get rid of the swing line unless the actual door is selected."
+
+- **Not picked** (Door and Double, opening outside): no swing line. The swing area is a flat fill under every line and number: light `rgb(106 116 130 / .06)`, dark `rgb(152 163 177 / .07)`. The open door itself is a 1.8 px line: light `rgb(106 116 130 / .34)`, dark `rgb(152 163 177 / .34)`.
+- **Held or picked:** as before, with the swing line and full colors.
+- Doors that swing into the room keep their swing line (ours; the owner spoke of outward ones only). The list's icons keep it too, so each symbol stays easy to tell.
+- Outside numbers may lie over the faint area. They only slide to miss the open door's own line.
+
 ## Handles
 
 - Arrows at both ends on every type: they change the width, and the other end stays put. At least 72 px apart, so the middle stays free for moving the piece.

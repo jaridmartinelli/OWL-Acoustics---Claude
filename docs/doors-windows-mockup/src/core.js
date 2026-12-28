@@ -155,6 +155,8 @@ const boxQ = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 const quad = (e, x, y) => { const a = (e.rot || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), w = e.w / 2, h = e.h / 2; return [[-w, -h], [w, -h], [w, h], [-w, h]].map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]); };
 const LOOK = { len: [11, 700, 6, 15], short: [9, 600, 6, 13], big: [13, 700, 12, 22], ang: [10, 700, 6, 15], area: [11, 700, 6, 16], note: [11, 500, 8, 15], name: [10, 600, 8, 14] };
 
+/* Owner, Dec 28: a door that swings outward is only a very faint area under the numbers, with no swing line, until it is held or picked. */
+const swingsOut = o => o.side < 0 && (o.k === 'door' || o.k === 'double');
 /* The whole chart as SVG.
    v: { W: walls, ops, cam, w, h, free, sel, held, others, measure, still }
    held: { mode: new | move | end | grip, id, hit, end, x, y } while a finger is down on a piece; others: stay | hide */
@@ -167,7 +169,7 @@ function draw(v) {
   for (const o of ops) { const w = W[o.w], q = (d, z) => S(at(w, d, z)); gaps += `<path class="gap" d="${path([q(o.pos, .8 * k), q(o.pos + o.wd, .8 * k), q(o.pos + o.wd, -T - .8 * k), q(o.pos, -T - .8 * k)], 1)}"/>`; }
   out.push(gaps);
   for (const w of W) { const cut = onWall(ops, w.i); let from = 0; for (const o of [...cut, { pos: w.len, wd: 0 }]) { if (o.pos - from > .01) out.push(ln('edge' + quiet, S(at(w, from, 0)), S(at(w, o.pos, 0)))); from = o.pos + o.wd; } if (w.len * s > 30 && !cut.some(o => o.pos - 2 <= w.len / 2 && o.pos + o.wd + 2 >= w.len / 2) && !hide) { const a = S(at(w, w.len / 2, 0)), b = { x: a.x + w.nx * 5, y: a.y + w.ny * 5 }; out.push(ln('half' + quiet, a, b)); solid.push(boxQ(Math.min(a.x, b.x) - 1.5, Math.min(a.y, b.y) - 1.5, Math.max(a.x, b.x) + 1.5, Math.max(a.y, b.y) + 1.5)); } }
-  for (const o of ops) { const w = W[o.w], short = room4(W, ops, o), c = (lit && o === act ? ' on' : '') + (short ? ' tight' : ''); for (const [cls, q] of symbol(o, T, k)) { const shut = / shut/.test(cls); out.push(`<path class="s-${cls.replace(' shut', '')}${c}" d="${path(q.map(([d, z]) => S(at(w, d, z))), shut)}"/>`); } }
+  for (const o of ops) { const w = W[o.w], short = room4(W, ops, o), c = (lit && o === act ? ' on' : '') + (short ? ' tight' : ''), faint = swingsOut(o) && o !== act ? ' under' : ''; for (const [cls, q] of symbol(o, T, k)) { if (faint && cls === 'arc') continue; const shut = / shut/.test(cls); out.push(`<path class="s-${cls.replace(' shut', '')}${c}${/fan|leaf|panel/.test(cls) ? faint : ''}" d="${path(q.map(([d, z]) => S(at(w, d, z))), shut)}"/>`); } }
 
   /* handles: none while a new or a moving piece is held; while one handle is held, only that one */
   let hp = act && !v.bare ? pads(W, act, cam, v.free, v.block) : [];
@@ -213,7 +215,7 @@ function draw(v) {
   for (const q of dots) solid.push(boxQ(q.x - 3.5, q.y - 3.5, q.x + 3.5, q.y + 3.5));
 
   /* every number takes the nearest free spot: outward row by row, or along its line */
-  const f = v.free, put = [], leads = [], swings = ops.filter(o => o.side < 0 && /door|double|folding/.test(o.k)).map(o => { const w = W[o.w], deep = o.k === 'door' ? o.wd : o.k === 'double' ? o.wd * Math.max(o.split, 100 - o.split) / 100 : o.wd * .24, q = (d, z) => { const p = S(at(w, d, z)); return [p.x, p.y]; }; return [q(o.pos, -T), q(o.pos + o.wd, -T), q(o.pos + o.wd, -T - deep), q(o.pos, -T - deep)]; });   // an outside number slides off an open door where its line leaves room
+  const f = v.free, put = [], leads = [], swings = ops.filter(o => o.side < 0 && /door|double|folding/.test(o.k)).flatMap(o => { const w = W[o.w], deep = o.k === 'door' ? o.wd : o.k === 'double' ? o.wd * Math.max(o.split, 100 - o.split) / 100 : o.wd * .24, q = (d, z) => { const p = S(at(w, d, z)); return [p.x, p.y]; }; if (swingsOut(o) && o !== act) return (o.k === 'double' ? [[o.pos, o.wd * o.split / 100], [o.pos + o.wd, o.wd * (1 - o.split / 100)]] : [[o.end ? o.pos + o.wd : o.pos, o.wd]]).map(([d, r]) => [q(d - 2.5 * k, -T), q(d + 2.5 * k, -T), q(d + 2.5 * k, -T - r), q(d - 2.5 * k, -T - r)]); return [[q(o.pos, -T), q(o.pos + o.wd, -T), q(o.pos + o.wd, -T - deep), q(o.pos, -T - deep)]]; });   // an outside number slides off an open door where its line leaves room
   for (const e of L.sort((a, b) => a.pri - b.pri)) {
     const sn = Math.abs(Math.sin(e.rot * Math.PI / 180)), cs = Math.abs(Math.cos(e.rot * Math.PI / 180)), bw = e.w * cs + e.h * sn, bh = e.w * sn + e.h * cs, ax = -e.oy, ay = e.ox; let best = null;
     for (const r of [0, 1, 2, 3, 4, 5, 6, 7, 8, -1, -2, -3]) { if (best && best.ok && best.c <= Math.abs(r) * 6) break; for (const t of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 8, -8, 10, -10]) { const x = clamp(e.x + e.ox * ROW * r + ax * 12 * t, f.x0 + bw / 2 + 2, f.x1 - bw / 2 - 2), y = clamp(e.y + e.oy * ROW * r + ay * 12 * t, f.y0 + bh / 2 + 2, f.y1 - bh / 2 - 2), Q = quad(e, x, y); let hit = 0; for (const o of solid) hit += sat(Q, o); parQ.forEach((o, i) => { if (i !== e.own) hit += sat(Q, o); }); const soft = e.out && swings.some(o => sat(Q, o)) ? 13 : 0, c = (hit ? 1e4 + hit * 100 : 0) + soft + Math.abs(r) * 6 + Math.abs(t) * (!r && 12 * Math.abs(t) <= (e.slack || 0) ? 2 : 9); if (!best || c < best.c) best = { c, x, y, Q, ok: !hit }; if (!hit && !soft) break; } }

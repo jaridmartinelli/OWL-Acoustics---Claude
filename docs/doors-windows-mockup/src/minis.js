@@ -3,7 +3,7 @@ const MINIS = measure => {
   const D = DW, W = D.walls('square'), T = D.T, S0 = 1.777, N = v => +v.toFixed(1), L = W[2].len;
   const ring = (x, y, r = 17, ry = r) => `<ellipse class="spot" cx="${N(x)}" cy="${N(y)}" rx="${r}" ry="${ry}"/>`, cut = (svg, x, y, w, h, over = '') => `<svg class="chart mini" viewBox="${N(x)} ${N(y)} ${N(w)} ${N(h)}" aria-hidden="true">${svg}${over}</svg>`;
   /* one piece on the bottom wall; at S0 the room's inside runs from x 54 to 334 and its bottom wall from y 308.6 to 316.6 */
-  const shot = (o, v = {}) => { const s = v.s || S0, walls = v.W || W, cam = { s, px: -T, py: -T, ox: 46, oy: 46 }, r = D.draw({ W: walls, ops: v.ops || [o], cam, w: 388, h: 420, free: v.free || { x0: 0, y0: 0, x1: 388, y1: 420 }, sel: v.held ? null : o.id, held: v.held ? { mode: 'new', id: o.id, hit: v.line === undefined ? null : { line: v.line }, ...v.held } : null, others: v.others || 'stay', names: false, measure, bare: v.bare, plain: v.plain, keep: v.keep }); return { ...r, cam, label: (c, t) => r.labels.find(l => l.cls === c && (!t || l.text === t)) }; };
+  const shot = (o, v = {}) => { const s = v.s || S0, walls = v.W || W, cam = { s, px: -T, py: -T, ox: 46, oy: 46 }, r = D.draw({ W: walls, ops: v.ops || [o], cam, w: 388, h: 420, free: v.free || { x0: 0, y0: 0, x1: 388, y1: 420 }, sel: v.held || v.idle ? null : o.id, held: v.held ? { mode: 'new', id: o.id, hit: v.line === undefined ? null : { line: v.line }, ...v.held } : null, others: v.others || 'stay', names: false, measure, bare: v.bare, plain: v.plain, keep: v.keep }); return { ...r, cam, label: (c, t) => r.labels.find(l => l.cls === c && (!t || l.text === t)) }; };
   const door = D.make('door', { w: 2, pos: 63 }), free = shot(door, { held: {} }), go = shot(door), hidden = shot(door, { others: 'hide' }), named = shot(door, { held: {}, others: 'hide', keep: e => e.cls === 'name' || e.me }), P0 = { plain: 1 }, pFree = shot(door, { ...P0, held: {} }), pLine = shot(door, { ...P0, held: {}, line: L / 2 }), pGo = shot(door, P0), pBare = shot(door, { ...P0, bare: 1 }), w = 156, h = 112, X = 116;
 
   /* a phone in outline, to show where on the screen a thing is */
@@ -15,6 +15,7 @@ const MINIS = measure => {
   const name = named.label('name'), row = (n, a, b, more) => ({ name: n, figs: [[...a, 'Held'], [...b, 'Let go']], ...more }), top = (r, on = 1) => cut(r.svg, 134, 12, 120, 84, on ? ring(194, 28, 27, 11) : '');
   const states = [
     row('Piece', [cut(pFree.svg, X, 284, w, h), 'Plain colors'], [cut(pBare.svg, X, 284, w, h), 'Blue, with an outline']),
+    { name: 'Door that swings out', figs: [[cut(shot(door, { ...P0, idle: 1 }).svg, X, 284, w, h), 'Faint, with no swing line', 'Not picked'], [cut(pGo.svg, X, 284, w, h), 'The swing line shows', 'Held or picked']] },
     row('Its name', [cut(named.svg, X, 226, w, h, ring(name.x, name.y - 1, name.w / 2 + 9, 9)), 'Beside it'], [sizes, 'In the box, top left']),
     row('Handles', [cut(pFree.svg, X, 284, w, h), 'None'], [cut(pGo.svg, X, 284, w, h), 'Arrows at both ends, plus the round one']),
     row('Wall lines', [cut(pFree.svg, 30, 30, w, h, ring(118, 54, 30, 11)), 'Fade back'], [cut(pGo.svg, 30, 30, w, h, ring(118, 54, 30, 11)), 'Back to normal']),
