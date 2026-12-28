@@ -1,0 +1,1 @@
+d3b0aacba19dfed528cd08c99b3fc1b4572c5f90 U-52: sliding a wall shows the walls whose lengths change; area hides with a picked wall; Next picks the next wall; older checks follow the box

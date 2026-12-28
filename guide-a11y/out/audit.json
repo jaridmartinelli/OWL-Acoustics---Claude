@@ -1,0 +1,3007 @@
+{
+ "builds": {
+  "new": {
+   "axe": {
+    "aria-required-parent": {
+     "states": [
+      "nothing picked, Shape | 414x810 light ×5",
+      "Add | 414x810 light ×5",
+      "View | 414x810 light ×5",
+      "Snap | 414x810 light ×5",
+      "More | 414x810 light ×5",
+      "a wall picked | 414x810 light ×5",
+      "a corner picked | 414x810 light ×5",
+      "a door picked | 414x810 light ×5",
+      "large 3D | 414x810 light ×5",
+      "facing a wall | 414x810 light ×5",
+      "Settings | 414x810 light ×5",
+      "How it works | 414x810 light ×5",
+      "Floors | 414x810 light ×5",
+      "Share | 414x810 light ×5",
+      "Export | 414x810 light ×5",
+      "nothing picked, Shape | 852x860 light ×5",
+      "Add | 852x860 light ×5",
+      "View | 852x860 light ×5",
+      "Snap | 852x860 light ×5",
+      "More | 852x860 light ×5",
+      "a wall picked | 852x860 light ×5",
+      "a corner picked | 852x860 light ×5",
+      "a door picked | 852x860 light ×5",
+      "large 3D | 852x860 light ×5",
+      "facing a wall | 852x860 light ×5",
+      "Settings | 852x860 light ×5",
+      "How it works | 852x860 light ×5",
+      "Floors | 852x860 light ×5",
+      "Share | 852x860 light ×5",
+      "Export | 852x860 light ×5",
+      "nothing picked, Shape | 414x810 dark ×5",
+      "Add | 414x810 dark ×5",
+      "View | 414x810 dark ×5",
+      "Snap | 414x810 dark ×5",
+      "More | 414x810 dark ×5",
+      "a wall picked | 414x810 dark ×5",
+      "a corner picked | 414x810 dark ×5",
+      "a door picked | 414x810 dark ×5",
+      "large 3D | 414x810 dark ×5",
+      "facing a wall | 414x810 dark ×5",
+      "Settings | 414x810 dark ×5",
+      "How it works | 414x810 dark ×5",
+      "Floors | 414x810 dark ×5",
+      "Share | 414x810 dark ×5",
+      "Export | 414x810 dark ×5"
+     ],
+     "ex": [
+      [
+       "<button class=\"tab\" role=\"tab\" data-act=\"tab:shape\" aria-selected=\"true\"><span><svg viewBox=\"0 0 24 24\" aria-h",
+       "Required ARIA parent role not present: tablist"
+      ]
+     ]
+    }
+   },
+   "states": {
+    "nothing picked, Shape": {
+     "small": [],
+     "tiny": {
+      "9": [
+       "4½″"
+      ],
+      "11": [
+       "ABOUT 188 ft²",
+       "15′ 0½″",
+       "?",
+       "12′ 6″"
+      ]
+     },
+     "wide": false,
+     "controls": [
+      "button Undo",
+      "button Redo",
+      "button Square",
+      "button L shape",
+      "button U shape",
+      "button T shape",
+      "button Draw it",
+      "button Slant",
+      "button Nook",
+      "button Corner",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": []
+    },
+    "Add": {
+     "small": [],
+     "tiny": {
+      "9": [
+       "4½″"
+      ],
+      "11": [
+       "ABOUT 188 ft²",
+       "15′ 0½″",
+       "?",
+       "12′ 6″"
+      ]
+     },
+     "wide": false,
+     "controls": [
+      "button Undo",
+      "button Redo",
+      "button Door",
+      "button Window",
+      "button Raised floor",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": []
+    },
+    "View": {
+     "small": [],
+     "tiny": {
+      "9": [
+       "4½″"
+      ],
+      "11": [
+       "ABOUT 188 ft²",
+       "15′ 0½″",
+       "?",
+       "12′ 6″"
+      ]
+     },
+     "wide": false,
+     "controls": [
+      "button Undo",
+      "button Redo",
+      "button Small 3D",
+      "button Large 3D",
+      "button Drawing only",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": []
+    },
+    "Snap": {
+     "small": [],
+     "tiny": {
+      "9": [
+       "4½″"
+      ],
+      "11": [
+       "ABOUT 188 ft²",
+       "15′ 0½″",
+       "?",
+       "12′ 6″"
+      ]
+     },
+     "wide": false,
+     "controls": [
+      "button Undo",
+      "button Redo",
+      "button Snap on",
+      "button Snap off",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": []
+    },
+    "More": {
+     "small": [],
+     "tiny": {
+      "9": [
+       "4½″"
+      ],
+      "11": [
+       "ABOUT 188 ft²",
+       "15′ 0½″",
+       "?",
+       "12′ 6″"
+      ]
+     },
+     "wide": false,
+     "controls": [
+      "button Undo",
+      "button Redo",
+      "button Floors",
+      "button Share",
+      "button Export",
+      "button Settings",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": []
+    },
+    "a wall picked": {
+     "small": [
+      [
+       "Length",
+       55,
+       26
+      ],
+      [
+       "Thickness",
+       69,
+       26
+      ],
+      [
+       "Feet, 12. Tap to type",
+       66,
+       42
+      ],
+      [
+       "Inches, 6. Tap to type",
+       66,
+       42
+      ],
+      [
+       "Show Measurement",
+       141,
+       32
+      ],
+      [
+       "Add a note",
+       40,
+       34
+      ]
+     ],
+     "tiny": {
+      "11": [
+       "Length",
+       "Thickness",
+       "ft",
+       "in"
+      ]
+     },
+     "wide": false,
+     "controls": [
+      "button Length",
+      "button Thickness",
+      "button Feet, 12. Tap to type",
+      "button Inches, 6. Tap to type",
+      "checkbox Show Measurement",
+      "button Add a note",
+      "button Undo",
+      "button Redo",
+      "button Split",
+      "button Delete",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": []
+    },
+    "a corner picked": {
+     "small": [
+      [
+       "Angle of this corner, 90°. Tap to type",
+       66,
+       42
+      ]
+     ],
+     "tiny": {
+      "9": [
+       "4½″"
+      ],
+      "10": [
+       "90°"
+      ],
+      "11": [
+       "ABOUT 188 ft²",
+       "15′ 0½″",
+       "?",
+       "12′ 6″",
+       "°"
+      ]
+     },
+     "wide": false,
+     "controls": [
+      "button Angle of this corner, 90°. Tap to type",
+      "button Undo",
+      "button Redo",
+      "button Slant",
+      "button Move alone",
+      "button Delete",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": []
+    },
+    "a door picked": {
+     "small": [
+      [
+       "Width",
+       51,
+       26
+      ],
+      [
+       "Left space",
+       73,
+       26
+      ],
+      [
+       "Right space",
+       80,
+       26
+      ],
+      [
+       "Feet, 2. Tap to type",
+       66,
+       42
+      ],
+      [
+       "Inches, 8. Tap to type",
+       66,
+       42
+      ]
+     ],
+     "tiny": {
+      "11": [
+       "Width",
+       "Left space",
+       "Right space",
+       "ft",
+       "in"
+      ]
+     },
+     "wide": false,
+     "controls": [
+      "button Width",
+      "button Left space",
+      "button Right space",
+      "button Feet, 2. Tap to type",
+      "button Inches, 8. Tap to type",
+      "button Undo",
+      "button Redo",
+      "button Turn",
+      "button Copy",
+      "button Delete",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": []
+    },
+    "typing a size": {
+     "small": [
+      [
+       "Length",
+       55,
+       26
+      ],
+      [
+       "Thickness",
+       69,
+       26
+      ],
+      [
+       "Feet, 12. Tap to type",
+       66,
+       42
+      ],
+      [
+       "Inches, 6. Tap to type",
+       66,
+       42
+      ],
+      [
+       "Show Measurement",
+       141,
+       32
+      ],
+      [
+       "Add a note",
+       40,
+       34
+      ]
+     ],
+     "tiny": {
+      "11": [
+       "Length",
+       "Thickness",
+       "ft",
+       "in"
+      ]
+     },
+     "wide": false,
+     "controls": [
+      "button Length",
+      "button Thickness",
+      "button Feet, 12. Tap to type",
+      "button Inches, 6. Tap to type",
+      "checkbox Show Measurement",
+      "button Add a note",
+      "slider Part of an inch",
+      "button 1",
+      "button 2",
+      "button 3",
+      "button Delete",
+      "button 4",
+      "button 5",
+      "button 6",
+      "button Type the inches",
+      "button 7",
+      "button 8",
+      "button 9",
+      "button Done",
+      "button Close the keys",
+      "button 0",
+      "button Point"
+     ],
+     "noName": 0,
+     "twice": []
+    },
+    "large 3D": {
+     "small": [
+      [
+       "Ceiling height, 8′ 0″, not measured yet",
+       73,
+       34
+      ],
+      [
+       "Top wall, 15′ 0 1/2″, not measured yet",
+       99,
+       34
+      ],
+      [
+       "Left wall, 12′ 6″, not measured yet",
+       84,
+       34
+      ]
+     ],
+     "tiny": {},
+     "wide": false,
+     "controls": [
+      "button Ceiling height, 8′ 0″, not measured yet",
+      "button Top wall, 15′ 0 1/2″, not measured yet",
+      "button Left wall, 12′ 6″, not measured yet",
+      "button Undo",
+      "button Back to the plan",
+      "button Redo",
+      "button Floor",
+      "button Walls",
+      "button Ceiling",
+      "button Face a wall",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": []
+    },
+    "facing a wall": {
+     "small": [
+      [
+       "Left wall, 12′ 6″, not measured yet",
+       84,
+       34
+      ],
+      [
+       "Ceiling height, 8′ 0″, not measured yet",
+       73,
+       34
+      ]
+     ],
+     "tiny": {},
+     "wide": false,
+     "controls": [
+      "button Left wall, 12′ 6″, not measured yet",
+      "button Ceiling height, 8′ 0″, not measured yet",
+      "button Undo",
+      "button Back to the plan",
+      "button Redo",
+      "button Turn left",
+      "button Turn right",
+      "button Large 3D",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": []
+    },
+    "drawing": {
+     "small": [],
+     "tiny": {},
+     "wide": false,
+     "controls": [
+      "button Undo",
+      "button Close the room",
+      "button Redo",
+      "button Last wall back",
+      "button Stop drawing"
+     ],
+     "noName": 0,
+     "twice": []
+    },
+    "Settings": {
+     "small": [],
+     "tiny": {},
+     "wide": false,
+     "controls": [
+      "button ft + in",
+      "button cm",
+      "button m",
+      "button Left",
+      "button Right",
+      "button Light",
+      "button Dark",
+      "button Fit my thumb",
+      "button All the same",
+      "button Like Floor Plan Creator",
+      "button Earlier style",
+      "button Tap to edit",
+      "button With buttons",
+      "button See-through",
+      "button Groups on top",
+      "button Off",
+      "button Two-finger tap undoes, double tap fits",
+      "button None",
+      "button Magnets",
+      "button Pieces",
+      "button 3D",
+      "button Typing",
+      "button Undo",
+      "button Off",
+      "button Above the buttons",
+      "button Off",
+      "button While dragging",
+      "button Off",
+      "button On the keys",
+      "button Off",
+      "button Stick",
+      "button Tuner",
+      "button How it works",
+      "button Start over",
+      "button Close",
+      "button Undo",
+      "button Redo",
+      "button Square",
+      "button L shape",
+      "button U shape",
+      "button T shape",
+      "button Draw it",
+      "button Slant",
+      "button Nook",
+      "button Corner",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": [
+      "button Off",
+      "button Undo"
+     ]
+    },
+    "How it works": {
+     "small": [],
+     "tiny": {},
+     "wide": false,
+     "controls": [
+      "button Close",
+      "button Undo",
+      "button Redo",
+      "button Square",
+      "button L shape",
+      "button U shape",
+      "button T shape",
+      "button Draw it",
+      "button Slant",
+      "button Nook",
+      "button Corner",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": []
+    },
+    "Floors": {
+     "small": [],
+     "tiny": {},
+     "wide": false,
+     "controls": [
+      "button Main floor About 188 ft²",
+      "button Start with the same walls",
+      "button Basement",
+      "button 2nd floor",
+      "button 3rd floor",
+      "button Attic",
+      "button Close",
+      "button Undo",
+      "button Redo",
+      "button Square",
+      "button L shape",
+      "button U shape",
+      "button T shape",
+      "button Draw it",
+      "button Slant",
+      "button Nook",
+      "button Corner",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": []
+    },
+    "Share": {
+     "small": [],
+     "tiny": {},
+     "wide": false,
+     "controls": [
+      "button Copy the text",
+      "button Close",
+      "button Undo",
+      "button Redo",
+      "button Square",
+      "button L shape",
+      "button U shape",
+      "button T shape",
+      "button Draw it",
+      "button Slant",
+      "button Nook",
+      "button Corner",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": []
+    },
+    "Export": {
+     "small": [],
+     "tiny": {},
+     "wide": false,
+     "controls": [
+      "button Copy the drawing (SVG)",
+      "button Copy the data (JSON), all floors",
+      "button Close",
+      "button Undo",
+      "button Redo",
+      "button Square",
+      "button L shape",
+      "button U shape",
+      "button T shape",
+      "button Draw it",
+      "button Slant",
+      "button Nook",
+      "button Corner",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": []
+    }
+   },
+   "tasks": {
+    "SR: pick a wall in the plan": {
+     "can": false,
+     "controls": [
+      "Undo",
+      "Redo",
+      "Square",
+      "L shape",
+      "U shape",
+      "T shape",
+      "Draw it",
+      "Slant",
+      "Nook",
+      "Corner",
+      "Shape",
+      "Add",
+      "View",
+      "Snap",
+      "More"
+     ]
+    },
+    "SR: what is read of the plan": [
+     "region: Your room",
+     "region: Buttons",
+     "StaticText: Measure from wall to wall. Type every size with a “?”.",
+     "StaticText: 4½″",
+     "StaticText: 4½″",
+     "StaticText: 4½″",
+     "StaticText: 4½″",
+     "StaticText: 4½″",
+     "StaticText: 4½″",
+     "StaticText: 4½″",
+     "StaticText: 4½″",
+     "StaticText: ABOUT 188 ft²",
+     "StaticText: 15′ 0½″",
+     "StaticText: ?",
+     "StaticText: 15′ 0½″",
+     "StaticText: 12′ 6″",
+     "StaticText: ?",
+     "StaticText: 12′ 6″",
+     "StaticText: Square",
+     "StaticText: L shape",
+     "StaticText: U shape",
+     "StaticText: T shape",
+     "StaticText: Draw it",
+     "StaticText: Slant",
+     "StaticText: Nook",
+     "StaticText: Corner",
+     "StaticText: Shape",
+     "StaticText: Add",
+     "StaticText: View",
+     "StaticText: Snap",
+     "StaticText: More"
+    ],
+    "SR: type a wall size by way of 3D": [
+     "View",
+     "Large 3D",
+     "3D controls: Ceiling height, 8′ 0″, not measured yet / Top wall, 15′ 0 1/2″, not measured yet / Left wall, 12′ 6″, not measured yet / Undo / Back to the plan / Redo / Floor / Walls / Ceiling / Face a wall / Shape / Add / View / Snap / More",
+     "Face a wall",
+     "wall view controls: Ceiling height, 8′ 0″, not measured yet / Left wall, 12′ 6″, not measured yet / Undo / Back to 3D / Redo / Turn left / Turn right / Large 3D / Shape / Add / View / Snap / More",
+     "pressed: Left wall, 12′ 6″, not measured yet",
+     "[[180.5,150,180.5,150],[180.5,174,180.5,174]]"
+    ],
+    "SR: ceiling height": [
+     "Ceiling height, 8′ 0″, not measured yet",
+     108
+    ],
+    "SR: add a door, then move and delete it": [
+     "Door",
+     "[[\"door\",\"wxeu6wh\",74,32]]",
+     "controls: Width / Left space / Right space / Feet, 2. Tap to type / Inches, 8. Tap to type / Undo / Redo / Turn / Copy / Delete / Shape / Add / View / Snap / More",
+     "left space: Left space",
+     "feet: Feet, 6. Tap to type",
+     "[[\"door\",\"wxeu6wh\",26,32]]",
+     "Delete",
+     "[]"
+    ],
+    "SR: get back to a door already in the room": {
+     "plan": [],
+     "wallViews": [
+      [],
+      [
+       "Window, space on the left, 4′ 2″",
+       "Window width, 3′ 4″",
+       "Window, space on the right, 7′ 6 1/2″"
+      ],
+      [],
+      [
+       "Door, space on the left, 3′ 4″",
+       "Door width, 2′ 8″",
+       "Door, space on the right, 9′ 0 1/2″"
+      ]
+     ]
+    },
+    "SR: read the whole room as text": "Main floor: About 188 ft²\n1. Top wall: 15′ 0 1/2″ (not measured yet)\n   Window 3′ 4″ wide, 3′ 8″ high, 3′ 0″ above the floor, 4′ 2″ from the left\n2. Right wall: 12′ 6″ (not measured yet)\n3. Bottom wall: 15′ 0 1/2″ (not measured yet)\n   Door 2′ 8″ wide, 6′ 8″ high, 3′ 4″ from the left\n4. Left wall: 12′ 6″ (not measured yet)\nCeiling height: 8′ 0″ (not measured yet)",
+    "Taps only: a door onto a chosen wall": [
+     "wanted wall 0, got 0",
+     "wanted wall 1, got 0",
+     "wanted wall 2, got 0",
+     "wanted wall 3, got 0"
+    ],
+    "Taps only: controls for zoom, moving the view, turning the 3D": {
+     "plan": [],
+     "model": [
+      "Ceiling height, 8′ 0″, not measured yet",
+      "Top wall, 15′ 0 1/2″, not measured yet",
+      "Left wall, 12′ 6″, not measured yet",
+      "Undo",
+      "Back to the plan",
+      "Redo",
+      "Floor",
+      "Walls",
+      "Ceiling",
+      "Face a wall",
+      "Shape",
+      "Add",
+      "View",
+      "Snap",
+      "More"
+     ]
+    }
+   },
+   "focus": [
+    [
+     "open Add",
+     "focus after: nowhere",
+     "sheet open, focus inside: null",
+     "heard: "
+    ],
+    [
+     "add a door",
+     "focus after: nowhere",
+     "sheet open, focus inside: null",
+     "heard: hint: Door added. Slide your finger to move it, or type its sizes at the top left."
+    ],
+    [
+     "tap the first size box",
+     "focus after: nowhere",
+     "sheet open, focus inside: null",
+     "heard: hint: Door width | say: Door width"
+    ],
+    [
+     "press 3",
+     "focus after: nowhere",
+     "sheet open, focus inside: null",
+     "heard: hint: Slide anywhere to move it. Pull a dot to resize it."
+    ],
+    [
+     "press Done",
+     "focus after: nowhere",
+     "sheet open, focus inside: null",
+     "heard: "
+    ],
+    [
+     "Delete",
+     "focus after: nowhere",
+     "sheet open, focus inside: null",
+     "heard: hint: Door removed. Undo brings it back."
+    ],
+    [
+     "Undo",
+     "focus after: nowhere",
+     "sheet open, focus inside: null",
+     "heard: say: Undone"
+    ],
+    [
+     "open More",
+     "focus after: nowhere",
+     "sheet open, focus inside: null",
+     "heard: hint: Measure from wall to wall. Type every size with a “?”."
+    ],
+    [
+     "open Settings",
+     "focus after: Settings",
+     "sheet open, focus inside: false",
+     "heard: "
+    ],
+    [
+     "close Settings",
+     "focus after: nowhere",
+     "sheet open, focus inside: null",
+     "heard: "
+    ]
+   ],
+   "reflow": [
+    [
+     "200 % on 414 (207 px)",
+     "nothing picked, Shape",
+     {
+      "cut": [
+       "L shape cut",
+       "U shape cut",
+       "T shape cut",
+       "Draw it cut",
+       "Shape cut",
+       "Add cut",
+       "View cut",
+       "Snap cut",
+       "More cut"
+      ],
+      "stage": "207x120"
+     }
+    ],
+    [
+     "200 % on 414 (207 px)",
+     "More",
+     {
+      "cut": [
+       "Settings cut",
+       "Shape cut",
+       "Add cut",
+       "View cut",
+       "Snap cut",
+       "More cut"
+      ],
+      "stage": "207x120"
+     }
+    ],
+    [
+     "200 % on 414 (207 px)",
+     "a wall picked",
+     {
+      "cut": [
+       "LengthThickness12ft6inShow Mea cut",
+       "Show Measurement cut",
+       "Pull a handle. The ends go any cut",
+       "Shape cut",
+       "Add cut",
+       "View cut",
+       "Snap cut",
+       "More cut"
+      ],
+      "stage": "207x120"
+     }
+    ],
+    [
+     "200 % on 414 (207 px)",
+     "typing a size",
+     {
+      "cut": [
+       "LengthThickness12ft6inShow Mea cut",
+       "Show Measurement cut",
+       "Done cut"
+      ],
+      "stage": "207x108"
+     }
+    ],
+    [
+     "200 % on 414 (207 px)",
+     "Settings",
+     {
+      "cut": [
+       "With buttons cut",
+       "See-through cut",
+       "Groups on top cut",
+       "None cut",
+       "Magnets cut",
+       "Pieces cut",
+       "3D cut",
+       "Typing cut",
+       "Undo cut"
+      ],
+      "stage": "207x120"
+     }
+    ],
+    [
+     "320 px wide",
+     "nothing picked, Shape",
+     {
+      "cut": [],
+      "stage": "320x355"
+     }
+    ],
+    [
+     "320 px wide",
+     "More",
+     {
+      "cut": [],
+      "stage": "320x355"
+     }
+    ],
+    [
+     "320 px wide",
+     "a wall picked",
+     {
+      "cut": [],
+      "stage": "320x355"
+     }
+    ],
+    [
+     "320 px wide",
+     "typing a size",
+     {
+      "cut": [],
+      "stage": "320x343"
+     }
+    ],
+    [
+     "320 px wide",
+     "Settings",
+     {
+      "cut": [
+       "None cut",
+       "Magnets cut",
+       "Pieces cut",
+       "Typing cut",
+       "Undo cut"
+      ],
+      "stage": "320x355"
+     }
+    ],
+    [
+     "sideways 810x414",
+     "nothing picked, Shape",
+     {
+      "cut": [],
+      "stage": "437x414"
+     }
+    ],
+    [
+     "sideways 810x414",
+     "More",
+     {
+      "cut": [],
+      "stage": "437x414"
+     }
+    ],
+    [
+     "sideways 810x414",
+     "a wall picked",
+     {
+      "cut": [],
+      "stage": "437x414"
+     }
+    ],
+    [
+     "sideways 810x414",
+     "typing a size",
+     {
+      "cut": [],
+      "stage": "437x414"
+     }
+    ],
+    [
+     "sideways 810x414",
+     "Settings",
+     {
+      "cut": [],
+      "stage": "437x414"
+     }
+    ]
+   ],
+   "errors": [],
+   "tab": [
+    "Undo ring solid 3px",
+    "Redo ring solid 3px",
+    "Square ring solid 3px",
+    "L shape ring solid 3px",
+    "U shape ring solid 3px",
+    "T shape ring solid 3px",
+    "Draw it ring solid 3px",
+    "Slant ring solid 3px",
+    "Nook ring solid 3px",
+    "Corner ring solid 3px",
+    "Shape ring solid 3px",
+    "Add ring solid 3px",
+    "View ring solid 3px",
+    "Snap ring solid 3px",
+    "More ring solid 3px",
+    "page",
+    "Undo ring solid 3px",
+    "Redo ring solid 3px",
+    "Square ring solid 3px",
+    "L shape ring solid 3px",
+    "U shape ring solid 3px",
+    "T shape ring solid 3px",
+    "Draw it ring solid 3px",
+    "Slant ring solid 3px"
+   ],
+   "colours": {
+    "light": {
+     "bg": "rgb(243, 245, 247)",
+     "floor": "rgb(255, 255, 255)",
+     "grid": "rgb(232, 236, 240)",
+     "grid2": "rgb(221, 226, 232)",
+     "ink": "rgb(20, 24, 29)",
+     "ink2": "rgb(86, 96, 110)",
+     "dock": "rgb(255, 255, 255)",
+     "tile": "rgb(238, 241, 244)",
+     "edge": "rgb(216, 222, 229)",
+     "hot": "rgb(11, 95, 224)",
+     "hotInk": "rgb(255, 255, 255)",
+     "hotSoft": "rgb(223, 234, 253)",
+     "wall": "rgb(32, 38, 45)",
+     "win": "rgb(211, 228, 251)",
+     "winEdge": "rgb(45, 95, 158)",
+     "door": "rgb(106, 116, 130)",
+     "red": "rgb(194, 47, 38)",
+     "warn": "rgb(149, 84, 0)",
+     "dim": "rgb(141, 151, 164)",
+     "line": "rgb(11, 95, 224)",
+     "equal": "rgb(116, 52, 217)",
+     "chain": "rgb(42, 77, 143)",
+     "pick": "rgb(42, 77, 143)",
+     "chainInk": "rgb(29, 47, 87)",
+     "chainSoft": "rgb(86, 108, 148)",
+     "bpWall": "rgb(201, 211, 230)"
+    },
+    "dark": {
+     "bg": "rgb(12, 15, 19)",
+     "floor": "rgb(24, 29, 35)",
+     "grid": "rgb(20, 24, 30)",
+     "grid2": "rgb(28, 34, 42)",
+     "ink": "rgb(242, 245, 248)",
+     "ink2": "rgb(167, 177, 190)",
+     "dock": "rgb(19, 23, 28)",
+     "tile": "rgb(34, 40, 48)",
+     "edge": "rgb(42, 49, 58)",
+     "hot": "rgb(100, 161, 255)",
+     "hotInk": "rgb(6, 19, 39)",
+     "hotSoft": "rgb(26, 46, 77)",
+     "wall": "rgb(219, 226, 234)",
+     "win": "rgb(41, 73, 111)",
+     "winEdge": "rgb(157, 196, 245)",
+     "door": "rgb(152, 163, 177)",
+     "red": "rgb(255, 134, 124)",
+     "warn": "rgb(255, 193, 94)",
+     "dim": "rgb(102, 113, 127)",
+     "line": "rgb(100, 161, 255)",
+     "equal": "rgb(189, 155, 255)",
+     "chain": "rgb(143, 176, 238)",
+     "pick": "rgb(143, 176, 238)",
+     "chainInk": "rgb(220, 230, 250)",
+     "chainSoft": "rgb(163, 181, 216)",
+     "bpWall": "rgb(58, 74, 102)"
+    }
+   },
+   "calm": {
+    "goal": false,
+    "moved": false,
+    "css": 0
+   }
+  },
+  "u51": {
+   "axe": {
+    "aria-required-parent": {
+     "states": [
+      "nothing picked, Shape | 414x810 light ×5",
+      "Add | 414x810 light ×5",
+      "View | 414x810 light ×5",
+      "Snap | 414x810 light ×5",
+      "More | 414x810 light ×5",
+      "a wall picked | 414x810 light ×5",
+      "a corner picked | 414x810 light ×5",
+      "a door picked | 414x810 light ×5",
+      "large 3D | 414x810 light ×5",
+      "facing a wall | 414x810 light ×5",
+      "Settings | 414x810 light ×5",
+      "How it works | 414x810 light ×5",
+      "Floors | 414x810 light ×5",
+      "Share | 414x810 light ×5",
+      "Export | 414x810 light ×5",
+      "nothing picked, Shape | 852x860 light ×5",
+      "Add | 852x860 light ×5",
+      "View | 852x860 light ×5",
+      "Snap | 852x860 light ×5",
+      "More | 852x860 light ×5",
+      "a wall picked | 852x860 light ×5",
+      "a corner picked | 852x860 light ×5",
+      "a door picked | 852x860 light ×5",
+      "large 3D | 852x860 light ×5",
+      "facing a wall | 852x860 light ×5",
+      "Settings | 852x860 light ×5",
+      "How it works | 852x860 light ×5",
+      "Floors | 852x860 light ×5",
+      "Share | 852x860 light ×5",
+      "Export | 852x860 light ×5",
+      "nothing picked, Shape | 414x810 dark ×5",
+      "Add | 414x810 dark ×5",
+      "View | 414x810 dark ×5",
+      "Snap | 414x810 dark ×5",
+      "More | 414x810 dark ×5",
+      "a wall picked | 414x810 dark ×5",
+      "a corner picked | 414x810 dark ×5",
+      "a door picked | 414x810 dark ×5",
+      "large 3D | 414x810 dark ×5",
+      "facing a wall | 414x810 dark ×5",
+      "Settings | 414x810 dark ×5",
+      "How it works | 414x810 dark ×5",
+      "Floors | 414x810 dark ×5",
+      "Share | 414x810 dark ×5",
+      "Export | 414x810 dark ×5"
+     ],
+     "ex": [
+      [
+       "<button class=\"tab\" role=\"tab\" data-act=\"tab:shape\" aria-selected=\"true\"><span><svg viewBox=\"0 0 24 24\" aria-h",
+       "Required ARIA parent role not present: tablist"
+      ]
+     ]
+    }
+   },
+   "states": {
+    "nothing picked, Shape": {
+     "small": [
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Top wall, 15′ 0 1/2″, not measured yet",
+       55,
+       15
+      ],
+      [
+       "Bottom wall, 15′ 0 1/2″",
+       48,
+       15
+      ],
+      [
+       "Left wall, 12′ 6″, not measured yet",
+       15,
+       45
+      ],
+      [
+       "Right wall, 12′ 6″",
+       15,
+       38
+      ]
+     ],
+     "tiny": {
+      "9": [
+       "4½″"
+      ],
+      "11": [
+       "ABOUT 188 ft²",
+       "15′ 0½″",
+       "?",
+       "12′ 6″"
+      ]
+     },
+     "wide": false,
+     "controls": [
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Top wall, 15′ 0 1/2″, not measured yet",
+      "button Bottom wall, 15′ 0 1/2″",
+      "button Left wall, 12′ 6″, not measured yet",
+      "button Right wall, 12′ 6″",
+      "button Undo",
+      "button Redo",
+      "button Square",
+      "button L shape",
+      "button U shape",
+      "button T shape",
+      "button Draw it",
+      "button Slant",
+      "button Nook",
+      "button Corner",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": [
+      "button Wall thickness, 4 1/2″"
+     ]
+    },
+    "Add": {
+     "small": [
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Top wall, 15′ 0 1/2″, not measured yet",
+       55,
+       15
+      ],
+      [
+       "Bottom wall, 15′ 0 1/2″",
+       48,
+       15
+      ],
+      [
+       "Left wall, 12′ 6″, not measured yet",
+       15,
+       45
+      ],
+      [
+       "Right wall, 12′ 6″",
+       15,
+       38
+      ]
+     ],
+     "tiny": {
+      "9": [
+       "4½″"
+      ],
+      "11": [
+       "ABOUT 188 ft²",
+       "15′ 0½″",
+       "?",
+       "12′ 6″"
+      ]
+     },
+     "wide": false,
+     "controls": [
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Top wall, 15′ 0 1/2″, not measured yet",
+      "button Bottom wall, 15′ 0 1/2″",
+      "button Left wall, 12′ 6″, not measured yet",
+      "button Right wall, 12′ 6″",
+      "button Undo",
+      "button Redo",
+      "button Door",
+      "button Window",
+      "button Raised floor",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": [
+      "button Wall thickness, 4 1/2″"
+     ]
+    },
+    "View": {
+     "small": [
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Top wall, 15′ 0 1/2″, not measured yet",
+       55,
+       15
+      ],
+      [
+       "Bottom wall, 15′ 0 1/2″",
+       48,
+       15
+      ],
+      [
+       "Left wall, 12′ 6″, not measured yet",
+       15,
+       45
+      ],
+      [
+       "Right wall, 12′ 6″",
+       15,
+       38
+      ]
+     ],
+     "tiny": {
+      "9": [
+       "4½″"
+      ],
+      "11": [
+       "ABOUT 188 ft²",
+       "15′ 0½″",
+       "?",
+       "12′ 6″"
+      ]
+     },
+     "wide": false,
+     "controls": [
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Top wall, 15′ 0 1/2″, not measured yet",
+      "button Bottom wall, 15′ 0 1/2″",
+      "button Left wall, 12′ 6″, not measured yet",
+      "button Right wall, 12′ 6″",
+      "button Undo",
+      "button Redo",
+      "button Small 3D",
+      "button Large 3D",
+      "button Drawing only",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": [
+      "button Wall thickness, 4 1/2″"
+     ]
+    },
+    "Snap": {
+     "small": [
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Top wall, 15′ 0 1/2″, not measured yet",
+       55,
+       15
+      ],
+      [
+       "Bottom wall, 15′ 0 1/2″",
+       48,
+       15
+      ],
+      [
+       "Left wall, 12′ 6″, not measured yet",
+       15,
+       45
+      ],
+      [
+       "Right wall, 12′ 6″",
+       15,
+       38
+      ]
+     ],
+     "tiny": {
+      "9": [
+       "4½″"
+      ],
+      "11": [
+       "ABOUT 188 ft²",
+       "15′ 0½″",
+       "?",
+       "12′ 6″"
+      ]
+     },
+     "wide": false,
+     "controls": [
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Top wall, 15′ 0 1/2″, not measured yet",
+      "button Bottom wall, 15′ 0 1/2″",
+      "button Left wall, 12′ 6″, not measured yet",
+      "button Right wall, 12′ 6″",
+      "button Undo",
+      "button Redo",
+      "button Snap on",
+      "button Snap off",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": [
+      "button Wall thickness, 4 1/2″"
+     ]
+    },
+    "More": {
+     "small": [
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Top wall, 15′ 0 1/2″, not measured yet",
+       55,
+       15
+      ],
+      [
+       "Bottom wall, 15′ 0 1/2″",
+       48,
+       15
+      ],
+      [
+       "Left wall, 12′ 6″, not measured yet",
+       15,
+       45
+      ],
+      [
+       "Right wall, 12′ 6″",
+       15,
+       38
+      ]
+     ],
+     "tiny": {
+      "9": [
+       "4½″"
+      ],
+      "11": [
+       "ABOUT 188 ft²",
+       "15′ 0½″",
+       "?",
+       "12′ 6″"
+      ]
+     },
+     "wide": false,
+     "controls": [
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Top wall, 15′ 0 1/2″, not measured yet",
+      "button Bottom wall, 15′ 0 1/2″",
+      "button Left wall, 12′ 6″, not measured yet",
+      "button Right wall, 12′ 6″",
+      "button Undo",
+      "button Redo",
+      "button Floors",
+      "button Share",
+      "button Export",
+      "button Settings",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": [
+      "button Wall thickness, 4 1/2″"
+     ]
+    },
+    "a wall picked": {
+     "small": [
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Top wall, 15′ 0 1/2″, not measured yet",
+       55,
+       15
+      ],
+      [
+       "Bottom wall, 15′ 0 1/2″",
+       48,
+       15
+      ],
+      [
+       "Left wall, 12′ 6″, not measured yet",
+       15,
+       45
+      ],
+      [
+       "Right wall, 12′ 6″",
+       22,
+       48
+      ]
+     ],
+     "tiny": {
+      "9": [
+       "4½″"
+      ],
+      "11": [
+       "ABOUT 188 ft²",
+       "15′ 0½″",
+       "?",
+       "12′ 6″"
+      ]
+     },
+     "wide": false,
+     "controls": [
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Top wall, 15′ 0 1/2″, not measured yet",
+      "button Bottom wall, 15′ 0 1/2″",
+      "button Left wall, 12′ 6″, not measured yet",
+      "button Right wall, 12′ 6″",
+      "button Undo",
+      "button Redo",
+      "button Split",
+      "button Delete",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": [
+      "button Wall thickness, 4 1/2″"
+     ]
+    },
+    "a corner picked": {
+     "small": [
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Top wall, 15′ 0 1/2″, not measured yet",
+       55,
+       15
+      ],
+      [
+       "Bottom wall, 15′ 0 1/2″",
+       48,
+       15
+      ],
+      [
+       "Left wall, 12′ 6″, not measured yet",
+       15,
+       45
+      ],
+      [
+       "Right wall, 12′ 6″",
+       15,
+       38
+      ],
+      [
+       "Angle of this corner, 90°",
+       22,
+       15
+      ]
+     ],
+     "tiny": {
+      "9": [
+       "4½″"
+      ],
+      "10": [
+       "90°"
+      ],
+      "11": [
+       "ABOUT 188 ft²",
+       "15′ 0½″",
+       "?",
+       "12′ 6″"
+      ]
+     },
+     "wide": false,
+     "controls": [
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Top wall, 15′ 0 1/2″, not measured yet",
+      "button Bottom wall, 15′ 0 1/2″",
+      "button Left wall, 12′ 6″, not measured yet",
+      "button Right wall, 12′ 6″",
+      "button Angle of this corner, 90°",
+      "button Undo",
+      "button Redo",
+      "button Slant",
+      "button Move alone",
+      "button Delete",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": [
+      "button Wall thickness, 4 1/2″"
+     ]
+    },
+    "a door picked": {
+     "small": [
+      [
+       "Top wall, 15′ 0 1/2″, not measured yet",
+       99,
+       34
+      ],
+      [
+       "Left wall, 12′ 6″, not measured yet",
+       84,
+       34
+      ],
+      [
+       "Door width, 2′ 8″",
+       45,
+       32
+      ],
+      [
+       "Door, space on the left, 3′ 4″",
+       45,
+       32
+      ],
+      [
+       "Door, space on the right, 9′ 0 1/2″",
+       59,
+       32
+      ]
+     ],
+     "tiny": {},
+     "wide": false,
+     "controls": [
+      "button Top wall, 15′ 0 1/2″, not measured yet",
+      "button Left wall, 12′ 6″, not measured yet",
+      "button Door width, 2′ 8″",
+      "button Door, space on the left, 3′ 4″",
+      "button Door, space on the right, 9′ 0 1/2″",
+      "button Undo",
+      "button Redo",
+      "button Turn",
+      "button Copy",
+      "button Delete",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": []
+    },
+    "typing a size": {
+     "small": [
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       24,
+       13
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Wall thickness, 4 1/2″",
+       13,
+       24
+      ],
+      [
+       "Top wall, 15′ 0 1/2″, not measured yet",
+       55,
+       15
+      ],
+      [
+       "Bottom wall, 15′ 0 1/2″",
+       48,
+       15
+      ],
+      [
+       "Left wall, 12′ 6″, not measured yet",
+       15,
+       45
+      ],
+      [
+       "Right wall, 12′ 6″",
+       91,
+       44
+      ]
+     ],
+     "tiny": {
+      "9": [
+       "4½″"
+      ],
+      "11": [
+       "ABOUT 188 ft²",
+       "15′ 0½″",
+       "?",
+       "12′ 6″"
+      ]
+     },
+     "wide": false,
+     "controls": [
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Top wall, 15′ 0 1/2″, not measured yet",
+      "button Bottom wall, 15′ 0 1/2″",
+      "button Left wall, 12′ 6″, not measured yet",
+      "button Right wall, 12′ 6″",
+      "slider Part of an inch",
+      "button 1",
+      "button 2",
+      "button 3",
+      "button Delete",
+      "button 4",
+      "button 5",
+      "button 6",
+      "button ft",
+      "button 7",
+      "button 8",
+      "button 9",
+      "button Done",
+      "button Close the keys",
+      "button 0",
+      "button Point"
+     ],
+     "noName": 0,
+     "twice": [
+      "button Wall thickness, 4 1/2″"
+     ]
+    },
+    "large 3D": {
+     "small": [
+      [
+       "Top wall, 15′ 0 1/2″, not measured yet",
+       99,
+       34
+      ],
+      [
+       "Left wall, 12′ 6″, not measured yet",
+       84,
+       34
+      ],
+      [
+       "Ceiling height, 8′ 0″, not measured yet",
+       73,
+       34
+      ]
+     ],
+     "tiny": {},
+     "wide": false,
+     "controls": [
+      "button Top wall, 15′ 0 1/2″, not measured yet",
+      "button Left wall, 12′ 6″, not measured yet",
+      "button Ceiling height, 8′ 0″, not measured yet",
+      "button Undo",
+      "button Back to the plan",
+      "button Redo",
+      "button Floor",
+      "button Walls",
+      "button Ceiling",
+      "button Face a wall",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": []
+    },
+    "facing a wall": {
+     "small": [
+      [
+       "Left wall, 12′ 6″, not measured yet",
+       84,
+       34
+      ],
+      [
+       "Ceiling height, 8′ 0″, not measured yet",
+       73,
+       34
+      ]
+     ],
+     "tiny": {},
+     "wide": false,
+     "controls": [
+      "button Left wall, 12′ 6″, not measured yet",
+      "button Ceiling height, 8′ 0″, not measured yet",
+      "button Undo",
+      "button Back to the plan",
+      "button Redo",
+      "button Turn left",
+      "button Turn right",
+      "button Large 3D",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": []
+    },
+    "drawing": {
+     "small": [],
+     "tiny": {},
+     "wide": false,
+     "controls": [
+      "button Undo",
+      "button Close the room",
+      "button Redo",
+      "button Last wall back",
+      "button Stop drawing"
+     ],
+     "noName": 0,
+     "twice": []
+    },
+    "Settings": {
+     "small": [],
+     "tiny": {},
+     "wide": false,
+     "controls": [
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Top wall, 15′ 0 1/2″, not measured yet",
+      "button Bottom wall, 15′ 0 1/2″",
+      "button Left wall, 12′ 6″, not measured yet",
+      "button Right wall, 12′ 6″",
+      "button ft + in",
+      "button cm",
+      "button m",
+      "button Left",
+      "button Right",
+      "button Light",
+      "button Dark",
+      "button Fit my thumb",
+      "button All the same",
+      "button Like Floor Plan Creator",
+      "button Earlier style",
+      "button Tap to edit",
+      "button With buttons",
+      "button See-through",
+      "button Groups on top",
+      "button Off",
+      "button Two-finger tap undoes, double tap fits",
+      "button None",
+      "button Magnets",
+      "button Pieces",
+      "button 3D",
+      "button Typing",
+      "button Undo",
+      "button Off",
+      "button Above the buttons",
+      "button Off",
+      "button While dragging",
+      "button Off",
+      "button On the keys",
+      "button Off",
+      "button Stick",
+      "button Tuner",
+      "button How it works",
+      "button Start over",
+      "button Close",
+      "button Undo",
+      "button Redo",
+      "button Square",
+      "button L shape",
+      "button U shape",
+      "button T shape",
+      "button Draw it",
+      "button Slant",
+      "button Nook",
+      "button Corner",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": [
+      "button Wall thickness, 4 1/2″",
+      "button Off",
+      "button Undo"
+     ]
+    },
+    "How it works": {
+     "small": [],
+     "tiny": {},
+     "wide": false,
+     "controls": [
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Top wall, 15′ 0 1/2″, not measured yet",
+      "button Bottom wall, 15′ 0 1/2″",
+      "button Left wall, 12′ 6″, not measured yet",
+      "button Right wall, 12′ 6″",
+      "button Close",
+      "button Undo",
+      "button Redo",
+      "button Square",
+      "button L shape",
+      "button U shape",
+      "button T shape",
+      "button Draw it",
+      "button Slant",
+      "button Nook",
+      "button Corner",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": [
+      "button Wall thickness, 4 1/2″"
+     ]
+    },
+    "Floors": {
+     "small": [],
+     "tiny": {},
+     "wide": false,
+     "controls": [
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Top wall, 15′ 0 1/2″, not measured yet",
+      "button Bottom wall, 15′ 0 1/2″",
+      "button Left wall, 12′ 6″, not measured yet",
+      "button Right wall, 12′ 6″",
+      "button Main floor About 188 ft²",
+      "button Start with the same walls",
+      "button Basement",
+      "button 2nd floor",
+      "button 3rd floor",
+      "button Attic",
+      "button Close",
+      "button Undo",
+      "button Redo",
+      "button Square",
+      "button L shape",
+      "button U shape",
+      "button T shape",
+      "button Draw it",
+      "button Slant",
+      "button Nook",
+      "button Corner",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": [
+      "button Wall thickness, 4 1/2″"
+     ]
+    },
+    "Share": {
+     "small": [],
+     "tiny": {},
+     "wide": false,
+     "controls": [
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Top wall, 15′ 0 1/2″, not measured yet",
+      "button Bottom wall, 15′ 0 1/2″",
+      "button Left wall, 12′ 6″, not measured yet",
+      "button Right wall, 12′ 6″",
+      "button Copy the text",
+      "button Close",
+      "button Undo",
+      "button Redo",
+      "button Square",
+      "button L shape",
+      "button U shape",
+      "button T shape",
+      "button Draw it",
+      "button Slant",
+      "button Nook",
+      "button Corner",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": [
+      "button Wall thickness, 4 1/2″"
+     ]
+    },
+    "Export": {
+     "small": [],
+     "tiny": {},
+     "wide": false,
+     "controls": [
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Wall thickness, 4 1/2″",
+      "button Top wall, 15′ 0 1/2″, not measured yet",
+      "button Bottom wall, 15′ 0 1/2″",
+      "button Left wall, 12′ 6″, not measured yet",
+      "button Right wall, 12′ 6″",
+      "button Copy the drawing (SVG)",
+      "button Copy the data (JSON), all floors",
+      "button Close",
+      "button Undo",
+      "button Redo",
+      "button Square",
+      "button L shape",
+      "button U shape",
+      "button T shape",
+      "button Draw it",
+      "button Slant",
+      "button Nook",
+      "button Corner",
+      "tab Shape",
+      "tab Add",
+      "tab View",
+      "tab Snap",
+      "tab More"
+     ],
+     "noName": 0,
+     "twice": [
+      "button Wall thickness, 4 1/2″"
+     ]
+    }
+   },
+   "tasks": {
+    "SR: pick a wall in the plan": {
+     "can": true,
+     "controls": [
+      "Wall thickness, 4 1/2″",
+      "Wall thickness, 4 1/2″",
+      "Wall thickness, 4 1/2″",
+      "Wall thickness, 4 1/2″",
+      "Wall thickness, 4 1/2″",
+      "Wall thickness, 4 1/2″",
+      "Wall thickness, 4 1/2″",
+      "Wall thickness, 4 1/2″",
+      "Top wall, 15′ 0 1/2″, not measured yet",
+      "Bottom wall, 15′ 0 1/2″",
+      "Left wall, 12′ 6″, not measured yet",
+      "Right wall, 12′ 6″",
+      "Undo",
+      "Redo",
+      "Square",
+      "L shape",
+      "U shape",
+      "T shape",
+      "Draw it",
+      "Slant",
+      "Nook",
+      "Corner",
+      "Shape",
+      "Add",
+      "View",
+      "Snap",
+      "More"
+     ]
+    },
+    "SR: what is read of the plan": [
+     "region: Your room",
+     "region: Buttons",
+     "StaticText: Measure from wall to wall. Type every size with a “?”.",
+     "StaticText: 4½″",
+     "StaticText: 4½″",
+     "StaticText: 4½″",
+     "StaticText: 4½″",
+     "StaticText: 4½″",
+     "StaticText: 4½″",
+     "StaticText: 4½″",
+     "StaticText: 4½″",
+     "StaticText: ABOUT 188 ft²",
+     "StaticText: 15′ 0½″",
+     "StaticText: ?",
+     "StaticText: 15′ 0½″",
+     "StaticText: 12′ 6″",
+     "StaticText: ?",
+     "StaticText: 12′ 6″",
+     "StaticText: Square",
+     "StaticText: L shape",
+     "StaticText: U shape",
+     "StaticText: T shape",
+     "StaticText: Draw it",
+     "StaticText: Slant",
+     "StaticText: Nook",
+     "StaticText: Corner",
+     "StaticText: Shape",
+     "StaticText: Add",
+     "StaticText: View",
+     "StaticText: Snap",
+     "StaticText: More"
+    ],
+    "SR: type a wall size by way of 3D": [
+     "View",
+     "Large 3D",
+     "3D controls: Top wall, 15′ 0 1/2″, not measured yet / Left wall, 12′ 6″, not measured yet / Ceiling height, 8′ 0″, not measured yet / Undo / Back to the plan / Redo / Floor / Walls / Ceiling / Face a wall / Shape / Add / View / Snap / More",
+     "Face a wall",
+     "wall view controls: Left wall, 12′ 6″, not measured yet / Ceiling height, 8′ 0″, not measured yet / Undo / Back to 3D / Redo / Turn left / Turn right / Large 3D / Shape / Add / View / Snap / More",
+     "pressed: Left wall, 12′ 6″, not measured yet",
+     "[[180.5,150,180.5,150],[180.5,150,180.5,150]]"
+    ],
+    "SR: ceiling height": [
+     "Ceiling height, 8′ 0″, not measured yet",
+     96
+    ],
+    "SR: add a door, then move and delete it": [
+     "Door",
+     "[[\"door\",\"wd3unh9\",74,32]]",
+     "controls: Top wall, 15′ 0 1/2″, not measured yet / Left wall, 12′ 6″, not measured yet / Door width, 2′ 8″ / Door, space on the right, 6′ 2 1/2″ / Door, space on the left, 6′ 2″ / Undo / Redo / Turn / Copy / Delete / Shape / Add / View / Snap / More",
+     "left space: false",
+     "feet: false",
+     "[[\"door\",\"wd3unh9\",74,32]]",
+     "Delete",
+     "[]"
+    ],
+    "SR: get back to a door already in the room": {
+     "plan": [],
+     "wallViews": [
+      [],
+      [
+       "Window, space on the left, 4′ 2″",
+       "Window width, 3′ 4″",
+       "Window, space on the right, 7′ 6 1/2″"
+      ],
+      [],
+      [
+       "Door, space on the left, 3′ 4″",
+       "Door width, 2′ 8″",
+       "Door, space on the right, 9′ 0 1/2″"
+      ]
+     ]
+    },
+    "SR: read the whole room as text": "Main floor: About 188 ft²\n1. Top wall: 15′ 0 1/2″ (not measured yet)\n   Window 3′ 4″ wide, 3′ 8″ high, 3′ 0″ above the floor, 4′ 2″ from the left\n2. Right wall: 12′ 6″ (not measured yet)\n3. Bottom wall: 15′ 0 1/2″ (not measured yet)\n   Door 2′ 8″ wide, 6′ 8″ high, 3′ 4″ from the left\n4. Left wall: 12′ 6″ (not measured yet)\nCeiling height: 8′ 0″ (not measured yet)",
+    "Taps only: a door onto a chosen wall": [
+     "wanted wall 0, got 0",
+     "wanted wall 1, got 0",
+     "wanted wall 2, got 0",
+     "wanted wall 3, got 0"
+    ],
+    "Taps only: controls for zoom, moving the view, turning the 3D": {
+     "plan": [],
+     "model": [
+      "Top wall, 15′ 0 1/2″, not measured yet",
+      "Left wall, 12′ 6″, not measured yet",
+      "Ceiling height, 8′ 0″, not measured yet",
+      "Undo",
+      "Back to the plan",
+      "Redo",
+      "Floor",
+      "Walls",
+      "Ceiling",
+      "Face a wall",
+      "Shape",
+      "Add",
+      "View",
+      "Snap",
+      "More"
+     ]
+    }
+   },
+   "focus": [
+    [
+     "open Add",
+     "focus after: nowhere",
+     "sheet open, focus inside: null",
+     "heard: "
+    ],
+    [
+     "add a door",
+     "focus after: nowhere",
+     "sheet open, focus inside: null",
+     "heard: hint: Door added. Slide your finger to move it, or tap a number."
+    ],
+    [
+     "tap the first size box",
+     "not reachable"
+    ],
+    [
+     "press 3",
+     "not reachable"
+    ],
+    [
+     "press Done",
+     "not reachable"
+    ],
+    [
+     "Delete",
+     "focus after: nowhere",
+     "sheet open, focus inside: null",
+     "heard: hint: Door removed. Undo brings it back."
+    ],
+    [
+     "Undo",
+     "focus after: nowhere",
+     "sheet open, focus inside: null",
+     "heard: say: Undone"
+    ],
+    [
+     "open More",
+     "focus after: nowhere",
+     "sheet open, focus inside: null",
+     "heard: hint: Measure from wall to wall. Type every size with a “?”."
+    ],
+    [
+     "open Settings",
+     "focus after: Settings",
+     "sheet open, focus inside: false",
+     "heard: "
+    ],
+    [
+     "close Settings",
+     "focus after: nowhere",
+     "sheet open, focus inside: null",
+     "heard: "
+    ]
+   ],
+   "reflow": [
+    [
+     "200 % on 414 (207 px)",
+     "nothing picked, Shape",
+     {
+      "cut": [
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Top wall, 15′ 0 1/2″, not meas cut",
+       "Bottom wall, 15′ 0 1/2″ cut",
+       "Left wall, 12′ 6″, not measure cut",
+       "Right wall, 12′ 6″ cut"
+      ],
+      "stage": "207x120"
+     }
+    ],
+    [
+     "200 % on 414 (207 px)",
+     "More",
+     {
+      "cut": [
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Top wall, 15′ 0 1/2″, not meas cut",
+       "Bottom wall, 15′ 0 1/2″ cut",
+       "Left wall, 12′ 6″, not measure cut",
+       "Right wall, 12′ 6″ cut"
+      ],
+      "stage": "207x120"
+     }
+    ],
+    [
+     "200 % on 414 (207 px)",
+     "a wall picked",
+     {
+      "cut": [
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Top wall, 15′ 0 1/2″, not meas cut",
+       "Bottom wall, 15′ 0 1/2″ cut",
+       "Left wall, 12′ 6″, not measure cut",
+       "Right wall, 12′ 6″ cut"
+      ],
+      "stage": "207x120"
+     }
+    ],
+    [
+     "200 % on 414 (207 px)",
+     "typing a size",
+     {
+      "cut": [
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Top wall, 15′ 0 1/2″, not meas cut",
+       "Bottom wall, 15′ 0 1/2″ cut",
+       "Left wall, 12′ 6″, not measure cut",
+       "Right wall, 12′ 6″ off screen"
+      ],
+      "stage": "207x108"
+     }
+    ],
+    [
+     "200 % on 414 (207 px)",
+     "Settings",
+     {
+      "cut": [
+       "With buttons cut",
+       "See-through cut",
+       "Groups on top cut",
+       "None cut",
+       "Magnets cut",
+       "Pieces cut",
+       "3D cut",
+       "Typing cut",
+       "Undo cut"
+      ],
+      "stage": "207x120"
+     }
+    ],
+    [
+     "320 px wide",
+     "nothing picked, Shape",
+     {
+      "cut": [
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Top wall, 15′ 0 1/2″, not meas cut",
+       "Bottom wall, 15′ 0 1/2″ cut",
+       "Left wall, 12′ 6″, not measure cut",
+       "Right wall, 12′ 6″ cut"
+      ],
+      "stage": "320x355"
+     }
+    ],
+    [
+     "320 px wide",
+     "More",
+     {
+      "cut": [
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Top wall, 15′ 0 1/2″, not meas cut",
+       "Bottom wall, 15′ 0 1/2″ cut",
+       "Left wall, 12′ 6″, not measure cut",
+       "Right wall, 12′ 6″ cut"
+      ],
+      "stage": "320x355"
+     }
+    ],
+    [
+     "320 px wide",
+     "a wall picked",
+     {
+      "cut": [
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Top wall, 15′ 0 1/2″, not meas cut",
+       "Bottom wall, 15′ 0 1/2″ cut",
+       "Left wall, 12′ 6″, not measure cut",
+       "Right wall, 12′ 6″ cut"
+      ],
+      "stage": "320x355"
+     }
+    ],
+    [
+     "320 px wide",
+     "typing a size",
+     {
+      "cut": [
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Top wall, 15′ 0 1/2″, not meas cut",
+       "Bottom wall, 15′ 0 1/2″ cut",
+       "Left wall, 12′ 6″, not measure cut",
+       "Right wall, 12′ 6″ cut"
+      ],
+      "stage": "320x343"
+     }
+    ],
+    [
+     "320 px wide",
+     "Settings",
+     {
+      "cut": [
+       "None cut",
+       "Magnets cut",
+       "Pieces cut",
+       "Typing cut",
+       "Undo cut"
+      ],
+      "stage": "320x355"
+     }
+    ],
+    [
+     "sideways 810x414",
+     "nothing picked, Shape",
+     {
+      "cut": [
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Top wall, 15′ 0 1/2″, not meas cut",
+       "Bottom wall, 15′ 0 1/2″ cut",
+       "Left wall, 12′ 6″, not measure cut",
+       "Right wall, 12′ 6″ cut"
+      ],
+      "stage": "437x414"
+     }
+    ],
+    [
+     "sideways 810x414",
+     "More",
+     {
+      "cut": [
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Top wall, 15′ 0 1/2″, not meas cut",
+       "Bottom wall, 15′ 0 1/2″ cut",
+       "Left wall, 12′ 6″, not measure cut",
+       "Right wall, 12′ 6″ cut"
+      ],
+      "stage": "437x414"
+     }
+    ],
+    [
+     "sideways 810x414",
+     "a wall picked",
+     {
+      "cut": [
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Top wall, 15′ 0 1/2″, not meas cut",
+       "Bottom wall, 15′ 0 1/2″ cut",
+       "Left wall, 12′ 6″, not measure cut",
+       "Right wall, 12′ 6″ cut"
+      ],
+      "stage": "437x414"
+     }
+    ],
+    [
+     "sideways 810x414",
+     "typing a size",
+     {
+      "cut": [
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Wall thickness, 4 1/2″ cut",
+       "Top wall, 15′ 0 1/2″, not meas cut",
+       "Bottom wall, 15′ 0 1/2″ cut",
+       "Left wall, 12′ 6″, not measure cut",
+       "Right wall, 12′ 6″ cut"
+      ],
+      "stage": "437x414"
+     }
+    ],
+    [
+     "sideways 810x414",
+     "Settings",
+     {
+      "cut": [],
+      "stage": "437x414"
+     }
+    ]
+   ],
+   "errors": [],
+   "tab": [
+    "Wall thickness, 4 1/2″ ring solid 3px",
+    "Wall thickness, 4 1/2″ ring solid 3px",
+    "Wall thickness, 4 1/2″ ring solid 3px",
+    "Wall thickness, 4 1/2″ ring solid 3px",
+    "Wall thickness, 4 1/2″ ring solid 3px",
+    "Wall thickness, 4 1/2″ ring solid 3px",
+    "Wall thickness, 4 1/2″ ring solid 3px",
+    "Wall thickness, 4 1/2″ ring solid 3px",
+    "Top wall, 15′ 0 1/2″, not meas ring solid 3px",
+    "Bottom wall, 15′ 0 1/2″ ring solid 3px",
+    "Left wall, 12′ 6″, not measure ring solid 3px",
+    "Right wall, 12′ 6″ ring solid 3px",
+    "Undo ring solid 3px",
+    "Redo ring solid 3px",
+    "Square ring solid 3px",
+    "L shape ring solid 3px",
+    "U shape ring solid 3px",
+    "T shape ring solid 3px",
+    "Draw it ring solid 3px",
+    "Slant ring solid 3px",
+    "Nook ring solid 3px",
+    "Corner ring solid 3px",
+    "Shape ring solid 3px",
+    "Add ring solid 3px"
+   ],
+   "colours": {
+    "light": {
+     "bg": "rgb(243, 245, 247)",
+     "floor": "rgb(255, 255, 255)",
+     "grid": "rgb(232, 236, 240)",
+     "grid2": "rgb(221, 226, 232)",
+     "ink": "rgb(20, 24, 29)",
+     "ink2": "rgb(86, 96, 110)",
+     "dock": "rgb(255, 255, 255)",
+     "tile": "rgb(238, 241, 244)",
+     "edge": "rgb(216, 222, 229)",
+     "hot": "rgb(11, 95, 224)",
+     "hotInk": "rgb(255, 255, 255)",
+     "hotSoft": "rgb(223, 234, 253)",
+     "wall": "rgb(32, 38, 45)",
+     "win": "rgb(211, 228, 251)",
+     "winEdge": "rgb(45, 95, 158)",
+     "door": "rgb(106, 116, 130)",
+     "red": "rgb(194, 47, 38)",
+     "warn": "rgb(149, 84, 0)",
+     "dim": "rgb(141, 151, 164)",
+     "line": "rgb(11, 95, 224)",
+     "equal": "rgb(116, 52, 217)",
+     "chain": "rgb(42, 77, 143)",
+     "pick": "rgb(42, 77, 143)",
+     "chainInk": "rgb(29, 47, 87)",
+     "chainSoft": "rgb(86, 108, 148)",
+     "bpWall": "rgb(201, 211, 230)"
+    },
+    "dark": {
+     "bg": "rgb(12, 15, 19)",
+     "floor": "rgb(24, 29, 35)",
+     "grid": "rgb(20, 24, 30)",
+     "grid2": "rgb(28, 34, 42)",
+     "ink": "rgb(242, 245, 248)",
+     "ink2": "rgb(167, 177, 190)",
+     "dock": "rgb(19, 23, 28)",
+     "tile": "rgb(34, 40, 48)",
+     "edge": "rgb(42, 49, 58)",
+     "hot": "rgb(100, 161, 255)",
+     "hotInk": "rgb(6, 19, 39)",
+     "hotSoft": "rgb(26, 46, 77)",
+     "wall": "rgb(219, 226, 234)",
+     "win": "rgb(41, 73, 111)",
+     "winEdge": "rgb(157, 196, 245)",
+     "door": "rgb(152, 163, 177)",
+     "red": "rgb(255, 134, 124)",
+     "warn": "rgb(255, 193, 94)",
+     "dim": "rgb(102, 113, 127)",
+     "line": "rgb(100, 161, 255)",
+     "equal": "rgb(189, 155, 255)",
+     "chain": "rgb(143, 176, 238)",
+     "pick": "rgb(143, 176, 238)",
+     "chainInk": "rgb(220, 230, 250)",
+     "chainSoft": "rgb(163, 181, 216)",
+     "bpWall": "rgb(58, 74, 102)"
+    }
+   },
+   "calm": {
+    "goal": false,
+    "moved": false,
+    "css": 0
+   }
+  }
+ }
+}
