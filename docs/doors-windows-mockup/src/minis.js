@@ -15,7 +15,7 @@ const MINIS = measure => {
   const name = named.label('name'), row = (n, a, b, more) => ({ name: n, figs: [[...a, 'Held'], [...b, 'Let go']], ...more }), top = (r, on = 1) => cut(r.svg, 134, 12, 120, 84, on ? ring(194, 28, 27, 11) : '');
   const states = [
     row('Piece', [cut(pFree.svg, X, 284, w, h), 'Plain colors'], [cut(pBare.svg, X, 284, w, h), 'Blue, with an outline']),
-    row('Its name', [cut(named.svg, X, 226, w, h, ring(name.x, name.y, name.w / 2 + 9, 13)), 'Beside it'], [sizes, 'In the box, top left']),
+    row('Its name', [cut(named.svg, X, 226, w, h, ring(name.x, name.y - 1, name.w / 2 + 9, 9)), 'Beside it'], [sizes, 'In the box, top left']),
     row('Handles', [cut(pFree.svg, X, 284, w, h), 'None'], [cut(pGo.svg, X, 284, w, h), 'Arrows at both ends, plus the round one']),
     row('Wall lines', [cut(pFree.svg, 30, 30, w, h, ring(118, 54, 30, 11)), 'Fade back'], [cut(pGo.svg, 30, 30, w, h, ring(118, 54, 30, 11)), 'Back to normal']),
     row('Dashed line', [cut(pLine.svg, X, 256, w, h, ring(194, 282, 11, 22)), 'Shows while the middle or an edge lines up'], [cut(pBare.svg, X, 256, w, h), 'Gone']),
