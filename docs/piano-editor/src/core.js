@@ -181,6 +181,12 @@ const Piano = (() => {
   };
   const KINDS = { grand: ['baby', 'parlor', 'concert'], upright: ['console', 'full'] };
   function plain(key) { const z = SIZES[key]; return { id: uid(), type: z.type, size: key, model: null, name: z.full, shape: TYPES[z.type].shape, w: z.w, d: z.d, h: z.h, keys: 88, src: 'plain', x: 0, y: 0, a: 0, lid: 'closed' }; }
+  // the point a piano turns about: the middle of its area, so it turns on the spot
+  function middle(p) { if (p.shape !== 'grand') return { x: p.x, y: p.y }; const L = local(p); let a = 0, u = 0, v = 0; for (let i = 0; i < L.length; i++) { const m = L[i], n = L[(i + 1) % L.length], c = m[0] * n[1] - n[0] * m[1]; a += c; u += (m[0] + n[0]) * c; v += (m[1] + n[1]) * c; } return place(p, u / (3 * a), v / (3 * a)); }
+  // turned on the spot by deg. A wall in the way pushes it off just as far as it needs; turning back brings it back, because every step starts from p
+  const spin = (r, p, deg) => { const q = turn(p, deg, middle(p)); return inside(r.p, outline(p)) ? push(r, q) : q; };
+  // how far from lying straight with any wall, -45 to 45
+  function offStraight(r, a) { let m = 99; for (const w of walls(r)) { const k = Math.atan2(w.uy, w.ux) * 180 / Math.PI, d = ((a - k) % 90 + 135) % 90 - 45; if (Math.abs(d) < Math.abs(m)) m = d; } return m; }
   // a listed model; makers that give no height get the usual one
   function listed(id) { const m = model(id); return m && { id: uid(), type: m.type, size: null, model: m.id, name: (m.brand + ' ' + m.name).trim(), shape: TYPES[m.type].shape, w: m.w, d: m.d, h: m.h || 40, keys: m.keys || 88, src: m.src, x: 0, y: 0, a: 0, lid: 'closed' }; }
   // another piano in the same place: the middle of the keyboard stays, so the player's seat does not move
@@ -193,6 +199,6 @@ const Piano = (() => {
     ell: { name: 'L-shape', p: [{ x: 0, y: 0 }, { x: ft(11), y: 0 }, { x: ft(11), y: ft(7) }, { x: ft(20), y: ft(7) }, { x: ft(20), y: ft(16) }, { x: 0, y: ft(16) }], o: [{ k: 'door', wall: 1, at: 30, w: 32, hinge: 'start' }, { k: 'window', wall: 4, at: 80, w: 72 }] },
     tiny: { name: 'Small room', p: RECT(ft(7), ft(6)), o: [{ k: 'door', wall: 2, at: 8, w: 28, hinge: 'start' }] },
   };
-  return { CM, LIST, TYPES, SOURCES, LIM, SEAT, BENCH, HAND, ROOMS, model, local, outline, axes, place, toLocal, sides, walls, wallName, inPoly, closest, area, box, inside, overlap, push, settle, anyFit, gapTo, allGaps, pair, setGap, maxGap, ends, setEnd, turn, toWall, door, ray, behind, seat, soundPoint, checks, firstPlace, SIZES, KINDS, plain, listed, become, make, swap, resize, norm, across, turns };
+  return { CM, LIST, TYPES, SOURCES, LIM, SEAT, BENCH, HAND, ROOMS, model, local, outline, axes, place, toLocal, sides, walls, wallName, inPoly, closest, area, box, inside, overlap, push, settle, anyFit, gapTo, allGaps, pair, setGap, maxGap, ends, setEnd, turn, toWall, door, ray, behind, seat, soundPoint, checks, firstPlace, middle, spin, offStraight, SIZES, KINDS, plain, listed, become, make, swap, resize, norm, across, turns };
 })();
 if (typeof module !== 'undefined') module.exports = Piano;
