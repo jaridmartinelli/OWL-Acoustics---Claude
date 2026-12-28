@@ -26,7 +26,7 @@ const ROOM = [[0, 0], [180.5, 0], [180.5, 150], [0, 150]], SLANT = [[55.1, 48], 
     const alone = await nums(h); line(alone.length === 1 && alone[0].key === 'len:' + await h.ev(() => __t.sel.id), `${T} only the picked wall's number shows (${alone.map(e => e.t).join(' | ')}; ${before} before)`);
     await shot(h, `wall-${theme}`);
     /* feet alone keeps the half inch */
-    await h.tap('[data-act="ebox:ft"]'); await h.wait(80); await keys(h, '16OK'); await h.wait(120); line(Math.abs(await L(h, 0) - 192.5) < .01, `${T} feet changed alone keeps the ½: 15′ 0½″ → 16′ 0½″ (${await L(h, 0)})`);
+    await h.tap('[data-act="ebox:ft"]'); await h.wait(80); await keys(h, '16'); const ty = await box(h); line(!!ty && ty.ft === '16' && /^0\s*½$/.test(ty.inch || ''), `${T} the boxes show each key as it is typed (${ty && ty.ft} ft, ${ty && ty.inch} in)`); await keys(h, 'OK'); await h.wait(120); line(Math.abs(await L(h, 0) - 192.5) < .01, `${T} feet changed alone keeps the ½: 15′ 0½″ → 16′ 0½″ (${await L(h, 0)})`);
     /* inches alone, carried over */
     await back(h);
     await h.tap('[data-act="ebox:in"]'); await h.wait(80); await keys(h, '14'); const c = await box(h); line(/16′\s*2/.test(c && c.eq || ''), `${T} 14 inches with 16 feet shows the result before you keep it (${c && c.eq})`); await keys(h, 'OK'); await h.wait(120); line(Math.abs(await L(h, 0) - 206) < .01, `${T} inches changed alone: 16 ft and 14 in is 17′ 2″ (${await L(h, 0)})`);
