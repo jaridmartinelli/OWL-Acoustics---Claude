@@ -1,5 +1,5 @@
 // A small "hand" for driving the pages with real touch events through the browser's own input pipeline.
-const { chromium } = require('playwright'); const path = require('path');
+const { chromium } = require('playwright'); const path = require('path'), fs = require('fs'), SITE = 'https://rooms.test/';
 // A tap must only ever reach the button the finger went down on. When the page changes under the finger, the browser's own click can land on
 // whatever is there now; this reports it like a script error.
 function fallThrough() {
@@ -8,8 +8,10 @@ function fallThrough() {
 }
 async function open(page, size, opt = {}) {
   const browser = opt.browser || await chromium.launch(); const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: true, isMobile: true, deviceScaleFactor: opt.dpr || 1, colorScheme: opt.dark ? 'dark' : 'light', locale: opt.locale || 'en-US', reducedMotion: opt.calm ? 'reduce' : 'no-preference' });
-  const p = await ctx.newPage(); await p.addInitScript(fallThrough); p.setDefaultTimeout(1500); p.setDefaultNavigationTimeout(20000); const errors = []; p.on('pageerror', e => errors.push(String(e.stack || e).split('\n').slice(0, 4).map(l => l.trim().replace(/file:\S*\//, '')).join(' < '))); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errors.push(m.text()); });
-  await p.goto('file://' + path.join(__dirname, 'pages', page + '.html')); await p.waitForTimeout(250);
+  const p = await ctx.newPage(); await p.addInitScript(fallThrough); p.setDefaultTimeout(1500); p.setDefaultNavigationTimeout(20000); const errors = []; p.on('pageerror', e => errors.push(String(e.stack || e).split('\n').slice(0, 4).map(l => l.trim().replace(/https:\S*\//, '')).join(' < '))); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errors.push(m.text()); });
+  // the page comes from a web address, as on a phone: its font files lie beside it, and a file that is missing is a fault
+  await ctx.route(SITE + '**', r => { const f = path.join(__dirname, 'pages', decodeURIComponent(new URL(r.request().url()).pathname)); if (fs.existsSync(f)) return r.fulfill({ path: f }); if (!f.endsWith('favicon.ico')) errors.push('missing file ' + f); return r.fulfill({ status: 404, body: '' }); });
+  await p.goto(SITE + page + '.html'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(250);
   const cdp = await ctx.newCDPSession(p), wait = ms => p.waitForTimeout(ms), T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i, radiusX: 12, radiusY: 12, force: 1, ...h.finger })) });   // h.finger: how large a touch is and how it lies, where a test needs that
   const h = { browser, ctx, p, cdp, errors, wait, T, finger: {},
     async tapAt(x, y, hold = 45) { await T('touchStart', [[x, y]]); await wait(hold); await T('touchEnd', []); await wait(60); },

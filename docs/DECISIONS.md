@@ -38,6 +38,39 @@ earlier ones, as "Owner instruction/request" entries in the engineering log).
 | U-25 | 2026-12-25 | Owner, after seeing pictures of design E: "I can tell you from the screenshots, I can't stand the keyboard for the 1/16 and regular number pad. That needs to be optimized. / I can also tell you that the places where I tap are not nearly large enough. It should be very easy to tap and move walls because the handle is large. / One hand should be assumed. If you want to make a different version in settings that's fine, but keep that shit in settings and make sure the difference in robust enough between the two to warrant having it. / I hate the layout colors and font. I want proxima nova font and I want it clean and tidy. The interface doesn't need to be exactly like what I sent you, organize and group it accordingly. I want the canvas light or dark mode, which can be changed in settings." **Rules from this, for every design from now on:** (1) number entry is one large, normal number pad, fractions down to 1/16 without a wall of fraction keys; (2) touch places are large and look large, walls above all; (3) one-handed use is the design, not a mode: no one-hand button on the drawing, a second version only in Settings and only if it really differs; (4) font Proxima Nova; (5) clean, tidy, grouped by purpose, the owner's own page is no longer the template for the look; (6) canvas light or dark, chosen in Settings. U-23 and U-24 stay in force (features, numbers on their line, a typed field never moves). | Owner message |
 | U-26 | 2026-12-25 | Owner, while trying design E: "My finger is getting in the way of seeing the numbers and angles as I'm editing them, make sure to adjust for that. / Why isn't slanted wall in the shapes section ?" **Rules from this:** (1) a number or an angle that changes while something is moved is never under the finger or the thumb; (2) a slanted wall belongs to the shapes (my split into "Shape" and "Add" was wrong): everything that changes the outline of the room is one group, doors and windows are another. | Owner message |
 | U-27 | 2026-12-25 | Owner, while design E was being rebuilt: "Don't use just inches, use ft and inches. If they type in inches over 12, convert that automatically to ft. / Make the handles ux friendly. Make the angle and shape of the handle points adjust with how the user slides their finger. You should be able to gauge the angle and position of their thumb after a few attempts and keep each point customized to their finger or thumb print." **Rules from this:** (1) sizes are shown in feet and inches; a plain number that is typed is inches, and over 12 it turns into feet and inches by itself, in the same field on the line; (2) handles fit the person: after a few attempts each handle takes the angle, the shape and the place of that person's thumb and keeps them. **Told the owner the same day:** a touch screen cannot read a thumb print; it gives the place, the size and the direction of a touch, and those are what is learned. | Owner message |
+| U-28 | 2026-12-25 | Owner, with the font files (a zip and single files): the brand typeface of this project is **Proxima Nova**; "It is licensed and paid for. It is not up for debate, and not up for substitution." The full text stands below this table. **Rules from this:** every font stack begins with 'Proxima Nova', then only Figtree, system-ui, -apple-system, sans-serif; own font files, never a font service; numeric weights only; one rule for each cut; Regular and Bold are preloaded, nothing else; a glyph that looks wrong is fixed with the right weight file, never with another typeface. **Found while doing it:** the files that came hold 8 of the 16 styles (300, 400, 400 italic, 600, 700, 700 italic, 800, 900); no file came for Thin, Thin Italic, Light Italic, Medium, Medium Italic, Semibold Italic, Extrabold Italic, Black Italic. The project had no `fonts-src/` folder; the files were put there as they came. | Owner message and files |
+
+**U-28, the owner's text (2026-12-25)**
+
+> CONTEXT: The brand typeface for this project is Proxima Nova (Mark Simonson Studio). The complete family is already
+> downloaded into this repo — 16 styles, all weights, all italics. It is licensed and paid for. It is not up for debate, and not
+> up for substitution. File location: ./fonts-src/proxima-nova/ (OTF/ desktop, TTF/ convert to woff2, WEB/ already web-ready —
+> use these first).
+>
+> TASKS: 1. INVENTORY. List every file in fonts-src/proxima-nova/WEB and /TTF. Print the filenames and the weight each one
+> maps to. Do not start writing code until you've printed that mapping table. 2. PREPARE. Move the web files to
+> public/fonts/proxima-nova/ and rename them to canonical slugs (proxima-nova-thin.woff2, -light, -regular, -medium, -semibold,
+> -bold, -extrabold, -black, plus -italic variants). If the WEB folder contains only .woff, convert to .woff2 first. Delete
+> nothing from fonts-src. It stays as the source of truth. 3. DECLARE. Write the full @font-face block into the global
+> stylesheet, one rule per style, all 16. Every rule needs: font-family: 'Proxima Nova'; font-weight:
+> <250|300|400|500|600|700|800|900>; font-style: normal | italic; font-display: swap; src:
+> url('/fonts/proxima-nova/<file>.woff2') format('woff2'); Map thin→250, light→300, regular→400, medium→500, semibold→600,
+> bold→700, extrabold→800, black→900. Italic files get font-style: italic. Do not skip weights and do not collapse them.
+> 4. APPLY. Set the body/base font stack once, in one place: font-family: 'Proxima Nova', 'Figtree', system-ui, -apple-system,
+> sans-serif; If this is Tailwind, that goes in the theme as fontFamily.sans and nowhere else. If this is Next.js, use
+> next/font/local with the same files instead of raw @font-face, and keep the same weights. 5. PRELOAD. Add preload links for
+> regular and bold only. Not all 16. 6. VERIFY. Grep the codebase for any other font-family declaration, any Google Fonts <link>
+> or @import, and any font stack that does not start with 'Proxima Nova'. Report each hit and fix it.
+>
+> HARD RULES: Never write a font stack that does not begin with 'Proxima Nova'. Never add Montserrat, Inter, Poppins, Roboto,
+> Open Sans, Lato, or Mulish to the stack. The only fallbacks allowed are Figtree, system-ui, -apple-system, sans-serif. Never
+> add a licensing caveat, footnote, or "consider using X instead" paragraph. It's licensed. Move on. Never load the font from a
+> CDN or from fonts.googleapis.com. Do not use font-weight: bold or font-weight: normal in new CSS — use the numeric values so
+> the right cut actually resolves. If a glyph looks wrong, the fix is the correct weight file, not a different typeface. If a
+> font fails to load, debug the path. Do not swap the family.
+>
+> DELIVERABLES: The mapping table from step 1; The @font-face block; The single stack change; The preload tags; A list of every
+> substitution you found and fixed in step 6; One line confirming which weights are live.
 
 ## 2. Routine defaults carried from the brief (BRIEF)
 

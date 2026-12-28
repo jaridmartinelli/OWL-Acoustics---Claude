@@ -1,8 +1,24 @@
 <title>Room Lab E</title>
 <meta name="claude:search" content="A phone tool for making the floor plan of one room with one hand. Start from a ready shape or draw the room with a finger, type every size on the very line it measures, pull walls by large handles, carry doors, windows, slanted walls and nooks to their place, watch the distances change while things move, and turn the room in 3D to face a wall and edit it there. Also called a room builder or floor plan maker.">
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preload" href="fonts/proxima-nova/proxima-nova-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/proxima-nova/proxima-nova-bold.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/*FONTS*/
+/* The brand typeface: one rule for every cut there is a file for. Regular, Bold and their italics are version 3; the others are version 2, which is drawn
+   7 % smaller: size-adjust gives all cuts the same letter height, and the overrides the same line. */
+@font-face{font-family:'Proxima Nova';font-weight:300;font-style:normal;font-display:swap;src:url('fonts/proxima-nova/proxima-nova-light.woff2') format('woff2');size-adjust:107%;ascent-override:93.5%;descent-override:26.7%;line-gap-override:0%}
+@font-face{font-family:'Proxima Nova';font-weight:400;font-style:normal;font-display:swap;src:url('fonts/proxima-nova/proxima-nova-regular.woff2') format('woff2');ascent-override:100%;descent-override:28.6%;line-gap-override:0%}
+@font-face{font-family:'Proxima Nova';font-weight:400;font-style:italic;font-display:swap;src:url('fonts/proxima-nova/proxima-nova-regular-italic.woff2') format('woff2');ascent-override:100%;descent-override:28.6%;line-gap-override:0%}
+@font-face{font-family:'Proxima Nova';font-weight:600;font-style:normal;font-display:swap;src:url('fonts/proxima-nova/proxima-nova-semibold.woff2') format('woff2');size-adjust:107%;ascent-override:93.5%;descent-override:26.7%;line-gap-override:0%}
+@font-face{font-family:'Proxima Nova';font-weight:700;font-style:normal;font-display:swap;src:url('fonts/proxima-nova/proxima-nova-bold.woff2') format('woff2');ascent-override:100%;descent-override:28.6%;line-gap-override:0%}
+@font-face{font-family:'Proxima Nova';font-weight:700;font-style:italic;font-display:swap;src:url('fonts/proxima-nova/proxima-nova-bold-italic.woff2') format('woff2');ascent-override:100%;descent-override:28.6%;line-gap-override:0%}
+@font-face{font-family:'Proxima Nova';font-weight:800;font-style:normal;font-display:swap;src:url('fonts/proxima-nova/proxima-nova-extrabold.woff2') format('woff2');size-adjust:107%;ascent-override:93.5%;descent-override:26.7%;line-gap-override:0%}
+@font-face{font-family:'Proxima Nova';font-weight:900;font-style:normal;font-display:swap;src:url('fonts/proxima-nova/proxima-nova-black.woff2') format('woff2');size-adjust:107%;ascent-override:93.5%;descent-override:26.7%;line-gap-override:0%}
+/* version 2 has no foot and inch signs: they come from the nearest version 3 cut */
+@font-face{font-family:'Proxima Nova';font-weight:300;font-style:normal;font-display:swap;src:url('fonts/proxima-nova/proxima-nova-regular.woff2') format('woff2');ascent-override:100%;descent-override:28.6%;line-gap-override:0%;unicode-range:U+2032-2033}
+@font-face{font-family:'Proxima Nova';font-weight:600;font-style:normal;font-display:swap;src:url('fonts/proxima-nova/proxima-nova-bold.woff2') format('woff2');ascent-override:100%;descent-override:28.6%;line-gap-override:0%;unicode-range:U+2032-2033}
+@font-face{font-family:'Proxima Nova';font-weight:800;font-style:normal;font-display:swap;src:url('fonts/proxima-nova/proxima-nova-bold.woff2') format('woff2');ascent-override:100%;descent-override:28.6%;line-gap-override:0%;unicode-range:U+2032-2033}
+@font-face{font-family:'Proxima Nova';font-weight:900;font-style:normal;font-display:swap;src:url('fonts/proxima-nova/proxima-nova-bold.woff2') format('woff2');ascent-override:100%;descent-override:28.6%;line-gap-override:0%;unicode-range:U+2032-2033}
 :root{color-scheme:light dark;
 --bg:light-dark(#f3f5f7,#0c0f13);--grid:light-dark(#e8ecf0,#14181e);--grid2:light-dark(#dde2e8,#1c222a);--floor:light-dark(#ffffff,#181d23);
 --ink:light-dark(#14181d,#f2f5f8);--ink2:light-dark(#56606e,#a7b1be);--dock:light-dark(#ffffff,#13171c);--tile:light-dark(#eef1f4,#222830);--press:light-dark(#dce2e9,#323a45);--grip:light-dark(#e4e9ef,#2c343f);--edge:light-dark(#d8dee5,#2a313a);
@@ -13,7 +29,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{background:var(--dock);color:var(--ink);font:500 16px/1.2 "Proxima Nova",Figtree,"OWL Signs","Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
+body{background:var(--dock);color:var(--ink);font:400 16px/1.2 'Proxima Nova','Figtree',system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
 button{position:relative;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:none}
 button:focus-visible,#tape:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -30,10 +46,10 @@ i{font-style:normal;font-feature-settings:"frac";font-size:1.2em;line-height:0;m
 .num.ask{padding:0 11px;background:var(--hotSoft);color:var(--hot)}.num.ask.next{background:var(--hot);color:var(--hotInk)}
 .num.live{height:42px;line-height:42px;padding:0 12px;border-radius:13px;font-size:22px;font-weight:700;background:var(--hot);color:var(--hotInk);z-index:2}.num.live.equal{background:var(--equal);color:light-dark(#fff,#1a0b33)}
 .num.gone{opacity:0;pointer-events:none}.num.clash{padding:0 11px;background:var(--warn);color:light-dark(#fff,#2a1700);z-index:3}
-.num.on{z-index:4;height:44px;line-height:44px;min-width:76px;padding:0 13px;border-radius:13px;font-size:22px;font-weight:700;text-align:center;background:var(--floor);color:var(--ink);box-shadow:inset 0 0 0 2.500px var(--hot),0 4px 18px var(--shade)}.num.on b{font-weight:500;color:var(--ink2)}
+.num.on{z-index:4;height:44px;line-height:44px;min-width:76px;padding:0 13px;border-radius:13px;font-size:22px;font-weight:700;text-align:center;background:var(--floor);color:var(--ink);box-shadow:inset 0 0 0 2.500px var(--hot),0 4px 18px var(--shade)}.num.on b{font-weight:400;color:var(--ink2)}
 .num.on small{position:absolute;left:50%;top:calc(100% - 4px);translate:-50% 0;height:27px;line-height:27px;padding:0 11px;border-radius:0 0 11px 11px;background:var(--hot);color:var(--hotInk);font-size:16px;font-weight:700}.num.on.high small{top:auto;bottom:calc(100% - 4px);border-radius:11px 11px 0 0}
 .num.on u{display:inline-block;width:2px;height:23px;margin:0 1px -4px 2px;background:var(--hot);animation:blink 1.1s steps(2,jump-none) infinite}@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
-.num.still{pointer-events:none}.num.area{background:none;color:var(--ink2);font-weight:500}
+.num.still{pointer-events:none}.num.area{background:none;color:var(--ink2);font-weight:400}
 .shake{animation:shake .42s}@keyframes shake{20%{margin-left:-7px}40%{margin-left:6px}60%{margin-left:-4px}80%{margin-left:3px}}
 #place{position:absolute;left:max(10px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 8px);margin:0;font-weight:600;font-size:16px;line-height:24px;color:var(--ink2);pointer-events:none}
 #fit,#up{position:absolute;right:max(10px,env(safe-area-inset-right,0px));bottom:10px;height:56px;border-radius:18px;display:grid;place-items:center;z-index:3;background:var(--dock);color:var(--ink);box-shadow:0 2px 12px var(--shade)}#fit{width:56px}#fit svg,#up svg{width:26px;height:26px}#up{padding:0 20px 0 16px;grid-auto-flow:column;gap:10px;font-weight:700;font-size:17px;background:var(--hot);color:var(--hotInk);bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
@@ -69,7 +85,7 @@ i{font-style:normal;font-feature-settings:"frac";font-size:1.2em;line-height:0;m
 .sheet{width:100%;max-width:560px;max-height:100%;overflow:auto;touch-action:pan-y;background:var(--dock);border-radius:24px 24px 0 0;padding:8px max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(14px,env(safe-area-inset-left,0px))}.sheet button{touch-action:manipulation}
 .sheet header{display:flex;align-items:center;justify-content:space-between}.sheet h2{margin:0 0 0 4px;font-size:22px;font-weight:700}.sheet header button{width:56px;height:56px;display:grid;place-items:center;margin-right:-8px}.sheet header svg{width:26px;height:26px}
 .sheet p.fine{font-size:15px;line-height:1.3;color:var(--ink2);margin:7px 4px 0}.sheet h3{margin:12px 4px 7px;font-size:16px;font-weight:600;color:var(--ink2)}.sheet p{margin:8px 4px;font-size:16px;line-height:1.35}.sheet dl{margin:4px;display:grid;grid-template-columns:auto 1fr;gap:10px 14px;font-size:16px;line-height:1.32}.sheet dt{font-weight:700}.sheet dd{margin:0}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--gap)}.seg button,.big{min-height:58px;padding:4px 8px;border-radius:16px;background:var(--tile);font-weight:600;font-size:17px}.seg button[aria-pressed=true],.big[aria-current=true]{background:var(--hotSoft);color:var(--hot)}.big{display:flex;align-items:center;gap:14px;width:100%;margin-top:8px;padding:4px 16px;text-align:left}.big svg{width:26px;height:26px;flex:none}.big small{margin-left:auto;font-size:16px;font-weight:500;color:var(--ink2)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--gap)}.seg button,.big{min-height:58px;padding:4px 8px;border-radius:16px;background:var(--tile);font-weight:600;font-size:17px}.seg button[aria-pressed=true],.big[aria-current=true]{background:var(--hotSoft);color:var(--hot)}.big{display:flex;align-items:center;gap:14px;width:100%;margin-top:8px;padding:4px 16px;text-align:left}.big svg{width:26px;height:26px;flex:none}.big small{margin-left:auto;font-size:16px;font-weight:400;color:var(--ink2)}
 .floor{display:flex;gap:var(--gap)}.floor .big{flex:1}.floor .bin{flex:none;width:58px;margin-top:8px;border-radius:16px;background:var(--tile);display:grid;place-items:center;color:var(--red)}.floor .bin svg{width:26px;height:26px}
 .sheet pre{margin:8px 0 0;padding:14px;border-radius:16px;background:var(--tile);font:inherit;font-size:16px;line-height:1.45;white-space:pre-wrap;user-select:text;-webkit-user-select:text;max-height:34vh;overflow:auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#ruler{position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;pointer-events:none}
@@ -157,15 +173,16 @@ function miniBox() {                                                 // above th
    kept for each hand, and apart for a wide screen, where the thumb comes from another place. The handles take their angle, shape and place from it. */
 const beside = () => app.clientWidth > stage.clientWidth + 40, tries = () => S.fit[S.hand + (beside() ? 'w' : '')] ||= [], thumb0 = () => Fit.start(S.hand, app.clientWidth, app.clientHeight, beside());
 const thumb = (x, y, id) => Fit.at(S.fit.on ? tries() : [], thumb0(), x + stage.offsetLeft, y + stage.offsetTop, id), aim = q => { const t = thumb(q.x, q.y); return { x: q.x - t.dx, y: q.y - t.dy }; };
-/* A thumb hides a strip of the screen: from a little above the spot it touches, down to where it comes from. While something moves, the numbers
-   and angles that change are larger, and they stay out of that strip. */
+/* A thumb hides a strip of the screen: from a little above the spot it touches, down to where it comes from. As long as little is known about the
+   thumb, the strip gets wider the further it is from the touch. While something moves, the numbers and angles that change are larger, and they stay
+   out of that strip. */
 let finger = null, hide = [];
-function strip() { if (!finger) return []; const t = thumb(finger.x, finger.y), w = P.clamp(50 + (t.short - 36) * .6, 44, 66), ux = Math.cos(t.a), uy = Math.sin(t.a), out = []; for (let k = 0; k < 16; k++) { const x = finger.x + ux * k * 40, y = finger.y + uy * k * 40; if (y - w > stage.clientHeight || x - w > stage.clientWidth || x + w < 0) break; out.push([x - w, y - w, x + w, y + w]); } return out; }
+function strip() { if (!finger) return []; const t = thumb(finger.x, finger.y), w0 = P.clamp(50 + (t.short - 36) * .6, 44, 66), doubt = .2 / (1 + t.sure), ux = Math.cos(t.a), uy = Math.sin(t.a), out = []; for (let k = 0; k < 16; k++) { const x = finger.x + ux * k * 40, y = finger.y + uy * k * 40, w = w0 + k * 40 * doubt; if (y - w > stage.clientHeight || x - w > stage.clientWidth || x + w < 0) break; out.push([x - w, y - w, x + w, y + w]); } return out; }
 
 /* ---------- numbers: each one sits on the line it measures ----------
    A line has its two true ends (p, q), is moved off the wall by `off`, and is never shorter than its number needs (then its ends are
    spread and joined to the true ends). The number may slide along its line to stay in view or clear of another number, never off it. */
-const FONT = '"Proxima Nova",Figtree,"OWL Signs","Segoe UI",Roboto,Arial,sans-serif', SIZE = [[17, 700], [16, 600], [22, 700]], TALL = [34, 32, 42], LH = 34, pen2 = document.createElement('canvas').getContext('2d'), widths = new Map(), ruler = $('#ruler');
+const FONT = getComputedStyle(document.body).fontFamily, SIZE = [[17, 700], [16, 600], [22, 700]], TALL = [34, 32, 42], LH = 34, pen2 = document.createElement('canvas').getContext('2d'), widths = new Map(), ruler = $('#ruler');
 const solid = (html, k) => { const id = 'h' + k + html; let w = widths.get(id); if (w === undefined) { ruler.style.fontSize = SIZE[k][0] + 'px'; ruler.style.fontWeight = SIZE[k][1]; ruler.innerHTML = html; widths.set(id, w = ruler.getBoundingClientRect().width); } return w; };
 function tw(t, k = 0) {                                              // how wide a number is: digits are all equally wide, a fraction is measured once
   const id = k + t; let w = widths.get(id); if (w !== undefined) return w; const h = frac(t), f = h.match(/<i>.*?<\/i>/), rest = f ? h.replace(f[0], '') : h, n = (rest.match(/\d/g) || []).length; pen2.font = `${SIZE[k][1]} ${SIZE[k][0]}px ${FONT}`;
@@ -178,14 +195,16 @@ function span(e, p, q, n, off) {
   const dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy), u = L > .5 ? { x: dx / L, y: dy / L } : { x: -n.y, y: n.x }; e.lw = e.lw || boxW(e); e.hh = e.hh || tall(e); e.cover = cover(e, u); const more = Math.max(0, (e.cover + ends(e) - L) / 2);
   return Object.assign(e, { p, q, n, off, u, L: L + 2 * more, a: { x: p.x + n.x * off - u.x * more, y: p.y + n.y * off - u.y * more }, b: { x: q.x + n.x * off + u.x * more, y: q.y + n.y * off + u.y * more } });
 }
+// Where the finger hides the whole line, the number stands just past one end of it, and the line reaches out to it (`past`).
 function settle(e, taken, safe, still, bands = []) {
   let best = null, low = Infinity; const n = e.n || { x: 0, y: 0 }, away = e.live ? hide : [], half = (e.field && !e.live ? Math.max(e.lw, fieldW(e)) : e.lw) / 2 + 2, hh = e.hh / 2, far = away.length ? 13 : 30;   // a field is wider than its number: it opens without moving
   for (let k = 0; k < (still ? 1 : away.length ? 11 : 4) && low > (far - 4) * k; k++) {
-    if (k) span(e, e.p, e.q, n, e.off + 13); const mx = (e.a.x + e.b.x) / 2, my = (e.a.y + e.b.y) / 2, room = Math.max(0, (e.L - e.cover) / 2 - 6), st = Math.max(8, room / 16), T = [0]; for (let t = st; t <= room; t += st) T.push(t, -t); if (room > 1) T.push(room, -room);
+    if (k) span(e, e.p, e.q, n, e.off + 13); const mx = (e.a.x + e.b.x) / 2, my = (e.a.y + e.b.y) / 2, room = Math.max(0, (e.L - e.cover) / 2 - 6), st = Math.max(8, room / 16), T = [0]; for (let t = st; t <= room; t += st) T.push(t, -t); if (room > 1) T.push(room, -room); const over = (e.L + e.cover) / 2 + 5;
     if (safe) { const c = (P.clamp(mx, safe.x0 + half, safe.x1 - half) - mx) * e.u.x + (P.clamp(my, safe.y0 + hh, safe.y1 - hh) - my) * e.u.y; if (Math.abs(c) <= room) T.push(c); }
-    for (const t of T) { const x = mx + e.u.x * t, y = my + e.u.y * t, b = [x - e.lw / 2 - 2, y - hh - 2, x + e.lw / 2 + 2, y + hh + 2]; let c = k * far + Math.abs(t) * .12; for (const o of taken) c += hitArea(b, o) * 2; for (const o of bands) c += hitArea(b, o) * .3; for (const o of away) c += hitArea(b, o) * .5; if (safe) c += (Math.max(0, safe.x0 + half - x) + Math.max(0, x + half - safe.x1) + Math.max(0, safe.y0 - b[1]) + Math.max(0, b[3] - safe.y1)) * 40; if (c < low) { low = c; best = { x, y, b, a: e.a, bb: e.b, off: e.off }; } }
+    if (away.length) T.push(over, -over);
+    for (const t of T) { const x = mx + e.u.x * t, y = my + e.u.y * t, b = [x - e.lw / 2 - 2, y - hh - 2, x + e.lw / 2 + 2, y + hh + 2]; let c = k * far + Math.abs(t) * .12 + (Math.abs(t) === over ? 30 : 0); for (const o of taken) c += hitArea(b, o) * 2; for (const o of bands) c += hitArea(b, o) * .3; for (const o of away) c += hitArea(b, o) * .5; if (safe) c += (Math.max(0, safe.x0 + half - x) + Math.max(0, x + half - safe.x1) + Math.max(0, safe.y0 - b[1]) + Math.max(0, b[3] - safe.y1)) * 40; if (c < low) { low = c; best = { x, y, b, a: e.a, bb: e.b, off: e.off, past: Math.abs(t) === over ? t : 0 }; } }
   }
-  e.x = best.x; e.y = best.y; e.a = best.a; e.b = best.bb; e.off = best.off; e.low = low; taken.push(best.b); return e;
+  e.x = best.x; e.y = best.y; e.a = best.a; e.b = best.bb; e.off = best.off; e.past = best.past; e.low = low; taken.push(best.b); return e;
 }
 const twin = (v, w) => { const f = v.ux * w.ux + v.uy * w.uy, o = f < 0 ? w.b : w.a; return Math.abs(v.len - w.len) < .02 && Math.abs(Math.abs(f) - 1) < 1e-5 && Math.abs((o.x - v.a.x) * v.ux + (o.y - v.a.y) * v.uy) < .02; };
 // measuring starts at the wall furthest to the left
@@ -246,7 +265,7 @@ function planLines(r, c, safe, m) {
     if (give && taken.slice(0, had).some(o => hitArea(taken[had], o) > 20)) taken.length = had; else out.push(hit);
   }
   if (safe && drag && drag.k === 'wall' && was) { const w = W.find(k => k.id === drag.id); if (w && !w.odd) for (const s of [1, -1]) {   // from the wall you pull to whatever stands across from it
-    let best = null; for (const f of hide.length ? [.5, .3, .7, .14, .86] : [.5]) { const m = P.along(w, w.len * f), h = P.across(r, m, { x: w.nx * s, y: w.ny * s }, [w.id]); if (!h || out.some(e => e.live && e.text === fmt(h.d) && e.key[0] === 'l')) continue; const t = taken.slice(), e = settle(span({ key: 'x' + s, cls: 'still', live: true, v: h.d, text: fmt(h.d) }, at(m), at(h), { x: w.ux, y: w.uy }, 0), t, safe, true, bands), v = e.low + Math.abs(f - .5) * 30 - (lane[s] === f ? 20 : 0); if (!best || v < best.v) best = { v, e, t, f }; } if (best) { lane[s] = best.f; taken.push(best.t.pop()); out.push(best.e); } } }
+    let best = null; for (const f of hide.length ? [.5, .3, .7, .14, .86] : [.5]) { const m = P.along(w, w.len * f), h = P.across(r, m, { x: w.nx * s, y: w.ny * s }, [w.id]); if (!h || out.some(e => e.live && e.text === fmt(h.d) && e.key[0] === 'l')) continue; for (const d of hide.length ? [1, -1] : [1]) { const t = taken.slice(), e = settle(span({ key: 'x' + s, cls: 'still', live: true, v: h.d, text: fmt(h.d) }, at(m), at(h), { x: w.ux * d, y: w.uy * d }, 0), t, safe, !hide.length, bands), v = e.low + Math.abs(f - .5) * 30 - (lane[s] === f ? 20 : 0); if (!best || v < best.v) best = { v, e, t, f }; } } if (best) { lane[s] = best.f; taken.push(best.t.pop()); out.push(best.e); } } }
   return out;
 }
 /* The angle of a corner stands on its own arc. Where the finger is in the way, the arc grows, or it is drawn on the far side of the corner,
@@ -1011,7 +1030,8 @@ function begin(d) {
   S.look = { navy: 'dark', sage: 'light' }[S.look] || S.look; if (S.unit === 'in') S.unit = 'ft'; S.hand = S.hand === 'l' ? 'l' : 'r'; if (!TABS.some(t => t[0] === S.tab)) S.tab = 'shape'; S.down = false; S.step = S.step | 0; S.at = P.clamp(S.at | 0, 0, S.floors.length - 1); follow(); look(); wide = 0; measure();
 }
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(pack); hot && hot.ready ? hot.ready(begin) : begin(hot && hot.data || {});
-new ResizeObserver(measure).observe(stage); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { inks(); draw(); }); new MutationObserver(() => { inks(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); document.fonts && document.fonts.ready.then(() => { widths.clear(); wide = 0; measure(); });
+new ResizeObserver(measure).observe(stage); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { inks(); draw(); }); new MutationObserver(() => { inks(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); // the numbers are measured in the real cuts: once those are in, everything is laid out again
+if (document.fonts) { const again = () => { widths.clear(); wide = 0; measure(); }; Promise.all([400, 600, 700].map(w => document.fonts.load(`${w} 17px ${FONT}`, '0′'))).then(again, again); document.fonts.addEventListener('loadingdone', again); }
 window.__t = { P, Fit, S, hit, thumb, tries, F, cam, hold3, room, act, free, nextStep, strip, canMove, get mode() { return mode; }, get mini() { return mini; }, get sel() { return sel; }, set sel(v) { choose(v); }, get lines() { return lines; }, get pads() { return pads; }, get finger() { return finger; }, get hide() { return hide; }, get stuck() { return stuck; }, get typing() { return typing; }, get clash() { return clash; }, get drag() { return drag; }, get live() { return live; }, get pen() { return pen; }, get goal() { return goal; }, get guides() { return guides; }, get note() { return note; }, get sheet() { return sheet; }, get hits() { return hits; }, get mhits() { return mhits; }, get zoomed() { return zoomed; }, get faceAt() { return faceAt; }, get carry() { return carry; }, pr, X, Y, openNum, refresh, commit, put(q) { F().room = q; sel = null; live = null; follow(); refresh(); refit(0, true); refresh(); } };
 }
 </script>

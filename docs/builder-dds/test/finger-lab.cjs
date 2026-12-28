@@ -6,7 +6,7 @@ const { open, chromium } = require('./hand.cjs'); const list = process.argv[2] =
 const SIZES = [[360, 640], [372, 718], [414, 810], [718, 372], [852, 860]], HALF = 56, TIP = 24;
 const ROOMS = { square: ['P.shape("square", 180, 144)', 1], l: ['P.shape("l", 200, 160)', 1], t: ['P.shape("t")', 1], u: ['P.shape("u")', 0], slant: ['P.slant(P.shape("square"), 1, 40, 28).room', 1], nook: ['P.nook(P.shape("square"), 0, 50, 48, 24).room', 0] };
 (async () => {
-  const browser = await chromium.launch(); let pulls = 0, seen = 0, hid = 0, still = 0; const worst = [], kinds = {};
+  const browser = await chromium.launch(); let pulls = 0, seen = 0, hid = 0, still = 0; const worst = [], kinds = {}, where = {};
   await Promise.all(SIZES.map(async size => {
     const h = await open('room-lab-e', size, { browser, calm: true });
     for (const hand of ['r', 'l']) for (const name in ROOMS) for (const mode of ['plan', 'face']) {
@@ -22,13 +22,13 @@ const ROOMS = { square: ['P.shape("square", 180, 144)', 1], l: ['P.shape("l", 20
         for (let i = 1; i <= n; i++) {
           const x = k.x + Math.cos(k.m) * L * way * i / n, y = k.y + Math.sin(k.m) * L * way * i / n; if (x < 2 || y < 2 || x > size[0] - 2 || y > size[1] - 2) break; await h.T('touchMove', [[x, y]]); await h.wait(26);
           const v = await h.ev(([x, y, bx, by, HALF, TIP]) => { if (!__t.live) return null; const st = document.querySelector('#stage').getBoundingClientRect(), L = Math.hypot(bx - x, by - y), ux = (bx - x) / L, uy = (by - y) / L, a = [x - ux * TIP + ux * HALF, y - uy * TIP + uy * HALF], out = []; const under = (px, py) => { const t = Math.max(0, (px - a[0]) * ux + (py - a[1]) * uy); return Math.hypot(px - a[0] - ux * t, py - a[1] - uy * t) < HALF; };
-            for (const b of document.querySelectorAll('.num.live')) { const q = b.getBoundingClientRect(); let c = 0; for (let i = 0; i < 10; i++) for (let j = 0; j < 5; j++) if (under(q.x + q.width * (i + .5) / 10, q.y + q.height * (j + .5) / 5)) c++; out.push([b.dataset.num, b.textContent, c / 50]); } return out; }, [x, y, hand === 'r' ? size[0] + 30 : -30, size[0] > 560 ? size[1] * .8 : size[1] - 120, HALF, TIP]);
-          if (!v) { still++; continue; } moved = true; const now = {}; for (const [key, text, share] of v) { seen++; const kind = key.split(':')[0].replace(/^x.*/, 'across'); kinds[kind] = kinds[kind] || [0, 0]; kinds[kind][0]++; if (share > .25) { now[key] = (streak[key] || 0) + 1; if (now[key] >= 2) { hid++; kinds[kind][1]++; worst.push([share, `${size.join('x')} ${hand} ${name} ${mode}: ${k.what} at ${Math.round(k.x)},${Math.round(k.y)} way ${way}, step ${i}: ${key} "${text}" ${Math.round(share * 100)} %`]); } } } streak = now;
+            for (const b of document.querySelectorAll('.num.live')) { const q = b.getBoundingClientRect(); let c = 0; for (let i = 0; i < 10; i++) for (let j = 0; j < 5; j++) if (under(q.x + q.width * (i + .5) / 10, q.y + q.height * (j + .5) / 5)) c++; const e = __t.lines.find(e => e.key === b.dataset.num), near = e && __t.hide.some(o => Math.min(o[2], e.x + e.lw / 2) - Math.max(o[0], e.x - e.lw / 2) > 6 && Math.min(o[3], e.y + e.hh / 2) - Math.max(o[1], e.y - e.hh / 2) > 6); out.push([b.dataset.num, b.textContent, c / 50, near]); } return out; }, [x, y, hand === 'r' ? size[0] + 30 : -30, size[0] > 560 ? size[1] * .8 : size[1] - 120, HALF, TIP]);
+          if (!v) { still++; continue; } moved = true; const now = {}; for (const [key, text, share, near] of v) { seen++; const kind = key.split(':')[0].replace(/^x.*/, 'across'); kinds[kind] = kinds[kind] || [0, 0]; kinds[kind][0]++; if (share > .25) { now[key] = (streak[key] || 0) + 1; if (now[key] >= 2) { hid++; kinds[kind][1]++; const id = `${size.join('x')} ${near ? 'the page knew' : 'other thumb'}`; where[id] = (where[id] || 0) + 1; worst.push([share, `${size.join('x')} ${hand} ${name} ${mode}: ${k.what} at ${Math.round(k.x)},${Math.round(k.y)} way ${way}, step ${i}: ${key} "${text}" ${Math.round(share * 100)} %`]); } } } streak = now;
         }
         await h.T('touchCancel', []); await h.wait(30); if (h.errors.length) { console.log('script error: ' + h.errors[0]); process.exit(1); }
       }
     }
     await h.ctx.close();
   })); await browser.close(); worst.sort((a, b) => b[0] - a[0]); if (list) worst.slice(0, 60).forEach(w => console.log('  ' + w[1]));
-  console.log(`${hid / seen > .01 ? '✗' : '✓'} ${pulls} pulls, ${seen} changing numbers looked at: ${hid} (${(hid / seen * 100).toFixed(1)} %) more than a quarter under the thumb; ${still} steps where nothing moved`); console.log('  ' + Object.entries(kinds).map(([k, [a, b]]) => `${k} ${b} of ${a}`).join(', ')); process.exit(hid / seen > .01 ? 1 : 0);
+  console.log(`${hid / seen > .01 ? '✗' : '✓'} ${pulls} pulls, ${seen} changing numbers looked at: ${hid} (${(hid / seen * 100).toFixed(1)} %) more than a quarter under the thumb; ${still} steps where nothing moved`); console.log('  ' + Object.entries(kinds).map(([k, [a, b]]) => `${k} ${b} of ${a}`).join(', ')); console.log('  ' + Object.entries(where).sort().map(([k, n]) => `${k} ${n}`).join(', ')); process.exit(hid / seen > .01 ? 1 : 0);
 })();
