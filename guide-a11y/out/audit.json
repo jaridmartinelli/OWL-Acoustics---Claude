@@ -766,11 +766,11 @@
     ],
     "SR: add a door, then move and delete it": [
      "Door",
-     "[[\"door\",\"wxeu6wh\",74,32]]",
+     "[[\"door\",\"wix6spr\",74,32]]",
      "controls: Width / Left space / Right space / Feet, 2. Tap to type / Inches, 8. Tap to type / Undo / Redo / Turn / Copy / Delete / Shape / Add / View / Snap / More",
      "left space: Left space",
      "feet: Feet, 6. Tap to type",
-     "[[\"door\",\"wxeu6wh\",26,32]]",
+     "[[\"door\",\"wix6spr\",26,32]]",
      "Delete",
      "[]"
     ],
@@ -2509,11 +2509,11 @@
     ],
     "SR: add a door, then move and delete it": [
      "Door",
-     "[[\"door\",\"wd3unh9\",74,32]]",
+     "[[\"door\",\"woad9sm\",74,32]]",
      "controls: Top wall, 15′ 0 1/2″, not measured yet / Left wall, 12′ 6″, not measured yet / Door width, 2′ 8″ / Door, space on the right, 6′ 2 1/2″ / Door, space on the left, 6′ 2″ / Undo / Redo / Turn / Copy / Delete / Shape / Add / View / Snap / More",
      "left space: false",
      "feet: false",
-     "[[\"door\",\"wd3unh9\",74,32]]",
+     "[[\"door\",\"woad9sm\",74,32]]",
      "Delete",
      "[]"
     ],
