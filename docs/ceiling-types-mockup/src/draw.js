@@ -2,7 +2,7 @@
 const DR = (() => {
 const C = CT, N = v => +v.toFixed(1), esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const path = (pts, close, cls, more = '') => `<path class="${cls}" d="M${pts.map(p => N(p[0]) + ' ' + N(p[1])).join('L')}${close ? 'Z' : ''}" ${more}/>`, line = (a, b, cls) => path([a, b], 0, cls);
-const SIZE = { len: [11, 700], big: [14, 700], tag: [10, 700], name: [11, 600], note: [11, 500] };
+const SIZE = { len: [11, 700], big: [14, 700], tag: [10, 700], name: [11, 600] };
 /* one drawing being made: shapes go down first, numbers on top, each number's box is kept so that the next one can stay clear and a test can look */
 function sheet(measure) {
   const under = [], over = [], labels = [], hits = (a, b) => { const c = Math.cos(a.r), s = Math.sin(a.r), d = Math.cos(b.r), e = Math.sin(b.r), dx = b.x - a.x, dy = b.y - a.y; for (const [x, y] of [[c, s], [-s, c], [d, e], [-e, d]]) { const ra = Math.abs(c * x + s * y) * a.w / 2 + Math.abs(-s * x + c * y) * a.h / 2, rb = Math.abs(d * x + e * y) * b.w / 2 + Math.abs(-e * x + d * y) * b.h / 2; if (Math.abs(dx * x + dy * y) >= ra + rb) return false; } return true; };
@@ -52,7 +52,6 @@ function top(v) {
   const list = picked ? C.partSizes(st, B, picked).filter(e => e.kind === 'plan') : C.sizes(st, B, v.t0).filter(e => e.kind === 's').map(e => ({ ...e, a: [e.a[0], v.t0], b: [e.b[0], v.t0] }));
   if (picked) { const r = C.rects(st, picked, F)[0], c = ST((Math.max(0, r[0]) + Math.min(F.span, r[1])) / 2, (r[2] + r[3]) / 2); if (!(picked.k === 'beam' && picked.n > 1)) { pads.push({ id: 'move', x: c[0], y: c[1] }); const h = Math.abs(F.ux) > .7; S.over.push(pad(...c, picked.k === 'dormer' || picked.k === 'beam' ? ((picked.k === 'beam' && picked.way === 't') !== h ? 'h' : 'v') : 'x', v.held === 'move')); S.labels.push({ x: c[0], y: c[1], w: 34, h: 34, r: 0, text: '', cls: 'pad' }); } }
   for (const e of list) { const on = key === e.key; if (key ? !on : !picked || v.held) continue; if (e.v < .05 && !on) continue; const off = picked && /^(w|l)$/.test(e.key) ? 13 : 0, a = ST(...e.a), b = ST(...e.b), L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, c = picked ? ST((C.rects(st, picked, F)[0][0] + C.rects(st, picked, F)[0][1]) / 2, picked.k === 'beam' ? (e.a[1] + e.b[1]) / 2 : picked.t) : a; let nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L; if (((a[0] + b[0]) / 2 - c[0]) * nx + ((a[1] + b[1]) / 2 - c[1]) * ny < 0) { nx = -nx; ny = -ny; } if (picked && picked.k === 'dormer' && e.key === 'w') { nx = -nx; ny = -ny; } S.dim([a[0] + nx * off, a[1] + ny * off], [b[0] + nx * off, b[1] + ny * off], C.fmt(e.v), { big: on, free: 1, x0: 4, x1: v.w - 4, y0: v.y0 || 4, y1: v.h - 4 }); }
-  if (st.note && st.note.on && st.note.text && !quiet) { const c = X([(Math.min(...B.p.map(q => q[0])) + Math.max(...B.p.map(q => q[0]))) / 2, Math.max(...B.p.map(q => q[1])) + (44 / cam.s)]); S.put(c[0], c[1], st.note.text, 'note'); }
   return { svg: S.svg(), labels: S.labels, pads, X, back: (x, y) => [(x - cam.ox) / cam.s + cam.px, (y - cam.oy) / cam.s + cam.py] };
 }
 function side(v) {
