@@ -85,7 +85,7 @@ const Piano = (() => {
   }
   // the smallest shift that brings a piano back inside the walls; null when sliding alone does not do it
   function push(r, p) {
-    const R = r.p, q = { ...p }; for (let n = 0; n < 60; n++) {
+    const R = r.p, q = { ...p }; if (inside(R, outline(q))) return q; for (let n = 0; n < 60; n++) {
       const O = outline(q); let m = null; for (const o of O) if (!inPoly(R, o.x, o.y)) { const c = closest(R, o.x, o.y); if (!m || c.d > m.d) m = { d: c.d, dx: c.x - o.x, dy: c.y - o.y }; }
       if (!m || m.d < 1e-4) { let k = null; for (const v of R) if (inPoly(O, v.x, v.y)) { const c = closest(O, v.x, v.y); if (!k || c.d > k.d) k = { d: c.d, dx: v.x - c.x, dy: v.y - c.y }; } if (k && k.d > 1e-4) m = k; else return inside(R, O) ? q : null; }
       q.x += m.dx; q.y += m.dy; } return null;
