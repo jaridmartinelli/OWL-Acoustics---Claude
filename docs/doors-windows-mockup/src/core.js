@@ -133,12 +133,12 @@ function gripSpot(o, t) {
   const a = o.pos, b = a + o.wd, L = o.wd, S = o.side, face = S > 0 ? 0 : -t, e = o.end ? b : a;
   return { door: [e, face + S * L], double: [a, face + S * L * o.split / 100], garage: [(a + b) / 2, -t / 2 + S * o.ht], roller: [e, face + S * 3], sliding: [(a + b) / 2, 0], barn: [o.end ? a - L : b + L, face + S * 2], folding: [o.end ? b - L * .34 : a + L * .34, face + S * L * .24], dfolding: [a + L * .2, face + S * L * .19], pocket: [o.end ? a - L : b + L, -t / 2] }[o.k] || null;
 }
-function pads(W, o, cam, f) {   // in pixels; the two ends first, then the round one
+function pads(W, o, cam, f, block) {   // block: the size box, which no handle may lie under   // in pixels; the two ends first, then the round one
   const w = W[o.w], s = cam.s, px = (d, z) => sc(cam, at(w, d, z)), mid = -T / 2, half = o.wd / 2, c = o.pos + half, apart = Math.max(half, 36 / s), e = [0, 1].map(i => ({ t: 'end', i, d: c + (i ? apart : -apart), z: mid })), g = gripSpot(o, T), out = [];
   for (const p of e) out.push({ ...p, ...px(p.d, p.z), dir: Math.atan2(w.uy, w.ux) });
   if (g) {
     let [d, z] = g; const S = z >= -T / 2 - .01 ? 1 : -1, clear = S > 0 ? (GAP + ROW + (Math.abs(d - c) * s < 30 ? 38 : 22)) / s : T + 26 / s, tooNear = () => out.some(p => Math.hypot(p.d - d, p.z - z) * s < 43); if (o.k !== 'pocket' || Math.abs(d - (o.end ? out[0].d : out[1].d)) * s < 43) { if (o.k === 'pocket' || S > 0) z = Math.max(z, clear); let n = 0; while (tooNear() && n++ < 200) z += S / s; if (S < 0 && tooNear()) z = -T - 44 / s; }
-    const g0 = px(g[0], g[1]), keep = q => f ? { x: clamp(q.x, f.x0 + PAD + 2, f.x1 - PAD - 2), y: clamp(q.y, f.y0 + PAD + 2, f.y1 - PAD - 2) } : q, m = px(c, mid), seen = !f || m.x > f.x0 && m.x < f.x1 && m.y > f.y0 && m.y < f.y1; let q = px(d, z);
+    const g0 = px(g[0], g[1]), keep = q => { if (!f) return q; const k = { x: clamp(q.x, f.x0 + PAD + 2, f.x1 - PAD - 2), y: clamp(q.y, f.y0 + PAD + 2, f.y1 - PAD - 2) }; if (block && k.x < block.x1 + PAD + 2 && k.y < block.y1 + PAD + 2) k.y = block.y1 + PAD + 2; return k; }, m = px(c, mid), seen = !f || m.x > f.x0 && m.x < f.x1 && m.y > f.y0 && m.y < f.y1; let q = px(d, z);
     if (seen) for (const [u, v] of [[d, z], [c, z], [c, S > 0 ? 71 / s : -T - 44 / s], [c, 71 / s], [c + 48 / s, 71 / s]]) { q = keep(px(u, v)); if (out.every(p => Math.hypot(p.x - q.x, p.y - q.y) > 42)) break; }
     out.push({ t: 'grip', d, z, ...q, tie: Math.hypot(q.x - g0.x, q.y - g0.y) > 5 ? g0 : null });
   }
@@ -170,10 +170,12 @@ function draw(v) {
   for (const o of ops) { const w = W[o.w], short = room4(W, ops, o), c = (lit && o === act ? ' on' : '') + (short ? ' tight' : ''); for (const [cls, q] of symbol(o, T, k)) { const shut = / shut/.test(cls); out.push(`<path class="s-${cls.replace(' shut', '')}${c}" d="${path(q.map(([d, z]) => S(at(w, d, z))), shut)}"/>`); } }
 
   /* handles: none while a new or a moving piece is held; while one handle is held, only that one */
-  let hp = act && !v.bare ? pads(W, act, cam, v.free) : [];
+  let hp = act && !v.bare ? pads(W, act, cam, v.free, v.block) : [];
   if (held) hp = held.mode === 'end' ? hp.filter(p => p.t === 'end' && p.i === held.end) : held.mode === 'grip' ? hp.filter(p => p.t === 'grip').map(p => ({ ...p, x: held.x ?? p.x, y: held.y ?? p.y, tie: null })) : [];
   if (act && (act.lockS || act.lockP)) hp = hp.map(p => (p.t === 'end' ? act.lockS : act.lockP) ? { ...p, shut: 1 } : p);
   for (const p of hp) solid.push(boxQ(p.x - PAD - 1, p.y - PAD - 1, p.x + PAD + 1, p.y + PAD + 1));
+
+  if (v.block) solid.push(boxQ(v.block.x0, v.block.y0, v.block.x1 + 3, v.block.y1 + 3));
 
   /* outside: thickness, inside length, thickness on every side, split at each corner that faces it */
   const chain = [], ext = [], dots = [], par = [], ticks = [], arcs = [], parQ = [];

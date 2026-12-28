@@ -18,11 +18,11 @@ function walk(from, to, word) { if (!from.length) return tell('Nothing to ' + wo
 function tell(t, warn) { note = t ? { t, warn } : null; clearTimeout(noteT); if (t) noteT = setTimeout(() => { note = null; hint(); }, warn ? 7000 : 4500); }
 
 /* ---------- the picture ---------- */
-const free = () => ({ x0: 0, y0: S.tab === 'try' ? 152 : 0, x1: size.w - list.offsetWidth, y1: size.h - 54 });
+const free = () => ({ x0: 0, y0: S.tab === 'try' ? 156 : 0, x1: size.w - list.offsetWidth, y1: size.h - 54 });
 function refit() { home = D.fit(W(), free(), 50); cam = { ...home }; }
 function draw() {
   if (!size.w || !cam) return; const f = free(), held = g && g.held ? g.held : null, all = g && g.ops ? g.ops : ops();
-  shown = D.draw({ W: W(), ops: all, cam, w: size.w, h: size.h, free: { x0: 2, y0: 2, x1: f.x1 - 2, y1: size.h - 2 }, sel: S.sel, held, others: S.others, names: S.names, measure });
+  shown = D.draw({ W: W(), ops: all, cam, w: size.w, h: size.h, free: { x0: 2, y0: 2, x1: f.x1 - 2, y1: size.h - 2 }, sel: S.sel, held, others: S.others, names: S.names, measure, block: box.hidden ? null : { x0: 0, y0: 0, x1: box.offsetLeft + box.offsetWidth, y1: box.offsetTop + box.offsetHeight } });
   chart.innerHTML = shown.svg; $('#fit').hidden = !(Math.abs(cam.s - home.s) > .02 || Math.hypot(cam.ox - home.ox + (home.px - cam.px) * home.s, cam.oy - home.oy + (home.py - cam.py) * home.s) > 6);
 }
 function tightText(o) { const r = D.room4(W(), g && g.ops ? g.ops : ops(), o); return r ? `${title(o)} needs ${fmt(r.need)} of wall ${r.both ? 'on both sides' : 'to slide along'}. There is ${fmt(r.have)}.` : ''; }
@@ -53,13 +53,13 @@ function panel() {
   if (noting) { if ($('#noteText')) return; box.innerHTML = `<div class="eh"><b>Note on the ${low(o)}</b></div><textarea id="noteText" maxlength="${NOTE}" aria-label="Note, up to ${NOTE} letters" placeholder="Write a note">${esc(noting.text)}</textarea><div class="eo"><span class="count" id="noteCount">${noting.text.length}/${NOTE}</span>${check('noteOn', noting.on, 'Show on chart')}</div><div class="eo"><button class="pill" data-act="noteNo">Cancel</button><button class="pill go" data-act="noteYes">Save</button></div>`; return; }
   box.innerHTML = `<div class="eh"><b>${title(o)}<small>width × height</small></b><button class="pill" data-act="menu">${ic('edit')}Edit</button></div><div class="sizes">${pair('wd', o.wd, 'box')}<span>×</span>${pair('ht', o.ht, 'box')}</div><div class="eo">${check('show', o.show, 'Show Measurement')}<button class="nb" data-act="note" aria-pressed="${!!o.note}" aria-label="${o.note ? 'Note: ' + esc(o.note) : 'Add a note'}">${ic('note')}</button></div>`;
 }
-function render() { draw(); dock(); panel(); hint(); pad(); $('#bin').hidden = !(g && g.t === 'new' && g.on); $('#bin').classList.toggle('over', !!(g && g.t === 'new' && g.on && !g.held && !g.none)); $$('[data-others]').forEach(b => b.setAttribute('aria-pressed', b.dataset.others === S.others)); $('#names').setAttribute('aria-checked', S.names); }
+function render() { panel(); draw(); dock(); hint(); pad(); $('#bin').hidden = !(g && g.t === 'new' && g.on); $('#bin').classList.toggle('over', !!(g && g.t === 'new' && g.on && !g.held && !g.none)); $$('[data-others]').forEach(b => b.setAttribute('aria-pressed', b.dataset.others === S.others)); $('#names').setAttribute('aria-checked', S.names); }
 
 /* ---------- fingers on the room ---------- */
 const spot = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }, fingers = new Map(), buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch {} };
 const along = (p, o) => { const w = W()[o.w], q = D.back(cam, p.x, p.y); return { d: (q.x - w.a.x) * w.ux + (q.y - w.a.y) * w.uy, z: (q.x - w.a.x) * w.nx + (q.y - w.a.y) * w.ny }; }, middle = p => { const o = picked(), a = along(p, o); return Math.abs(a.d - o.pos - o.wd / 2) * cam.s < 17; };   // the middle of a narrow piece is for moving it, not for its handles
 function under(p) {   // the picked piece's handles first, then the pieces, the nearest one within a finger's reach
-  if (shown && S.sel) { let best = null; for (const q of shown.pads) { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d <= D.TOUCH && (!best || d < best.d)) best = { d, pad: q }; } if (best) return !(best.pad.t === 'end' && middle(p)) ? best : { o: picked(), ...along(p, picked()), pad: null }; if (D.onSymbol(W(), picked(), cam, p)) return { o: picked(), ...along(p, picked()) }; }
+  if (shown && S.sel) { let best = null; for (const q of shown.pads) { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d <= D.TOUCH && (!best || d < best.d)) best = { d, pad: q }; } if (best) return !(best.pad.t === 'end' && middle(p)) ? best : { o: picked(), ...along(p, picked()), pad: null }; if (D.onSymbol(W(), picked(), cam, p)) return { o: picked(), ...along(p, picked()), soft: 1 }; }
   let hit = null; for (const o of ops()) { const w = W()[o.w], q = D.back(cam, p.x, p.y), d = (q.x - w.a.x) * w.ux + (q.y - w.a.y) * w.uy, z = (q.x - w.a.x) * w.nx + (q.y - w.a.y) * w.ny, side = Math.max(0, o.pos - d, d - o.pos - o.wd) * cam.s, deep = Math.max(0, z, -D.T - z) * cam.s, far = Math.max(side, deep) - (o.id === S.sel ? 4 : 0); if (far <= 20 && (!hit || far < hit.far)) hit = { far, o, d, z }; }
   return hit;
 }
@@ -94,13 +94,16 @@ function lift(e, off) {
   if (!fingers.has(e.pointerId)) return; fingers.delete(e.pointerId); if (!g) return;
   if (g.t === 'pinch') { g = fingers.size ? { t: 'stuck' } : null; return render(); } if (g.t === 'stuck' && fingers.size) return; if (g.id !== undefined && e.pointerId !== g.id) return;
   const k = g; g = null; if (off) return render();
-  if (k.t === 'press') { const h = k.h; if (h && h.o) { S.sel = S.sel === h.o.id && !(h.pad) ? S.sel : h.o.id; } else if (!(h && h.pad)) S.sel = null; tell(''); return render(); }
+  if (k.t === 'press') { const h = k.h; if (h && h.o && !h.soft) S.sel = h.o.id; else if (!(h && h.pad)) S.sel = null; tell(''); return render(); }
   if (k.o && JSON.stringify(k.o) !== JSON.stringify(k.was)) { change(ops().map(q => q.id === k.o.id ? k.o : q), k.o.id); const t = tightText(k.o); tell(t || (k.less ? `Made ${fmt(k.o.wd)} wide to fit.` : ''), !!t || k.less); }
   render();
 }
 stage.addEventListener('pointerup', e => lift(e)); stage.addEventListener('pointercancel', e => lift(e, 1));
 stage.addEventListener('wheel', e => { if (e.target.closest('#list,#box')) return; e.preventDefault(); const p = spot(e), q = D.back(cam, p.x, p.y); cam = { s: D.clamp(cam.s * Math.exp(-e.deltaY / 500), .4, 9), px: q.x, py: q.y, ox: p.x, oy: p.y }; draw(); }, { passive: false });
 stage.addEventListener('contextmenu', e => e.preventDefault());
+
+/* a quick tap on a button that lies on the room, right after a drag there, can miss its click: take it from the finger itself */
+for (const q of ['#mocks', '#box']) { let at = null; const e0 = $(q); e0.addEventListener('touchstart', e => { const t = e.changedTouches[0]; at = { x: t.clientX, y: t.clientY }; }, { passive: true }); e0.addEventListener('touchend', e => { const t = e.changedTouches[0], b = e.target.closest('button'); if (!b || !at || Math.hypot(t.clientX - at.x, t.clientY - at.y) > 12) return; e.preventDefault(); b.click(); }); }
 
 /* ---------- out of the list ---------- */
 let press = null, skip = false; const ghost = $('#ghost');
