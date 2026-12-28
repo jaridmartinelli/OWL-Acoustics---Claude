@@ -57,3 +57,27 @@ Our estimates, labelled so on the page: the sound point (middle of the sound boa
 - **Placement:** the optimiser moves a source as a point, 2 in from a wall. With a piano it must keep the whole outline inside and off the door swing.
 - **Acoustics:** one source point can be fed from the sound point now, marked as an estimate. The lid, direction of the sound and the piano as an obstacle are not modelled; no claim should be made about them.
 - **Transfer:** Room Lab E saves only in its own browser. There is no route from it to the Android app yet.
+
+## 6. Test record (JM), on the page itself
+
+How: Chromium in GitHub Actions, real touch events, at 360×640, 412×760, 820×880 and 760×360. 35 touch checks at each size (140 in all), 18 geometry tests, 59 pictures in light and dark, every picture looked at. **Not tested:** a real phone, the OnePlus Open, TalkBack, iPhone.
+
+1. **Who and goal.** A phone user who wants one piano at an exact place.
+2. **Newcomer.** The page opens on a placed, picked piano with both gaps showing. First drag works without reading anything. Pass.
+3. **Whole tasks.** Drag in, choose a model by search, move, turn, type both gaps, place at an angle by its two ends, own size, note, centimetres, second room. Pass.
+4. **Mistakes.** Drop back on the buttons, drag off the screen, a second finger mid-drag, a cancelled touch, a gap that is too big, a piano too big for the room, unfolding while typing, broken saved data, 60 random actions then undo to the start. Pass.
+5. **Layout and access.** No button cut or off screen; every number drawn, none on another number or on a piano; works from a keyboard. Pass. Box chips are 28 px high with a 38 px touch area, as in Room Lab E; that is under the 44 px advice.
+6. **Found and fixed**, by impact:
+
+| Found | How | Fix | Kept from coming back by |
+|---|---|---|---|
+| Every gap number vanished after an edit, and all checks still passed | Looking at the pictures | A stray comment had cut off the line that draws them | A check that every gap has its number on the plan |
+| A tap right after a drag did nothing | Touch checks | Buttons now act when the finger lifts | "Undo right after a drag" check |
+| Edit box covered the window and part of the room | Pictures | The room stands below the box where there is height for it | Pictures at each size |
+| Numbers lay on the piano, the bench or the turning handle | Pictures | Numbers look for free space beside their own line | Overlap check over 13 set-ups, twice each |
+| Sixteenths far too small, "7′ ⅞″" without its 0 | Pictures | Same size as ½; the 0 is shown | Pictures |
+| One typed gap could shift the other on a slanted wall | Geometry tests | Solved for both; says so where it can't be kept | Test with 1200 random places |
+
+7. **Checked again** after each fix with the whole set.
+
+Known limits: on a phone 640 px high the box still covers part of the room's top; the picked piano is slid clear of it. "Every wall" with a piano at 45° gets crowded on small screens.
