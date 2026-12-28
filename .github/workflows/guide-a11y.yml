@@ -1,0 +1,40 @@
+# Accessibility check of Room Lab E and the guide mockup's pictures (Dec 28, 2026).
+# Reads the builder from its own branch, never writes there. Results are committed to this branch only.
+name: Guide and accessibility
+on:
+  push:
+    branches: [claude/project-thread-7w0clq]
+    paths: ['guide-a11y/**', '.github/workflows/guide-a11y.yml', '!guide-a11y/out/**']
+permissions:
+  contents: write
+concurrency: { group: guide-a11y, cancel-in-progress: true }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Playwright, Chromium and axe
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm i playwright@1.63.0 axe-core@4.11.0 >/dev/null
+          npx playwright install --with-deps chromium chromium-headless-shell >/dev/null
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: The builder, latest and the last one that passed every check
+        run: |
+          git fetch --no-tags --depth=1 origin claude/project-thread-mzugos
+          git worktree add ../lab FETCH_HEAD && git -C ../lab log -1 --format='%H %s' | tee lab-version.txt
+          (cd ../lab/docs/builder-dds && node build.mjs >/dev/null)
+          git fetch --no-tags --depth=1 origin aa99a599c77ae1c9736f945cc3ef18c9ebf5eb01
+          git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > ../lab/docs/builder-dds/test/pages/room-lab-e-u51.html
+          echo "LAB=$(cd ../lab/docs/builder-dds && pwd)" >> "$GITHUB_ENV"
+      - name: Run
+        run: |
+          mkdir -p guide-a11y/out; mv lab-version.txt guide-a11y/out/; cat guide-a11y/jobs.txt
+          while read -r j; do [ -z "$j" ] && continue; echo "=== $j"; (cd guide-a11y && timeout 900 node $j) || echo "::warning::$j failed"; done < guide-a11y/jobs.txt
+      - name: Keep the results on this branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A guide-a11y/out && git commit -qm "Results [skip ci]" && git pull -q --rebase origin ${GITHUB_REF_NAME} && git push -q origin HEAD:${GITHUB_REF_NAME} || echo nothing

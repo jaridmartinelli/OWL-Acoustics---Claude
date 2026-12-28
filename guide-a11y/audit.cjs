@@ -1,0 +1,77 @@
+// Accessibility check of Room Lab E against WCAG 2.2 A and AA, on the built page, with real touch and the browser's own accessibility tree.
+// Not TalkBack. Two builds: the newest (u52) and the last one that passed every builder check (u51).
+const fs = require('fs'), T = process.env.LAB + '/test/';
+const { open, chromium, load, SQ, on, at, keys } = require(T + 'lab-kit.cjs'), axeSrc = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+const BUILDS = [['new', 'room-lab-e'], ['u51', 'room-lab-e-u51']], out = { builds: {} };
+const ROOM = 'P.make([[0,0],[180.5,0],[180.5,150],[0,150]])', DOOR = [['door', 2, 40, { width: 32 }], ['window', 0, 50, { width: 40 }]];
+const pickW = i => h => h.ev(i => { __t.sel = { t: 'w', id: __t.P.walls(__t.room())[i].id }; __t.refresh(); }, i);
+const STATES = [
+  ['nothing picked, Shape', async h => {}],
+  ['Add', h => h.ev(() => __t.act('tab:add'))], ['View', h => h.ev(() => __t.act('tab:view'))], ['Snap', h => h.ev(() => __t.act('tab:snap'))], ['More', h => h.ev(() => __t.act('tab:more'))],
+  ['a wall picked', pickW(1)],
+  ['a corner picked', h => h.ev(() => { __t.sel = { t: 'c', id: __t.room().p[2].id }; __t.refresh(); })],
+  ['a door picked', h => h.ev(() => { __t.sel = { t: 'o', id: __t.room().o[0].id }; __t.refresh(); })],
+  ['typing a size', async h => { await pickW(1)(h); await h.ev(() => __t.act('type')); }],
+  ['large 3D', h => h.ev(() => __t.act('large'))],
+  ['facing a wall', h => h.ev(() => __t.act('wall'))],
+  ['drawing', h => h.ev(() => __t.act('pen'))],
+  ['Settings', h => h.ev(() => __t.act('settings'))], ['How it works', h => h.ev(() => __t.act('help'))], ['Floors', h => h.ev(() => __t.act('floors'))], ['Share', h => h.ev(() => __t.act('share'))], ['Export', h => h.ev(() => __t.act('export'))]
+];
+const ROLES = new Set(['button', 'link', 'textbox', 'slider', 'checkbox', 'radio', 'switch', 'tab', 'combobox']);
+const tree = async h => { const { nodes } = await h.cdp.send('Accessibility.getFullAXTree'); return nodes.filter(n => !n.ignored && n.role); };
+const ctl = async h => (await tree(h)).filter(n => ROLES.has(n.role.value)).map(n => ({ role: n.role.value, name: (n.name && n.name.value || '').replace(/\s+/g, ' ').trim(), id: n.backendDOMNodeId }));
+const fresh = async (b, page, o = {}) => { const h = await open(page, o.size || [414, 810], { browser: b, dark: o.dark, calm: o.calm !== false, style: 'fpc', dpr: o.dpr }); await load(h, ROOM, { set: o.set === undefined ? false : o.set, o: o.o === undefined ? DOOR : o.o }); await h.ev(() => __t.act('fit')); await h.wait(150); await h.cdp.send('Accessibility.enable'); return h; };
+const measure = h => h.ev(() => {
+  const vis = e => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width && r.height && c.visibility !== 'hidden' && +c.opacity > 0 && r.right > 0 && r.left < innerWidth && !e.closest('[hidden]'); };
+  const small = [], tiny = {}; const veil = !document.querySelector('#veil').hidden;
+  for (const b of document.querySelectorAll('button,[role=slider],a,textarea')) { if (!vis(b) || veil && !b.closest('#veil')) continue; if (getComputedStyle(b).pointerEvents === 'none') continue; const r = b.getBoundingClientRect(); if (Math.min(r.width, r.height) < 48) small.push([(b.getAttribute('aria-label') || b.textContent).trim().slice(0, 40), Math.round(r.width), Math.round(r.height)]); }
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const e = w.currentNode.parentElement; if (!w.currentNode.data.trim() || !vis(e) || e.closest('script,style,.sr') || veil && !e.closest('#veil')) continue; const s = parseFloat(getComputedStyle(e).fontSize); if (s < 12) (tiny[s] = tiny[s] || new Set()).add(w.currentNode.data.trim().slice(0, 24)); }
+  return { small, tiny: Object.fromEntries(Object.entries(tiny).map(([k, v]) => [k, [...v].slice(0, 6)])), wide: document.documentElement.scrollWidth > innerWidth + 1 };
+});
+(async () => {
+  const b = await chromium.launch(); fs.mkdirSync('out/lab', { recursive: true });
+  for (const [bn, page] of BUILDS) {
+    const R = out.builds[bn] = { axe: {}, states: {}, tasks: {}, focus: [], reflow: [], errors: [] };
+    for (const dark of [false, true]) for (const size of [[414, 810], [852, 860]]) for (const [name, set] of STATES) {
+      if (size[0] > 700 && dark) continue; const h = await fresh(b, page, { dark, size });
+      try {
+        await set(h); await h.wait(350); const tag = `${name} | ${size.join('x')} ${dark ? 'dark' : 'light'}`; await h.ev(axeSrc + ';0');
+        const v = await h.ev(async () => { const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }); return r.violations.map(v => ({ id: v.id, n: v.nodes.length, ex: v.nodes.slice(0, 5).map(n => [n.html.slice(0, 110), (n.any[0] || n.all[0] || n.none[0] || {}).message]) })); });
+        for (const x of v) { const k = R.axe[x.id] = R.axe[x.id] || { states: [], ex: [] }; k.states.push(tag + ' ×' + x.n); for (const e of x.ex) if (k.ex.length < 14 && !k.ex.some(q => q[1] === e[1])) k.ex.push(e); }
+        if (!dark && size[0] < 700) { const m = await measure(h), c = await ctl(h), names = c.map(q => q.role + ' ' + q.name), twice = [...new Set(names.filter((q, i) => names.indexOf(q) !== i))]; R.states[name] = { ...m, controls: names, noName: c.filter(q => !q.name).length, twice }; }
+        if (bn === 'new' && (size[0] < 700 || /nothing|wall picked/.test(name))) await h.shot(`out/lab/${name.replace(/\W+/g, '-')}-${size[0]}-${dark ? 'dark' : 'light'}.png`);
+        if (h.errors.length) R.errors.push(tag + ': ' + h.errors[0]);
+      } catch (e) { R.errors.push(name + ': ' + String(e).slice(0, 200)); } await h.ctx.close();
+    }
+    /* what a screen reader user can do: only named controls, pressed the way a screen reader presses them (a click with no touch) */
+    const press = async (h, re) => { const c = (await ctl(h)).find(q => re.test(q.name)); if (!c) return false; const { object } = await h.cdp.send('DOM.resolveNode', { backendNodeId: c.id }); await h.cdp.send('Runtime.callFunctionOn', { objectId: object.objectId, functionDeclaration: 'function(){this.click()}' }); await h.wait(260); return c.name; };
+    const task = async (name, f, o = {}) => { const h = await fresh(b, page, o); let r; try { r = await f(h, re => press(h, re)); } catch (e) { r = 'ERR ' + String(e).slice(0, 160); } R.tasks[name] = r; await h.ctx.close(); };
+    const names = async h => (await ctl(h)).map(q => q.name);
+    await task('SR: pick a wall in the plan', async h => { const n = await names(h); return { can: n.some(x => /wall/i.test(x)), controls: n }; });
+    await task('SR: what is read of the plan', async h => (await tree(h)).filter(n => n.name && n.name.value && /StaticText|image|heading|status|paragraph|region/i.test(n.role.value)).map(n => n.role.value + ': ' + n.name.value).slice(0, 60));
+    await task('SR: type a wall size by way of 3D', async (h, p) => { const log = []; log.push(await p(/^View$/)); log.push(await p(/Large 3D/)); log.push('3D controls: ' + (await names(h)).join(' / ')); log.push(await p(/Face a wall/)); log.push('wall view controls: ' + (await names(h)).join(' / ')); const len0 = await h.ev(() => __t.P.walls(__t.room()).map(w => +w.len.toFixed(2))); const t = await p(/^(Left|Right|Top|Bottom) wall, \d/); log.push('pressed: ' + t); if (t) { for (const k of ['1', '4']) await p(new RegExp('^' + k + '$')); await p(/^(Done|Next)$/); } log.push(JSON.stringify([len0, await h.ev(() => __t.P.walls(__t.room()).map(w => +w.len.toFixed(2)))])); return log; });
+    await task('SR: ceiling height', async (h, p) => { const log = []; await p(/^View$/); await p(/Large 3D/); await p(/Face a wall/); log.push(await p(/^Ceiling height/)); await p(/^9$/); await p(/^(Done|Next)$/); log.push(await h.ev(() => __t.room().h.v)); return log; });
+    await task('SR: add a door, then move and delete it', async (h, p) => { const log = [], o = () => h.ev(() => __t.room().o.map(o => [o.kind, o.wall, +o.pos.toFixed(1), o.width])); await p(/^Add$/); log.push(await p(/^Door$/)); log.push(JSON.stringify(await o())); log.push('controls: ' + (await names(h)).join(' / ')); log.push('left space: ' + await p(/Left space/)); log.push('feet: ' + await p(/^Feet/)); await p(/^2$/); await p(/^(Done|Next)$/); log.push(JSON.stringify(await o())); log.push(await p(/^Delete$/)); log.push(JSON.stringify(await o())); return log; }, { o: [] });
+    await task('SR: get back to a door already in the room', async (h, p) => { const n = await names(h); await p(/^View$/); await p(/Large 3D/); await p(/Face a wall/); const seen = []; for (let i = 0; i < 4; i++) { seen.push((await names(h)).filter(x => /door|window/i.test(x))); await p(/Turn right/); } return { plan: n.filter(x => /door|window/i.test(x)), wallViews: seen }; });
+    await task('SR: read the whole room as text', async (h, p) => { await p(/^More$/); await p(/^Share$/); return h.ev(() => (document.querySelector('.sheet pre') || {}).textContent); });
+    /* the same without dragging: one finger, taps only */
+    await task('Taps only: a door onto a chosen wall', async h => { await h.ev(() => __t.act('tab:add')); await h.wait(60); const W = await h.ev(() => __t.P.walls(__t.room()).map(w => w.id)), got = []; for (let i = 0; i < 4; i++) { await h.ev(() => { __t.sel = null; __t.refresh(); }); await h.tapAt(...await on(h, i)); await h.wait(120); await h.ev(() => __t.act('tab:add')); await h.wait(60); const tile = await h.ev(() => !!document.querySelector('#tray [data-piece=door]')); if (!tile) { got.push('no Door tile while a wall is picked'); await h.ev(() => { __t.sel = null; __t.refresh(); }); continue; } await h.tap('#tray [data-piece=door]'); await h.wait(120); got.push(await h.ev(([i]) => { const o = __t.room().o.at(-1); return 'wanted wall ' + i + ', got ' + __t.P.walls(__t.room()).findIndex(w => w.id === o.wall); }, [i])); await h.ev(() => __t.act('undo')); } return got; }, { o: [] });
+    await task('Taps only: controls for zoom, moving the view, turning the 3D', async h => { const n = await names(h); await h.ev(() => __t.act('large')); await h.wait(300); return { plan: n.filter(x => /zoom|move|whole/i.test(x)), model: await names(h) }; });
+    /* focus and announcements */
+    const say = []; { const h = await fresh(b, page); await h.ev(() => { window.heard = []; new MutationObserver(l => { const s = new Set(l.map(m => (m.target.nodeType === 3 ? m.target.parentElement : m.target)).map(e => e && e.closest && e.closest('[role=status]')).filter(Boolean)); for (const e of s) if (e.textContent.trim()) heard.push(e.id + ': ' + e.textContent.trim()); }).observe(document.body, { childList: true, characterData: true, subtree: true }); });
+      const act = () => h.ev(() => { const a = document.activeElement; return a === document.body ? 'nowhere' : (a.getAttribute('aria-label') || a.textContent || a.id).trim().slice(0, 40); });
+      const step = async (sel, what) => { const l = h.p.locator(sel).first(); await h.ev(() => { heard.length = 0; }); try { await l.focus(); await h.p.keyboard.press('Enter'); await h.wait(300); } catch (e) { say.push([what, 'not reachable']); return; } say.push([what, 'focus after: ' + await act(), 'sheet open, focus inside: ' + await h.ev(() => { const s = document.querySelector('.sheet'); return s ? s.contains(document.activeElement) : null; }), 'heard: ' + (await h.ev(() => [...new Set(heard)])).join(' | ')]); };
+      await step('[data-act="tab:add"]', 'open Add'); await step('#tray [data-piece=door]', 'add a door'); await step('#edit .eb', 'tap the first size box'); await step('[data-key="3"]', 'press 3'); await step('[data-key="OK"]', 'press Done'); await step('[data-act=del]', 'Delete'); await step('[data-act=undo]', 'Undo'); await step('[data-act="tab:more"]', 'open More'); await step('[data-act=settings]', 'open Settings'); await step('.sheet header button', 'close Settings'); R.focus = say; await h.ctx.close(); }
+    /* Tab key through the first screen: is the focus seen */
+    { const h = await fresh(b, page); const seen = []; for (let i = 0; i < 24; i++) { await h.p.keyboard.press('Tab'); seen.push(await h.ev(() => { const a = document.activeElement; if (a === document.body) return 'page'; const c = getComputedStyle(a); return (a.getAttribute('aria-label') || a.textContent || a.id).trim().slice(0, 30) + ' ring ' + c.outlineStyle + ' ' + c.outlineWidth; })); } R.tab = seen; await h.ctx.close(); }
+    /* zoomed in to 200 %: the page is as wide as half a phone; and very small / sideways screens */
+    for (const [t, size] of [['200 % on 414 (207 px)', [207, 405]], ['320 px wide', [320, 640]], ['sideways 810x414', [810, 414]]]) for (const [name, set] of STATES.filter(s => /nothing|wall picked|typing|Settings|More/.test(s[0]))) { const h = await fresh(b, page, { size }); try { await set(h); await h.wait(250); const q = await h.ev(() => { const cut = []; for (const e of document.querySelectorAll('button,#hint,#edit,.sheet h2')) { const r = e.getBoundingClientRect(); if (!r.width || e.closest('[hidden]')) continue; if (!document.querySelector('#veil').hidden && !e.closest('#veil')) continue; const o = r.left < -1 || r.right > innerWidth + 1, c = e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 3; if (o || c) cut.push((e.getAttribute('aria-label') || e.textContent).trim().slice(0, 30) + (o ? ' off screen' : ' cut')); } const s = document.querySelector('#stage').getBoundingClientRect(); return { cut: cut.slice(0, 12), stage: Math.round(s.width) + 'x' + Math.round(s.height) }; }); R.reflow.push([t, name, q]); if (bn === 'new' && size[0] < 330) await h.shot(`out/lab/zoom-${size[0]}-${name.replace(/\W+/g, '-')}.png`); } catch (e) { R.reflow.push([t, name, String(e).slice(0, 100)]); } await h.ctx.close(); }
+    /* colours the canvas and the controls use, both themes */
+    R.colours = {}; for (const dark of [false, true]) { const h = await fresh(b, page, { dark }); R.colours[dark ? 'dark' : 'light'] = await h.ev(() => { const o = {}, d = document.createElement('div'); document.body.append(d); for (const n of ['bg', 'floor', 'grid', 'grid2', 'ink', 'ink2', 'dock', 'tile', 'edge', 'hot', 'hotInk', 'hotSoft', 'wall', 'win', 'winEdge', 'door', 'red', 'warn', 'dim', 'line', 'equal', 'chain', 'pick', 'chainInk', 'chainSoft', 'bpWall']) { d.style.color = `var(--${n})`; o[n] = getComputedStyle(d).color; } d.remove(); return o; }); await h.ctx.close(); }
+    /* moving pictures with "remove animations" on */
+    { const h = await fresh(b, page, { calm: true }), n = await h.ev(async () => { __t.act('large'); const a = __t.cam.phi; await new Promise(r => setTimeout(r, 60)); return { goal: !!__t.goal, moved: __t.cam.phi !== a, css: document.getAnimations().length }; }); R.calm = n; await h.ctx.close(); }
+  }
+  /* as people with colour blindness see it */
+  for (const v of ['protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia']) { const h = await fresh(b, 'room-lab-e', { dpr: 1 }); await pickW(1)(h); await h.wait(300); await h.cdp.send('Emulation.setEmulatedVisionDeficiency', { type: v }); await h.shot(`out/lab/eyes-${v}.png`); await h.ctx.close(); }
+  await b.close(); fs.writeFileSync('out/audit.json', JSON.stringify(out, null, 1)); console.log('done', Object.entries(out.builds).map(([k, v]) => k + ' errors ' + v.errors.length + ' ' + (v.errors[0] || '')).join('; '));
+})().catch(e => { console.error(e); process.exit(1); });
