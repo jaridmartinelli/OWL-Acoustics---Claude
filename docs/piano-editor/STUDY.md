@@ -60,7 +60,7 @@ Our estimates, labelled so on the page: the sound point (middle of the sound boa
 
 ## 6. Test record (JM), on the page itself
 
-How: Chromium in GitHub Actions, real touch events, at 360×640, 412×760, 820×880 and 760×360. 35 touch checks at each size (140 in all), 18 geometry tests, 59 pictures in light and dark, every picture looked at. **Not tested:** a real phone, the OnePlus Open, TalkBack, iPhone.
+How: Chromium in GitHub Actions, real touch events, at 360×640, 412×760, 820×880 and 760×360. 36 touch checks at each size (144 in all), 18 geometry tests, 62 pictures in light and dark, every picture looked at. **Not tested:** a real phone, the OnePlus Open, TalkBack, iPhone.
 
 1. **Who and goal.** A phone user who wants one piano at an exact place.
 2. **Newcomer.** The page opens on a placed, picked piano with both gaps showing. First drag works without reading anything. Pass.
