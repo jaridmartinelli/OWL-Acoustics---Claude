@@ -165,7 +165,7 @@ veil.addEventListener('input', e => { if (e.target.id === 'find') { finder = { q
 veil.addEventListener('pointerup', e => { if (e.target === veil) shut(); });
 
 /* ---------- fingers ---------- a button answers when the finger lifts: a tap right after a drag would otherwise be lost */
-let press = null, acted = 0; const button = e => e.target.closest && e.target.closest('button');
+let press = null, acted = -1e9; const button = e => e.target.closest && e.target.closest('button');
 document.addEventListener('pointerdown', e => { const b = button(e); if (!b || e.button) return; press = { b, x: e.clientX, y: e.clientY, id: e.pointerId }; b.classList.add('lit'); });
 document.addEventListener('pointerup', e => { const k = press; if (!k || k.id !== e.pointerId) return; press = null; k.b.classList.remove('lit'); if (drag || Math.hypot(e.clientX - k.x, e.clientY - k.y) > 12 || !k.b.isConnected) return; acted = performance.now(); act(k.b); });
 document.addEventListener('pointercancel', () => { if (press) press.b.classList.remove('lit'); press = null; });
