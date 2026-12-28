@@ -19,7 +19,7 @@ Not read: Reddit (needs the owner's Chrome, not connected at 08:55 UTC on 2026-1
 
 ## 2. Sizes
 
-47 models in seven kinds. Every figure is the maker's own, except: small uprights (Blue Book of Pianos: height bands, about 5 ft wide, 2 to 2½ ft deep) and the square grand (one antique dealer listing). Steinway's brochure gives no height for grands, so the height box says "Not given". Fazioli publishes lengths only as far as we found, so it is left out. Full list with links: `sources.md` in the project folder.
+53 models in seven kinds. Every figure is the maker's own, except: small uprights (Blue Book of Pianos: height bands, about 5 ft wide, 2 to 2½ ft deep) and the square grand (one antique dealer listing). Steinway's brochure gives no height for grands, so the height box says "Not given". Fazioli publishes lengths only as far as we found, so it is left out. Full list with links: `sources.md` in the project folder.
 
 A grand's outline is our own drawing, made by proportion between a 5 ft 1 in and a 9 ft one, checked against a 6 ft 10½ in one (within 6% of its width, about 3½ in). Length and width are exact; the curve is not.
 

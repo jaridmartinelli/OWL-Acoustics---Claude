@@ -20,7 +20,7 @@ const Piano = (() => {
     dgrand: [cm('CLP865', 'Yamaha', 'CLP-865GP', 143, 114.6, 93.2, 'ya-dp')],
     stage: [cm('NS4-88', 'Nord', 'Stage 4 88', 128.2, 34.9, 12.1, 'no'), cm('NS4-73', 'Nord', 'Stage 4 73', 106.9, 34.9, 12.1, 'no', { keys: 73 }), cm('PXS1100', 'Casio', 'PX-S1100', 132.2, 23.2, 10.2, 'ca'), cm('P225', 'Yamaha', 'P-225', 132.6, 27.2, 12.9, 'ya-dp'), cm('FP30', 'Roland', 'FP-30X', 130, 28.4, 15.1, 'ro')],
     small: [inch('spinet', '', 'Spinet', 58, 24, 36.5, 'bb'), inch('consolette', '', 'Consolette', 58, 24, 38.5, 'bb'), inch('console', '', 'Console', 58, 24, 41.5, 'bb'), inch('studio', '', 'Studio', 58, 25, 46.5, 'bb')],
-    square: [inch('sq1860', 'Steinway', 'Square, about 1860', 79, 38.25, 38, 'ch')],
+    square: [inch('sq1860', 'Steinway', 'Square c. 1860', 79, 38.25, 38, 'ch')],
   };
   const TYPES = {
     upright: { name: 'Upright', shape: 'box', first: 'U1' }, grand: { name: 'Grand', shape: 'grand', first: 'C3X' }, digital: { name: 'Digital', shape: 'box', first: 'CLP745' }, dgrand: { name: 'Digital grand', shape: 'grand', first: 'CLP865' },
