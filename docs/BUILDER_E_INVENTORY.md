@@ -80,6 +80,8 @@ Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update 
 | drag:corner | pull a corner dot [proved] |
 | drag:opening | slide a door or window along its wall [proved] |
 | pinch | two fingers zoom and move the plan; the only way to zoom (U-47): also from a number, a handle or a wall, with something picked, as a second finger during a drag, and in 3D (journeys, blueprint-match) |
+| split-drag | drag the Split tile of a picked wall onto a wall: the split and both lengths show live, the middle catches, let go splits there; let go off a wall says "Let go near a wall."; a tap still splits in the middle (U-51, test/owner-dec28.cjs) |
+| halfway-mark | a 5 px mark at the middle of every wall's inside face, pointing into the room, wall colour; none on a wall under 30 px on screen or where a door or window covers the middle; numbers keep off it (U-51, test/owner-dec28.cjs) |
 | drop-keeps-zoom | a piece or room let go keeps the zoom and slides into view; Fit shows when the view no longer fits (U-50, test/one-finger-zoom.cjs) |
 | fmt:inches | every size of a foot or more says its inches, 15′ 0″, in the default style, 3D, wall view, typing, Share and Export (U-49, test/inches.cjs) |
 | snap:square | a pulled corner catches 90°, 270° and 180° at itself and both neighbours; the turning handle catches a wall square to the screen (U-48, test/square-snap.cjs) |
