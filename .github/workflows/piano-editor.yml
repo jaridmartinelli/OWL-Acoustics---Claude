@@ -3,11 +3,17 @@ on:
   push:
     branches: [claude/project-thread-nu47n3]
     paths: ['docs/piano-editor/**', '.github/workflows/piano-editor.yml']
-concurrency: { group: piano-${{ github.ref }}, cancel-in-progress: true }
+concurrency:
+  group: piano-${{ github.ref }}
+  cancel-in-progress: true
 permissions: { contents: read }
 jobs:
   touch:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [small, outer, inner, flat]
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -15,15 +21,19 @@ jobs:
         with: { node-version: 22 }
       - run: node docs/piano-editor/build.mjs && git diff --exit-code docs/piano-editor/dist && node --test docs/piano-editor/test/core.test.cjs
       - run: mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm i playwright@1.63.0 && npx playwright install --with-deps chromium chromium-headless-shell
-      - run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node docs/piano-editor/test/touch.cjs run
+      - run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node docs/piano-editor/test/touch.cjs run ${{ matrix.size }}
   pictures:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['^(open|add|drag|cancel|mov|mid|turn)', '^type-', '^(typing|ends|size|door|seat|nofit|tiny|slant|ell|every|two)', '^(models|help|sources|checks|view|room|more|snap|note|zoomed)']
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm i playwright@1.63.0 && npx playwright install --with-deps chromium chromium-headless-shell
-      - run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node docs/piano-editor/test/touch.cjs shots shots || true
+      - run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node docs/piano-editor/test/touch.cjs shots shots '${{ matrix.part }}' || true
       - name: print the pictures
         run: for f in shots/*.jpg; do echo "PIC:$(basename $f)"; base64 -w 4000 "$f"; echo "END:"; done
