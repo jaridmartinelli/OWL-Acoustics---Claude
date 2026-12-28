@@ -12,6 +12,7 @@ const { open, chromium, load, on } = require('./lab-kit.cjs'), M = require('./bl
 const OWNER = [[0, 0], [275, 0], [145, 47], [450, 0], [450, 385], [160, 385], [0, 262]], SLANT = [[55.1, 48], [157.5, 0], [157.5, 143.5], [0, 143.5]], SQUARE = [[0, 0], [180, 0], [180, 144], [0, 144]];
 const obb = n => { const a = (n.rot || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), cx = (n.box[0] + n.box[2]) / 2, cy = (n.box[1] + n.box[3]) / 2, hw = n.w / 2, hh = n.h / 2, P = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([x, y]) => [cx + x * c - y * s, cy + x * s + y * c]); P.ax = [[c, s], [-s, c]]; return P; };
 const rect = b => { const P = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]]; P.ax = [[1, 0], [0, 1]]; return P; };
+const oct = b => { const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, r = Math.min(b[2] - b[0], b[3] - b[1]) / 2 - 3, P = [0, 1, 2, 3, 4, 5, 6, 7].map(k => [cx + r * Math.cos(k * Math.PI / 4 + Math.PI / 8) / Math.cos(Math.PI / 8), cy + r * Math.sin(k * Math.PI / 4 + Math.PI / 8) / Math.cos(Math.PI / 8)]); P.ax = [0, 1, 2, 3].map(k => [Math.cos(k * Math.PI / 4), Math.sin(k * Math.PI / 4)]); return P; };   /* a round handle, as the lab places around it */
 const depth = (A, B) => { let m = 1e9; for (const ax of [...A.ax, ...B.ax]) { const pa = A.map(p => p[0] * ax[0] + p[1] * ax[1]), pb = B.map(p => p[0] * ax[0] + p[1] * ax[1]), o = Math.min(Math.max(...pa), Math.max(...pb)) - Math.max(Math.min(...pa), Math.min(...pb)); if (o < m) m = o; } return m; };
 const getVisible = e => !/ gone/.test(' ' + e.cls) && e.op !== '0' && e.vis !== 'hidden';   /* a number counts only if a person can see it */
 const glyph = t => t.replace(/(\d)? ?(\d+)\/(\d+)/g, (m, d, a, b) => (d || '') + ({ '1/2': '½', '1/4': '¼', '3/4': '¾' }[a + '/' + b] || a + '/' + b));
@@ -23,7 +24,7 @@ const view = h => h.ev(() => {
 (async () => {
   const browser = await chromium.launch(); let bad = 0, n = 0; const line = (ok, t) => { n++; if (!ok) bad++; if (!ok || !OLD) console.log(`${ok ? 'PASS' : 'FAIL'}  ${t}`); };
   const check = (v, where, o = {}) => {
-    const off = v.nums.filter(e => e.box[0] < -1 || e.box[1] < -1 || e.box[2] > v.W + 1 || e.box[3] > v.H + 1), onPad = v.nums.filter(e => v.pads.some(k => depth(obb(e), rect(k.box)) > 2.5)), over = [];
+    const off = v.nums.filter(e => e.box[0] < -1 || e.box[1] < -1 || e.box[2] > v.W + 1 || e.box[3] > v.H + 1), onPad = v.nums.filter(e => v.pads.some(k => depth(obb(e), oct(k.box)) > 2.5)), over = [];
     for (let i = 0; i < v.nums.length; i++) for (let j = i + 1; j < v.nums.length; j++) if (depth(obb(v.nums[i]), obb(v.nums[j])) > 2.5) over.push(v.nums[i].t + ' / ' + v.nums[j].t);
     line(!off.length && !onPad.length && !over.length, `${where}: on the canvas, off the handles, clear of each other${off.length + onPad.length + over.length ? ' (' + [...off.map(e => 'off ' + e.t), ...onPad.map(e => 'on handle ' + e.t), ...over].join(', ') + ')' : ''}`);
     const keys = new Set(v.nums.filter(e => e.w > 4 && e.h > 4 && getVisible(e)).map(e => e.key)), odd = v.angs.filter(([, d]) => Math.abs(d - 90) > .05 && Math.abs(d - 270) > .05 && Math.abs(d - 180) > .05).map(([id]) => id), miss = [...(o.wall ? [o.wall].filter(id => !keys.has('len:' + id)).map(() => 'the picked wall') : []), ...odd.filter(id => !keys.has('ang:' + id)).map(() => 'angle')];
