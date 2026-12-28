@@ -165,7 +165,7 @@ keys.addEventListener('click', e => { e.stopPropagation(); const b = e.target.cl
 
 /* ---------- a piece's menu ---------- */
 const CHOICE = { style: ['Solid door', 'French door'], handle: ['None', 'Left', 'Right', 'Bottom', 'Top'], sillIn: ['When 1′ 4″ to 4′ 11″ above floor', 'Always', 'No'], color: ['Half interior, half exterior', 'Same as interior', 'Same as exterior'] }, SEG = { state: ['Closed', 'Open'], mat: ['Solid', 'Hollow', 'Glass'] };
-const LABEL = { top: ['Vertical position (top)', 'Top, from the floor'], up: ['Vertical position (bottom)', 'Bottom, from the floor'], ht: ['Height', 'Height'], split: ['Leaf split', 'Leaf split'], style: ['Style'], closed3d: ['Closed in 3D'], handle: ['Handle'], sillIn: ['Sill inside'], sillD: ['Sill depth'], sillOut: ['Sill outside'], color: ['Opening color in 3D'], blocks: ['Blocks “Visibility region” object'], tag: ['Tag'], note: ['Note', 'Note'], show: ['Show Measurement', 'Show Measurement'], arch: ['Arch', 'Arch'], state: ['', 'Sound sees it as'], mat: ['', 'Made of'] };
+const LABEL = { top: ['Vertical position (top)', 'Top, from the floor'], up: ['Vertical position (bottom)', 'Bottom, from the floor'], ht: ['Height', 'Height'], split: ['Leaf split', 'Leaf split'], style: ['Style'], closed3d: ['Closed in 3D'], handle: ['Handle'], sillIn: ['Sill inside'], sillD: ['Sill depth'], sillOut: ['Sill outside'], color: ['Opening color in 3D'], blocks: ['Blocks “Visibility region” object'], tag: ['Tag'], note: ['Note', 'Note'], show: ['Show Measurement', 'Show Measurement'], arch: ['Arch', 'Arch'], state: ['', 'For sound, count it as'], mat: ['', 'Made of'] };
 const rowsOf = (o, v) => type(o.k)[v === 'fpc' ? 'menu' : 'short'];
 function rows(o, v, still) {
   return rowsOf(o, v).map(f => {
