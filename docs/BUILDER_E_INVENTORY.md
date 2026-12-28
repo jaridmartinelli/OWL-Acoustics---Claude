@@ -80,6 +80,7 @@ Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update 
 | drag:corner | pull a corner dot [proved] |
 | drag:opening | slide a door or window along its wall [proved] |
 | pinch | two fingers zoom and move the plan; the only way to zoom (U-47): also from a number, a handle or a wall, with something picked, as a second finger during a drag, and in 3D (journeys, blueprint-match) |
+| fmt:inches | every size of a foot or more says its inches, 15′ 0″, in the default style, 3D, wall view, typing, Share and Export (U-49, test/inches.cjs) |
 | snap:square | a pulled corner catches 90°, 270° and 180° at itself and both neighbours; the turning handle catches a wall square to the screen (U-48, test/square-snap.cjs) |
 | edge-slide | a wall or corner held at the screen edge: the view slides at the same zoom and the wall keeps growing; no re-fit on release (U-47, replaces U-40's zoom; blueprint-match) |
 | dot:corner | one 28 px dot on every corner that can move, 48 px or more to the touch; press and slide it (U-44, test/edits-lab.cjs) |
