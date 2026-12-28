@@ -1,7 +1,7 @@
 # Piano editor: users, design and test record (2026-12-28)
 
 Owner's words: "We need to make sure we have a piano editor. There are so many pianos and it's critical it's placed in the right location."
-This is a mockup on its own page. Room Lab E and the Android app are not changed.
+What the builder needs is in `DESIGN.md`. This is a mockup on its own page. Room Lab E and the Android app are not changed.
 
 ## 1. What people need (UF)
 
@@ -73,7 +73,24 @@ Added to the owner's list: size, everyday name, digital pianos, and "not listed:
 - **Acoustics:** one source point can be fed from the sound point now, marked as an estimate. The lid, direction of the sound and the piano as an obstacle are not modelled; no claim should be made about them.
 - **Transfer:** Room Lab E saves only in its own browser. There is no route from it to the Android app yet.
 
-## 6. Test record (JM), second round
+## 6. Third round, 2026-12-28 (current)
+
+Owner: design 3; turning "feels weird"; a picture beside each size; no Exact place; pianos in the right-hand list. What was built is in `DESIGN.md`. The four designs of round two are in the project folder under `other-designs/`.
+
+**How others turn things on a phone (UF):** IKEA's room planner uses a slider on phones. Planner 5D (Android) and magicplan use a handle on the piece. Keynote on iPhone uses two fingers and shows the angle, and also has a wheel. Live Home 3D holds the piece with one finger and turns it with a second. So the three ways here are the three that people already meet. Reddit was not read (needs the owner's Chrome).
+
+**Walk-through (JM), with what it changed**
+- **First-time user:** five pianos, one drop-down, nothing else to read. Tapping instead of dragging also adds one.
+- **Turning, small phone, one thumb:** the slider works without covering the plan. The box at the top no longer blinks away while turning.
+- **Typing a size, phone sideways:** the keys covered the row being typed. They now sit beside it.
+- **Piano in front of a door that opens out:** nothing was said. Now it says it is in the way of the door.
+- **Piano under a window:** the name's line ran over the piano. The name now moves aside or is left out.
+- **Names:** "grand" ran over the case at some angles. It now takes the clearest spot inside.
+- **Doors beside a piano:** all twelve still drag in, pick, resize and undo.
+
+Results: 24 rules and 112 of 112 touch checks pass at four screen sizes; 96 pictures looked at, light and dark. Not tested: a real phone, a real hand, the buzz, a screen reader.
+
+## 7. Test record (JM), second round (older version)
 Run on the built page with real touch events at 360 x 640, 412 x 760, 820 x 880 and 760 x 360, plus the rules in node.
 
 - **Newcomer:** add a piano in each design; first view holds no expert word (tested).
