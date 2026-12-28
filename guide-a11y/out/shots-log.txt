@@ -1,14 +1,1 @@
-ask light: one “?” is left, got 0
-ask dark: one “?” is left, got 0
-nook light: a nook is in the wall
-nook dark: a nook is in the wall
-pullwall light: the wall moved in
-pullwall dark: the wall moved in
-pullcorner light: it caught 90°, got 101.76828893202065
-pullcorner dark: it caught 90°, got 101.76828893202065
-clash light: not on screen: [data-act="ebox:ft"]
-clash dark: not on screen: [data-act="ebox:ft"]
-note light: the note is kept
-note dark: the note is kept
-hide light: not on screen: #up
-hide dark: not on screen: #up
+every step did what the guide says

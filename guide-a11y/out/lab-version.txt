@@ -1,1 +1,1 @@
-d3b0aacba19dfed528cd08c99b3fc1b4572c5f90 U-52: sliding a wall shows the walls whose lengths change; area hides with a picked wall; Next picks the next wall; older checks follow the box
+783e02d85d7315631858c8c76ccab430c672ef5b U-52: numbers closer to their walls (16/14/34 px), the picked wall's number kept out from under the box, note focus, walkthrough check
