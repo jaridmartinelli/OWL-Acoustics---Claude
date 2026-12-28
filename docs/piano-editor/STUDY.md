@@ -29,26 +29,41 @@ Sourced: about 2 ft in front of the keys (Yamaha); away from sun, vents and open
 Sources disagree on the best place (hand's width off the wall, 1/5 or 1/3 along it, 45° in a corner, straight side on an inner wall). So the editor shows distances and never claims a best spot.
 Our estimates, labelled so on the page: the sound point (middle of the sound board) and its height; how far an open lid reaches on the plan.
 
-## 4. Design (FA)
+## 4. Design, second round (FA)
+The owner's ask (2026-12-28): no snapping; grand or upright and a few sizes; everything else only for people who look for it; find a piano by maker, model or serial number; a few designs for picking one. The first, full version is in git at b9f4e36.
 
-**Goal.** Put a real piano exactly where it stands or will stand, on a phone, in under a minute. **Users.** The owner; people setting up a music room, studio or lesson room. **Done when** the two wall gaps and the angle match a tape measure to 1/16 in.
+**Goal:** the right size of obstacle in the right place, by someone who knows nothing about pianos, in two taps.
 
-**Kept from Room Lab E:** look and colours, box at the top left with separate feet and inches, fraction tape and keys, one finger pans and two zoom, smart snap on or off, notes, Show Measurement. **Added:** eight kinds to drag, model list, live gaps, far-end method, lid, bench, warnings. **Left out:** a mirror button (a grand's curve is always on the player's right), any "best place" advice.
+**Names and sizes.** No body fixes these names, and sellers disagree on the lengths, so each size is a usual one from the middle of its class.
 
-| Requirement | Flow | Check |
-|---|---|---|
-| Drag a piano in | Add > drag a tile > let go on the plan | It lands inside the room, picked; let go on the buttons and nothing is added |
-| Choose the exact model | Add > tap a tile > list or search | Maker's size to 1/16 in; says when it doesn't fit the room |
-| Move | Tap it, drag it | Never goes through a wall; gaps update; one undo step |
-| Turn | Round arrow, Turn 90°, or type degrees | Catches walls within 4° and every 15° |
-| Exact place | Box: wall gap, then type | The typed gap is exact, the other one stays |
-| Place at an angle | Angle > Keyboard end / Far end | Both ends exact |
-| Own size | My own size > shape > pull or type | Opposite side stays; a listed model turns into "my own" |
-| Don't make mistakes | Automatic | Door swing, player space, overlap, window, lid side, too big: warned, never blocked |
-| Go back | Undo, redo, reload | Everything undoes; the plan survives a reload |
+| Kind | Name | Size used | What sources give |
+|---|---|---|---|
+| Grand | Baby | 5' 3" long | 5' to 5' 6" (Piano Buyer, Blue Book); Yamaha says under 6 ft |
+| Grand | Parlor | 6' 2" long | 6' to 6' 10" (appraisal form), 6' 2" (Steinert, Lindeblad, for the Steinway A), 6' 8" (Blue Book) |
+| Grand | Concert | 9' 0" long | 8 to 9 ft (Yamaha), about 9 ft (Piano Buyer), 8' 11" (Steinway D) |
+| Upright | Console | 3' 6" high | 40 to 44 in (Yamaha, Blue Book, Piano Buyer) |
+| Upright | Full size | 4' 0" high | 48 in and up (Yamaha, Piano Buyer) |
 
-**Open choices for the owner:** see the report.
-**Good next, not built:** will it go through the door and round the corner (movers' sizes); room to pull the action out of a grand; cello, drums and amps the same way; the piano in 3D.
+"Parlor" is a real trade name; "medium grand" is the other common word, so the search knows both. Spinets are rarely made now, and a studio upright (45 in) is 3 in from both upright sizes, so neither gets a button; the search finds them. The five footprints and heights are ours, picked inside those ranges.
+
+**Kept:** real-scale outline, name on the piano, one finger pans and two zoom, separate feet and inches, undo, walls stop a piano, a red door when it is in the way.
+**Moved behind More:** search, typed size, exact distance to two walls and angle.
+**Removed:** snapping of every kind, lid, bench, sound point, player's space, checks list, lock, notes, units, 8 kinds of piano on the first view.
+
+**Four ways to pick, different in where and when you choose**
+1. **Tiles:** buttons under the plan; grand or upright, then a size. Two taps. Closest to the owner's words.
+2. **Top box:** a baby grand drops in at once; the box at the top left changes kind and size on the plan. One tap for the usual piano; the most room for the drawing. Weak spot: it starts with a guess.
+3. **Drag:** all five always under the plan; pull one into the room. One move, and the same habit as doors and windows. Weak spot: five small pictures at once.
+4. **Line-up:** a full page with all five side by side at one scale. Best for seeing the difference. Weak spot: covers the plan while you choose.
+
+Recommended: 1. Its size tiles can also be dragged into the room, so it holds what is good in 3.
+
+**Search.** Accepts maker, model, nickname, kind, size in any common spelling, and a serial number, with typing slips. A serial number gives the maker's year, not the size: Yamaha's own look-up gives factory and year, and Klaviano, Lindeblad and Steinert describe the same. The same number exists at several makers, so the page asks whose it is and then asks for the size. It adds nothing for sound on its own.
+Added to the owner's list: size, everyday name, digital pianos, and "not listed: pick a usual size or type yours". Year alone was left out because it says nothing about size.
+
+**How others do it:** Yamaha's place-in-your-room page starts with Grands or Uprights, then a model. Steinway Room View swaps sizes in place. Mover and appraisal forms ask type first, then maker, model, year, serial number; one offers "Unknown". RoomSketcher and Room Planner start with a library or a search and leave size to a side panel. A phone reviewer of a room app asks for plain pieces by size before styles.
+
+**Sound.** An object blocks sound that is short next to its own size; long waves bend around it (HyperPhysics). So length, width and height are what matters, and model names only help to find them. One thing left out on purpose: an open lid on a grand stands well above the case and would block and reflect more.
 
 ## 5. What the acoustics part and the Android app need
 
@@ -58,26 +73,16 @@ Our estimates, labelled so on the page: the sound point (middle of the sound boa
 - **Acoustics:** one source point can be fed from the sound point now, marked as an estimate. The lid, direction of the sound and the piano as an obstacle are not modelled; no claim should be made about them.
 - **Transfer:** Room Lab E saves only in its own browser. There is no route from it to the Android app yet.
 
-## 6. Test record (JM), on the page itself
+## 6. Test record (JM), second round
+Run on the built page with real touch events at 360 x 640, 412 x 760, 820 x 880 and 760 x 360, plus the rules in node.
 
-How: Chromium in GitHub Actions, real touch events, at 360×640, 412×760, 820×880 and 760×360. 36 touch checks at each size (144 in all), 18 geometry tests, 62 pictures in light and dark, every picture looked at. **Not tested:** a real phone, the OnePlus Open, TalkBack, iPhone.
+- **Newcomer:** add a piano in each design; first view holds no expert word (tested).
+- **No snapping:** a dragged piano follows the finger to a tenth of an inch, also right beside a wall; turning stops at 88 degrees beside 90 (tested).
+- **Changing one's mind:** back, another size, another kind, cancelled drag, second finger, undo, delete, reload, broken saved data (tested).
+- **Details:** search by maker, model, slip of the finger, serial number, unknown maker, exact length; typed size; typed place (tested).
+- **Trouble:** too big for the room, on another piano, in the door (tested).
+- **Random:** 60 taps and drags per design per screen (tested).
 
-1. **Who and goal.** A phone user who wants one piano at an exact place.
-2. **Newcomer.** The page opens on a placed, picked piano with both gaps showing. First drag works without reading anything. Pass.
-3. **Whole tasks.** Drag in, choose a model by search, move, turn, type both gaps, place at an angle by its two ends, own size, note, centimetres, second room. Pass.
-4. **Mistakes.** Drop back on the buttons, drag off the screen, a second finger mid-drag, a cancelled touch, a gap that is too big, a piano too big for the room, unfolding while typing, broken saved data, 60 random actions then undo to the start. Pass.
-5. **Layout and access.** No button cut or off screen; every number drawn, none on another number or on a piano; works from a keyboard. Pass. Box chips are 28 px high with a 38 px touch area, as in Room Lab E; that is under the 44 px advice.
-6. **Found and fixed**, by impact:
+Found by looking at the pictures, then fixed: the concert grand stuck out of its tile; the plan shrank to a stamp while numbers were typed; the hint covered the bottom wall; 9.375 was cut in its box (now 9 3/8); the line-up's grands looked like benches with the lid down; an empty column on the open foldable; a name running onto the keys of a turned grand.
 
-| Found | How | Fix | Kept from coming back by |
-|---|---|---|---|
-| Every gap number vanished after an edit, and all checks still passed | Looking at the pictures | A stray comment had cut off the line that draws them | A check that every gap has its number on the plan |
-| A tap right after a drag did nothing | Touch checks | Buttons now act when the finger lifts | "Undo right after a drag" check |
-| Edit box covered the window and part of the room | Pictures | The room stands below the box where there is height for it | Pictures at each size |
-| Numbers lay on the piano, the bench or the turning handle | Pictures | Numbers look for free space beside their own line | Overlap check over 13 set-ups, twice each |
-| Sixteenths far too small, "7′ ⅞″" without its 0 | Pictures | Same size as ½; the 0 is shown | Pictures |
-| One typed gap could shift the other on a slanted wall | Geometry tests | Solved for both; says so where it can't be kept | Test with 1200 random places |
-
-7. **Checked again** after each fix with the whole set.
-
-Known limits: on a phone 640 px high the box still covers part of the room's top; the picked piano is slid clear of it. "Every wall" with a piano at 45° gets crowded on small screens.
+Not tested: a real phone, the OnePlus Open, the phone's own keyboard over the page, TalkBack. Not read: Reddit (no Chrome connected). The search holds 52 sample models from 7 makers, not a full catalogue; the serial tables cover Steinway, Yamaha and Kawai.
