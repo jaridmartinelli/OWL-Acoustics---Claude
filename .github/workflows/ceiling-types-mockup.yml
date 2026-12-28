@@ -1,0 +1,36 @@
+# The ceiling types mockup (docs/ceiling-types-mockup): rules, touch in a phone-sized Chromium, and pictures kept on this branch.
+name: Ceiling types mockup
+on:
+  push:
+    branches: [claude/project-thread-mzf56o]
+    paths: ['docs/ceiling-types-mockup/**', '.github/workflows/ceiling-types-mockup.yml', '!docs/ceiling-types-mockup/test/out/**']
+permissions:
+  contents: write
+concurrency: { group: ceiling-types-mockup, cancel-in-progress: true }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults: { run: { working-directory: docs/ceiling-types-mockup } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Playwright and Chromium
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm i playwright@1.63.0 >/dev/null
+          npx playwright install --with-deps chromium chromium-headless-shell >/dev/null
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - run: node build.mjs && git diff --stat --exit-code -- dist
+      - run: node --test test/core.test.cjs
+      - name: Pictures and touch
+        run: |
+          rm -rf test/out; mkdir -p test/out; set -o pipefail
+          node test/shots.cjs 2>&1 | tee test/out/shots.txt || true
+          if [ -f test/touch.cjs ]; then for s in small phone inner wide; do node test/touch.cjs $s > test/out/touch-$s.txt 2>&1 & done; wait; fi
+          cat test/out/touch-*.txt || true
+      - name: Keep the results on this branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A test/out && git commit -qm "Results [skip ci]" && git pull -q --rebase origin ${GITHUB_REF_NAME} && git push -q origin HEAD:${GITHUB_REF_NAME} || echo nothing
