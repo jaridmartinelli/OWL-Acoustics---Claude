@@ -39,7 +39,7 @@ const seen = n => { serial = Math.max(serial, n); };
 /* ---------- the room ---------- */
 const ROOMS = { square: [[0, 0], [157.5, 0], [157.5, 143.25], [0, 143.25]], odd: [[0, 0], [110, 0], [157.5, 48], [157.5, 143.25], [60, 143.25], [60, 119], [0, 119]] };
 function walls(name) {
-  const p = ROOMS[name];
+  const p = typeof name === 'string' ? ROOMS[name] : name;
   return p.map(([x, y], i) => { const [X, Y] = p[(i + 1) % p.length], len = Math.hypot(X - x, Y - y), ux = (X - x) / len, uy = (Y - y) / len; return { i, a: { x, y }, b: { x: X, y: Y }, len, ux, uy, nx: -uy, ny: ux, odd: Math.min(Math.abs(ux), Math.abs(uy)) > .01 }; });
 }
 const at = (w, d, z) => ({ x: w.a.x + w.ux * d + w.nx * z, y: w.a.y + w.uy * d + w.ny * z });
@@ -159,7 +159,7 @@ const LOOK = { len: [11, 700, 6, 15], short: [9, 600, 6, 13], big: [13, 700, 12,
    v: { W: walls, ops, cam, w, h, free, sel, held, others, measure, still }
    held: { mode: new | move | end | grip, id, hit, end, x, y } while a finger is down on a piece; others: stay | hide */
 function draw(v) {
-  const { W, ops, cam, sel, held } = v, s = cam.s, S = p => sc(cam, p), k = 1 / s, out = [], L = [], solid = [], active = held ? held.id : sel, act = ops.find(o => o.id === active), grab = !!held && (held.mode === 'end' || held.mode === 'grip'), lit = !!act && (!held || grab), hide = v.others === 'hide' && !!act;
+  const { W, ops, cam, sel, held } = v, s = cam.s, S = p => sc(cam, p), k = 1 / s, out = [], L = [], solid = [], active = held ? held.id : sel, act = ops.find(o => o.id === active), grab = !!held && (held.mode === 'end' || held.mode === 'grip'), lit = !!act && (!held || grab), hide = v.plain || v.others === 'hide' && !!act;
   const ln = (c, a, b) => `<path class="${c}" d="M${P(a)}L${P(b)}"/>`, label = (cls, text, x, y, more) => { const f = LOOK[cls], e = { cls, text, x, y, w: Math.ceil(v.measure(text, f[0], f[1])) + f[2], h: f[3], rot: 0, ox: 0, oy: 0, pri: 3, ...more }; if (e.lines) e.h = 13 * e.lines.length + 4; L.push(e); return e; };
   out.push(`<path class="floor" d="${path(W.map(w => S(w.a)), 1)}"/>`);
   for (const w of W) out.push(`<path class="wall" d="${path([w.a, w.b, outer(W, (w.i + 1) % W.length), outer(W, w.i)].map(S), 1)}"/>`);
@@ -196,7 +196,7 @@ function draw(v) {
     W.forEach((w, i) => { const q = W[(i + W.length - 1) % W.length], dot = -(q.ux * w.ux + q.uy * w.uy); if (Math.abs(dot) < .01) return; const deg = Math.acos(clamp(dot, -1, 1)) * 180 / Math.PI, bx = w.ux - q.ux, by = w.uy - q.uy, l = Math.hypot(bx, by), c = S(w.a); arcs.push([c, Math.atan2(w.uy, w.ux), Math.atan2(-q.uy, -q.ux)]); label('ang', Math.round(deg * 10) / 10 + '°', c.x + bx / l * 40, c.y + by / l * 40, { ox: bx / l, oy: by / l, pri: 1.5, anchor: c }); });
   }
   /* inside: the gaps and widths along a wall. On the wall of the held or picked piece, and on a wall whose piece has Show measurement ticked */
-  const on = new Set(ops.filter(o => o.show && !hide).map(o => o.w)); if (act) on.add(act.w);
+  const on = new Set(ops.filter(o => o.show && !hide).map(o => o.w)); if (act && !v.plain) on.add(act.w);   // plain: no numbers at all, for the small pictures
   for (const i of on) {
     const w = W[i], list = onWall(ops, i), mine = act && act.w === i, only = hide && !held, u = [0]; for (const o of list) u.push(o.pos, o.pos + o.wd); u.push(w.len); const p = (d, z) => { const q = S(at(w, d, 0)); return { x: q.x + w.nx * z, y: q.y + w.ny * z }; }, taken = [], from = only ? act.pos : 0, to = only ? act.pos + act.wd : w.len;
     chain.push([p(from, GAP), p(to, GAP)]); const rot = upright(w.ux, w.uy);
@@ -207,7 +207,7 @@ function draw(v) {
     }
   }
   /* names: always on the piece under your finger; on every piece when Names is on. A picked piece has its name in the box instead */
-  for (const o of ops) if (held ? o === act || v.names && !hide : v.names && !hide && !(lit && o === act)) { const w = W[o.w], c = S(at(w, o.pos + o.wd / 2, 0)), d = o.k === 'roller' || o.k === 'barn' ? o.side > 0 ? 9 : 0 : 0, z = (on.has(o.w) ? GAP + 15 : 11) + d; label('name', title(o), c.x + w.nx * z, c.y + w.ny * z, { rot: upright(w.ux, w.uy), ox: w.nx, oy: w.ny, pri: 5.5, in: 1, anchor: { x: c.x + w.nx * 3, y: c.y + w.ny * 3 } }); }
+  for (const o of ops) if (v.plain) break; else if (held ? o === act || v.names && !hide : v.names && !hide && !(lit && o === act)) { const w = W[o.w], c = S(at(w, o.pos + o.wd / 2, 0)), d = o.k === 'roller' || o.k === 'barn' ? o.side > 0 ? 9 : 0 : 0, z = (on.has(o.w) ? GAP + 15 : 11) + d; label('name', title(o), c.x + w.nx * z, c.y + w.ny * z, { rot: upright(w.ux, w.uy), ox: w.nx, oy: w.ny, pri: 5.5, in: 1, anchor: { x: c.x + w.nx * 3, y: c.y + w.ny * 3 } }); }
   /* notes that are switched on for the chart */
   for (const o of ops) if (o.note && o.noteOn && !hide) { const w = W[o.w], c = S(at(w, o.pos + o.wd / 2, 0)), lines = wrap(o.note, 20), wide = Math.max(...lines.map(t => v.measure(t, 11, 500))), deep = (Math.abs(w.ny) * (13 * lines.length + 4) + Math.abs(w.nx) * (wide + 8)) / 2 + (on.has(o.w) ? GAP + 12 : 8); label('note', lines[0], c.x + w.nx * deep, c.y + w.ny * deep, { lines, w: Math.ceil(wide) + 8, h: 13 * lines.length + 4, ox: w.nx, oy: w.ny, pri: 5, in: 1, id: o.id, anchor: { x: c.x + w.nx * 3, y: c.y + w.ny * 3 } }); }
   for (const q of dots) solid.push(boxQ(q.x - 3.5, q.y - 3.5, q.x + 3.5, q.y + 3.5));

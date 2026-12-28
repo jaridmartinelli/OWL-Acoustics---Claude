@@ -11,7 +11,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#f3f5f7,#0c0f13);--grid2:light-dark(#dde2e8,#1c222a);--floor:light-dark(#ffffff,#181d23);--ink:light-dark(#14181d,#f2f5f8);--ink2:light-dark(#56606e,#a7b1be);--dock:light-dark(#ffffff,#13171c);--tile:light-dark(#eef1f4,#222830);--press:light-dark(#dce2e9,#323a45);--edge:light-dark(#d8dee5,#2a313a);
 --hot:light-dark(#0b5fe0,#64a1ff);--hotInk:light-dark(#ffffff,#061327);--hotSoft:light-dark(#dfeafd,#1a2e4d);--win:light-dark(#d3e4fb,#29496f);--winEdge:light-dark(#2d5f9e,#9dc4f5);--door:light-dark(#6a7482,#98a3b1);--red:light-dark(#c22f26,#ff867c);--warn:light-dark(#955400,#ffc15e);
---chain:light-dark(#2a4d8f,#8fb0ee);--chainInk:light-dark(#1d2f57,#dce6fa);--chainSoft:light-dark(#566c94,#a3b5d8);--bpWall:light-dark(#c9d3e6,#3a4a66);--pickInk:light-dark(#ffffff,#0b1730);--field:light-dark(#8a95a3,#6b7685);--shade:light-dark(rgb(20 24 29/.18),rgb(0 0 0/.5))}
+--chain:light-dark(#2a4d8f,#8fb0ee);--chainInk:light-dark(#1d2f57,#dce6fa);--chainSoft:light-dark(#566c94,#a3b5d8);--bpWall:light-dark(#c9d3e6,#3a4a66);--pickInk:light-dark(#ffffff,#0b1730);--field:light-dark(#8a95a3,#6b7685);--mark:light-dark(#d6470b,#ff9a52);--shade:light-dark(rgb(20 24 29/.18),rgb(0 0 0/.5))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
@@ -83,9 +83,13 @@ select{width:100%;height:44px;border-radius:9px;border:1.5px solid var(--field);
 .name .fine{flex-basis:100%}.name{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.name h2,.wrap>h2{margin:0;font-size:22px;font-weight:700}.tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--tile);color:var(--ink2)}.tag.guess{color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
 .three{display:grid;gap:14px;align-items:start}.card{background:var(--dock);border:1px solid var(--edge);border-radius:16px;overflow:hidden}.card h3{padding:11px 14px 9px;font-size:16px;border-bottom:1px solid var(--edge)}.card h3 small{font-size:14px;font-weight:500;color:var(--ink2)}.card .shot{background:var(--bg)}.card .rows{padding:0 14px}.card .seg{margin:9px 14px 4px}
 .card .top{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap}
-table{width:100%;border-collapse:collapse;background:var(--dock);border:1px solid var(--edge);border-radius:14px;border-spacing:0;overflow:hidden;font-size:15px;line-height:1.25}.tb{border-radius:14px;overflow:hidden}th,td{text-align:left;vertical-align:top;padding:10px 9px;border-top:1px solid var(--edge)}thead th{border-top:0;font-size:14px;color:var(--ink2);font-weight:600}tbody th{font-weight:700;width:27%}
+.cmp{display:grid;gap:10px}.cmp section{background:var(--dock);border:1px solid var(--edge);border-radius:14px;padding:11px 12px 12px;display:grid;gap:9px;align-content:start}.cmp h3{margin:0;font-size:16px;font-weight:700}.cmp h3 small{font-size:14px;font-weight:500;color:var(--ink2)}
+.figs{display:grid;gap:9px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}.figs figure{margin:0}.figs figcaption{padding-top:5px;font-size:14px;line-height:1.25}.figs figcaption b{display:block;font-size:13px;font-weight:600;color:var(--ink2)}
+.mini{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--edge);background:var(--bg)}.mini .spot{fill:none!important;stroke:var(--mark);stroke-width:2.6}.mini .go{fill:none!important;stroke:var(--mark);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.mini .was{fill:none!important;stroke:var(--mark);stroke-width:1.6;stroke-dasharray:3 3}
+.k-in{fill:var(--floor)}.k-tile{fill:var(--tile)}.k-line{fill:none;stroke:var(--field);stroke-width:1.5}.k-wall{fill:var(--floor);stroke:var(--bpWall);stroke-width:5}.k-hot{fill:none;stroke:var(--hot);stroke-width:3}.k-bar{fill:var(--field)}.k-soft{fill:var(--edge)}.mini .ink{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mini .dim{opacity:.35}.mini .red{stroke:var(--red)}.mini .hot{stroke:var(--hot)}.mini .k-sel{fill:var(--hotSoft)}.mini text.w{font:700 12px Figtree,"OWL Signs",sans-serif;fill:var(--ink)}.mini text.n{font:600 10px Figtree,sans-serif;fill:var(--ink2)}
+#jump{position:sticky;top:0;z-index:2;margin:-12px -12px 0;padding:8px 12px;background:var(--bg)}#jump button{height:40px}#lists h2{scroll-margin-top:64px;margin-top:6px}
 .fine{margin:0;font-size:15px;line-height:1.35;color:var(--ink2);max-width:70ch}
-@media(min-width:640px){#stage{--list:152px}#list{grid-template-columns:repeat(2,minmax(0,1fr))}#veil{place-items:center}.sheet{border-radius:18px;max-height:calc(100dvh - 48px)}#veil.keyed{place-items:start center;padding-top:12px}.three{grid-template-columns:repeat(2,minmax(0,1fr))}.three>:nth-child(3){grid-column:1/-1}}
+@media(min-width:640px){#stage{--list:152px}#list{grid-template-columns:repeat(2,minmax(0,1fr))}#veil{place-items:center}.sheet{border-radius:18px;max-height:calc(100dvh - 48px)}#veil.keyed{place-items:start center;padding-top:12px}.three{grid-template-columns:repeat(2,minmax(0,1fr))}.three>:nth-child(3){grid-column:1/-1}.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}.cmp .long{grid-column:1/-1}.cmp .long .figs{--n:2}}
 @media(min-width:1020px){.three{grid-template-columns:repeat(3,minmax(0,1fr))}.three>:nth-child(3){grid-column:auto}}
 @media(max-width:379px){.eb{min-width:56px;padding:0 7px}.sizes .eb{min-width:0;padding:0 5px}.pill{padding:0 11px}#mocks .seg button{padding:0 8px}}
 @media(max-height:680px){.k{height:43px}#kf .k{height:38px}}
@@ -154,7 +158,7 @@ const seen = n => { serial = Math.max(serial, n); };
 /* ---------- the room ---------- */
 const ROOMS = { square: [[0, 0], [157.5, 0], [157.5, 143.25], [0, 143.25]], odd: [[0, 0], [110, 0], [157.5, 48], [157.5, 143.25], [60, 143.25], [60, 119], [0, 119]] };
 function walls(name) {
-  const p = ROOMS[name];
+  const p = typeof name === 'string' ? ROOMS[name] : name;
   return p.map(([x, y], i) => { const [X, Y] = p[(i + 1) % p.length], len = Math.hypot(X - x, Y - y), ux = (X - x) / len, uy = (Y - y) / len; return { i, a: { x, y }, b: { x: X, y: Y }, len, ux, uy, nx: -uy, ny: ux, odd: Math.min(Math.abs(ux), Math.abs(uy)) > .01 }; });
 }
 const at = (w, d, z) => ({ x: w.a.x + w.ux * d + w.nx * z, y: w.a.y + w.uy * d + w.ny * z });
@@ -274,7 +278,7 @@ const LOOK = { len: [11, 700, 6, 15], short: [9, 600, 6, 13], big: [13, 700, 12,
    v: { W: walls, ops, cam, w, h, free, sel, held, others, measure, still }
    held: { mode: new | move | end | grip, id, hit, end, x, y } while a finger is down on a piece; others: stay | hide */
 function draw(v) {
-  const { W, ops, cam, sel, held } = v, s = cam.s, S = p => sc(cam, p), k = 1 / s, out = [], L = [], solid = [], active = held ? held.id : sel, act = ops.find(o => o.id === active), grab = !!held && (held.mode === 'end' || held.mode === 'grip'), lit = !!act && (!held || grab), hide = v.others === 'hide' && !!act;
+  const { W, ops, cam, sel, held } = v, s = cam.s, S = p => sc(cam, p), k = 1 / s, out = [], L = [], solid = [], active = held ? held.id : sel, act = ops.find(o => o.id === active), grab = !!held && (held.mode === 'end' || held.mode === 'grip'), lit = !!act && (!held || grab), hide = v.plain || v.others === 'hide' && !!act;
   const ln = (c, a, b) => `<path class="${c}" d="M${P(a)}L${P(b)}"/>`, label = (cls, text, x, y, more) => { const f = LOOK[cls], e = { cls, text, x, y, w: Math.ceil(v.measure(text, f[0], f[1])) + f[2], h: f[3], rot: 0, ox: 0, oy: 0, pri: 3, ...more }; if (e.lines) e.h = 13 * e.lines.length + 4; L.push(e); return e; };
   out.push(`<path class="floor" d="${path(W.map(w => S(w.a)), 1)}"/>`);
   for (const w of W) out.push(`<path class="wall" d="${path([w.a, w.b, outer(W, (w.i + 1) % W.length), outer(W, w.i)].map(S), 1)}"/>`);
@@ -311,7 +315,7 @@ function draw(v) {
     W.forEach((w, i) => { const q = W[(i + W.length - 1) % W.length], dot = -(q.ux * w.ux + q.uy * w.uy); if (Math.abs(dot) < .01) return; const deg = Math.acos(clamp(dot, -1, 1)) * 180 / Math.PI, bx = w.ux - q.ux, by = w.uy - q.uy, l = Math.hypot(bx, by), c = S(w.a); arcs.push([c, Math.atan2(w.uy, w.ux), Math.atan2(-q.uy, -q.ux)]); label('ang', Math.round(deg * 10) / 10 + '°', c.x + bx / l * 40, c.y + by / l * 40, { ox: bx / l, oy: by / l, pri: 1.5, anchor: c }); });
   }
   /* inside: the gaps and widths along a wall. On the wall of the held or picked piece, and on a wall whose piece has Show measurement ticked */
-  const on = new Set(ops.filter(o => o.show && !hide).map(o => o.w)); if (act) on.add(act.w);
+  const on = new Set(ops.filter(o => o.show && !hide).map(o => o.w)); if (act && !v.plain) on.add(act.w);   // plain: no numbers at all, for the small pictures
   for (const i of on) {
     const w = W[i], list = onWall(ops, i), mine = act && act.w === i, only = hide && !held, u = [0]; for (const o of list) u.push(o.pos, o.pos + o.wd); u.push(w.len); const p = (d, z) => { const q = S(at(w, d, 0)); return { x: q.x + w.nx * z, y: q.y + w.ny * z }; }, taken = [], from = only ? act.pos : 0, to = only ? act.pos + act.wd : w.len;
     chain.push([p(from, GAP), p(to, GAP)]); const rot = upright(w.ux, w.uy);
@@ -322,7 +326,7 @@ function draw(v) {
     }
   }
   /* names: always on the piece under your finger; on every piece when Names is on. A picked piece has its name in the box instead */
-  for (const o of ops) if (held ? o === act || v.names && !hide : v.names && !hide && !(lit && o === act)) { const w = W[o.w], c = S(at(w, o.pos + o.wd / 2, 0)), d = o.k === 'roller' || o.k === 'barn' ? o.side > 0 ? 9 : 0 : 0, z = (on.has(o.w) ? GAP + 15 : 11) + d; label('name', title(o), c.x + w.nx * z, c.y + w.ny * z, { rot: upright(w.ux, w.uy), ox: w.nx, oy: w.ny, pri: 5.5, in: 1, anchor: { x: c.x + w.nx * 3, y: c.y + w.ny * 3 } }); }
+  for (const o of ops) if (v.plain) break; else if (held ? o === act || v.names && !hide : v.names && !hide && !(lit && o === act)) { const w = W[o.w], c = S(at(w, o.pos + o.wd / 2, 0)), d = o.k === 'roller' || o.k === 'barn' ? o.side > 0 ? 9 : 0 : 0, z = (on.has(o.w) ? GAP + 15 : 11) + d; label('name', title(o), c.x + w.nx * z, c.y + w.ny * z, { rot: upright(w.ux, w.uy), ox: w.nx, oy: w.ny, pri: 5.5, in: 1, anchor: { x: c.x + w.nx * 3, y: c.y + w.ny * 3 } }); }
   /* notes that are switched on for the chart */
   for (const o of ops) if (o.note && o.noteOn && !hide) { const w = W[o.w], c = S(at(w, o.pos + o.wd / 2, 0)), lines = wrap(o.note, 20), wide = Math.max(...lines.map(t => v.measure(t, 11, 500))), deep = (Math.abs(w.ny) * (13 * lines.length + 4) + Math.abs(w.nx) * (wide + 8)) / 2 + (on.has(o.w) ? GAP + 12 : 8); label('note', lines[0], c.x + w.nx * deep, c.y + w.ny * deep, { lines, w: Math.ceil(wide) + 8, h: 13 * lines.length + 4, ox: w.nx, oy: w.ny, pri: 5, in: 1, id: o.id, anchor: { x: c.x + w.nx * 3, y: c.y + w.ny * 3 } }); }
   for (const q of dots) solid.push(boxQ(q.x - 3.5, q.y - 3.5, q.x + 3.5, q.y + 3.5));
@@ -375,6 +379,62 @@ function still(k, held, w, measure, others, names) {
 function onSymbol(W, o, cam, p) { const w = W[o.w], k = 1 / cam.s; return symbol(o, T, k).some(([c, q]) => / shut/.test(c) && inside(q.map(([d, z]) => sc(cam, at(w, d, z))), p.x, p.y)); }
 return { T, CEIL, MINW, GAP, PAD, TOUCH, TYPES, ROOMS, STILL, type, title, make, seen, walls, at, outer, area, spans, spanOf, onWall, land, targets, slide, pull, turnTo, turnNext, room4, setWidth, setUp, fmt, parts, inText, FR, symbol, pads, sc, back, fit, draw, icon, still, onSymbol, sat, quad, esc, wrap, clamp };
 })();
+
+</script>
+<script>
+/* The small pictures on "What changes". Each one is cut out of the real chart, drawn by the same code, so it always shows what the page does. */
+const MINIS = measure => {
+  const D = DW, W = D.walls('square'), T = D.T, S0 = 1.777, N = v => +v.toFixed(1), L = W[2].len;
+  const ring = (x, y, r = 17, ry = r) => `<ellipse class="spot" cx="${N(x)}" cy="${N(y)}" rx="${r}" ry="${ry}"/>`, cut = (svg, x, y, w, h, over = '') => `<svg class="chart mini" viewBox="${N(x)} ${N(y)} ${N(w)} ${N(h)}" aria-hidden="true">${svg}${over}</svg>`;
+  /* one piece on the bottom wall; at S0 the room's inside runs from x 54 to 334 and its bottom wall from y 308.6 to 316.6 */
+  const shot = (o, v = {}) => { const s = v.s || S0, walls = v.W || W, cam = { s, px: -T, py: -T, ox: 46, oy: 46 }, r = D.draw({ W: walls, ops: v.ops || [o], cam, w: 388, h: 420, free: v.free || { x0: 0, y0: 0, x1: 388, y1: 420 }, sel: v.held ? null : o.id, held: v.held ? { mode: 'new', id: o.id, hit: v.line === undefined ? null : { line: v.line }, ...v.held } : null, others: v.others || 'stay', names: false, measure, bare: v.bare, plain: v.plain }); return { ...r, cam, label: (c, t) => r.labels.find(l => l.cls === c && (!t || l.text === t)) }; };
+  const door = D.make('door', { w: 2, pos: 63 }), held = shot(door, { held: {}, line: L / 2 }), free = shot(door, { held: {} }), go = shot(door), bare = shot(door, { bare: 1 }), hidden = shot(door, { others: 'hide' }), w = 156, h = 112, X = 116;
+
+  /* a phone in outline, to show where on the screen a thing is */
+  const box = (x, y, a, b, c, r = 3) => `<rect class="${c}" x="${x}" y="${y}" width="${a}" height="${b}" rx="${r}"/>`, phone = (picked, over = '') => cut(box(33, 3, 90, 124, 'k-in', 10) + box(33, 3, 90, 124, 'k-line', 10) + [0, 1, 2].map(i => box(39 + i * 26, 8, 23, 6, i ? 'k-tile' : 'k-soft')).join('') + [0, 1, 2, 3, 4, 5].map(i => box(108, 19 + i * 13, 11, 10, 'k-tile')).join('') + box(47, 58, 46, 34, 'k-wall', 0) + (picked ? `<path class="k-hot" d="M63 92h14"/>` : `<path class="k-line" d="M63 92h14"/>`) + (picked ? box(37, 19, 48, 26, 'k-in') + box(37, 19, 48, 26, 'k-line') + box(41, 23, 18, 4, 'k-bar', 1) + [0, 1, 2, 3].map(i => box(41 + i * 10.500, 30, 8.500, 6, 'k-tile', 1)).join('') + box(41, 39, 22, 3, 'k-soft', 1) : '') + (picked ? [0, 1, 2, 3, 4] : [0, 1, 2]).map((i, _, a) => box(38 + i * (80 / a.length), 107, 80 / a.length - 3, 14, 'k-tile')).join(''), 0, 0, 156, 130, over);
+  /* the size box, at its real size */
+  const sizes = cut(box(8, 10, 140, 96, 'k-in', 10) + box(8, 10, 140, 96, 'k-line', 10) + `<text class="w" x="33" y="32">Door</text>` + box(104, 18, 36, 20, 'k-tile', 6) + `<text class="n" x="122" y="32">Edit</text>` + ['2 ft', '7½ in', '6 ft', '6¾ in'].map((t, i) => box(16 + i * 31.500, 45, 28.500, 22, 'k-line', 5) + `<text class="n" x="${30.200 + i * 31.500}" y="60">${t}</text>`).join('') + box(16, 78, 13, 13, 'k-line', 3) + `<text class="n" x="81" y="88">Show Measurement</text>`, 0, 0, 156, 112, ring(33, 28, 22, 13));
+  const P = { undo: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', redo: 'm15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3', turn: 'M4 12a8 8 0 0 1 14-5.300L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.300L4 15M4 20v-5h5', copy: 'M9 9h11v11H9zM15 9V4H4v11h5', open: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 6.700-1.500', del: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5.500M13.500 11v5.500', sq: 'M4 5h16v14H4z', slant: 'M4 5h9l7 6v8H4z' };
+  const tiles = (list, over = '') => { const a = 150 / list.length; return cut(list.map(([k, c = '', bg = 'k-tile'], i) => box(N(3 + i * a + 1.500), 8, N(a - 3), 44, bg, 9) + `<path class="ink ${c}" transform="translate(${N(3 + i * a + a / 2 - 10.800)} 19.200) scale(.9)" d="${P[k]}"/>`).join(''), 0, 0, 156, 60, over); };
+  const name = held.label('name'), out = go.label('len', '13′ 1½″'), top = cutTop(held), row = (n, a, b, more) => ({ name: n, figs: [[...a, 'Held'], [...b, 'Let go']], ...more });
+  function cutTop(r, on = 1) { return cut(r.svg, 134, 12, 120, 84, on ? ring(194, 28, 27, 11) : ''); }
+  const states = [
+    row('Piece', [cut(free.svg, X, 280, w, h), 'Plain colors'], [cut(bare.svg, X, 280, w, h), 'Blue, with an outline']),
+    row('Its name', [cut(free.svg, X, 230, w, h, ring(name.x, name.y, name.w / 2 + 9, 13)), 'Beside it'], [sizes, 'In the box, top left']),
+    row('Handles', [cut(free.svg, X, 284, w, h), 'None'], [cut(go.svg, X, 284, w, h), 'Arrows at both ends, plus the round one']),
+    row('Wall lines', [cut(free.svg, 30, 30, w, h, ring(118, 54, 30, 11)), 'Fade back'], [cut(go.svg, 30, 30, w, h, ring(118, 54, 30, 11)), 'Back to normal']),
+    row('Dashed line', [cut(held.svg, X, 190, w, h, ring(194, 246, 12, 34)), 'Shows while the middle or an edge lines up'], [cut(go.svg, X, 190, w, h), 'Gone']),
+    row('Numbers on that wall', [cut(free.svg, 44, 256, 300, 80), 'Gap, width, gap. They change as you move'], [cut(go.svg, 44, 256, 300, 80), 'They stay. The width turns into the badge'], { long: 1 }),
+    { name: 'Numbers outside', figs: [[top, 'Stay', 'Held'], [cutTop(go), 'Stay', 'Let go'], [cutTop(hidden, 0), 'Gone, if the switch says Hide', 'Let go']] },
+    row('Box, top left', [phone(0), 'Hidden'], [phone(1, ring(61, 32, 31, 19)), 'Name, sizes, Edit, Show Measurement, note']),
+    row('Buttons', [tiles([['sq', 'hot', 'k-sel'], ['slant'], ['del']]), 'Room buttons, as before'], [tiles([['turn'], ['copy'], ['open'], ['open'], ['del', 'red']]), 'Turn, Copy, Position, Size, Delete']),
+    row('Undo', [tiles([['undo', 'dim'], ['redo', 'dim']], ring(39, 30, 20)), 'Nothing yet'], [tiles([['undo'], ['redo', 'dim']], ring(39, 30, 20)), 'One step back']),
+    row('View', [phone(0, ring(70, 75, 33, 26)), 'Never moves'], [phone(1, ring(70, 75, 33, 26)), 'Never moves']),
+  ];
+
+  /* the round handle of every type, and what pulling it does: the dashed ring is where it was, the arrow is the pull */
+  const handles = D.TYPES.map(t => {
+    const o = D.make(t.k, { w: 2 }), s = Math.min(S0, 92 / o.wd); o.pos = (L - o.wd) / 2; if (t.k === 'garage') o.ht = 46;
+    const cam = { s, px: -T, py: -T, ox: 46, oy: 46 }, far = { x0: -900, y0: -900, x1: 1800, y1: 1800 }, grip = q => D.pads(W, q, cam, far).find(p => p.t === 'grip'), all = [o], ways = [];
+    if (t.turns === 4 || t.turns === 2 && t.k !== 'pocket') ways.push([{ ...o, side: -o.side }, 'Flips the side']); if (t.turns === 4 || t.k === 'pocket') ways.push([{ ...o, end: 1 - o.end }, t.k === 'pocket' ? 'Swaps the end it slides into' : 'Swaps the end']); all.push(...ways.map(a => a[0]));
+    const pts = all.flatMap(q => [...D.symbol(q, T, 1 / s).flatMap(([, a]) => a.map(([d, z]) => D.sc(cam, D.at(W[2], d, z)))), ...D.pads(W, q, cam, far).flatMap(p => [{ x: p.x - 19, y: p.y - 19 }, { x: p.x + 19, y: p.y + 19 }])]); let x0 = Math.min(...pts.map(p => p.x)) - 7, x1 = Math.max(...pts.map(p => p.x)) + 7, y0 = Math.min(...pts.map(p => p.y)) - 7, y1 = Math.max(...pts.map(p => p.y)) + 7; const k = 1.150, a = x1 - x0, b = y1 - y0; if (a < b * k) { x0 -= (b * k - a) / 2; x1 += (b * k - a) / 2; } else { y0 -= (a / k - b) / 2; y1 += (a / k - b) / 2; }
+    const pic = (r, over) => cut(r.svg, x0, y0, x1 - x0, y1 - y0, over), g = t.grip ? grip(o) : null, figs = [[pic(shot(o, { s, plain: 1, free: far }), g ? ring(g.x, g.y, 24) : ''), t.grip || 'Arrows only, no round handle']];
+    for (const [q, say] of ways) { const n = grip(q), dx = n.x - g.x, dy = n.y - g.y, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, ax = n.x - ux * 21, ay = n.y - uy * 21, bend = 9; figs.push([pic(shot(q, { s, plain: 1, free: far, held: { mode: 'grip', x: n.x, y: n.y } }), `<circle class="was" cx="${N(g.x)}" cy="${N(g.y)}" r="15"/><path class="go" d="M${N(g.x + ux * 15)} ${N(g.y + uy * 15)}L${N(ax)} ${N(ay)}M${N(ax - ux * bend - uy * 6)} ${N(ay - uy * bend + ux * 6)}L${N(ax)} ${N(ay)}L${N(ax - ux * bend + uy * 6)} ${N(ay - uy * bend - ux * 6)}"/>`), say]); }
+    return { name: t.full || t.name, figs: figs.length < 3 ? [...figs, ...Array(3 - figs.length).fill(null)] : figs };
+  }).map(r => ({ ...r, figs: r.figs.filter(Boolean), of: 3 }));
+
+  /* a shallow room, so both long walls fit in one small picture */
+  const low = D.walls([[0, 0], [157.5, 0], [157.5, 60], [0, 60]]), win = (more) => D.make('window', { w: 2, ...more }), strip = (o, line, more = [], over = () => '') => { const r = shot(o, { W: low, ops: [...more, o], held: {}, line, others: 'hide' }); return cut(r.svg, 40, 40, 308, 136, over(r)); }, both = (r, t) => r.labels.filter(l => l.text === t).map(l => ring(l.x, l.y, l.w / 2 + 6, 12)).join('');
+  const one = (n, svg, t) => ({ name: n, figs: [[svg, t]] }), mid = win({ pos: 61 }), edge = win({ pos: 78.75 }), twin = win({ pos: 29.75 }), up = D.make('window', { w: 0, pos: 92.25 }), next = D.make('opening', { w: 2, pos: 104.5 }), even = win({ pos: 34.5 }), flush = win({ pos: 0 });
+  const catches = [
+    one('Middle of the wall', strip(mid, L / 2, [], () => ring(194, 165, 44, 13)), 'Dashed line through its middle'),
+    one('An edge on the middle', strip(edge, L / 2, [], () => ring(194, 165, 13)), 'Dashed line at that edge'),
+    one('In line with a piece on another wall', strip(twin, 47.5, [up], () => ring(249.6, 50, 44, 12) + ring(249.6, 165, 44, 13)), 'Dashed line through both'),
+    one('Same gap on both sides', strip(even, undefined, [next], r => both(r, D.fmt(34.5))), 'The two numbers match'),
+    one('A corner or the next piece', strip(flush, undefined, [], () => ring(334, 163, 15)), 'It sits flush'),
+  ];
+  return { states, handles, catches };
+};
 
 </script>
 <script>
@@ -582,7 +642,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || veil.contains(b) || keys.contains(b) || list.contains(b)) return; const d = b.dataset, a = d.act, o = picked();
   if (d.tab) return tab(d.tab); if (d.menu) { S.menu = d.menu; return stills(); } if (d.one) { S.one = d.one; return stills(1); }
   if (d.num && d.src === 'box') { if (noting) saveNote(); return type2(d.num, d.part, 'box'); } if (T && !finish()) return; if (noting && !/^note/.test(a || '')) saveNote();
-  if (d.others) { S.others = d.others; return render(); } if (b.id === 'names') { S.names = !S.names; return render(); } if (b.id === 'fit') { refit(); return render(); } if (!a) return;
+  if (d.jump) return $('#' + d.jump).scrollIntoView({ block: 'start' }); if (d.others) { S.others = d.others; return render(); } if (b.id === 'names') { S.names = !S.names; return render(); } if (b.id === 'fit') { refit(); return render(); } if (!a) return;
   if (b.getAttribute('aria-disabled') === 'true') { if (a === 'undo' || a === 'redo') tell('Nothing to ' + a + '.'); else if (a === 'turn' && o) tell(o.lockP ? 'Position is locked. Tap Position to unlock it.' : `A ${low(o)} is the same both ways.`, o.lockP); return render(); }
   if (a === 'undo') walk(S.undo, S.redo, a); else if (a === 'redo') walk(S.redo, S.undo, a); else if (a.startsWith('room:')) { if (a.slice(5) !== S.room) { S.undo.push(pack()); S.redo = []; S.room = a.slice(5); S.sel = null; refit(); tell(''); } } else if (a === 'clear') { change([], null); tell('Cleared. Undo brings them back.'); }
   else if (o) {
@@ -614,10 +674,8 @@ function stills(top) {
   page.scrollTop = top ? 0 : was;
 }
 function diff() {
-  const A = [['Piece', 'Plain colors', 'Blue, with an outline'], ['Its name', 'Beside it', 'In the box, top left'], ['Handles', 'None', 'Arrows at both ends, plus the round one'], ['Wall lines', 'Fade back', 'Back to normal'], ['Dashed line', 'Shows while its middle or an edge lines up', 'Gone'], ['Numbers on that wall', 'Gap, width, gap. They change as you move', 'Stay. The width turns into the badge'], ['Numbers outside', 'Stay', 'Stay, or hide with the switch'], ['Box, top left', 'Hidden', 'Name, sizes, Edit, Show Measurement, note'], ['Buttons', 'Unchanged', 'Turn, Copy, Position, Size, Delete'], ['Undo', 'Nothing yet', 'One step'], ['View', 'Never moves', 'Never moves']];
-  $('#lists').innerHTML = `<h2>Held, then let go</h2><table><thead><tr><th></th><th>Held</th><th>Let go</th></tr></thead><tbody>${A.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>
-    <h2>Handles</h2><p class="fine">They show when a piece is let go or tapped, never while it is carried. While you pull one, only that one shows. Every type has a two-way arrow at each end that changes the width.</p><table><thead><tr><th>Type</th><th>Round handle</th><th>Dragging it</th></tr></thead><tbody>${D.TYPES.map(t => `<tr><th>${t.full || t.name}</th><td>${t.grip || 'None'}</td><td>${!t.turns ? '' : t.k === 'pocket' ? 'Swaps the end it slides into' : t.turns === 4 ? 'Flips the side, swaps the end' : 'Flips the side'}</td></tr>`).join('')}</tbody></table>
-    <h2>What it catches on</h2><table><tbody>${[['Middle of the wall', 'Dashed line'], ['An edge on the middle', 'Dashed line'], ['In line with a piece on another wall', 'Dashed line'], ['Same gap on both sides', 'The two numbers match'], ['A corner or the next piece', 'It sits flush']].map(r => `<tr><th style="width:55%">${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody></table>`;
+  const at = $('#diff').scrollTop, part = (id, name, intro, rows) => `<h2 id="${id}">${name}</h2>${intro ? `<p class="fine">${intro}</p>` : ''}<div class="cmp">${rows.map(r => `<section${r.long ? ' class="long"' : ''}><h3>${r.name}${r.about ? ` <small>${r.about}</small>` : ''}</h3><div class="figs" style="${r.long ? '' : `--n:${r.of || r.figs.length}`}">${r.figs.map(([svg, t, b]) => `<figure>${svg}<figcaption>${b ? `<b>${b}</b>` : ''}${t}</figcaption></figure>`).join('')}</div></section>`).join('')}</div>`, m = MINIS(measure);
+  $('#lists').innerHTML = `<div id="jump" class="seg" role="group" aria-label="Jump to"><button data-jump="d-held">Held, let go</button><button data-jump="d-handles">Handles</button><button data-jump="d-catch">Catches on</button></div><p class="fine">The orange ring marks what each row is about.</p>` + part('d-held', 'Held, then let go', '', m.states) + part('d-handles', 'Handles', 'They show when a piece is let go or tapped, never while it is carried. While you pull one, only that one shows. The two-way arrows at the ends change the width. The round one turns the piece.', m.handles) + part('d-catch', 'What it catches on', '', m.catches); $('#diff').scrollTop = at;
 }
 
 /* ---------- start ---------- */
@@ -626,7 +684,7 @@ new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; 
 new ResizeObserver(() => { if (S.tab === 'types') stills(); }).observe($('#app'));
 const state = () => ({ tab: S.tab, room: S.room, sets: S.sets, others: S.others, names: S.names, menu: S.menu, one: S.one }), wake = s => { if (!s || !s.sets) return; Object.assign(S, s); D.seen(Math.max(0, ...Object.values(S.sets).flat().map(o => +o.id.slice(1) || 0))); refit(); tab(S.tab); };
 try { const hot = window.claude && window.claude.hot; if (hot) { hot.snapshot && hot.snapshot(state); if (typeof hot.ready === 'function') hot.ready(wake); else wake(hot.data); } } catch {}
-document.fonts.ready.then(() => { known.clear(); Promise.all(['500 16px Figtree', '600 11px Figtree', '700 11px Figtree', '700 11px "OWL Signs"'].map(f => document.fonts.load(f, '1′'))).then(() => { known.clear(); render(); if (S.tab === 'types') stills(); }); });
+document.fonts.ready.then(() => { known.clear(); Promise.all(['500 16px Figtree', '600 11px Figtree', '700 11px Figtree', '700 11px "OWL Signs"'].map(f => document.fonts.load(f, '1′'))).then(() => { known.clear(); render(); if (S.tab === 'types') stills(); if (S.tab === 'diff') diff(); }); });
 window.mock = { S, D, get cam() { return cam; }, get shown() { return shown; }, get T() { return T; }, get M() { return M; }, get g() { return g; }, render, refit, tab, stills, reset() { S.sets = start(); S.undo = []; S.redo = []; S.sel = null; S.last = {}; S.room = 'square'; S.menu = 'fpc'; S.others = 'stay'; S.names = true; T = null; M = null; noting = null; tell(''); menu(); refit(); render(); } };
 }
 
