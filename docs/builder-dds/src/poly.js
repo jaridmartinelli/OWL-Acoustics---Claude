@@ -293,7 +293,7 @@ const Poly = (() => {
   function split(r, i, t) {
     const q = bank(r), w = walls(q)[i], c = along(w, t), id = nid('w'); if (t < MIN || t > w.len - MIN) return { bad: { type: 'short' } };
     const no = deal(q, w.id, [{ from: 0, to: t, id: w.id }, { from: t, to: w.len, id }]); if (no) return { bad: no };
-    q.w[i].set = false; q.p.splice(i + 1, 0, { id: nid('c'), x: c.x, y: c.y, k: 1 }); q.w.splice(i + 1, 0, { id, set: false, ...(q.w[i].pin && { pin: true }) }); return { room: rehold(q), corner: q.p[i + 1].id };
+    q.w[i].set = false; q.p.splice(i + 1, 0, { id: nid('c'), x: c.x, y: c.y, k: 1 }); q.w.splice(i + 1, 0, { id, set: false, ...(q.w[i].pin && { pin: true }), ...(q.w[i].hide && { hide: true }) }); /* a hidden measurement stays hidden on both pieces; a note stays on the first piece */ return { room: rehold(q), corner: q.p[i + 1].id };
   }
   // cut a corner off: a inches along the wall before it, b inches along the wall after it
   function slant(r, i, a, b = a) {
