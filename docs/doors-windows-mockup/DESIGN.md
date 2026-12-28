@@ -63,6 +63,7 @@ Sizes are the ones in the owner's shots (metric defaults of Floor Plan Creator).
 - **Not picked** (Door and Double, opening outside): no swing line. The swing area is a flat fill under every number, with no gap behind the number that lies on it (that number's backing goes under the fill): light `rgb(106 116 130 / .06)`, dark `rgb(152 163 177 / .07)`. The open door itself is a 1.8 px line: light `rgb(106 116 130 / .34)`, dark `rgb(152 163 177 / .34)`.
 - **Held or picked:** as before, with the swing line and full colors.
 - Doors that swing into the room keep their swing line (ours; the owner spoke of outward ones only). The list's icons keep it too, so each symbol stays easy to tell.
+- A number's backing takes the color of what it lies on: the floor's color inside the room (corner angles too), the canvas color outside. Otherwise it shows as a patch.
 - Outside numbers may lie over the faint area. They only slide to miss the open door's own line.
 
 ## Handles
