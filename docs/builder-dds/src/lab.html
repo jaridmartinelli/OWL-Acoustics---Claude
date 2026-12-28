@@ -864,7 +864,7 @@ function act(name) {
   }
 }
 function switched() { stopTyping(); if (pen) pen = null; sel = null; live = null; clash = null; zoomed = false; mode = 'plan'; cam.lift = 0; follow(); save(); refresh(); refit(0, true); }
-function fresh(q, free3) { if (pen) pen = null; if (mode !== 'plan') { mode = 'plan'; } sel = null; clash = null; typing = null; F().noDoor = F().noWindow = false; zoomed = false; if (free3) { q.free = 1; delete q.stock; } q.h = { ...F().room.h }; commit(q, { still: true, stock: true }); refit(320, true); }
+function fresh(q, free3, keep) { if (pen) pen = null; if (mode !== 'plan') { mode = 'plan'; } sel = null; clash = null; typing = null; F().noDoor = F().noWindow = false; zoomed = false; if (free3) { q.free = 1; delete q.stock; } q.h = { ...F().room.h }; commit(q, { still: true, stock: true }); if (keep) { sel = { t: 'r', id: 'room' }; slideIn(sel); sel = null; } else refit(320, true); }   /* U-50: a room carried in and let go keeps the zoom; one tapped in fits */
 // the ceiling height is typed facing a wall, and facing a wall is part of the 3D view (U-28)
 function doNext(n) { if (n.do === 'size') return openNum(n.key, { k: 'len', id: n.key.slice(4) }, true); if (n.do === 'door' || n.do === 'window') return place(n.do); if (n.do === 'height') { const r = F().room, W = P.walls(r), w = W.reduce((a, b) => b.ny > .7 && b.len > (a.ny > .7 ? a.len : 0) ? b : a, W[0]); S.tab = 'view'; enterModel(0); enterFace(w.id); openNum('h', { k: 'h' }); return; } S.tab = 'view'; enterModel(); }
 function lock(a, x) { const q = P.clone(F().room), it = x === 'w' ? q.w.find(w => w.id === sel.id) : q.o.find(o => o.id === sel.id), k = a === 'lock' ? 'set' : 'pin'; it[k] = !it[k]; if (x === 'o' && k === 'pin' && !it.pin) delete it.at; tick(); commit(q, { still: true }); }
@@ -1139,7 +1139,7 @@ function moveCarry(cx, cy) {
 }
 function endCarry(drop) {
   const c = carry, q = live; ghost.hidden = true; carry = drag = live = finger = null; guides = []; if (!drop || !q) { refresh(); if (drop) tell(c.full ? c.kind === 'slant' ? 'No space for a slant at this corner.' : 'No space for it on this wall.' : c.kind === 'slant' ? 'Let go near a corner.' : c.kind === 'level' ? 'Let go on the floor.' : ['square', 'l', 'u', 't'].includes(c.kind) ? 'Let go on the plan.' : 'Let go near a wall.'); return; }
-  if (c.fresh) { fresh(q); return tell('New room. Undo brings the old one back.'); } sel = levelOf(q, c.got) ? { t: 'f', id: c.got } : q.o.some(o => o.id === c.got) ? { t: 'o', id: c.got } : q.p.some(p => p.id === c.got) ? { t: 'c', id: c.got } : { t: 'w', id: c.got }; tick(16); commit(q); tell(ADDED[c.kind]);
+  if (c.fresh) { fresh(q, false, true); return tell('New room. Undo brings the old one back.'); } sel = levelOf(q, c.got) ? { t: 'f', id: c.got } : q.o.some(o => o.id === c.got) ? { t: 'o', id: c.got } : q.p.some(p => p.id === c.got) ? { t: 'c', id: c.got } : { t: 'w', id: c.got }; tick(16); commit(q, { still: true }); slideIn(sel); tell(ADDED[c.kind]);   /* U-50: a piece let go keeps the zoom */
 }
 const ADDED = { level: 'Raised floor added. Slide your finger to move it, tap its number to type its height.', slant: 'Slant added. Slide your finger to move it, or type its sizes.', nook: 'Nook added. Slide your finger to make it deeper.', corner: 'Corner added. Slide your finger to pull it out.', door: 'Door added. Slide your finger to move it, or tap a number.', window: 'Window added. Slide your finger to move it, or tap a number.' };
 
@@ -1239,7 +1239,9 @@ function closeSheet() { const k = sheet, b = consultBack; consultBack = null; sh
 
 /* ---------- fingers ---------- */
 const ptr = new Map(), here = (e, q = stage) => { const b = q.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; }; let lastEmpty = null, one = null, pinch = null, press = null, tapeAt = null, handled = -1e9;
-const choose = s => { sel = s; refresh(); };   /* U-47: picking something never zooms */
+const choose = s => { sel = s; refresh(); };
+/* U-50 (owner, 2026-12-27: zoom "should be pinch, not scroll with 1 finger"): after a one-finger drop the view keeps its zoom; if what was let go sits off the drawing area it slides into view */
+function slideIn(q) { if (mode !== 'plan' || !q) return; const A = free(), m = 36, p = pt3(q); if (!p || !isFinite(p.x)) return; const dx = p.x < A.x0 + m ? A.x0 + m - p.x : p.x > A.x1 - m ? A.x1 - m - p.x : 0, dy = p.y < A.y0 + m ? A.y0 + m - p.y : p.y > A.y1 - m ? A.y1 - m - p.y : 0; if (dx || dy) { fly({ ...cam, ox: cam.ox + dx, oy: cam.oy + dy }, 260); zoomed = true; } }   /* U-47: picking something never zooms */
 function tapStage(q) {
   if (S.down) return act('up'); if (typing) { if (dirty()) { enter(true); return; } typing = null; }   /* FA: keys with nothing typed close and the same tap does what it meant (one tap, not two) */ if (clash) return tell('Tap the size that is wrong, or keep it as it was.'); if (q.mini) return act('large'); const h = hit(q.ax, q.ay); if (h && h.leash) return;
   if (mode === 'model') { if (h) { const id = h.t === 'o' ? openOf(F().room, h.id).wall : h.id; if (h.t === 'f') { sel = { t: 'f', id: h.id }; return openNum('fz:' + h.id, { k: 'fz', id: h.id }, false, true); } if (h.t === 'o') sel = { t: 'o', id: h.id }; enterFace(id); } return; } unnote(); const was = sel; if (h && was && was.id === h.id && /^[wcof]$/.test(h.t) && mode === 'plan') return typePicked();   // U-29: tap it again to type its size
@@ -1315,7 +1317,7 @@ function sideFrame(t) {
 }
 function sideUp(e, gone) {
   const q = sideAt; if (!q || e.pointerId !== q.id) return false; sideAt = null; handled = performance.now(); sideBox.style.setProperty('--nx', '0px'); sideBox.style.setProperty('--ny', '0px'); sideBox.style.setProperty('--roll', '0px');
-  const r = live; live = null; drag = null; finger = null; guides = []; if (!gone && r && r !== F().room) commit(P.tidy(r)); else refresh(); return true;
+  const r = live; live = null; drag = null; finger = null; guides = []; if (!gone && r && r !== F().room) commit(P.tidy(r), { still: true }); else refresh(); return true;   /* U-50: the side control's drag keeps the zoom */
 }
 
 // the button under a finger is darker for as long as it is touched, and long enough to be seen

@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old]
+        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old, zoom, zoom-old]
     defaults:
       run:
         working-directory: docs/builder-dds
@@ -94,6 +94,15 @@ jobs:
           git fetch --no-tags --depth=1 origin c2e128ed18a2d8bf5cd0c0610d3040fe9ac10ab0
           git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-c2e.html
           PAGE=room-lab-e-c2e node test/inches.cjs
+      - name: One finger never changes the zoom (U-50)
+        if: matrix.part == 'zoom'
+        run: node test/one-finger-zoom.cjs
+      - name: The same check fails the build before U-50 (proof it bites)
+        if: matrix.part == 'zoom-old'
+        run: |
+          git fetch --no-tags --depth=1 origin cc09993ec769c678467c27538b190efa7c85f0ea
+          git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-cc0.html
+          PAGE=room-lab-e-cc0 node test/one-finger-zoom.cjs
       - name: A real thumb's feel (owner, 2026-12-26)
         if: matrix.part == 'feel'
         run: node test/feel-lab.cjs
