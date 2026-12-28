@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old, zoom, zoom-old, dec28, dec28-old, editbox, editbox-old, dw, dw-old]
+        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old, zoom, zoom-old, dec28, dec28-old, editbox, editbox-old, dw, dw-old, video, video-old]
     defaults:
       run:
         working-directory: docs/builder-dds
@@ -133,6 +133,15 @@ jobs:
           git fetch --no-tags --depth=1 origin 8c3ebbc978995d4fb51054fdfcd8d31421af39cc
           git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-8c3.html
           PAGE=room-lab-e-8c3 node test/doors-windows.cjs
+      - name: Save the 3D view as a video clip; small phone Garage area (owner, 2026-12-28)
+        if: matrix.part == 'video'
+        run: SHOTS=1 node test/video-clip.cjs
+      - name: The same checks fail the build before the video clip (proof they bite)
+        if: matrix.part == 'video-old'
+        run: |
+          git fetch --no-tags --depth=1 origin 343ea07d0a9dd7dfbe79436323e706c776640064
+          git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-343.html
+          PAGE=room-lab-e-343 node test/video-clip.cjs
       - name: A real thumb's feel (owner, 2026-12-26)
         if: matrix.part == 'feel'
         run: node test/feel-lab.cjs
