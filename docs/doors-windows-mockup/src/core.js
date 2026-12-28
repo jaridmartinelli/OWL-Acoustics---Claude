@@ -133,12 +133,13 @@ function gripSpot(o, t) {
   const a = o.pos, b = a + o.wd, L = o.wd, S = o.side, face = S > 0 ? 0 : -t, e = o.end ? b : a;
   return { door: [e, face + S * L], double: [a, face + S * L * o.split / 100], garage: [(a + b) / 2, -t / 2 + S * o.ht], roller: [e, face + S * 3], sliding: [(a + b) / 2, 0], barn: [o.end ? a - L : b + L, face + S * 2], folding: [o.end ? b - L * .34 : a + L * .34, face + S * L * .24], dfolding: [a + L * .2, face + S * L * .19], pocket: [o.end ? a - L : b + L, -t / 2] }[o.k] || null;
 }
-function pads(W, o, cam) {   // in pixels; the two ends first, then the round one
-  const w = W[o.w], s = cam.s, px = (d, z) => sc(cam, at(w, d, z)), mid = -T / 2, half = o.wd / 2, c = o.pos + half, apart = Math.max(half, 21 / s), e = [0, 1].map(i => ({ t: 'end', i, d: c + (i ? apart : -apart), z: mid })), g = gripSpot(o, T), out = [];
+function pads(W, o, cam, f) {   // in pixels; the two ends first, then the round one
+  const w = W[o.w], s = cam.s, px = (d, z) => sc(cam, at(w, d, z)), mid = -T / 2, half = o.wd / 2, c = o.pos + half, apart = Math.max(half, 36 / s), e = [0, 1].map(i => ({ t: 'end', i, d: c + (i ? apart : -apart), z: mid })), g = gripSpot(o, T), out = [];
   for (const p of e) out.push({ ...p, ...px(p.d, p.z), dir: Math.atan2(w.uy, w.ux) });
   if (g) {
     let [d, z] = g; const S = z >= -T / 2 - .01 ? 1 : -1, clear = S > 0 ? (GAP + ROW + 22) / s : T + 26 / s, tooNear = () => out.some(p => Math.hypot(p.d - d, p.z - z) * s < 43); if (o.k !== 'pocket' || Math.abs(d - (o.end ? out[0].d : out[1].d)) * s < 43) { if (o.k === 'pocket' || S > 0) z = Math.max(z, clear); let n = 0; while (tooNear() && n++ < 200) z += S / s; if (S < 0 && tooNear()) z = -T - 44 / s; }
-    out.push({ t: 'grip', d, z, ...px(d, z), tie: Math.hypot(d - g[0], z - g[1]) * s > 5 ? px(g[0], g[1]) : null });
+    const q = px(d, z), g0 = px(g[0], g[1]); if (f) { const x = clamp(q.x, f.x0 + PAD + 2, f.x1 - PAD - 2), y = clamp(q.y, f.y0 + PAD + 2, f.y1 - PAD - 2); if (Math.hypot(x - q.x, y - q.y) < 60) { q.x = x; q.y = y; } }   // never under the list or off the edge
+    out.push({ t: 'grip', d, z, ...q, tie: Math.hypot(q.x - g0.x, q.y - g0.y) > 5 ? g0 : null });
   }
   return out;
 }
@@ -168,7 +169,7 @@ function draw(v) {
   for (const o of ops) { const w = W[o.w], short = room4(W, ops, o), c = (lit && o === act ? ' on' : '') + (short ? ' tight' : ''); for (const [cls, q] of symbol(o, T, k)) { const shut = / shut/.test(cls); out.push(`<path class="s-${cls.replace(' shut', '')}${c}" d="${path(q.map(([d, z]) => S(at(w, d, z))), shut)}"/>`); } }
 
   /* handles: none while a new or a moving piece is held; while one handle is held, only that one */
-  let hp = act && !v.bare ? pads(W, act, cam) : [];
+  let hp = act && !v.bare ? pads(W, act, cam, v.free) : [];
   if (held) hp = held.mode === 'end' ? hp.filter(p => p.t === 'end' && p.i === held.end) : held.mode === 'grip' ? hp.filter(p => p.t === 'grip').map(p => ({ ...p, x: held.x ?? p.x, y: held.y ?? p.y, tie: null })) : [];
   if (act && (act.lockS || act.lockP)) hp = hp.map(p => (p.t === 'end' ? act.lockS : act.lockP) ? { ...p, shut: 1 } : p);
   for (const p of hp) solid.push(boxQ(p.x - PAD - 1, p.y - PAD - 1, p.x + PAD + 1, p.y + PAD + 1));
@@ -218,8 +219,8 @@ function draw(v) {
   }
   if (!hide) {   // the area takes the clearest spot on the floor
     const text = 'AREA ' + area(W).toFixed(1) + ' ft²', w = Math.ceil(v.measure(text, 11, 700)) + 14, h = 16, xs = W.map(q => S(q.a).x), ys = W.map(q => S(q.a).y), X0 = Math.min(...xs), X1 = Math.max(...xs), Y0 = Math.min(...ys), Y1 = Math.max(...ys), poly = W.map(q => S(q.a)), c = { x: (X0 + X1) / 2, y: (Y0 + Y1) / 2 }, fans = act || ops.length ? ops.flatMap(o => symbol(o, T, k).filter(q => /fan|panel|solid/.test(q[0])).map(([, q]) => { const a = q.map(([d, z]) => S(at(W[o.w], d, z))); return boxQ(Math.min(...a.map(p => p.x)), Math.min(...a.map(p => p.y)), Math.max(...a.map(p => p.x)), Math.max(...a.map(p => p.y))); })) : []; let best = null;
-    for (let i = -4; i <= 4; i++) for (let j = -5; j <= 5; j++) { const x = c.x + i * (X1 - X0) / 11, y = c.y + j * (Y1 - Y0) / 12, Q = boxQ(x - w / 2, y - h / 2, x + w / 2, y + h / 2); if (!Q.every(([a, b]) => inside(poly, a, b)) || x - w / 2 < f.x0 || x + w / 2 > f.x1 || y - h / 2 < f.y0 || y + h / 2 > f.y1) continue; const hit = solid.reduce((n, o) => n + sat(Q, o), 0) * 10 + fans.reduce((n, o) => n + sat(Q, o), 0) + (held && held.hit && held.hit.line !== undefined && act && nearLine(W[act.w], held.hit.line, S, x, y, w, h) ? 5 : 0), cost = hit * 100 + Math.hypot(x - c.x, y - c.y); if (!best || cost < best.cost) best = { cost, x, y }; }
-    if (best) put.push({ cls: 'area', text, x: best.x, y: best.y, w, h, rot: 0, in: 1, bad: best.cost > 1000 });
+    for (let i = -8; i <= 8; i++) for (let j = -9; j <= 9; j++) { const x = c.x + i * (X1 - X0) / 20, y = c.y + j * (Y1 - Y0) / 20, Q = boxQ(x - w / 2, y - h / 2, x + w / 2, y + h / 2); if (!Q.every(([a, b]) => inside(poly, a, b)) || x - w / 2 < f.x0 || x + w / 2 > f.x1 || y - h / 2 < f.y0 || y + h / 2 > f.y1) continue; const hit = solid.reduce((n, o) => n + sat(Q, o), 0) * 10 + fans.reduce((n, o) => n + sat(Q, o), 0) + (held && held.hit && held.hit.line !== undefined && act && nearLine(W[act.w], held.hit.line, S, x, y, w, h) ? 5 : 0), cost = hit * 100 + Math.hypot(x - c.x, y - c.y); if (!best || cost < best.cost) best = { cost, x, y }; }
+    if (best && best.cost < 1000) put.push({ cls: 'area', text, x: best.x, y: best.y, w, h, rot: 0, in: 1 });
   }
   for (const [a, b] of ext) out.push(ln('ext', a, b)); for (const [a, b] of [...chain, ...par, ...ticks]) out.push(ln('chain', a, b)); for (const [c, a0, a1] of arcs) { const p = a => ({ x: c.x + 16 * Math.cos(a), y: c.y + 16 * Math.sin(a) }), turn = ((a1 - a0) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI); out.push(`<path class="chain" d="M${P(p(a0))}A16 16 0 0 ${turn < Math.PI ? 1 : 0} ${P(p(a1))}"/>`); }
   for (const [a, b] of leads) out.push(ln('lead', a, b)); for (const q of dots) out.push(`<circle class="dot" cx="${N(q.x)}" cy="${N(q.y)}" r="2.2"/>`);
@@ -247,10 +248,13 @@ function icon(k) {
 }
 /* The still for each type, at the places in the owner's own shots where they sent one (bottom wall, so pos counts from the right corner) */
 const STILL = { door: { pos: 63, line: 1 }, window: { pos: 30 }, opening: { pos: 40 }, double: { pos: 19.75, line: 1 }, garage: { pos: 20 }, roller: { pos: 29.5, line: 1 }, sliding: { pos: 31.5 }, barn: { pos: 31.5 }, folding: { pos: 78.75, line: 1 }, dfolding: { pos: 40 }, pocket: { pos: 47.25, line: 1 }, dpocket: { pos: 63, line: 1 } };
-function still(k, held, w, h, measure, others, names) {
-  const W = walls('square'), o = make(k, { w: 2, pos: STILL[k].pos }), free = { x0: 0, y0: 0, x1: w, y1: h }, cam = fit(W, free, 46), c = o.pos + o.wd / 2; cam.oy -= 6; const line = STILL[k].line ? { line: W[2].len / 2 } : null, f = sc(cam, at(W[2], c, -T - 20 / cam.s));
-  return draw({ W, ops: [o], cam, w, h, free, sel: held ? null : o.id, held: held ? { mode: 'new', id: o.id, hit: line } : null, others, names, measure, finger: held ? f : null });
+function still(k, held, w, measure, others, names) {
+  const W = walls('square'), o = make(k, { w: 2, pos: STILL[k].pos }), s = (w - 92) / (157.5 + 2 * T), low = o.side < 0 && type(k).grip ? (gripSpot(o, 0)[1] * -1 + T) * s + PAD + 8 : 50, h = Math.ceil(46 + (143.25 + 2 * T) * s + Math.max(50, low)), free = { x0: 0, y0: 0, x1: w, y1: h }, cam = { s, px: -T, py: -T, ox: 46, oy: 46 }, c = o.pos + o.wd / 2;
+  const line = STILL[k].line ? { line: W[2].len / 2 } : null, f = sc(cam, at(W[2], c, -T - 20 / s));
+  return { h, ...draw({ W, ops: [o], cam, w, h, free, sel: held ? null : o.id, held: held ? { mode: 'new', id: o.id, hit: line } : null, others, names, measure, finger: held ? f : null }) };
 }
-return { T, CEIL, MINW, GAP, PAD, TOUCH, TYPES, ROOMS, STILL, type, title, make, seen, walls, at, outer, area, spans, spanOf, onWall, land, targets, slide, pull, turnTo, turnNext, room4, setWidth, setUp, fmt, parts, inText, FR, symbol, pads, sc, back, fit, draw, icon, still, sat, quad, esc, wrap, clamp };
+/* is the point on the piece's own drawing: the swing, the panels, the dashed square */
+function onSymbol(W, o, cam, p) { const w = W[o.w], k = 1 / cam.s; return symbol(o, T, k).some(([c, q]) => / shut/.test(c) && inside(q.map(([d, z]) => sc(cam, at(w, d, z))), p.x, p.y)); }
+return { T, CEIL, MINW, GAP, PAD, TOUCH, TYPES, ROOMS, STILL, type, title, make, seen, walls, at, outer, area, spans, spanOf, onWall, land, targets, slide, pull, turnTo, turnNext, room4, setWidth, setUp, fmt, parts, inText, FR, symbol, pads, sc, back, fit, draw, icon, still, onSymbol, sat, quad, esc, wrap, clamp };
 })();
 if (typeof module !== 'undefined') module.exports = DW;

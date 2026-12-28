@@ -248,12 +248,13 @@ function gripSpot(o, t) {
   const a = o.pos, b = a + o.wd, L = o.wd, S = o.side, face = S > 0 ? 0 : -t, e = o.end ? b : a;
   return { door: [e, face + S * L], double: [a, face + S * L * o.split / 100], garage: [(a + b) / 2, -t / 2 + S * o.ht], roller: [e, face + S * 3], sliding: [(a + b) / 2, 0], barn: [o.end ? a - L : b + L, face + S * 2], folding: [o.end ? b - L * .34 : a + L * .34, face + S * L * .24], dfolding: [a + L * .2, face + S * L * .19], pocket: [o.end ? a - L : b + L, -t / 2] }[o.k] || null;
 }
-function pads(W, o, cam) {   // in pixels; the two ends first, then the round one
-  const w = W[o.w], s = cam.s, px = (d, z) => sc(cam, at(w, d, z)), mid = -T / 2, half = o.wd / 2, c = o.pos + half, apart = Math.max(half, 21 / s), e = [0, 1].map(i => ({ t: 'end', i, d: c + (i ? apart : -apart), z: mid })), g = gripSpot(o, T), out = [];
+function pads(W, o, cam, f) {   // in pixels; the two ends first, then the round one
+  const w = W[o.w], s = cam.s, px = (d, z) => sc(cam, at(w, d, z)), mid = -T / 2, half = o.wd / 2, c = o.pos + half, apart = Math.max(half, 36 / s), e = [0, 1].map(i => ({ t: 'end', i, d: c + (i ? apart : -apart), z: mid })), g = gripSpot(o, T), out = [];
   for (const p of e) out.push({ ...p, ...px(p.d, p.z), dir: Math.atan2(w.uy, w.ux) });
   if (g) {
     let [d, z] = g; const S = z >= -T / 2 - .01 ? 1 : -1, clear = S > 0 ? (GAP + ROW + 22) / s : T + 26 / s, tooNear = () => out.some(p => Math.hypot(p.d - d, p.z - z) * s < 43); if (o.k !== 'pocket' || Math.abs(d - (o.end ? out[0].d : out[1].d)) * s < 43) { if (o.k === 'pocket' || S > 0) z = Math.max(z, clear); let n = 0; while (tooNear() && n++ < 200) z += S / s; if (S < 0 && tooNear()) z = -T - 44 / s; }
-    out.push({ t: 'grip', d, z, ...px(d, z), tie: Math.hypot(d - g[0], z - g[1]) * s > 5 ? px(g[0], g[1]) : null });
+    const q = px(d, z), g0 = px(g[0], g[1]); if (f) { const x = clamp(q.x, f.x0 + PAD + 2, f.x1 - PAD - 2), y = clamp(q.y, f.y0 + PAD + 2, f.y1 - PAD - 2); if (Math.hypot(x - q.x, y - q.y) < 60) { q.x = x; q.y = y; } }   // never under the list or off the edge
+    out.push({ t: 'grip', d, z, ...q, tie: Math.hypot(q.x - g0.x, q.y - g0.y) > 5 ? g0 : null });
   }
   return out;
 }
@@ -283,7 +284,7 @@ function draw(v) {
   for (const o of ops) { const w = W[o.w], short = room4(W, ops, o), c = (lit && o === act ? ' on' : '') + (short ? ' tight' : ''); for (const [cls, q] of symbol(o, T, k)) { const shut = / shut/.test(cls); out.push(`<path class="s-${cls.replace(' shut', '')}${c}" d="${path(q.map(([d, z]) => S(at(w, d, z))), shut)}"/>`); } }
 
   /* handles: none while a new or a moving piece is held; while one handle is held, only that one */
-  let hp = act && !v.bare ? pads(W, act, cam) : [];
+  let hp = act && !v.bare ? pads(W, act, cam, v.free) : [];
   if (held) hp = held.mode === 'end' ? hp.filter(p => p.t === 'end' && p.i === held.end) : held.mode === 'grip' ? hp.filter(p => p.t === 'grip').map(p => ({ ...p, x: held.x ?? p.x, y: held.y ?? p.y, tie: null })) : [];
   if (act && (act.lockS || act.lockP)) hp = hp.map(p => (p.t === 'end' ? act.lockS : act.lockP) ? { ...p, shut: 1 } : p);
   for (const p of hp) solid.push(boxQ(p.x - PAD - 1, p.y - PAD - 1, p.x + PAD + 1, p.y + PAD + 1));
@@ -333,8 +334,8 @@ function draw(v) {
   }
   if (!hide) {   // the area takes the clearest spot on the floor
     const text = 'AREA ' + area(W).toFixed(1) + ' ft²', w = Math.ceil(v.measure(text, 11, 700)) + 14, h = 16, xs = W.map(q => S(q.a).x), ys = W.map(q => S(q.a).y), X0 = Math.min(...xs), X1 = Math.max(...xs), Y0 = Math.min(...ys), Y1 = Math.max(...ys), poly = W.map(q => S(q.a)), c = { x: (X0 + X1) / 2, y: (Y0 + Y1) / 2 }, fans = act || ops.length ? ops.flatMap(o => symbol(o, T, k).filter(q => /fan|panel|solid/.test(q[0])).map(([, q]) => { const a = q.map(([d, z]) => S(at(W[o.w], d, z))); return boxQ(Math.min(...a.map(p => p.x)), Math.min(...a.map(p => p.y)), Math.max(...a.map(p => p.x)), Math.max(...a.map(p => p.y))); })) : []; let best = null;
-    for (let i = -4; i <= 4; i++) for (let j = -5; j <= 5; j++) { const x = c.x + i * (X1 - X0) / 11, y = c.y + j * (Y1 - Y0) / 12, Q = boxQ(x - w / 2, y - h / 2, x + w / 2, y + h / 2); if (!Q.every(([a, b]) => inside(poly, a, b)) || x - w / 2 < f.x0 || x + w / 2 > f.x1 || y - h / 2 < f.y0 || y + h / 2 > f.y1) continue; const hit = solid.reduce((n, o) => n + sat(Q, o), 0) * 10 + fans.reduce((n, o) => n + sat(Q, o), 0) + (held && held.hit && held.hit.line !== undefined && act && nearLine(W[act.w], held.hit.line, S, x, y, w, h) ? 5 : 0), cost = hit * 100 + Math.hypot(x - c.x, y - c.y); if (!best || cost < best.cost) best = { cost, x, y }; }
-    if (best) put.push({ cls: 'area', text, x: best.x, y: best.y, w, h, rot: 0, in: 1, bad: best.cost > 1000 });
+    for (let i = -8; i <= 8; i++) for (let j = -9; j <= 9; j++) { const x = c.x + i * (X1 - X0) / 20, y = c.y + j * (Y1 - Y0) / 20, Q = boxQ(x - w / 2, y - h / 2, x + w / 2, y + h / 2); if (!Q.every(([a, b]) => inside(poly, a, b)) || x - w / 2 < f.x0 || x + w / 2 > f.x1 || y - h / 2 < f.y0 || y + h / 2 > f.y1) continue; const hit = solid.reduce((n, o) => n + sat(Q, o), 0) * 10 + fans.reduce((n, o) => n + sat(Q, o), 0) + (held && held.hit && held.hit.line !== undefined && act && nearLine(W[act.w], held.hit.line, S, x, y, w, h) ? 5 : 0), cost = hit * 100 + Math.hypot(x - c.x, y - c.y); if (!best || cost < best.cost) best = { cost, x, y }; }
+    if (best && best.cost < 1000) put.push({ cls: 'area', text, x: best.x, y: best.y, w, h, rot: 0, in: 1 });
   }
   for (const [a, b] of ext) out.push(ln('ext', a, b)); for (const [a, b] of [...chain, ...par, ...ticks]) out.push(ln('chain', a, b)); for (const [c, a0, a1] of arcs) { const p = a => ({ x: c.x + 16 * Math.cos(a), y: c.y + 16 * Math.sin(a) }), turn = ((a1 - a0) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI); out.push(`<path class="chain" d="M${P(p(a0))}A16 16 0 0 ${turn < Math.PI ? 1 : 0} ${P(p(a1))}"/>`); }
   for (const [a, b] of leads) out.push(ln('lead', a, b)); for (const q of dots) out.push(`<circle class="dot" cx="${N(q.x)}" cy="${N(q.y)}" r="2.2"/>`);
@@ -362,11 +363,14 @@ function icon(k) {
 }
 /* The still for each type, at the places in the owner's own shots where they sent one (bottom wall, so pos counts from the right corner) */
 const STILL = { door: { pos: 63, line: 1 }, window: { pos: 30 }, opening: { pos: 40 }, double: { pos: 19.75, line: 1 }, garage: { pos: 20 }, roller: { pos: 29.5, line: 1 }, sliding: { pos: 31.5 }, barn: { pos: 31.5 }, folding: { pos: 78.75, line: 1 }, dfolding: { pos: 40 }, pocket: { pos: 47.25, line: 1 }, dpocket: { pos: 63, line: 1 } };
-function still(k, held, w, h, measure, others, names) {
-  const W = walls('square'), o = make(k, { w: 2, pos: STILL[k].pos }), free = { x0: 0, y0: 0, x1: w, y1: h }, cam = fit(W, free, 46), c = o.pos + o.wd / 2; cam.oy -= 6; const line = STILL[k].line ? { line: W[2].len / 2 } : null, f = sc(cam, at(W[2], c, -T - 20 / cam.s));
-  return draw({ W, ops: [o], cam, w, h, free, sel: held ? null : o.id, held: held ? { mode: 'new', id: o.id, hit: line } : null, others, names, measure, finger: held ? f : null });
+function still(k, held, w, measure, others, names) {
+  const W = walls('square'), o = make(k, { w: 2, pos: STILL[k].pos }), s = (w - 92) / (157.5 + 2 * T), low = o.side < 0 && type(k).grip ? (gripSpot(o, 0)[1] * -1 + T) * s + PAD + 8 : 50, h = Math.ceil(46 + (143.25 + 2 * T) * s + Math.max(50, low)), free = { x0: 0, y0: 0, x1: w, y1: h }, cam = { s, px: -T, py: -T, ox: 46, oy: 46 }, c = o.pos + o.wd / 2;
+  const line = STILL[k].line ? { line: W[2].len / 2 } : null, f = sc(cam, at(W[2], c, -T - 20 / s));
+  return { h, ...draw({ W, ops: [o], cam, w, h, free, sel: held ? null : o.id, held: held ? { mode: 'new', id: o.id, hit: line } : null, others, names, measure, finger: held ? f : null }) };
 }
-return { T, CEIL, MINW, GAP, PAD, TOUCH, TYPES, ROOMS, STILL, type, title, make, seen, walls, at, outer, area, spans, spanOf, onWall, land, targets, slide, pull, turnTo, turnNext, room4, setWidth, setUp, fmt, parts, inText, FR, symbol, pads, sc, back, fit, draw, icon, still, sat, quad, esc, wrap, clamp };
+/* is the point on the piece's own drawing: the swing, the panels, the dashed square */
+function onSymbol(W, o, cam, p) { const w = W[o.w], k = 1 / cam.s; return symbol(o, T, k).some(([c, q]) => / shut/.test(c) && inside(q.map(([d, z]) => sc(cam, at(w, d, z))), p.x, p.y)); }
+return { T, CEIL, MINW, GAP, PAD, TOUCH, TYPES, ROOMS, STILL, type, title, make, seen, walls, at, outer, area, spans, spanOf, onWall, land, targets, slide, pull, turnTo, turnNext, room4, setWidth, setUp, fmt, parts, inText, FR, symbol, pads, sc, back, fit, draw, icon, still, onSymbol, sat, quad, esc, wrap, clamp };
 })();
 
 </script>
@@ -392,7 +396,7 @@ function tell(t, warn) { note = t ? { t, warn } : null; clearTimeout(noteT); if 
 
 /* ---------- the picture ---------- */
 const free = () => ({ x0: 0, y0: S.tab === 'try' ? (size.w >= 640 ? 134 : 178) : 0, x1: size.w - list.offsetWidth, y1: size.h - 54 });
-function refit() { home = D.fit(W(), free(), 44); cam = { ...home }; }
+function refit() { home = D.fit(W(), free(), 50); cam = { ...home }; }
 function draw() {
   if (!size.w || !cam) return; const f = free(), held = g && g.held ? g.held : null, all = g && g.ops ? g.ops : ops();
   shown = D.draw({ W: W(), ops: all, cam, w: size.w, h: size.h, free: { x0: 2, y0: 2, x1: f.x1 - 2, y1: size.h - 2 }, sel: S.sel, held, others: S.others, names: S.names, measure });
@@ -430,8 +434,9 @@ function render() { draw(); dock(); panel(); hint(); pad(); $('#bin').hidden = !
 
 /* ---------- fingers on the room ---------- */
 const spot = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }, fingers = new Map(), buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch {} };
+const along = (p, o) => { const w = W()[o.w], q = D.back(cam, p.x, p.y); return { d: (q.x - w.a.x) * w.ux + (q.y - w.a.y) * w.uy, z: (q.x - w.a.x) * w.nx + (q.y - w.a.y) * w.ny }; }, middle = p => { const o = picked(), a = along(p, o); return Math.abs(a.d - o.pos - o.wd / 2) * cam.s < 17; };   // the middle of a narrow piece is for moving it, not for its handles
 function under(p) {   // the picked piece's handles first, then the pieces, the nearest one within a finger's reach
-  if (shown && S.sel) { let best = null; for (const q of shown.pads) { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d <= D.TOUCH && (!best || d < best.d)) best = { d, pad: q }; } if (best) return best; }
+  if (shown && S.sel) { let best = null; for (const q of shown.pads) { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d <= D.TOUCH && (!best || d < best.d)) best = { d, pad: q }; } if (best) return !(best.pad.t === 'end' && middle(p)) ? best : { o: picked(), ...along(p, picked()), pad: null }; if (D.onSymbol(W(), picked(), cam, p)) return { o: picked(), ...along(p, picked()) }; }
   let hit = null; for (const o of ops()) { const w = W()[o.w], q = D.back(cam, p.x, p.y), d = (q.x - w.a.x) * w.ux + (q.y - w.a.y) * w.uy, z = (q.x - w.a.x) * w.nx + (q.y - w.a.y) * w.ny, side = Math.max(0, o.pos - d, d - o.pos - o.wd) * cam.s, deep = Math.max(0, z, -D.T - z) * cam.s, far = Math.max(side, deep) - (o.id === S.sel ? 4 : 0); if (far <= 20 && (!hit || far < hit.far)) hit = { far, o, d, z }; }
   return hit;
 }
@@ -530,7 +535,7 @@ function pad() {
     `<div id="kd">${k(1, 1)}${k(2, 2)}${k(3, 3)}${k('back', ic('back'), '', 'aria-label="Delete the last one"')}${k(4, 4)}${k(5, 5)}${k(6, 6)}${k('clear', 'Clear', 'w')}${k(7, 7)}${k(8, 8)}${k(9, 9)}${k('next', T.part === 'ft' ? 'Inches' : 'Next', 'w')}<span></span>${k(0, 0)}<span></span>${k('ok', 'OK', 'ok')}</div>`;
   const h = keys.offsetHeight; veil.style.setProperty('--kb', h + 'px'); const on = $('.eb.on', veil); if (on && M) { const r = on.closest('.row').getBoundingClientRect(), top = $('.body', veil).getBoundingClientRect().top, end = innerHeight - h - 8; if (r.bottom > end) $('.body', veil).scrollTop += r.bottom - end; else if (r.top < top) $('.body', veil).scrollTop -= top - r.top; }
 }
-keys.addEventListener('click', e => { const b = e.target.closest('[data-key]'); if (!b || !T) return; const k = b.dataset.key; if (k === 'ok') finish(); else if (k === 'next') next(); else if (k === 'cancel') { T = null; show(); } else key(k); });
+keys.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-key]'); if (!b || !T) return; const k = b.dataset.key; if (k === 'ok') finish(); else if (k === 'next') next(); else if (k === 'cancel') { T = null; show(); } else key(k); });
 
 /* ---------- a piece's menu ---------- */
 const CHOICE = { style: ['Solid door', 'French door'], handle: ['None', 'Left', 'Right', 'Bottom', 'Top'], sillIn: ['When 1′ 4″ to 4′ 11″ above floor', 'Always', 'No'], color: ['Half interior, half exterior', 'Same as interior', 'Same as exterior'] }, SEG = { state: ['Closed', 'Open'], mat: ['Solid', 'Hollow', 'Glass'] };
@@ -556,7 +561,7 @@ function menu() {
   veil.innerHTML = `<section class="sheet" role="dialog" aria-modal="true" aria-label="${title(M.o)} settings"><header><h2>${title(M.o)} settings</h2>${variant()}</header><div class="body">${rows(M.o, S.menu)}<div class="pad"></div></div><footer><button class="pill go" data-act="ok">OK</button><button class="pill" data-act="cancel">Cancel</button></footer></section>`; $('.pad', veil).style.height = T ? '300px' : '0'; $('.body', veil).scrollTop = at;
 }
 function shut(ok) { if (ok) { if (T && T.src === 'menu') { if (!commit()) return; T = null; } const o = { ...M.o, note: M.o.note.trim(), tag: M.o.tag.trim() }; if (JSON.stringify(o) !== JSON.stringify(picked())) put(o); } else T = null; M = null; menu(); render(); const b = $('[data-act=menu]'); if (b) b.focus({ preventScroll: true }); }
-veil.addEventListener('click', e => {
+veil.addEventListener('click', e => { e.stopPropagation();
   if (e.target === veil) { if (T) { finish(); return; } return shut(0); } const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.num) return type2(d.num, d.part, 'menu'); if (d.act === 'cancel') return shut(0); if (d.act === 'ok') return shut(1); if (T && !finish()) return;
   if (d.menu) { S.menu = d.menu; menu(); render(); } else if (d.flip) { M.o = { ...M.o, [d.flip]: !M.o[d.flip] }; menu(); } else if (d.set) { M.o = { ...M.o, [d.set]: d.val }; menu(); }
@@ -572,7 +577,7 @@ document.addEventListener('click', e => {
   if (d.tab) return tab(d.tab); if (d.menu) { S.menu = d.menu; return stills(); } if (d.one) { S.one = d.one; return stills(1); }
   if (d.num && d.src === 'box') { if (noting) saveNote(); return type2(d.num, d.part, 'box'); } if (T && !finish()) return; if (noting && !/^note/.test(a || '')) saveNote();
   if (d.others) { S.others = d.others; return render(); } if (b.id === 'names') { S.names = !S.names; return render(); } if (b.id === 'fit') { refit(); return render(); } if (!a) return;
-  if (b.getAttribute('aria-disabled') === 'true') { if (a === 'turn' && o) tell(o.lockP ? 'Position is locked. Tap Position to unlock it.' : `A ${low(o)} is the same both ways.`, o.lockP); return render(); }
+  if (b.getAttribute('aria-disabled') === 'true') { if (a === 'undo' || a === 'redo') tell('Nothing to ' + a + '.'); else if (a === 'turn' && o) tell(o.lockP ? 'Position is locked. Tap Position to unlock it.' : `A ${low(o)} is the same both ways.`, o.lockP); return render(); }
   if (a === 'undo') walk(S.undo, S.redo, a); else if (a === 'redo') walk(S.redo, S.undo, a); else if (a.startsWith('room:')) { if (a.slice(5) !== S.room) { S.undo.push(pack()); S.redo = []; S.room = a.slice(5); S.sel = null; refit(); tell(''); } } else if (a === 'clear') { change([], null); tell('Cleared. Undo brings them back.'); }
   else if (o) {
     if (a === 'menu') { M = { o: { ...o } }; menu(); const h = $('.sheet', veil); h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); } else if (a === 'turn') { const n = D.turnNext(o); put(n); const t = tightText(n); tell(t, !!t); } else if (a === 'del') { change(ops().filter(q => q.id !== o.id), null); tell(title(o) + ' deleted. Undo brings it back.'); }
@@ -593,12 +598,12 @@ addEventListener('keydown', e => {
 /* ---------- the pages of stills ---------- */
 function tab(t) { if (noting) saveNote(); T = null; S.tab = t; $$('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t)); for (const k of ['try', 'types', 'diff']) $('#' + k).hidden = k !== t; if (t === 'types') stills(1); if (t === 'diff') diff(); render(); }
 $('#pick').innerHTML = D.TYPES.map(t => `<button role="tab" data-one="${t.k}">${D.icon(t.k)}<span>${t.name}</span></button>`).join('');
-const svg = (k, held, w, h) => `<svg class="chart" style="width:${w}px;height:${h}px;display:block;margin:0 auto" role="img" aria-label="${title({ k })} ${held ? 'held' : 'let go'}">${D.still(k, held, w, h, measure, S.others, S.names).svg}</svg>`;
+const svg = (k, held, w) => { const r = D.still(k, held, w, measure, S.others, S.names); return `<svg class="chart" style="width:${w}px;height:${r.h}px;display:block;margin:0 auto" role="img" aria-label="${title({ k })} ${held ? 'held' : 'let go'}">${r.svg}</svg>`; };
 function stills(top) {
-  const page = $('#types'), was = page.scrollTop, t = type(S.one), wide = page.clientWidth; if (!wide) return; const col = wide >= 1020 ? 3 : wide >= 640 ? 2 : 1, w = Math.floor((Math.min(1180, wide) - 24 - 14 * (col - 1)) / col) - 2, h = Math.round(Math.min(w * .98, 460)), i = D.TYPES.indexOf(t), sw = Math.min(w, 520);
+  const page = $('#types'), was = page.scrollTop, t = type(S.one), wide = page.clientWidth; if (!wide) return; const col = wide >= 1020 ? 3 : wide >= 640 ? 2 : 1, w = Math.floor((Math.min(1180, wide) - 24 - 14 * (col - 1)) / col) - 2, i = D.TYPES.indexOf(t), sw = Math.min(w, 460);
   $$('#pick button').forEach(b => b.setAttribute('aria-selected', b.dataset.one === t.k)); const b = $('#pick [aria-selected=true]'); if (top) $('#pick').scrollLeft = b.offsetLeft - wide / 2 + b.offsetWidth / 2;
   $('#one').innerHTML = `<div class="name"><h2>${t.full || t.name}</h2>${t.src ? `<span class="tag">${t.src}</span>` : ''}${t.guess ? '<span class="tag guess">Menu is a guess</span>' : ''}</div><div class="three">
-    <article class="card"><h3>1. Held <small>finger still down</small></h3><div class="shot">${svg(t.k, true, sw, h)}</div></article><article class="card"><h3>2. Let go <small>on the wall</small></h3><div class="shot">${svg(t.k, false, sw, h)}</div></article>
+    <article class="card"><h3>1. Held <small>finger still down</small></h3><div class="shot">${svg(t.k, true, sw)}</div></article><article class="card"><h3>2. Let go <small>on the wall</small></h3><div class="shot">${svg(t.k, false, sw)}</div></article>
     <article class="card"><h3>${t.full || t.name} settings</h3>${variant()}<div class="rows" inert>${rows(D.make(t.k, { note: '' }), S.menu, 1)}</div></article></div><div class="top" style="display:flex;gap:8px;justify-content:space-between"><button class="pill" data-one="${D.TYPES[(i + 11) % 12].k}">‹ ${D.TYPES[(i + 11) % 12].name}</button><button class="pill" data-one="${D.TYPES[(i + 1) % 12].k}">${D.TYPES[(i + 1) % 12].name} ›</button></div>`;
   page.scrollTop = top ? 0 : was;
 }

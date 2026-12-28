@@ -19,7 +19,7 @@ function tell(t, warn) { note = t ? { t, warn } : null; clearTimeout(noteT); if 
 
 /* ---------- the picture ---------- */
 const free = () => ({ x0: 0, y0: S.tab === 'try' ? (size.w >= 640 ? 134 : 178) : 0, x1: size.w - list.offsetWidth, y1: size.h - 54 });
-function refit() { home = D.fit(W(), free(), 44); cam = { ...home }; }
+function refit() { home = D.fit(W(), free(), 50); cam = { ...home }; }
 function draw() {
   if (!size.w || !cam) return; const f = free(), held = g && g.held ? g.held : null, all = g && g.ops ? g.ops : ops();
   shown = D.draw({ W: W(), ops: all, cam, w: size.w, h: size.h, free: { x0: 2, y0: 2, x1: f.x1 - 2, y1: size.h - 2 }, sel: S.sel, held, others: S.others, names: S.names, measure });
@@ -57,8 +57,9 @@ function render() { draw(); dock(); panel(); hint(); pad(); $('#bin').hidden = !
 
 /* ---------- fingers on the room ---------- */
 const spot = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }, fingers = new Map(), buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch {} };
+const along = (p, o) => { const w = W()[o.w], q = D.back(cam, p.x, p.y); return { d: (q.x - w.a.x) * w.ux + (q.y - w.a.y) * w.uy, z: (q.x - w.a.x) * w.nx + (q.y - w.a.y) * w.ny }; }, middle = p => { const o = picked(), a = along(p, o); return Math.abs(a.d - o.pos - o.wd / 2) * cam.s < 17; };   // the middle of a narrow piece is for moving it, not for its handles
 function under(p) {   // the picked piece's handles first, then the pieces, the nearest one within a finger's reach
-  if (shown && S.sel) { let best = null; for (const q of shown.pads) { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d <= D.TOUCH && (!best || d < best.d)) best = { d, pad: q }; } if (best) return best; }
+  if (shown && S.sel) { let best = null; for (const q of shown.pads) { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d <= D.TOUCH && (!best || d < best.d)) best = { d, pad: q }; } if (best) return !(best.pad.t === 'end' && middle(p)) ? best : { o: picked(), ...along(p, picked()), pad: null }; if (D.onSymbol(W(), picked(), cam, p)) return { o: picked(), ...along(p, picked()) }; }
   let hit = null; for (const o of ops()) { const w = W()[o.w], q = D.back(cam, p.x, p.y), d = (q.x - w.a.x) * w.ux + (q.y - w.a.y) * w.uy, z = (q.x - w.a.x) * w.nx + (q.y - w.a.y) * w.ny, side = Math.max(0, o.pos - d, d - o.pos - o.wd) * cam.s, deep = Math.max(0, z, -D.T - z) * cam.s, far = Math.max(side, deep) - (o.id === S.sel ? 4 : 0); if (far <= 20 && (!hit || far < hit.far)) hit = { far, o, d, z }; }
   return hit;
 }
@@ -157,7 +158,7 @@ function pad() {
     `<div id="kd">${k(1, 1)}${k(2, 2)}${k(3, 3)}${k('back', ic('back'), '', 'aria-label="Delete the last one"')}${k(4, 4)}${k(5, 5)}${k(6, 6)}${k('clear', 'Clear', 'w')}${k(7, 7)}${k(8, 8)}${k(9, 9)}${k('next', T.part === 'ft' ? 'Inches' : 'Next', 'w')}<span></span>${k(0, 0)}<span></span>${k('ok', 'OK', 'ok')}</div>`;
   const h = keys.offsetHeight; veil.style.setProperty('--kb', h + 'px'); const on = $('.eb.on', veil); if (on && M) { const r = on.closest('.row').getBoundingClientRect(), top = $('.body', veil).getBoundingClientRect().top, end = innerHeight - h - 8; if (r.bottom > end) $('.body', veil).scrollTop += r.bottom - end; else if (r.top < top) $('.body', veil).scrollTop -= top - r.top; }
 }
-keys.addEventListener('click', e => { const b = e.target.closest('[data-key]'); if (!b || !T) return; const k = b.dataset.key; if (k === 'ok') finish(); else if (k === 'next') next(); else if (k === 'cancel') { T = null; show(); } else key(k); });
+keys.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-key]'); if (!b || !T) return; const k = b.dataset.key; if (k === 'ok') finish(); else if (k === 'next') next(); else if (k === 'cancel') { T = null; show(); } else key(k); });
 
 /* ---------- a piece's menu ---------- */
 const CHOICE = { style: ['Solid door', 'French door'], handle: ['None', 'Left', 'Right', 'Bottom', 'Top'], sillIn: ['When 1′ 4″ to 4′ 11″ above floor', 'Always', 'No'], color: ['Half interior, half exterior', 'Same as interior', 'Same as exterior'] }, SEG = { state: ['Closed', 'Open'], mat: ['Solid', 'Hollow', 'Glass'] };
@@ -183,7 +184,7 @@ function menu() {
   veil.innerHTML = `<section class="sheet" role="dialog" aria-modal="true" aria-label="${title(M.o)} settings"><header><h2>${title(M.o)} settings</h2>${variant()}</header><div class="body">${rows(M.o, S.menu)}<div class="pad"></div></div><footer><button class="pill go" data-act="ok">OK</button><button class="pill" data-act="cancel">Cancel</button></footer></section>`; $('.pad', veil).style.height = T ? '300px' : '0'; $('.body', veil).scrollTop = at;
 }
 function shut(ok) { if (ok) { if (T && T.src === 'menu') { if (!commit()) return; T = null; } const o = { ...M.o, note: M.o.note.trim(), tag: M.o.tag.trim() }; if (JSON.stringify(o) !== JSON.stringify(picked())) put(o); } else T = null; M = null; menu(); render(); const b = $('[data-act=menu]'); if (b) b.focus({ preventScroll: true }); }
-veil.addEventListener('click', e => {
+veil.addEventListener('click', e => { e.stopPropagation();
   if (e.target === veil) { if (T) { finish(); return; } return shut(0); } const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.num) return type2(d.num, d.part, 'menu'); if (d.act === 'cancel') return shut(0); if (d.act === 'ok') return shut(1); if (T && !finish()) return;
   if (d.menu) { S.menu = d.menu; menu(); render(); } else if (d.flip) { M.o = { ...M.o, [d.flip]: !M.o[d.flip] }; menu(); } else if (d.set) { M.o = { ...M.o, [d.set]: d.val }; menu(); }
@@ -199,7 +200,7 @@ document.addEventListener('click', e => {
   if (d.tab) return tab(d.tab); if (d.menu) { S.menu = d.menu; return stills(); } if (d.one) { S.one = d.one; return stills(1); }
   if (d.num && d.src === 'box') { if (noting) saveNote(); return type2(d.num, d.part, 'box'); } if (T && !finish()) return; if (noting && !/^note/.test(a || '')) saveNote();
   if (d.others) { S.others = d.others; return render(); } if (b.id === 'names') { S.names = !S.names; return render(); } if (b.id === 'fit') { refit(); return render(); } if (!a) return;
-  if (b.getAttribute('aria-disabled') === 'true') { if (a === 'turn' && o) tell(o.lockP ? 'Position is locked. Tap Position to unlock it.' : `A ${low(o)} is the same both ways.`, o.lockP); return render(); }
+  if (b.getAttribute('aria-disabled') === 'true') { if (a === 'undo' || a === 'redo') tell('Nothing to ' + a + '.'); else if (a === 'turn' && o) tell(o.lockP ? 'Position is locked. Tap Position to unlock it.' : `A ${low(o)} is the same both ways.`, o.lockP); return render(); }
   if (a === 'undo') walk(S.undo, S.redo, a); else if (a === 'redo') walk(S.redo, S.undo, a); else if (a.startsWith('room:')) { if (a.slice(5) !== S.room) { S.undo.push(pack()); S.redo = []; S.room = a.slice(5); S.sel = null; refit(); tell(''); } } else if (a === 'clear') { change([], null); tell('Cleared. Undo brings them back.'); }
   else if (o) {
     if (a === 'menu') { M = { o: { ...o } }; menu(); const h = $('.sheet', veil); h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); } else if (a === 'turn') { const n = D.turnNext(o); put(n); const t = tightText(n); tell(t, !!t); } else if (a === 'del') { change(ops().filter(q => q.id !== o.id), null); tell(title(o) + ' deleted. Undo brings it back.'); }
@@ -220,12 +221,12 @@ addEventListener('keydown', e => {
 /* ---------- the pages of stills ---------- */
 function tab(t) { if (noting) saveNote(); T = null; S.tab = t; $$('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t)); for (const k of ['try', 'types', 'diff']) $('#' + k).hidden = k !== t; if (t === 'types') stills(1); if (t === 'diff') diff(); render(); }
 $('#pick').innerHTML = D.TYPES.map(t => `<button role="tab" data-one="${t.k}">${D.icon(t.k)}<span>${t.name}</span></button>`).join('');
-const svg = (k, held, w, h) => `<svg class="chart" style="width:${w}px;height:${h}px;display:block;margin:0 auto" role="img" aria-label="${title({ k })} ${held ? 'held' : 'let go'}">${D.still(k, held, w, h, measure, S.others, S.names).svg}</svg>`;
+const svg = (k, held, w) => { const r = D.still(k, held, w, measure, S.others, S.names); return `<svg class="chart" style="width:${w}px;height:${r.h}px;display:block;margin:0 auto" role="img" aria-label="${title({ k })} ${held ? 'held' : 'let go'}">${r.svg}</svg>`; };
 function stills(top) {
-  const page = $('#types'), was = page.scrollTop, t = type(S.one), wide = page.clientWidth; if (!wide) return; const col = wide >= 1020 ? 3 : wide >= 640 ? 2 : 1, w = Math.floor((Math.min(1180, wide) - 24 - 14 * (col - 1)) / col) - 2, h = Math.round(Math.min(w * .98, 460)), i = D.TYPES.indexOf(t), sw = Math.min(w, 520);
+  const page = $('#types'), was = page.scrollTop, t = type(S.one), wide = page.clientWidth; if (!wide) return; const col = wide >= 1020 ? 3 : wide >= 640 ? 2 : 1, w = Math.floor((Math.min(1180, wide) - 24 - 14 * (col - 1)) / col) - 2, i = D.TYPES.indexOf(t), sw = Math.min(w, 460);
   $$('#pick button').forEach(b => b.setAttribute('aria-selected', b.dataset.one === t.k)); const b = $('#pick [aria-selected=true]'); if (top) $('#pick').scrollLeft = b.offsetLeft - wide / 2 + b.offsetWidth / 2;
   $('#one').innerHTML = `<div class="name"><h2>${t.full || t.name}</h2>${t.src ? `<span class="tag">${t.src}</span>` : ''}${t.guess ? '<span class="tag guess">Menu is a guess</span>' : ''}</div><div class="three">
-    <article class="card"><h3>1. Held <small>finger still down</small></h3><div class="shot">${svg(t.k, true, sw, h)}</div></article><article class="card"><h3>2. Let go <small>on the wall</small></h3><div class="shot">${svg(t.k, false, sw, h)}</div></article>
+    <article class="card"><h3>1. Held <small>finger still down</small></h3><div class="shot">${svg(t.k, true, sw)}</div></article><article class="card"><h3>2. Let go <small>on the wall</small></h3><div class="shot">${svg(t.k, false, sw)}</div></article>
     <article class="card"><h3>${t.full || t.name} settings</h3>${variant()}<div class="rows" inert>${rows(D.make(t.k, { note: '' }), S.menu, 1)}</div></article></div><div class="top" style="display:flex;gap:8px;justify-content:space-between"><button class="pill" data-one="${D.TYPES[(i + 11) % 12].k}">‹ ${D.TYPES[(i + 11) % 12].name}</button><button class="pill" data-one="${D.TYPES[(i + 1) % 12].k}">${D.TYPES[(i + 1) % 12].name} ›</button></div>`;
   page.scrollTop = top ? 0 : was;
 }
