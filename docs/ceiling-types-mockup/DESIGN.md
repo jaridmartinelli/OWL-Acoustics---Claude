@@ -65,5 +65,17 @@ A size that was not typed is marked "guess" until it is typed. The two sides are
 
 Found while reading: in `CeilingGeometry.kt` a round arch that rises more than half its span gets wrong heights at the walls. The mockup limits the rise instead. Not fixed; not run on a device.
 
+## Found by JM and fixed
+- Number keys closed after one key. Cause: a redrawn key no longer counted as part of the keypad. A test now types several keys in a row at every screen size.
+- Dropping a handle could shrink the drawing when a warning bar appeared. The warning now sits where the size box opens, and a drop never changes the zoom.
+- A picked number outside the room was dark on dark. A contrast check now runs on every number in every picture.
+- The second slope length of a peak was refused with a wrong limit. A test now types back every size of every type in every room.
+- Turning an even ceiling left its two sides ⅛″ apart. A test now turns every type in every room.
+- Handles of slanted steps floated beside the ceiling.
+- Looking at a guess and leaving marked it as measured. Only OK does now.
+- The plan did not say how high the ceiling is. It now shows the height at the walls and at each level.
+
+Left as is: the side view does not cut through an add-on unless that add-on is picked.
+
 ## Acceptance checks
 `test/core.test.cjs` checks the shapes and sizes. `test/touch.cjs` does the journeys with real touch events in Chromium at four screen sizes. `test/shots.cjs` draws every type in every view and looks for overlapping, cut-off and off-screen text. None of this is a real phone.
