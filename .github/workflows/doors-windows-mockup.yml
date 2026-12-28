@@ -1,0 +1,39 @@
+# The doors and windows mockup (docs/doors-windows-mockup): rules, touch in a phone-sized Chromium, and pictures in the log.
+name: Doors and windows mockup
+on:
+  push:
+    branches: ['claude/project-thread-dqvq5e']
+    paths: ['docs/doors-windows-mockup/**', '.github/workflows/doors-windows-mockup.yml']
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [stills, try, pages, touch-small, touch-phone, touch-inner, touch-wide]
+    defaults:
+      run:
+        working-directory: docs/doors-windows-mockup
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright and Chromium
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm i playwright@1.63.0 >/dev/null
+          npx playwright install --with-deps chromium chromium-headless-shell >/dev/null
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - run: node build.mjs && git diff --stat --exit-code -- dist
+      - name: Pictures
+        if: ${{ !startsWith(matrix.part, 'touch') }}
+        run: node test/shots.cjs
+        env:
+          PART: ${{ matrix.part }}
+      - name: Touch
+        if: startsWith(matrix.part, 'touch')
+        run: node test/touch.cjs
+        env:
+          PART: ${{ matrix.part }}
