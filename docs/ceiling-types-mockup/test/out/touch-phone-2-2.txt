@@ -4,10 +4,7 @@ PASS phone a size that cannot be: says why, keeps the keys open, changes nothing
 PASS phone drag every handle: it follows, one undo step, the view stays
 PASS phone 3D: one finger turns, pinch zooms
 FAIL phone add-ons: each one added, dragged, typed, turned, deleted
-     locator.boundingBox: Timeout 30000ms exceeded.
-Call log:
-  - waiting for locator('#keys [data-key=cancel]').first()
-
+     not on screen: #keys [data-key=cancel]
 PASS phone steps: one, two, three; round and oval; B like A
 PASS phone the small picture opens its view; a call in the middle of a drag changes nothing; kept after a reload
 PASS phone a guess stays a guess until OK; feet, inches and eighths can be typed one after the other

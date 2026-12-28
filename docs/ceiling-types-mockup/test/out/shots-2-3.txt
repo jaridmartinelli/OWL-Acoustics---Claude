@@ -1,5 +1,7 @@
 sheet top.phone.light
 sheet side.phone.dark
 sheet parts.phone.light
-sheet parts.wide.dark
+sheet states.small.dark
+sheet top.wide.light
+sheet parts.inner.light
 ALL CLEAR

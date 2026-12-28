@@ -1,5 +1,6 @@
 sheet solid.phone.light
 sheet sizes.small.light
 sheet picked.phone.dark
-sheet sizes.inner.light
+sheet top.phone.dark
+sheet parts.wide.dark
 ALL CLEAR

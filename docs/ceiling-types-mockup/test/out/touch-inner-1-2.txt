@@ -1,7 +1,6 @@
 PASS inner pick every type; each has its picture, its card and an undo step
 PASS inner every size picked, in every type: its number is on the drawing, big, alone and clear
-FAIL inner every size of every type typed by hand reads back
-     peak sb 7′ 7″: refused: wanted null, got {"key":"sb","at":"in","bad":"6′ 10⅛″ at most here."}
+PASS inner every size of every type typed by hand reads back
 PASS inner Next goes through the sizes and saves each
 PASS inner one finger pans, two fingers zoom, Fit brings it back; nothing else changes
 PASS inner turn: A moves to the next wall and comes back; door and window under the slope are pointed out, moved and cut
@@ -10,4 +9,4 @@ PASS inner note, Show Measurement, the view switches, start over
 PASS inner typing on every size: the keys never hide the box or the number
 PASS inner a size that pushes into the door says so; Fix shows the two ways out; the drawing does not jump
 PASS inner big enough to hit
-inner: 10 pass, 1 fail
+inner: 11 pass, 0 fail

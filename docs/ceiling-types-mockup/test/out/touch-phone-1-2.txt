@@ -1,7 +1,6 @@
 PASS phone pick every type; each has its picture, its card and an undo step
 PASS phone every size picked, in every type: its number is on the drawing, big, alone and clear
-FAIL phone every size of every type typed by hand reads back
-     peak sb 7′ 7″: refused: wanted null, got {"key":"sb","at":"in","bad":"6′ 10⅛″ at most here."}
+PASS phone every size of every type typed by hand reads back
 PASS phone Next goes through the sizes and saves each
 PASS phone one finger pans, two fingers zoom, Fit brings it back; nothing else changes
 PASS phone turn: A moves to the next wall and comes back; door and window under the slope are pointed out, moved and cut
@@ -10,4 +9,4 @@ PASS phone note, Show Measurement, the view switches, start over
 PASS phone typing on every size: the keys never hide the box or the number
 PASS phone a size that pushes into the door says so; Fix shows the two ways out; the drawing does not jump
 PASS phone big enough to hit
-phone: 10 pass, 1 fail
+phone: 11 pass, 0 fail
