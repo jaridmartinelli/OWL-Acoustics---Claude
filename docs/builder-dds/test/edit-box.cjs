@@ -10,7 +10,7 @@ const ROOM = [[0, 0], [180.5, 0], [180.5, 150], [0, 150]], SLANT = [[55.1, 48], 
   const browser = await chromium.launch(); let bad = 0, n = 0; const line = (ok, t) => { n++; if (!ok) bad++; if (!ok || !OLD) console.log(`${ok ? 'PASS' : 'FAIL'}  ${t}`); };
   const shot = async (h, name) => { if (!process.env.SHOTS) return; const b = (await h.p.screenshot()).toString('base64'); console.log(`===PNG ${OLD ? 'before' : 'after'}-${name}===`); for (let i = 0; i < b.length; i += 4000) console.log(b.slice(i, i + 4000)); console.log('===END==='); };
   const room = async (pts, theme, size = [414, 810], o = []) => { const h = await open(PAGE, size, { calm: true, browser, style: 'fpc' }); await h.ev(t => { if (__t.S.style !== 'fpc') __t.S.style = 'fpc'; __t.act('look:' + t); __t.act('x'); }, theme); await load(h, 'P.make(' + JSON.stringify(pts) + ')', { set: false, o }); await h.ev(() => __t.act('fit')); await h.wait(250); return h; };
-  const back = async (h, i = 0) => { await h.ev(i => { if (__t.typing) __t.act('x'); __t.sel = { t: 'w', id: __t.room().w[i].id }; __t.refresh(); }, i); await h.wait(80); };
+  const back = async (h, i = 0) => { await h.ev(i => { if (__t.typing) { const k = document.querySelector('[data-key="x"]'); if (k) k.click(); } __t.sel = { t: 'w', id: __t.room().w[i].id }; __t.refresh(); }, i); await h.wait(80); };
   const pick = async (h, i) => { await h.tapAt(...await on(h, i)); await h.wait(200); };
   const box = h => h.ev(() => { const b = document.querySelector('#edit'), s = document.querySelector('#stage').getBoundingClientRect(); if (!b || b.hidden) return null; const q = b.getBoundingClientRect(), t = s => [...b.querySelectorAll(s)].map(e => e.textContent.trim()); return { x: q.left - s.left, y: q.top - s.top, w: q.width, h: q.height, bg: getComputedStyle(b).backgroundColor, ft: t('[data-act="ebox:ft"] b')[0], inch: t('[data-act="ebox:in"] b')[0], eq: t('.eq')[0] || '', chips: t('.chip'), showm: (b.querySelector('[data-act="showm"]') || {}).ariaChecked, note: !!b.querySelector('[data-act="note"]'), svg: !!b.querySelector('[data-act="note"] svg') }; });
   const canvasBg = h => h.ev(() => { const d = document.createElement('div'); d.style.background = 'var(--bg)'; document.querySelector('#app').appendChild(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; });
@@ -35,7 +35,7 @@ const ROOM = [[0, 0], [180.5, 0], [180.5, 150], [0, 150]], SLANT = [[55.1, 48], 
     await h.tap('[data-act="ebox:ft"]'); await h.wait(80); await keys(h, '12ft3¼OK'); await h.wait(120); line(Math.abs(await L(h, 0) - 147.25) < .01, `${T} both boxes: 12 ft and 3¼ in (${await L(h, 0)})`);
     /* feet box cleared */
     await back(h);
-    await h.tap('[data-act="ebox:ft"]'); await h.wait(80); await keys(h, '<OK'); await h.wait(120); const k1 = await L(h, 0); line(Math.abs(k1 - 147.25) < .01, `${T} feet emptied leaves 3¼″, too short, so nothing changes (${k1})`);
+    await h.tap('[data-act="ebox:ft"]'); await h.wait(80); await keys(h, '<OK'); await h.wait(120); const k1 = await L(h, 0); line(Math.abs(k1 - 3.25) < .01, `${T} feet emptied counts as 0 and the inches stay: 0′ 3¼″ (${k1})`); await h.ev(() => __t.act('undo')); await h.wait(80);
     /* inches box cleared */
     await back(h);
     await h.tap('[data-act="ebox:in"]'); await h.wait(80); await keys(h, '<<OK'); await h.wait(120); line(Math.abs(await L(h, 0) - 144) < .01, `${T} inches emptied counts as 0: 12′ 0″ (${await L(h, 0)})`);
@@ -61,7 +61,7 @@ const ROOM = [[0, 0], [180.5, 0], [180.5, 150], [0, 150]], SLANT = [[55.1, 48], 
     /* note */
     await pick(h, 2); await h.tap('[data-act="note"]'); await h.wait(150); const ta = await h.ev(() => { const t = document.querySelector('#noteText'); return t && { max: t.maxLength, focus: document.activeElement === t }; });
     line(!!ta && ta.max === 40, `${T} the note box takes up to 40 letters (${ta && ta.max})`);
-    await h.p.keyboard.type('Outlet under the window, 30 in from left corner'); await h.wait(80); const cnt = await h.ev(() => [document.querySelector('#noteText').value.length, document.querySelector('#noteCount').textContent]); line(cnt[0] === 40 && cnt[1] === '40/40', `${T} typing past 40 stops at 40 and the count shows it (${cnt.join(' ')})`);
+    await h.tap('#noteText'); await h.p.keyboard.type('Outlet under the window, 30 in from left corner'); await h.wait(80); const cnt = await h.ev(() => [document.querySelector('#noteText').value.length, document.querySelector('#noteCount').textContent]); line(cnt[0] === 40 && cnt[1] === '40/40', `${T} typing past 40 stops at 40 and the count shows it (${cnt.join(' ')})`);
     await h.tap('[data-act="notesave"]'); await h.wait(150); const nt = await h.ev(() => __t.room().w[2].note), shown = (await nums(h)).find(e => /note/.test(e.cls));
     line(nt && nt.show && nt.text.length === 40 && !!shown, `${T} saved and shown on the plan beside its wall (${shown && shown.t})`); await h.ev(() => { __t.sel = null; __t.refresh(); }); await h.wait(100); await shot(h, `note-${theme}`);
     line(/Outlet under/.test(await h.ev(() => __t.dataText ? __t.dataText() : JSON.stringify(__t.room()))), `${T} a shown note goes out with the room's data`);
@@ -70,6 +70,22 @@ const ROOM = [[0, 0], [180.5, 0], [180.5, 150], [0, 150]], SLANT = [[55.1, 48], 
     const exp = await h.ev(() => __t.dataText ? __t.dataText() : ''); line(!!exp && !/Outlet under/.test(exp), `${T} a note kept to yourself never goes out with the room's data`);
     await h.ev(() => { const r = __t.room(); __t.sel = { t: 'w', id: r.w[2].id }; __t.refresh(); }); await h.tap('[data-act="split"]'); await h.wait(150); line(await h.ev(() => !!__t.room().w[2].note && !__t.room().w[3].note), `${T} a split keeps the note on the first piece`); await h.ev(() => __t.act('undo')); await h.wait(60);
     await h.ev(() => __t.act('undo')); await h.wait(60); line(await h.ev(() => __t.room().w[2].note.show === true), `${T} undo brings the note back as it was (shown)`);
+    } catch (e) { line(false, `${T} stopped: ${e.message.split('\n')[0]}`); }
+    if (h.errors.length) line(false, `${T} script error ${h.errors[0]}`); await h.ctx.close();
+  }
+  /* someone measuring a real room with a tape: tap a wall, feet, inches with the tape's mark, Next; a mistake fixed; a note; a number hidden */
+  for (const theme of ['light', 'dark']) {
+    const h = await room([[0, 0], [144, 0], [144, 120], [0, 120]], theme); const T = `tape walk, ${theme}:`; try {
+      await pick(h, 0); await h.tap('[data-act="ebox:ft"]'); await h.wait(80); await keys(h, '12ft6¼OK'); await h.wait(150);
+      const nx = await h.ev(() => ({ typing: __t.typing && __t.typing.f.id, sel: __t.sel && __t.sel.id, w1: __t.room().w[1].id }));
+      line(nx.typing === nx.w1 && nx.sel === nx.w1, `${T} Next goes on to the next wall, picked, its box ready to type`);
+      await keys(h, '10ft5OK'); await h.wait(150); line(Math.abs(await L(h, 1) - 125) < .01, `${T} the right wall typed 10 ft 5 in by mistake (${await L(h, 1)})`);
+      await back(h, 1); await h.tap('[data-act="ebox:in"]'); await h.wait(80); await keys(h, '0½OK'); await h.wait(150); line(Math.abs(await L(h, 1) - 120.5) < .01, `${T} fixed by retyping only the inches: 10′ 0½″ (${await L(h, 1)})`);
+      const all = await h.ev(() => __t.P.walls(__t.room()).map(w => +w.len.toFixed(2))); line(Math.abs(all[0] - 150.25) < .01 && Math.abs(all[2] - 150.25) < .01 && Math.abs(all[3] - 120.5) < .01, `${T} the room follows: ${all.join(', ')}`);
+      await back(h, 3); await h.tap('[data-act="note"]'); await h.wait(120); await h.tap('#noteText'); await h.p.keyboard.type('Door to hall'); await h.tap('[data-act="notesave"]'); await h.wait(120);
+      await back(h, 2); await h.tap('[data-act="showm"]'); await h.wait(120); await h.ev(() => { if (__t.typing) __t.act('x'); __t.sel = null; __t.refresh(); }); await h.wait(150);
+      const v = await nums(h), id2 = await h.ev(() => __t.room().w[2].id); line(v.some(e => /note/.test(e.cls) && /Door to hall/.test(e.t)) && !v.some(e => e.key === 'len:' + id2), `${T} the note shows and the hidden number stays hidden (${v.map(e => e.t).join(' | ')})`);
+      await shot(h, `walk-${theme}`);
     } catch (e) { line(false, `${T} stopped: ${e.message.split('\n')[0]}`); }
     if (h.errors.length) line(false, `${T} script error ${h.errors[0]}`); await h.ctx.close();
   }
