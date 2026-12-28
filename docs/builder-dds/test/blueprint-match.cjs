@@ -24,7 +24,7 @@ const view = h => h.ev(() => {
 (async () => {
   const browser = await chromium.launch(); let bad = 0, n = 0; const line = (ok, t) => { n++; if (!ok) bad++; if (!ok || !OLD) console.log(`${ok ? 'PASS' : 'FAIL'}  ${t}`); };
   const check = (v, where, o = {}) => {
-    const off = v.nums.filter(e => e.box[0] < -1 || e.box[1] < -1 || e.box[2] > v.W + 1 || e.box[3] > v.H + 1), onPad = v.nums.filter(e => v.pads.some(k => depth(obb(e), oct(k.box)) > 2.5)), over = [];
+    const off = v.nums.filter(e => e.box[0] < -1 || e.box[1] < -1 || e.box[2] > v.W + 1 || e.box[3] > v.H + 1), onPad = v.nums.filter(e => v.pads.some(k => depth(obb(e), rect(k.box)) > 2.5)), over = [];
     for (let i = 0; i < v.nums.length; i++) for (let j = i + 1; j < v.nums.length; j++) if (depth(obb(v.nums[i]), obb(v.nums[j])) > 2.5) over.push(v.nums[i].t + ' / ' + v.nums[j].t);
     line(!off.length && !onPad.length && !over.length, `${where}: on the canvas, off the handles, clear of each other${off.length + onPad.length + over.length ? ' (' + [...off.map(e => 'off ' + e.t), ...onPad.map(e => 'on handle ' + e.t), ...over].join(', ') + ')' : ''}`);
     const keys = new Set(v.nums.filter(e => e.w > 4 && e.h > 4 && getVisible(e)).map(e => e.key)), odd = v.angs.filter(([, d]) => Math.abs(d - 90) > .05 && Math.abs(d - 270) > .05 && Math.abs(d - 180) > .05).map(([id]) => id), miss = [...(o.wall ? [o.wall].filter(id => !keys.has('len:' + id)).map(() => 'the picked wall') : []), ...odd.filter(id => !keys.has('ang:' + id)).map(() => 'angle')];
