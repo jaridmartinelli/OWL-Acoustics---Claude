@@ -1,2 +1,3 @@
-probe.cjs
-shots.cjs
+check.cjs
+pack.cjs
+jm.cjs

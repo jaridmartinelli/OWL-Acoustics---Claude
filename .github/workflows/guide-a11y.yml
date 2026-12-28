@@ -28,7 +28,7 @@ jobs:
           (cd ../lab/docs/builder-dds && node build.mjs >/dev/null)
           git fetch --no-tags --depth=1 origin aa99a599c77ae1c9736f945cc3ef18c9ebf5eb01
           git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > ../lab/docs/builder-dds/test/pages/room-lab-e-u51.html
-          echo "LAB=$(cd ../lab/docs/builder-dds && pwd)" >> "$GITHUB_ENV"
+          echo "LAB=$(cd ../lab/docs/builder-dds && pwd)" >> "$GITHUB_ENV"; echo "LABSRC=$(cd ../lab/docs/builder-dds && pwd)/src/lab.html" >> "$GITHUB_ENV"
       - name: Run
         run: |
           mkdir -p guide-a11y/out; mv lab-version.txt guide-a11y/out/; cat guide-a11y/jobs.txt

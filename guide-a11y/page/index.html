@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Room Lab E guide mockup</title>
+<meta name="claude:search" content="A phone mockup of a help guide for a floor plan app. A question mark button opens narrated step-by-step lessons with real pictures of the app and a moving finger, plus a searchable quick reference with the app's own symbols. Also called a tutorial, help center or user manual.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f7,#0c0f13);--card:light-dark(#ffffff,#13171c);--tile:light-dark(#eef1f4,#222830);--press:light-dark(#dce2e9,#323a45);--edge:light-dark(#7d8794,#7f8b9a);--soft:light-dark(#d8dee5,#2a313a);--ink:light-dark(#14181d,#f2f5f8);--ink2:light-dark(#4d5764,#a7b1be);--hot:light-dark(#0b5fe0,#64a1ff);--hotInk:light-dark(#ffffff,#061327);--hotSoft:light-dark(#dfeafd,#1a2e4d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--card);color:var(--ink);font:500 1rem/1.4 Figtree,"Segoe UI",Roboto,Arial,sans-serif;display:grid;grid-template:"room" minmax(0,1fr)/minmax(0,1fr);overflow:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}h1:focus,h2:focus{outline:none}
+svg{display:block;width:1.625rem;height:1.625rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}ul,ol{list-style:none}
+/* the builder's screen, as a picture */
+#room{grid-area:room;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+#pickbar{display:flex;flex-wrap:wrap;gap:.25rem .5rem;align-items:center;padding:.375rem .75rem;background:var(--card);border-bottom:1px solid var(--soft);font-size:.9375rem;color:var(--ink2)}
+.seg{display:flex;gap:.375rem;flex:1 1 15rem}.seg button{flex:1;min-height:3rem;padding:.25rem .5rem;border-radius:.875rem;background:var(--tile);font-weight:600;color:var(--ink)}.seg button[aria-pressed=true]{background:var(--hotSoft);color:var(--hot);box-shadow:inset 0 0 0 2px var(--hot)}
+#screen{flex:1;position:relative;overflow:hidden;display:grid;place-items:center}
+.pic{position:relative;overflow:hidden;background:light-dark(#f3f5f7,#0c0f13)}.pic img{position:absolute;max-width:none;display:block}
+#help{position:absolute;right:.625rem;top:.5rem;z-index:2;width:3rem;height:3rem;border-radius:50%;display:grid;place-items:center;background:var(--hot);color:var(--hotInk);font-weight:700;font-size:1.5rem;line-height:1;box-shadow:0 2px 10px rgb(0 0 0/.25)}
+.ring{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:4px solid light-dark(#c2185b,#ff7eb6);background:light-dark(rgb(194 24 91/.16),rgb(255 126 182/.22));box-shadow:0 0 0 2px light-dark(#fff,#0c0f13);pointer-events:none;transition:left .38s ease,top .38s ease,opacity .2s}
+button.ring{pointer-events:auto;cursor:pointer;width:64px;height:64px;margin:-32px 0 0 -32px;animation:beat 1.5s ease-in-out infinite}@keyframes beat{50%{transform:scale(1.14)}}
+#try{padding:.75rem;background:var(--card);border-top:1px solid var(--soft);display:grid;gap:.5rem}#try p{font-size:1.0625rem}#try p b{font-weight:700}#try .n{color:var(--ink2);font-size:.9375rem}#try div{display:flex;gap:.5rem}
+/* the guide */
+#guide{grid-area:room;z-index:5;background:var(--card);display:flex;flex-direction:column;overflow:hidden}
+header{flex:none;display:flex;align-items:center;gap:.25rem;padding:.25rem .25rem .25rem .5rem;min-height:3.5rem}header h1{flex:1;font-size:1.375rem;font-weight:700;line-height:1.15;padding:0 .5rem}
+.sq{width:3rem;height:3rem;border-radius:1rem;display:grid;place-items:center;flex:none}
+#body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 1rem 1.5rem}
+#find{display:flex;align-items:center;gap:.625rem;min-height:3.25rem;border-radius:1rem;border:1.5px solid var(--edge);padding:0 .5rem 0 .875rem;margin:.25rem 0 1rem}#find:focus-within{border-color:var(--hot);box-shadow:0 0 0 1.5px var(--hot)}#find input{flex:1;border:0;background:none;min-height:3rem;font-size:1.0625rem;outline:none}#find input::placeholder{color:var(--ink2);opacity:1}
+.start{display:flex;width:100%;align-items:center;gap:.875rem;text-align:left;padding:1rem;border-radius:1.25rem;background:var(--hot);color:var(--hotInk)}.start b{display:block;font-size:1.1875rem;font-weight:700}.start i{font-style:normal}.start svg{width:2.25rem;height:2.25rem}
+h2{font-size:1rem;font-weight:700;color:var(--ink2);margin:1.375rem 0 .25rem}
+.row{display:flex;gap:.875rem;align-items:center;width:100%;min-height:3.75rem;padding:.625rem 0;text-align:left;border-bottom:1px solid var(--soft)}.row>span:first-child{width:2.75rem;height:2.75rem;border-radius:.875rem;background:var(--tile);display:grid;place-items:center;flex:none}.row b{display:block;font-size:1.0625rem;font-weight:700;line-height:1.2}.row small{display:block;font-size:.9375rem;color:var(--ink2);line-height:1.3;margin-top:.125rem}.row small b{display:inline;font-size:inherit;color:var(--ink);font-weight:600}
+.none{padding:1rem 0;color:var(--ink2)}
+/* one entry */
+#stick{position:sticky;top:0;z-index:2;background:var(--card);padding-bottom:.5rem}
+#stage{margin:0 auto;border-radius:1rem;border:1px solid var(--soft)}
+#ctl{display:flex;justify-content:center;gap:.5rem;margin-top:.625rem}#ctl button{min-width:3rem;height:3rem;border-radius:1rem;background:var(--tile);display:grid;place-items:center;font-weight:700;padding:0 .625rem}#ctl #play{background:var(--hot);color:var(--hotInk);display:flex;gap:.5rem;padding:0 1.125rem;min-width:7.25rem;justify-content:center}#ctl [aria-pressed=true]{background:var(--hotSoft);color:var(--hot)}
+#steps{display:grid;gap:.375rem;margin-top:.375rem}#steps button{display:flex;gap:.75rem;width:100%;text-align:left;padding:.625rem .75rem;border-radius:1rem;font-size:1.0625rem;min-height:3rem}#steps button>span:first-child{flex:none;width:1.75rem;height:1.75rem;border-radius:50%;display:grid;place-items:center;background:var(--tile);font-weight:700;font-size:.9375rem}#steps [aria-current]{background:var(--hotSoft)}#steps [aria-current]>span:first-child{background:var(--hot);color:var(--hotInk)}
+.go{display:flex;align-items:center;justify-content:center;gap:.625rem;width:100%;min-height:3.25rem;border-radius:1rem;font-weight:700;background:var(--tile);margin-top:.75rem;padding:.25rem .75rem}.go.pri{background:var(--hot);color:var(--hotInk)}
+#more li{padding:.375rem 0 .375rem 1.125rem;position:relative}#more li::before{content:"";position:absolute;left:.125rem;top:1rem;width:.375rem;height:.375rem;border-radius:50%;background:var(--ink2)}
+.voice{margin-top:1.5rem;border-top:1px solid var(--soft);padding-top:.875rem;font-size:.9375rem;color:var(--ink2)}.voice .seg{margin-top:.5rem}
+#said{min-height:0;font-size:.9375rem;color:var(--ink2);text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:700px){body{grid-template:"room guide" minmax(0,1fr)/minmax(0,1fr) minmax(330px,46vw)}#guide{grid-area:guide;border-left:1px solid var(--soft)}body.shut{grid-template:"room" minmax(0,1fr)/minmax(0,1fr)}}
+@media(max-height:560px){#stick{position:static}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body class="shut">
+<main id="room" aria-label="The builder">
+  <div id="pickbar"><span>Mockup. In the app, you picked:</span><div class="seg" id="picks"></div></div>
+  <div id="screen"><div class="pic" id="app"><img alt=""><button id="help" aria-label="Guide">?</button></div></div>
+  <div id="try" hidden><span class="n" id="tryN"></span><p id="tryT" role="status"></p><div><button class="go" id="tryX">Back to the guide</button><button class="go" id="tryS">Skip step</button></div></div>
+</main>
+<aside id="guide" aria-label="Guide" hidden>
+  <header><button class="sq" id="back" aria-label="Back to the whole guide" hidden></button><h1 id="h" tabindex="-1">Guide</h1><button class="sq" id="shut" aria-label="Close the guide"></button></header>
+  <div id="body"></div>
+</aside>
+<script src="icons.js"></script>
+<script src="topics.js"></script>
+<script src="say.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), md = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'), ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n] || ICONS.ask}"/></svg>`;
+const W = 414, H = 740, byId = Object.fromEntries(TOPICS.map(t => [t.id, t])), calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const dark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; };
+const HERE = { none: ['', []], wall: ['You picked a wall', ['size', 'pull', 'split', 'thick', 'note', 'held']], door: ['You picked a door', ['slide', 'flip', 'copy', 'del']] };
+const key = t => { let h = 2166136261; for (const c of say(t)) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return h.toString(36); };   // the same fingerprint as voice.cjs
+let picked = 'none', open = false, topic = null, step = 0, frame = 0, playing = false, sound = true, rate = 1, voice = '', trying = false, tick = 0, turn = 0, from = null;
+
+/* ---------- a picture strip: all frames of one step side by side; view = the part of the screen to show ---------- */
+function show(box, name, i, view, room) {
+  const fr = SHOTS[name] || [{}], [x, y, w, h] = view || [0, 0, W, H], im = box.querySelector('img'), src = `shots/${name}-${dark() ? 'dark' : 'light'}.webp`, k = Math.min(room.w / w, room.h / h); i = Math.min(i, fr.length - 1);
+  if (im.getAttribute('src') !== src) im.src = src; box.style.width = w * k + 'px'; box.style.height = h * k + 'px';
+  Object.assign(im.style, { width: fr.length * W * k + 'px', height: H * k + 'px', left: -(x + i * W) * k + 'px', top: -y * k + 'px' });
+  const f = fr[i], p = [f.at, f.two]; box.querySelectorAll('.ring').forEach((r, n) => { const q = p[n]; r.hidden = !q; if (q) { r.style.left = (q[0] - x) * k + 'px'; r.style.top = (q[1] - y) * k + 'px'; } }); return f;
+}
+const roomBox = () => { const b = $('#screen').getBoundingClientRect(); return { w: b.width, h: b.height }; };
+function paintRoom() {
+  const a = $('#app'); $('#help').hidden = trying || open; if (!trying) { a.querySelectorAll('.ring').forEach(r => r.remove()); a.querySelector('img').alt = { none: 'The builder with a finished room. Nothing is picked.', wall: 'The builder with the right wall picked.', door: 'The builder with the door picked.' }[picked]; show(a, 'app-' + picked, 0, null, roomBox()); return; }
+  const s = topic.s[step]; if (!a.querySelector('.ring')) { const r = document.createElement('button'); r.className = 'ring'; r.onclick = tryNext; a.append(r); }
+  a.querySelector('img').alt = ''; const f = show(a, s[1], frame, null, roomBox()), r = a.querySelector('.ring'); r.setAttribute('aria-label', 'Do it: ' + say(s[0])); $('#tryN').textContent = `${topic.t}, step ${step + 1} of ${topic.s.length}. In the app, this ring sits on the real button.`; if ($('#tryT').dataset.t !== s[0]) { $('#tryT').innerHTML = md(s[0]); $('#tryT').dataset.t = s[0]; }
+  if (!f.at) { r.hidden = true; clearTimeout(tick); tick = setTimeout(tryNext, 1500); }
+}
+function tryNext() { clearTimeout(tick); const n = (SHOTS[topic.s[step][1]] || [1]).length; if (++frame >= n) { frame = 0; if (++step >= topic.s.length) { step = 0; return endTry(true); } } paintRoom(); }
+function startTry() { stop(); trying = true; frame = 0; $('#pickbar').hidden = true; $('#try').hidden = false; if (innerWidth < 700) $('#guide').hidden = true; paintRoom(); const r = $('#app .ring'); if (r && !r.hidden) r.focus(); }
+function endTry(done) { clearTimeout(tick); trying = false; frame = 0; $('#pickbar').hidden = false; $('#try').hidden = true; $('#guide').hidden = !open; paintRoom(); draw(); if (done) $('#said').textContent = 'Done. You did every step.'; $('#tryB') && $('#tryB').focus(); }
+
+/* ---------- the voice: the phone's own, or the stand-in recording; the words are always the ones on the screen ---------- */
+let au = null; const synth = window.speechSynthesis, phoneVoice = () => { try { const v = synth ? synth.getVoices() : [], l = v.filter(q => /^en/i.test(q.lang)); return l.find(q => q.default && q.localService) || l.find(q => q.localService) || l[0] || null; } catch { return null; } };
+const pickVoice = () => voice || (phoneVoice() ? 'phone' : 'rec');
+const quiet = () => { turn++; clearTimeout(tick); if (au) { au.onended = au.onerror = null; au.pause(); au = null; } try { synth && synth.cancel(); } catch { } };
+// speaks one line and says how long it takes, as far as that is known; then() runs when it is over
+function speak(text, then) {
+  const my = turn, words = say(text), guess = Math.max(1800, words.length * 68) / rate, over = () => { if (my === turn) then(); }, silent = () => setTimeout(over, guess); if (!sound) { silent(); return guess; }
+  if (pickVoice() === 'phone') { try { const u = new SpeechSynthesisUtterance(words); u.voice = phoneVoice(); u.rate = rate; u.lang = 'en-US'; let began = false; u.onstart = () => { began = true; }; u.onend = over; u.onerror = () => { if (my === turn) { noSound(); silent(); } }; synth.speak(u); setTimeout(() => { if (my === turn && !began) { synth.cancel(); voice = 'rec'; const q = $('#voices'); if (q) voices(); turn++; const t2 = turn; record(words, text, () => { if (t2 === turn) then(); }, guess); } }, 1500); return guess; } catch { } }
+  record(words, text, over, guess); return guess;
+}
+function record(words, text, over, guess) { const my = turn; au = new Audio(`voice/${key(text)}.mp3`); au.playbackRate = rate; au.preservesPitch = true; au.onended = over; const bad = () => { if (my !== turn) return; noSound(); setTimeout(() => my === turn && over(), guess); }; au.onerror = bad; const p = au.play(); if (p) p.catch(bad); }
+const noSound = () => { const q = $('#said'); if (q) q.textContent = 'No sound here. The text below is the same.'; };
+function run() {   // plays the step: its frames spread over the spoken line, then the next step
+  quiet(); const my = turn, s = topic.s[step], n = (SHOTS[s[1]] || [1]).length; frame = 0; mark(); const each = () => { if (my !== turn && turn !== my + 1 || !playing) return; if (frame < n - 1) { frame++; paintPic(); tick = setTimeout(each, gap); } }; let gap = 900;
+  const ms = speak(s[0], () => { const last = () => { if (!playing) return; if (step < topic.s.length - 1) { step++; run(); } else { playing = false; mark(); } }; const left = n - 1 - frame; clearTimeout(tick); if (left > 0) { const go = () => { if (!playing) return; if (frame < n - 1) { frame++; paintPic(); tick = setTimeout(go, 650); } else tick = setTimeout(last, 700); }; go(); } else tick = setTimeout(last, 900); }); gap = Math.max(620, Math.min(1500, ms / n)); tick = setTimeout(each, gap);
+}
+function stop() { playing = false; quiet(); }
+
+/* ---------- the guide ---------- */
+const list = ids => ids.map(id => byId[id]).map(t => `<li><button class="row" data-t="${t.id}"><span>${ic(t.icon)}</span><span><b>${esc(t.t)}</b><small>${md(t.one)}</small></span></button></li>`).join('');
+function home(q = '') {
+  const n = say(q).toLowerCase().trim().split(/\s+/).filter(Boolean); let h;
+  if (n.length) { const hits = TOPICS.map(t => { const a = t.t.toLowerCase(), b = (t.one + ' ' + (t.find || '')).toLowerCase().replace(/\*\*/g, ''), c = (t.more.join(' ') + ' ' + t.s.map(s => s[0]).join(' ')).toLowerCase(); let v = 0; for (const w of n) { const at = (s, w) => new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(s), k = at(a, w) ? 9 : at(b, w) ? 4 : at(c, w) ? 1 : 0; if (!k) return [t, 0]; v += k; } return [t, v]; }).filter(k => k[1]).sort((a, b) => b[1] - a[1]); h = hits.length ? `<ul>${list(hits.map(k => k[0].id))}</ul>` : `<p class="none">Nothing for “${esc(q)}”. Try wall, door, size or 3D.</p>`; $('#count').textContent = hits.length ? hits.length + ' found' : 'Nothing found'; }
+  else { const c = HERE[picked]; $('#count').textContent = ''; const f = byId.first; h = (c[0] ? `<h2>${c[0]}</h2><ul>${list(c[1])}</ul>` : '') + `<button class="start" data-t="first" data-play="1"${c[0] ? ' style="margin-top:1.25rem"' : ''}>${ic('play')}<span><b>${f.t}</b><i>${f.s.length} short steps, read aloud</i></span></button>` + Object.entries(GROUPS).slice(1).map(([k, t]) => `<h2>${t}</h2><ul>${list(TOPICS.filter(q => q.g === k).map(q => q.id))}</ul>`).join(''); }
+  $('#list').innerHTML = h;
+}
+function draw() {
+  const b = $('#body'); if (!open) return; $('#back').hidden = !topic; $('#h').textContent = topic ? topic.t : 'Guide';
+  if (!topic) { b.innerHTML = `<div id="find">${ic('find')}<input id="q" type="search" placeholder="Find: door, slant, 3D…" aria-label="Find in the guide" autocomplete="off" enterkeyhint="search"></div><p class="sr" role="status" id="count"></p><div id="list"></div>`; $('#q').value = lastQ; home(lastQ); $('#q').oninput = e => { lastQ = e.target.value; home(lastQ); }; return; }
+  b.innerHTML = `<div id="stick"><div class="pic" id="stage" role="img"><img alt=""><span class="ring" hidden></span><span class="ring" hidden></span></div><div id="ctl">${topic.s.length > 1 ? `<button id="prev" aria-label="Step before">${ic('prev')}</button>` : ''}<button id="play"></button>${topic.s.length > 1 ? `<button id="next" aria-label="Next step">${ic('post')}</button>` : ''}<button id="snd" aria-label="Voice"></button><button id="rate"></button></div><p id="said" role="status"></p></div>
+    <ol id="steps">${topic.s.map((s, i) => `<li><button data-s="${i}"><span aria-hidden="true">${i + 1}</span><span>${md(s[0])}</span></button></li>`).join('')}</ol>
+    <button class="go pri" id="tryB">${ic('hand')}Try it yourself</button>
+    ${topic.more.length ? `<h2>Good to know</h2><ul id="more">${topic.more.map(m => `<li>${md(m)}</li>`).join('')}</ul><button class="go" id="readM">${ic('sound')}Read this aloud</button>` : ''}
+    <div class="voice"><span id="vl">Mockup only: which voice should read it?</span><div class="seg" id="voices" role="group" aria-labelledby="vl"></div></div>`;
+  $('#play').onclick = () => { if (playing) { stop(); mark(); } else { if (step === topic.s.length - 1 && frame > 0) step = 0; playing = true; $('#said').textContent = ''; run(); } };
+  const to = d => { const n = step + d; if (n < 0 || n >= topic.s.length) return; step = n; frame = 0; if (playing) run(); else { quiet(); mark(); } }; if ($('#prev')) { $('#prev').onclick = () => to(-1); $('#next').onclick = () => to(1); }
+  $('#snd').onclick = () => { sound = !sound; if (playing) run(); else mark(); }; $('#rate').onclick = () => { rate = { 1: 1.25, 1.25: 1.5, 1.5: .75, .75: 1 }[rate]; if (playing) run(); else mark(); };
+  $('#steps').onclick = e => { const q = e.target.closest('[data-s]'); if (!q) return; step = +q.dataset.s; frame = 0; playing = true; run(); }; $('#tryB').onclick = startTry;
+  if ($('#readM')) $('#readM').onclick = () => { stop(); mark(); const was = sound; sound = true; speak(topic.more.join(' '), () => { }); sound = was; }; voices(); mark();
+}
+function voices() { const has = !!phoneVoice(); $('#voices').innerHTML = [['phone', has ? 'Your phone’s voice' : 'Phone’s voice: none here'], ['rec', 'Stand-in recording']].map(([k, t]) => `<button data-v="${k}" aria-pressed="${pickVoice() === k}"${k === 'phone' && !has ? ' disabled' : ''}>${t}</button>`).join(''); $('#voices').onclick = e => { const q = e.target.closest('[data-v]'); if (!q || q.disabled) return; voice = q.dataset.v; voices(); if (playing) run(); $(`[data-v=${voice}]`).focus(); }; }
+function mark() {
+  if (!topic || !$('#steps')) return; const n = topic.s.length; $('#play').innerHTML = ic(playing ? 'pause' : 'play') + (playing ? 'Pause' : 'Play'); $('#snd').innerHTML = ic(sound ? 'sound' : 'mute'); $('#snd').setAttribute('aria-pressed', sound); $('#rate').textContent = rate + '×'; $('#rate').setAttribute('aria-label', `Speed ${rate}. Tap for another`); if ($('#prev')) { $('#prev').disabled = step === 0; $('#next').disabled = step === n - 1; $('#prev').style.opacity = step ? 1 : .4; $('#next').style.opacity = step < n - 1 ? 1 : .4; }
+  $('#steps').querySelectorAll('button').forEach((b, i) => { if (i === step) { b.setAttribute('aria-current', 'step'); if (n > 3 && playing) { const B = $('#body'), top = b.offsetTop - $('#stick').offsetHeight - 6, low = b.offsetTop + b.offsetHeight - B.clientHeight; if (B.scrollTop > top || B.scrollTop < low) B.scrollTo({ top: Math.max(0, top), behavior: calm() ? 'auto' : 'smooth' }); } } else b.removeAttribute('aria-current'); }); paintPic();
+}
+function paintPic() { const p = $('#stage'); if (!p) return; const s = topic.s[step], b = $('#body').getBoundingClientRect(), room = { w: Math.min(b.width - 34, 480), h: Math.max(190, b.height * (topic.s.length > 3 ? .46 : .5)) }; show(p, s[1], frame, s[2], room); p.setAttribute('aria-label', 'Picture of step ' + (step + 1)); }
+let lastQ = '', depth = 0;
+function openGuide(id, play) { const was = topic; stop(); open = true; topic = id ? byId[id] : null; step = frame = 0; document.body.classList.remove('shut'); $('#guide').hidden = false; draw(); $('#body').scrollTop = 0; paintRoom(); if (!topic && was) { const r = $(`#list [data-t="${was.id}"]`); if (r) { r.scrollIntoView({ block: 'center' }); r.focus({ preventScroll: true }); return; } } $('#h').focus({ preventScroll: true }); if (play && topic) { playing = true; run(); } }
+function shutGuide() { stop(); open = false; topic = null; lastQ = ''; document.body.classList.add('shut'); $('#guide').hidden = true; paintRoom(); $('#help').focus(); }
+/* the phone's Back button walks back through the guide */
+let wantPlay = false; const go = id => { const h = id === null ? '' : id ? '#how-' + id : '#guide'; if (location.hash === h || !h && !location.hash) return route(); location.hash = h; };
+function route() { const h = location.hash; if (trying) endTry(); const p = wantPlay; wantPlay = false; if (h.startsWith('#how-') && byId[h.slice(5)]) openGuide(h.slice(5), p); else if (h === '#guide') openGuide(null); else if (open) shutGuide(); else paintRoom(); }
+addEventListener('hashchange', route);
+$('#body').addEventListener('click', e => { const q = e.target.closest('[data-t]'); if (!q) return; wantPlay = !!q.dataset.play; go(q.dataset.t); });
+$('#help').onclick = () => go(''); $('#back').onclick = () => go(''); $('#shut').onclick = () => go(null); $('#back').innerHTML = ic('prev'); $('#shut').innerHTML = ic('close'); $('#tryX').onclick = () => endTry(); $('#tryS').onclick = () => { clearTimeout(tick); frame = 1e3; tryNext(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (trying) endTry(); else if (topic) go(''); else if (open) go(null); } });
+const picks = () => { $('#picks').innerHTML = [['none', 'Nothing'], ['wall', 'A wall'], ['door', 'A door']].map(([k, t]) => `<button data-p="${k}" aria-pressed="${picked === k}">${t}</button>`).join(''); }; $('#picks').onclick = e => { const q = e.target.closest('[data-p]'); if (!q) return; picked = q.dataset.p; picks(); $(`[data-p=${picked}]`).focus(); paintRoom(); if (open && !topic) home(lastQ); };
+const again = () => { paintRoom(); if (topic) paintPic(); }; const ro = new ResizeObserver(again); ro.observe($('#screen')); ro.observe($('#body')); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', again); new MutationObserver(again).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+if (synth) synth.onvoiceschanged = () => { if ($('#voices')) voices(); }; addEventListener('pagehide', quiet); document.addEventListener('visibilitychange', () => { if (document.hidden && playing) { stop(); mark(); } });
+picks(); route(); window.__g = { get s() { return { open, topic: topic && topic.id, step, frame, playing, trying, picked, sound, rate, voice: pickVoice() }; }, key };
+}
+</script>
+</body>
+</html>
