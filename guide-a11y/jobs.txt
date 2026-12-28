@@ -1,4 +1,1 @@
-check.cjs
-shots.cjs
-pack.cjs
-jm.cjs
+audit.cjs
