@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old, zoom, zoom-old, dec28, dec28-old, editbox, editbox-old]
+        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old, zoom, zoom-old, dec28, dec28-old, editbox, editbox-old, dw, dw-old]
     defaults:
       run:
         working-directory: docs/builder-dds
@@ -124,6 +124,15 @@ jobs:
           git fetch --no-tags --depth=1 origin c87d68360a4d4fe00f47fc4b6c267b13078536ba
           git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-c87.html
           SHOTS=1 PAGE=room-lab-e-c87 node test/edit-box.cjs
+      - name: Twelve door and window kinds, held and let go, handles, full menu, outward underlay (U-53)
+        if: matrix.part == 'dw'
+        run: SHOTS=1 node test/doors-windows.cjs
+      - name: The same checks fail the build before U-53 (proof they bite)
+        if: matrix.part == 'dw-old'
+        run: |
+          git fetch --no-tags --depth=1 origin 8c3ebbc978995d4fb51054fdfcd8d31421af39cc
+          git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-8c3.html
+          PAGE=room-lab-e-8c3 node test/doors-windows.cjs
       - name: A real thumb's feel (owner, 2026-12-26)
         if: matrix.part == 'feel'
         run: node test/feel-lab.cjs
