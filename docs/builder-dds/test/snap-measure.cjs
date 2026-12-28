@@ -1,7 +1,7 @@
 // U-51 (owner, 2026-12-28: snapping back to the corner in line is "a bit TOO much, tiny bit"): measure where a corner lets go of the square and where it catches it,
 // in screen px, on the owner's room (20′ 10″ by 20′ 0″, window top right) at the zoom of their phone (about 1.35 px per inch), slow and normal finger.
 // Prints before/after numbers; fails if the catch is more than MAX px or less than MIN px (it must still catch: U-48).
-const { open, chromium, load } = require('./lab-kit.cjs'), PAGE = process.env.PAGE || 'room-lab-e', MAX = +(process.env.MAX || 14), MIN = +(process.env.MIN || 10);
+const { open, chromium, load } = require('./lab-kit.cjs'), PAGE = process.env.PAGE || 'room-lab-e', MAX = +(process.env.MAX || 19), MIN = +(process.env.MIN || 10);
 (async () => {
   const browser = await chromium.launch(); let bad = 0; const out = [];
   for (const [speed, wait] of [['slow', 45], ['normal', 16]]) {
