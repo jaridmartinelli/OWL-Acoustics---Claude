@@ -13,6 +13,14 @@ jobs:
       fail-fast: false
       matrix:
         part: [stills, try, pages, touch-small, touch-phone, touch-inner, touch-wide]
+        half: ['0', '1', '2']
+        exclude:
+          - { part: stills, half: '1' }
+          - { part: stills, half: '2' }
+          - { part: try, half: '1' }
+          - { part: try, half: '2' }
+          - { part: pages, half: '1' }
+          - { part: pages, half: '2' }
     defaults:
       run:
         working-directory: docs/doors-windows-mockup
@@ -37,3 +45,4 @@ jobs:
         run: node test/touch.cjs
         env:
           PART: ${{ matrix.part }}
+          HALF: ${{ matrix.half }}

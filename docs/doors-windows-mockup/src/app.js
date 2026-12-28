@@ -18,7 +18,7 @@ function walk(from, to, word) { if (!from.length) return tell('Nothing to ' + wo
 function tell(t, warn) { note = t ? { t, warn } : null; clearTimeout(noteT); if (t) noteT = setTimeout(() => { note = null; hint(); }, warn ? 7000 : 4500); }
 
 /* ---------- the picture ---------- */
-const free = () => ({ x0: 0, y0: S.tab === 'try' ? (size.w >= 640 ? 134 : 178) : 0, x1: size.w - list.offsetWidth, y1: size.h - 54 });
+const free = () => ({ x0: 0, y0: S.tab === 'try' ? 152 : 0, x1: size.w - list.offsetWidth, y1: size.h - 54 });
 function refit() { home = D.fit(W(), free(), 50); cam = { ...home }; }
 function draw() {
   if (!size.w || !cam) return; const f = free(), held = g && g.held ? g.held : null, all = g && g.ops ? g.ops : ops();
@@ -51,7 +51,7 @@ const check = (act, on, t) => `<button class="cb" data-act="${act}" role="checkb
 function panel() {
   const o = picked(); box.hidden = !o || !!(g && g.held); if (box.hidden) return;
   if (noting) { if ($('#noteText')) return; box.innerHTML = `<div class="eh"><b>Note on the ${low(o)}</b></div><textarea id="noteText" maxlength="${NOTE}" aria-label="Note, up to ${NOTE} letters" placeholder="Write a note">${esc(noting.text)}</textarea><div class="eo"><span class="count" id="noteCount">${noting.text.length}/${NOTE}</span>${check('noteOn', noting.on, 'Show on chart')}</div><div class="eo"><button class="pill" data-act="noteNo">Cancel</button><button class="pill go" data-act="noteYes">Save</button></div>`; return; }
-  box.innerHTML = `<div class="eh"><b>${title(o)}</b><button class="pill" data-act="menu">${ic('edit')}Edit</button></div><div class="sizes"><div><span>Width</span>${pair('wd', o.wd, 'box')}</div><div><span>Height</span>${pair('ht', o.ht, 'box')}</div></div><div class="eo">${check('show', o.show, 'Show Measurement')}<button class="nb" data-act="note" aria-pressed="${!!o.note}" aria-label="${o.note ? 'Note: ' + esc(o.note) : 'Add a note'}">${ic('note')}</button></div>`;
+  box.innerHTML = `<div class="eh"><b>${title(o)}<small>width × height</small></b><button class="pill" data-act="menu">${ic('edit')}Edit</button></div><div class="sizes">${pair('wd', o.wd, 'box')}<span>×</span>${pair('ht', o.ht, 'box')}</div><div class="eo">${check('show', o.show, 'Show Measurement')}<button class="nb" data-act="note" aria-pressed="${!!o.note}" aria-label="${o.note ? 'Note: ' + esc(o.note) : 'Add a note'}">${ic('note')}</button></div>`;
 }
 function render() { draw(); dock(); panel(); hint(); pad(); $('#bin').hidden = !(g && g.t === 'new' && g.on); $('#bin').classList.toggle('over', !!(g && g.t === 'new' && g.on && !g.held && !g.none)); $$('[data-others]').forEach(b => b.setAttribute('aria-pressed', b.dataset.others === S.others)); $('#names').setAttribute('aria-checked', S.names); }
 
@@ -175,7 +175,7 @@ function rows(o, v, still) {
     else if (f === 'note') c = `<div class="stack"><input type="text" id="${id}" data-text="note" maxlength="${NOTE}" value="${esc(o.note)}"><div class="under"><button class="cb" data-flip="noteOn" role="checkbox" aria-checked="${o.noteOn}"><u>${tick}</u>Show on chart</button><span class="count">${o.note.length}/${NOTE}</span></div></div>`;
     else c = `<button class="cb" data-flip="${f}" role="checkbox" aria-checked="${!!o[f]}" aria-label="${esc(name)}"><u>${tick}</u></button>`;
     const err = !still && T && T.src === 'menu' && T.f === f && T.bad ? `<span class="err">${T.bad}</span>` : '';
-    return `<div class="row"><label${CHOICE[f] || f === 'tag' || f === 'note' ? ` for="${id}"` : ''}>${name}${small ? `<small>${small}</small>` : ''}</label>${c}${err}</div>`;
+    return `<div class="row${f === 'sillIn' || f === 'color' ? ' wide' : ''}"><label${CHOICE[f] || f === 'tag' || f === 'note' ? ` for="${id}"` : ''}>${name}${small ? `<small>${small}</small>` : ''}</label>${c}${err}</div>`;
   }).join('');
 }
 const variant = () => `<div class="seg" role="group" aria-label="Which menu"><button data-menu="fpc" aria-pressed="${S.menu === 'fpc'}">As in your shots</button><button data-menu="short" aria-pressed="${S.menu === 'short'}">Shorter</button></div>`;
@@ -244,5 +244,5 @@ new ResizeObserver(() => { if (S.tab === 'types') stills(); }).observe($('#app')
 const state = () => ({ tab: S.tab, room: S.room, sets: S.sets, others: S.others, names: S.names, menu: S.menu, one: S.one }), wake = s => { if (!s || !s.sets) return; Object.assign(S, s); D.seen(Math.max(0, ...Object.values(S.sets).flat().map(o => +o.id.slice(1) || 0))); refit(); tab(S.tab); };
 try { const hot = window.claude && window.claude.hot; if (hot) { hot.snapshot && hot.snapshot(state); if (hot.ready && hot.ready.then) hot.ready.then(wake); else if (hot.data) wake(hot.data); } } catch {}
 document.fonts.ready.then(() => { known.clear(); Promise.all(['500 16px Figtree', '600 11px Figtree', '700 11px Figtree', '700 11px "OWL Signs"'].map(f => document.fonts.load(f, '1′'))).then(() => { known.clear(); render(); if (S.tab === 'types') stills(); }); });
-window.mock = { S, D, get cam() { return cam; }, get shown() { return shown; }, get T() { return T; }, get M() { return M; }, get g() { return g; }, render, refit, tab, stills, reset() { S.sets = start(); S.undo = []; S.redo = []; S.sel = null; S.last = {}; S.room = 'square'; T = null; M = null; noting = null; tell(''); menu(); refit(); render(); } };
+window.mock = { S, D, get cam() { return cam; }, get shown() { return shown; }, get T() { return T; }, get M() { return M; }, get g() { return g; }, render, refit, tab, stills, reset() { S.sets = start(); S.undo = []; S.redo = []; S.sel = null; S.last = {}; S.room = 'square'; S.menu = 'fpc'; S.others = 'stay'; S.names = true; T = null; M = null; noting = null; tell(''); menu(); refit(); render(); } };
 }
