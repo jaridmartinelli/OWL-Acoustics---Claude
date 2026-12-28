@@ -231,7 +231,7 @@ function draw(v) {
   if (held && held.hit && held.hit.line !== undefined && act) { const w = W[act.w], q = S(at(w, held.hit.line, 0)), r = 3000; out.push(`<path class="align" d="M${P({ x: q.x - w.nx * r, y: q.y - w.ny * r })}L${P({ x: q.x + w.nx * r, y: q.y + w.ny * r })}"/>`); }
   if (lit) { const w = W[act.w], e = 2.2 * k, q = (d, z) => S(at(w, d, z)); out.push(`<path class="ring" d="${path([q(act.pos - e, e), q(act.pos + act.wd + e, e), q(act.pos + act.wd + e, -T - e), q(act.pos - e, -T - e)], 1)}"/>`); }
   for (const p of hp) if (p.tie) out.push(ln('tie', p.tie, p));
-  for (const e of put) { const c = `t-${e.cls}${e.in ? ' in' : ''}`, r = e.rot ? ` transform="rotate(${e.rot} ${N(e.x)} ${N(e.y)})"` : ''; out.push(`<g class="${c}"${r}><rect x="${N(e.x - e.w / 2)}" y="${N(e.y - e.h / 2)}" width="${N(e.w)}" height="${N(e.h)}" rx="${e.cls === 'big' ? 3 : 2}"/>` + (e.lines ? e.lines.map((t, i) => `<text x="${N(e.x)}" y="${N(e.y - e.h / 2 + 12 + i * 13)}">${esc(t)}</text>`).join('') : `<text x="${N(e.x)}" y="${N(e.y + LOOK[e.cls][0] * .355)}">${esc(e.text)}</text>`) + '</g>'); }
+  for (const e of v.keep ? put.filter(v.keep) : put) { const c = `t-${e.cls}${e.in ? ' in' : ''}`, r = e.rot ? ` transform="rotate(${e.rot} ${N(e.x)} ${N(e.y)})"` : ''; out.push(`<g class="${c}"${r}><rect x="${N(e.x - e.w / 2)}" y="${N(e.y - e.h / 2)}" width="${N(e.w)}" height="${N(e.h)}" rx="${e.cls === 'big' ? 3 : 2}"/>` + (e.lines ? e.lines.map((t, i) => `<text x="${N(e.x)}" y="${N(e.y - e.h / 2 + 12 + i * 13)}">${esc(t)}</text>`).join('') : `<text x="${N(e.x)}" y="${N(e.y + LOOK[e.cls][0] * .355)}">${esc(e.text)}</text>`) + '</g>'); }
   for (const p of hp) out.push(pad(p, grab));
   return { svg: out.join(''), labels: put, pads: hp, act };
 }
