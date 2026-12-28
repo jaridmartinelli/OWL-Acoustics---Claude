@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old, zoom, zoom-old]
+        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old, zoom, zoom-old, dec28, dec28-old]
     defaults:
       run:
         working-directory: docs/builder-dds
@@ -103,6 +103,18 @@ jobs:
           git fetch --no-tags --depth=1 origin cc09993ec769c678467c27538b190efa7c85f0ea
           git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-cc0.html
           PAGE=room-lab-e-cc0 node test/one-finger-zoom.cjs
+      - name: Split by drag, halfway marks, dots never covered, softer square catch (U-51)
+        if: matrix.part == 'dec28'
+        run: |
+          SHOTS=1 node test/owner-dec28.cjs
+          node test/snap-measure.cjs
+      - name: The same checks fail the build before U-51 (proof they bite)
+        if: matrix.part == 'dec28-old'
+        run: |
+          git fetch --no-tags --depth=1 origin 496dca005f87316a294cdaef11aa40d009bc1c06
+          git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-496.html
+          SHOTS=1 PAGE=room-lab-e-496 node test/owner-dec28.cjs
+          PAGE=room-lab-e-496 node test/snap-measure.cjs
       - name: A real thumb's feel (owner, 2026-12-26)
         if: matrix.part == 'feel'
         run: node test/feel-lab.cjs
