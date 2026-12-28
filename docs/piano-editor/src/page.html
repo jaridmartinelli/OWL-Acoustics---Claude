@@ -11,9 +11,9 @@
 :root{--body:light-dark(#ffffff,#1d232b);--bodyOn:light-dark(#e6edfb,#22324f);--ivory:light-dark(#ffffff,#e9edf2);--ebony:light-dark(#1d2f57,#141a24);--bad:light-dark(#c22f26,#ff867c)}
 #stage{cursor:default}#rowA .st{flex:1 1 0;justify-content:center;font-size:16px;padding:0 10px;gap:8px}#rowA .st svg{width:22px;height:22px}#rowA .st.warn{color:var(--warn)}#rowA .st.bad{color:var(--bad)}#rowA .st.ok svg{color:var(--hot)}#rowA .st.off{background:none;color:var(--ink2);font-weight:500;font-size:15px;cursor:default}
 #tray{grid-template-columns:repeat(4,minmax(0,1fr))}#tray.t3{grid-template-columns:repeat(3,minmax(0,1fr))}#tray.t2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.tile{padding:2px 3px}.tile .pi{width:auto;height:30px;stroke-width:1}.tile .pi .b{fill:var(--body);stroke:currentColor;stroke-width:1.6;vector-effect:non-scaling-stroke}.tile .pi .k{fill:currentColor;stroke:none}.tile small{font-size:12.5px;font-weight:600;color:var(--hot)}
+.tile{padding:2px 3px}.tile .pi{width:auto;height:34px;stroke-width:1}.tile .pi .b{fill:var(--body);stroke:currentColor;stroke-width:1.6;vector-effect:non-scaling-stroke}.tile .pi .k{fill:currentColor;stroke:none}.tile small{font-size:12.5px;font-weight:600;color:var(--hot)}
 .k.f{font-size:20px;color:var(--ink2)}#edit .chip{position:relative}#edit .chip::after,#edit .cb::after,#edit .nb::after{content:"";position:absolute;inset:-5px -2px}#edit{max-width:calc(100% - 20px)}#edit .chip{min-height:28px}
-#edit .cb,#edit .nb,#edit .eb{position:relative}#fit{height:48px;width:48px;border-radius:16px}
+i{font-size:1em;margin:0 0 0 .02em}#edit .eb b i{font-size:1em;font-weight:inherit;color:inherit}#edit .cb,#edit .nb,#edit .eb{position:relative}#fit{height:48px;width:48px;border-radius:16px}
 #say{left:0;top:0}#who{position:absolute;inset:0;pointer-events:none}#who button{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;pointer-events:none;opacity:0}#who button:focus-visible{opacity:1}
 .sheet input[type=search]{width:100%;height:48px;padding:0 14px;border-radius:14px;border:1.5px solid var(--edge);background:var(--floor);color:var(--ink);font:inherit;font-size:16px;margin:6px 0 2px}.sheet input:focus-visible{outline:3px solid var(--hot);outline-offset:1px}
 .types{display:flex;gap:6px;overflow-x:auto;padding:4px 0;touch-action:pan-x}.types button{flex:none;min-height:44px;padding:0 14px;border-radius:14px;background:var(--tile);font-weight:600;font-size:15px}.types button[aria-pressed=true]{background:var(--hotSoft);color:var(--hot)}
@@ -24,7 +24,7 @@
 .sheet header{position:sticky;top:-8px;background:var(--dock);z-index:2}.sheet{overscroll-behavior:contain}
 #ghost{background:var(--dock);color:var(--red);box-shadow:0 6px 20px var(--shade)}
 @media(max-height:700px) and (max-width:699px){#app.typing #edit .eo{display:none}}
-@media(max-width:380px){.tile .pi{height:26px}#rowA .st{font-size:15px;padding:0 6px}}
+@media(max-width:380px){.tile .pi{height:28px}#rowA .st{font-size:15px;padding:0 6px}}
 </style>
 </head>
 <body>
