@@ -382,7 +382,9 @@ const Poly = (() => {
     let best = null; for (const w of walls(r)) if (!ids || ids.includes(w.id)) for (const [a, b] of spans(r, w, width)) if (!best || b - a > best.b - best.a) best = { w, a, b };
     return best && { wall: best.w.id, pos: (best.a + best.b) / 2, slack: best.b - best.a };
   }
-  const SIZE = { door: { width: 32, up: 0, tall: 80 }, window: { width: 48, up: 36, tall: 44 } };
+  const D = { up: 0, tall: 78.75 }, SIZE = { door: { width: 32, up: 0, tall: 80 }, window: { width: 48, up: 36, tall: 44 },   // U-53: the ten new kinds take the sizes in the owner's Floor Plan Creator shots; door and window keep theirs
+    opening: { width: 31.5, ...D }, double: { width: 59, ...D, flip: 2 }, garage: { width: 98.5, ...D }, roller: { width: 98.5, ...D }, sliding: { width: 31.5, ...D }, barn: { width: 31.5, ...D },
+    folding: { width: 31.5, ...D, flip: 2 }, dfolding: { width: 31.5, ...D, flip: 2 }, pocket: { width: 31.5, ...D }, dpocket: { width: 31.5, ...D } };
   function addOpening(r, kind, wallId, pos, like) {
     const q = clone(r), w = wall(q, wallId), s = { ...SIZE[kind], ...like }, v = w && into(spans(q, w, s.width), pos); if (!w || v === null) return null;
     const top = r.h.v, o = { id: nid('o'), kind, wall: wallId, pos: v, width: s.width, up: Math.min(s.up, Math.max(0, top - s.tall)), tall: Math.min(s.tall, top), flip: s.flip || 0, hold: 'a' }; o.hold = holdOf(w, o); q.o.push(o); return { room: q, id: o.id };
