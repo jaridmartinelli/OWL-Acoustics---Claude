@@ -89,6 +89,10 @@ const ROOM = [[0, 0], [180.5, 0], [180.5, 150], [0, 150]], SLANT = [[55.1, 48], 
     } catch (e) { line(false, `${T} stopped: ${e.message.split('\n')[0]}`); }
     if (h.errors.length) line(false, `${T} script error ${h.errors[0]}`); await h.ctx.close();
   }
+  /* a size nobody typed: the box shows it as the plan does (to the half inch), and feet changed alone keep the exact inches */
+  { const h = await room([[0, 0], [100.3, 0], [100.3, 90], [0, 90]], 'light'); try { await pick(h, 0); const b = await box(h); line(!!b && b.ft === '8' && /^4\s*½$/.test(b.inch || ''), `rounded like the plan: 100.3″ shows 8 ft 4½ in (${b && b.ft} ft, ${b && b.inch} in)`);
+    await h.tap('[data-act="ebox:ft"]'); await h.wait(80); await keys(h, '9OK'); await h.wait(120); const v = await L(h, 0); line(Math.abs(v - 112.3) < .001, `feet changed alone keep the stored inches exactly: 9 ft + 4.3 in = 112.3″ (${v})`);
+  } catch (e) { line(false, `rounded: stopped: ${e.message.split('\n')[0]}`); } await h.ctx.close(); }
   /* every edit a tapped number made has a place in the box */
   {
     const h = await room(SLANT, 'light', [414, 810], [['window', 2, 30, { width: 36 }]]); try { const rt = await h.ev(() => __t.P.walls(__t.room()).findIndex(w => w.odd));
