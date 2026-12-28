@@ -27,7 +27,7 @@ const free = () => size.h < 330 ? { x0: 254, y0: -8, x1: size.w - list.offsetWid
 function refit() { home = D.fit(W(), free(), 50); cam = { ...home }; }
 function draw() {
   if (!size.w || !cam) return; const f = free(), held = g && g.held ? g.held : null, all = g && g.ops ? g.ops : ops();
-  shown = D.draw({ W: W(), ops: all, cam, w: size.w, h: size.h, free: { x0: 2, y0: 2, x1: f.x1 - 2, y1: size.h - 2 }, sel: S.sel, held, layer: layer(), more: keepOff(), others: S.others, names: S.names, measure, block: box.hidden ? null : { x0: 0, y0: 0, x1: box.offsetLeft + box.offsetWidth, y1: box.offsetTop + box.offsetHeight } });
+  shown = D.draw({ W: W(), ops: all, cam, w: size.w, h: size.h, free: { x0: 2, y0: 2, x1: f.x1 - 2, y1: size.h - 2 }, sel: S.sel, held, layer: layer(), more: keepOff(), noArea: !!ringOf(), others: S.others, names: S.names, measure, block: box.hidden ? null : { x0: 0, y0: 0, x1: box.offsetLeft + box.offsetWidth, y1: box.offsetTop + box.offsetHeight } });
   chart.innerHTML = shown.svg + ringSVG(); $('#fit').hidden = !(Math.abs(cam.s - home.s) > .02 || Math.hypot(cam.ox - home.ox + (home.px - cam.px) * home.s, cam.oy - home.oy + (home.py - cam.py) * home.s) > 6);
 }
 /* ---------- pianos: how they look ---------- in inches; the picture is scaled to where it is used */

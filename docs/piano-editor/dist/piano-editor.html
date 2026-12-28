@@ -283,6 +283,8 @@ function fit(W, f, m = 48) { const O = W.map((w, i) => outer(W, i)), xs = O.map(
 const upright = (ux, uy) => { let d = Math.atan2(uy, ux) * 180 / Math.PI; if (d > 90.5) d -= 180; if (d < -89.5) d += 180; return N(d); };
 
 /* how deep two turned boxes cross (0 = they don't) */
+// does the thin line from a label to its door or window run over a piano
+function crosses(Q, a, b) { for (let i = 1; i < 40; i++) if (inside(Q.map(([x, y]) => ({ x, y })), a.x + (b.x - a.x) * i / 40, a.y + (b.y - a.y) * i / 40)) return true; return false; }
 function sat(A, B) { let m = 1e9; for (const Q of [A, B]) for (let i = 0; i < Q.length; i++) { const p = Q[i], q = Q[(i + 1) % Q.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, ax = (q[1] - p[1]) / l, ay = (p[0] - q[0]) / l; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const z of A) { const d = z[0] * ax + z[1] * ay; a0 = Math.min(a0, d); a1 = Math.max(a1, d); } for (const z of B) { const d = z[0] * ax + z[1] * ay; b0 = Math.min(b0, d); b1 = Math.max(b1, d); } const o = Math.min(a1, b1) - Math.max(a0, b0); if (o <= .5) return 0; m = Math.min(m, o); } return m; }
 const boxQ = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 const quad = (e, x, y) => { const a = (e.rot || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), w = e.w / 2, h = e.h / 2; return [[-w, -h], [w, -h], [w, h], [-w, h]].map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]); };
@@ -352,11 +354,11 @@ function draw(v) {
   const f = v.free, put = [], leads = [], swings = ops.filter(o => o.side < 0 && /door|double|folding/.test(o.k)).flatMap(o => { const w = W[o.w], deep = o.k === 'door' ? o.wd : o.k === 'double' ? o.wd * Math.max(o.split, 100 - o.split) / 100 : o.wd * .24, q = (d, z) => { const p = S(at(w, d, z)); return [p.x, p.y]; }; if (swingsOut(o) && o !== act) return (o.k === 'double' ? [[o.pos, o.wd * o.split / 100], [o.pos + o.wd, o.wd * (1 - o.split / 100)]] : [[o.end ? o.pos + o.wd : o.pos, o.wd]]).map(([d, r]) => [q(d - 2.5 * k, -T), q(d + 2.5 * k, -T), q(d + 2.5 * k, -T - r), q(d - 2.5 * k, -T - r)]); return [[q(o.pos, -T), q(o.pos + o.wd, -T), q(o.pos + o.wd, -T - deep), q(o.pos, -T - deep)]]; });   // an outside number slides off an open door where its line leaves room
   for (const e of L.sort((a, b) => a.pri - b.pri)) {
     const sn = Math.abs(Math.sin(e.rot * Math.PI / 180)), cs = Math.abs(Math.cos(e.rot * Math.PI / 180)), bw = e.w * cs + e.h * sn, bh = e.w * sn + e.h * cs, ax = -e.oy, ay = e.ox; let best = null;
-    for (const r of [0, 1, 2, 3, 4, 5, 6, 7, 8, -1, -2, -3]) { if (best && best.ok && best.c <= Math.abs(r) * 6) break; for (const t of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 8, -8, 10, -10]) { const x = clamp(e.x + e.ox * ROW * r + ax * 12 * t, f.x0 + bw / 2 + 2, f.x1 - bw / 2 - 2), y = clamp(e.y + e.oy * ROW * r + ay * 12 * t, f.y0 + bh / 2 + 2, f.y1 - bh / 2 - 2), Q = quad(e, x, y); let hit = 0; for (const o of solid) hit += sat(Q, o); parQ.forEach((o, i) => { if (i !== e.own) hit += sat(Q, o); }); const soft = e.out && swings.some(o => sat(Q, o)) ? 13 : 0, away = v.more && v.more.length && e.cls === 'name' && (!Q.every(([a, b]) => inside(W.map(q => S(q.a)), a, b)) || Math.hypot(x - e.x, y - e.y) > 3 && v.more.some(o => sat([[e.anchor.x - .5, e.anchor.y - .5], [e.anchor.x + .5, e.anchor.y + .5], [x + .5, y + .5], [x - .5, y - .5]], o))) ? 2e3 : 0, c = (hit ? 1e4 + hit * 100 : 0) + soft + away + Math.abs(r) * 6 + Math.abs(t) * (!r && 12 * Math.abs(t) <= (e.slack || 0) ? 2 : 9); if (!best || c < best.c) best = { c, x, y, Q, ok: !hit, away }; if (!hit && !soft && !away) break; } }
+    for (const r of [0, 1, 2, 3, 4, 5, 6, 7, 8, -1, -2, -3]) { if (best && best.ok && best.c <= Math.abs(r) * 6) break; for (const t of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 8, -8, 10, -10]) { const x = clamp(e.x + e.ox * ROW * r + ax * 12 * t, f.x0 + bw / 2 + 2, f.x1 - bw / 2 - 2), y = clamp(e.y + e.oy * ROW * r + ay * 12 * t, f.y0 + bh / 2 + 2, f.y1 - bh / 2 - 2), Q = quad(e, x, y); let hit = 0; for (const o of solid) hit += sat(Q, o); parQ.forEach((o, i) => { if (i !== e.own) hit += sat(Q, o); }); const soft = e.out && swings.some(o => sat(Q, o)) ? 13 : 0, away = v.more && v.more.length && e.cls === 'name' && (!Q.every(([a, b]) => inside(W.map(q => S(q.a)), a, b)) || Math.hypot(x - e.x, y - e.y) > 3 && v.more.some(o => crosses(o, e.anchor, { x, y }))) ? 2e3 : 0, c = (hit ? 1e4 + hit * 100 : 0) + soft + away + Math.abs(r) * 6 + Math.abs(t) * (!r && 12 * Math.abs(t) <= (e.slack || 0) ? 2 : 9); if (!best || c < best.c) best = { c, x, y, Q, ok: !hit, away }; if (!hit && !soft && !away) break; } }
     if (best.away || e.cls === 'name' && !best.ok && v.more && v.more.length) continue; const far = Math.hypot(best.x - e.x, best.y - e.y) > 3; e.bad = !best.ok; e.x0 = e.x; e.y0 = e.y; e.x = best.x; e.y = best.y; e.bw = bw; e.bh = bh; solid.push(best.Q); put.push(e);
     if (e.anchor && far && !(e.slack && Math.abs((e.x - e.x0) * e.ox + (e.y - e.y0) * e.oy) < 2)) { const dx = e.x - e.anchor.x, dy = e.y - e.anchor.y, l = Math.hypot(dx, dy); if (l > Math.max(bw, bh) / 2 + 4) { const t = Math.min(1, Math.min(Math.abs(dx) > 1e-6 ? (bw / 2 + 2) / Math.abs(dx) : 1e9, Math.abs(dy) > 1e-6 ? (bh / 2 + 2) / Math.abs(dy) : 1e9)); leads.push([e.anchor, { x: e.x - dx * t, y: e.y - dy * t }]); } }
   }
-  if (!hide) {   // the area takes the clearest spot on the floor
+  if (!hide && !v.noArea) {   // the area takes the clearest spot on the floor
     const text = 'AREA ' + area(W).toFixed(1) + ' ft²', w = Math.ceil(v.measure(text, 11, 700)) + 14, h = 16, xs = W.map(q => S(q.a).x), ys = W.map(q => S(q.a).y), X0 = Math.min(...xs), X1 = Math.max(...xs), Y0 = Math.min(...ys), Y1 = Math.max(...ys), poly = W.map(q => S(q.a)), c = { x: (X0 + X1) / 2, y: (Y0 + Y1) / 2 }, fans = act || ops.length ? ops.flatMap(o => symbol(o, T, k).filter(q => /fan|panel|solid|dash shut/.test(q[0])).map(([, q]) => { const a = q.map(([d, z]) => S(at(W[o.w], d, z))); return boxQ(Math.min(...a.map(p => p.x)), Math.min(...a.map(p => p.y)), Math.max(...a.map(p => p.x)), Math.max(...a.map(p => p.y))); })) : []; let best = null;
     for (let i = -8; i <= 8; i++) for (let j = -9; j <= 9; j++) { const x = c.x + i * (X1 - X0) / 20, y = c.y + j * (Y1 - Y0) / 20, Q = boxQ(x - w / 2, y - h / 2, x + w / 2, y + h / 2); if (!Q.every(([a, b]) => inside(poly, a, b)) || x - w / 2 < f.x0 || x + w / 2 > f.x1 || y - h / 2 < f.y0 || y + h / 2 > f.y1) continue; const hit = solid.reduce((n, o) => n + sat(Q, o), 0) * 10 + fans.reduce((n, o) => n + sat(Q, o), 0) + (held && held.hit && held.hit.line !== undefined && act && nearLine(W[act.w], held.hit.line, S, x, y, w, h) ? 5 : 0), cost = hit * 100 + Math.hypot(x - c.x, y - c.y); if (!best || cost < best.cost) best = { cost, x, y }; }
     if (best && best.cost < 350) put.push({ cls: 'area', text, x: best.x, y: best.y, w, h, rot: 0, in: 1 });
@@ -511,34 +513,9 @@ const Piano = (() => {
   }
   const allGaps = (r, p) => { const O = outline(p), W = walls(r); return W.map(w => gapTo(r, p, w.i, O, W)).filter(Boolean).sort((a, b) => a.g - b.g); };
   const across = (a, b) => Math.abs(a.nx * b.ny - a.ny * b.nx);
-  // the two gaps that pin a piano down: the ones asked for (p.refs), else the two nearest walls that are not parallel
-  function pair(r, p) {
-    const G = allGaps(r, p), W = walls(r), out = []; for (const i of p.refs || []) { const g = G.find(k => k.i === i); if (g && !out.some(k => across(W[k.i], W[i]) < .3)) out.push(g); if (out.length === 2) break; }
-    for (const g of G) { if (out.length === 2) break; if (!out.some(k => across(W[k.i], W[g.i]) < .3)) out.push(g); } return out;
-  }
-  // moves the piano so that wall i is `val` away, and wall `hold` stays as far as it was
-  function setGap(r, p, i, val, hold) {
-    const W = walls(r), w = W[i], first = gapTo(r, p, i); if (!first) return null; const two = hold !== undefined && hold !== null && across(w, W[hold]) > .02 ? W[hold] : null, k0 = two && gapTo(r, p, hold), keep = k0 ? k0.g : 0; let q = { ...p };
-    for (let n = 0; n < 300; n++) {   // once is enough in most rooms; beside a short or slanted wall another part of the piano can come nearest on the way
-      const a = gapTo(r, q, i), b = two && gapTo(r, q, hold); if (!a && n) return null; const da = val - a.g, db = b ? keep - b.g : 0; if (Math.abs(da) < 1e-9 && Math.abs(db) < 1e-9) break; if (!two) { q = { ...q, x: q.x + w.nx * da, y: q.y + w.ny * da }; continue; }
-      const D = w.nx * two.ny - w.ny * two.nx; q = { ...q, x: q.x + (da * two.ny - db * w.ny) / D, y: q.y + (db * w.nx - da * two.nx) / D };
-    } return q;
-  }
-  // the largest gap to wall i that still leaves the piano in the room
-  function maxGap(r, p, i, hold) { const now = gapTo(r, p, i).g; let lo = now, hi = now; if (!inside(r.p, outline(p))) return null; for (let k = 0; k < 2000; k++) { hi += 2; const q = setGap(r, p, i, hi, hold); if (!inside(r.p, outline(q))) break; lo = hi; } for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2, q = setGap(r, p, i, m, hold); if (inside(r.p, outline(q))) lo = m; else hi = m; } return lo; }
-  // the straight side that looks at wall i, with the distance of both its ends: the way people tape a piano's place on the floor
-  function ends(r, p, i) {
-    const w = walls(r)[i], A = axes(p); let m = null; for (const s of sides(p)) { const nx = s.n[0] * A.ux + s.n[1] * A.vx, ny = s.n[0] * A.uy + s.n[1] * A.vy, f = -(nx * w.nx + ny * w.ny); if (!m || f > m.f + 1e-9) m = { f, s }; } if (m.f < .5) return null;
-    const at = q => { const o = place(p, q[0], q[1], A), d = (o.x - w.a.x) * w.nx + (o.y - w.a.y) * w.ny; return { from: o, d, to: { x: o.x - w.nx * d, y: o.y - w.ny * d } }; }; return { side: m.s, a: at(m.s.a), b: at(m.s.b), len: Math.hypot(m.s.a[0] - m.s.b[0], m.s.a[1] - m.s.b[1]), i };
-  }
-  // sets how far one end of that side is from the wall while the other end stays where it is: the piano turns about the end that stays
-  function setEnd(r, p, i, which, val) {
-    const e = ends(r, p, i); if (!e) return null; const w = walls(r)[i], stay = which === 'a' ? 'b' : 'a', k = (val - e[stay].d) / e.len; if (Math.abs(k) > 1) return { stop: e[stay].d + e.len, low: Math.max(0, e[stay].d - e.len) };
-    const o = e[stay].from, m = e[which].from, a0 = Math.atan2((m.x - o.x) * w.nx + (m.y - o.y) * w.ny, (m.x - o.x) * w.ux + (m.y - o.y) * w.uy), s = Math.asin(k), a1 = Math.cos(a0) >= 0 ? s : Math.PI - s; return turn(p, (a1 - a0) * 180 / Math.PI, o);
-  }
   const turn = (p, deg, o = p) => { const t = deg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t), x = p.x - o.x, y = p.y - o.y; return { ...p, a: norm(p.a + deg), x: o.x + x * c - y * s, y: o.y + x * s + y * c }; };
   // turns the piano so that the side people put to a wall faces wall i: the back of an upright, the straight side of a grand
-  function toWall(r, p, i, gap) { const w = walls(r)[i], back = p.shape !== 'grand', want = Math.atan2(-w.ny, -w.nx) * 180 / Math.PI, own = back ? -90 : 180, q = { ...p, a: +norm(want - own).toFixed(9) }; const s = settle(r, q); if (!s) return null; const g = gapTo(r, s, i); if (!g) return null; const m = setGap(r, s, i, gap); return inside(r.p, outline(m)) ? m : settle(r, m); }
+  function toWall(r, p, i, gap) { const w = walls(r)[i], back = p.shape !== 'grand', want = Math.atan2(-w.ny, -w.nx) * 180 / Math.PI, own = back ? -90 : 180, q = { ...p, a: +norm(want - own).toFixed(9) }; const s = settle(r, q); if (!s) return null; const g = gapTo(r, s, i); if (!g) return null; const m = { ...s, x: s.x + w.nx * (gap - g.g), y: s.y + w.ny * (gap - g.g) }; return inside(r.p, outline(m)) ? m : settle(r, m); }
 
   /* ---- what is around it ---- */
   const door = (r, o) => { const w = walls(r)[o.wall], h = o.hinge === 'end' ? o.at + o.w : o.at, s = o.hinge === 'end' ? -1 : 1, c = { x: w.a.x + w.ux * h, y: w.a.y + w.uy * h }, P = [c]; for (let k = 0; k <= 10; k++) { const t = k / 10 * Math.PI / 2; P.push({ x: c.x + (w.ux * s * Math.cos(t) + w.nx * Math.sin(t)) * o.w, y: c.y + (w.uy * s * Math.cos(t) + w.ny * Math.sin(t)) * o.w }); } return P; };
@@ -599,7 +576,7 @@ const Piano = (() => {
     ell: { name: 'L-shape', p: [{ x: 0, y: 0 }, { x: ft(11), y: 0 }, { x: ft(11), y: ft(7) }, { x: ft(20), y: ft(7) }, { x: ft(20), y: ft(16) }, { x: 0, y: ft(16) }], o: [{ k: 'door', wall: 1, at: 30, w: 32, hinge: 'start' }, { k: 'window', wall: 4, at: 80, w: 72 }] },
     tiny: { name: 'Small room', p: RECT(ft(7), ft(6)), o: [{ k: 'door', wall: 2, at: 8, w: 28, hinge: 'start' }] },
   };
-  return { CM, LIST, TYPES, SOURCES, LIM, SEAT, BENCH, HAND, ROOMS, model, local, outline, axes, place, toLocal, sides, walls, wallName, inPoly, closest, area, box, inside, overlap, push, settle, anyFit, gapTo, allGaps, pair, setGap, maxGap, ends, setEnd, turn, toWall, door, ray, behind, seat, soundPoint, checks, firstPlace, middle, spin, offStraight, SIZES, KINDS, plain, listed, become, make, swap, resize, norm, across, turns };
+  return { CM, LIST, TYPES, SOURCES, LIM, SEAT, BENCH, HAND, ROOMS, model, local, outline, axes, place, toLocal, sides, walls, wallName, inPoly, closest, area, box, inside, overlap, push, settle, anyFit, gapTo, allGaps, turn, toWall, door, ray, behind, seat, soundPoint, checks, firstPlace, middle, spin, offStraight, SIZES, KINDS, plain, listed, become, make, swap, resize, norm, across, turns };
 })();
 /* Find a piano by what people know about it: maker, model, serial number, nickname, kind or size. No page in here. */
 const Find = (() => {
@@ -671,7 +648,7 @@ const free = () => size.h < 330 ? { x0: 254, y0: -8, x1: size.w - list.offsetWid
 function refit() { home = D.fit(W(), free(), 50); cam = { ...home }; }
 function draw() {
   if (!size.w || !cam) return; const f = free(), held = g && g.held ? g.held : null, all = g && g.ops ? g.ops : ops();
-  shown = D.draw({ W: W(), ops: all, cam, w: size.w, h: size.h, free: { x0: 2, y0: 2, x1: f.x1 - 2, y1: size.h - 2 }, sel: S.sel, held, layer: layer(), more: keepOff(), others: S.others, names: S.names, measure, block: box.hidden ? null : { x0: 0, y0: 0, x1: box.offsetLeft + box.offsetWidth, y1: box.offsetTop + box.offsetHeight } });
+  shown = D.draw({ W: W(), ops: all, cam, w: size.w, h: size.h, free: { x0: 2, y0: 2, x1: f.x1 - 2, y1: size.h - 2 }, sel: S.sel, held, layer: layer(), more: keepOff(), noArea: !!ringOf(), others: S.others, names: S.names, measure, block: box.hidden ? null : { x0: 0, y0: 0, x1: box.offsetLeft + box.offsetWidth, y1: box.offsetTop + box.offsetHeight } });
   chart.innerHTML = shown.svg + ringSVG(); $('#fit').hidden = !(Math.abs(cam.s - home.s) > .02 || Math.hypot(cam.ox - home.ox + (home.px - cam.px) * home.s, cam.oy - home.oy + (home.py - cam.py) * home.s) > 6);
 }
 /* ---------- pianos: how they look ---------- in inches; the picture is scaled to where it is used */

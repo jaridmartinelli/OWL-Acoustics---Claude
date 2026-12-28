@@ -111,34 +111,9 @@ const Piano = (() => {
   }
   const allGaps = (r, p) => { const O = outline(p), W = walls(r); return W.map(w => gapTo(r, p, w.i, O, W)).filter(Boolean).sort((a, b) => a.g - b.g); };
   const across = (a, b) => Math.abs(a.nx * b.ny - a.ny * b.nx);
-  // the two gaps that pin a piano down: the ones asked for (p.refs), else the two nearest walls that are not parallel
-  function pair(r, p) {
-    const G = allGaps(r, p), W = walls(r), out = []; for (const i of p.refs || []) { const g = G.find(k => k.i === i); if (g && !out.some(k => across(W[k.i], W[i]) < .3)) out.push(g); if (out.length === 2) break; }
-    for (const g of G) { if (out.length === 2) break; if (!out.some(k => across(W[k.i], W[g.i]) < .3)) out.push(g); } return out;
-  }
-  // moves the piano so that wall i is `val` away, and wall `hold` stays as far as it was
-  function setGap(r, p, i, val, hold) {
-    const W = walls(r), w = W[i], first = gapTo(r, p, i); if (!first) return null; const two = hold !== undefined && hold !== null && across(w, W[hold]) > .02 ? W[hold] : null, k0 = two && gapTo(r, p, hold), keep = k0 ? k0.g : 0; let q = { ...p };
-    for (let n = 0; n < 300; n++) {   // once is enough in most rooms; beside a short or slanted wall another part of the piano can come nearest on the way
-      const a = gapTo(r, q, i), b = two && gapTo(r, q, hold); if (!a && n) return null; const da = val - a.g, db = b ? keep - b.g : 0; if (Math.abs(da) < 1e-9 && Math.abs(db) < 1e-9) break; if (!two) { q = { ...q, x: q.x + w.nx * da, y: q.y + w.ny * da }; continue; }
-      const D = w.nx * two.ny - w.ny * two.nx; q = { ...q, x: q.x + (da * two.ny - db * w.ny) / D, y: q.y + (db * w.nx - da * two.nx) / D };
-    } return q;
-  }
-  // the largest gap to wall i that still leaves the piano in the room
-  function maxGap(r, p, i, hold) { const now = gapTo(r, p, i).g; let lo = now, hi = now; if (!inside(r.p, outline(p))) return null; for (let k = 0; k < 2000; k++) { hi += 2; const q = setGap(r, p, i, hi, hold); if (!inside(r.p, outline(q))) break; lo = hi; } for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2, q = setGap(r, p, i, m, hold); if (inside(r.p, outline(q))) lo = m; else hi = m; } return lo; }
-  // the straight side that looks at wall i, with the distance of both its ends: the way people tape a piano's place on the floor
-  function ends(r, p, i) {
-    const w = walls(r)[i], A = axes(p); let m = null; for (const s of sides(p)) { const nx = s.n[0] * A.ux + s.n[1] * A.vx, ny = s.n[0] * A.uy + s.n[1] * A.vy, f = -(nx * w.nx + ny * w.ny); if (!m || f > m.f + 1e-9) m = { f, s }; } if (m.f < .5) return null;
-    const at = q => { const o = place(p, q[0], q[1], A), d = (o.x - w.a.x) * w.nx + (o.y - w.a.y) * w.ny; return { from: o, d, to: { x: o.x - w.nx * d, y: o.y - w.ny * d } }; }; return { side: m.s, a: at(m.s.a), b: at(m.s.b), len: Math.hypot(m.s.a[0] - m.s.b[0], m.s.a[1] - m.s.b[1]), i };
-  }
-  // sets how far one end of that side is from the wall while the other end stays where it is: the piano turns about the end that stays
-  function setEnd(r, p, i, which, val) {
-    const e = ends(r, p, i); if (!e) return null; const w = walls(r)[i], stay = which === 'a' ? 'b' : 'a', k = (val - e[stay].d) / e.len; if (Math.abs(k) > 1) return { stop: e[stay].d + e.len, low: Math.max(0, e[stay].d - e.len) };
-    const o = e[stay].from, m = e[which].from, a0 = Math.atan2((m.x - o.x) * w.nx + (m.y - o.y) * w.ny, (m.x - o.x) * w.ux + (m.y - o.y) * w.uy), s = Math.asin(k), a1 = Math.cos(a0) >= 0 ? s : Math.PI - s; return turn(p, (a1 - a0) * 180 / Math.PI, o);
-  }
   const turn = (p, deg, o = p) => { const t = deg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t), x = p.x - o.x, y = p.y - o.y; return { ...p, a: norm(p.a + deg), x: o.x + x * c - y * s, y: o.y + x * s + y * c }; };
   // turns the piano so that the side people put to a wall faces wall i: the back of an upright, the straight side of a grand
-  function toWall(r, p, i, gap) { const w = walls(r)[i], back = p.shape !== 'grand', want = Math.atan2(-w.ny, -w.nx) * 180 / Math.PI, own = back ? -90 : 180, q = { ...p, a: +norm(want - own).toFixed(9) }; const s = settle(r, q); if (!s) return null; const g = gapTo(r, s, i); if (!g) return null; const m = setGap(r, s, i, gap); return inside(r.p, outline(m)) ? m : settle(r, m); }
+  function toWall(r, p, i, gap) { const w = walls(r)[i], back = p.shape !== 'grand', want = Math.atan2(-w.ny, -w.nx) * 180 / Math.PI, own = back ? -90 : 180, q = { ...p, a: +norm(want - own).toFixed(9) }; const s = settle(r, q); if (!s) return null; const g = gapTo(r, s, i); if (!g) return null; const m = { ...s, x: s.x + w.nx * (gap - g.g), y: s.y + w.ny * (gap - g.g) }; return inside(r.p, outline(m)) ? m : settle(r, m); }
 
   /* ---- what is around it ---- */
   const door = (r, o) => { const w = walls(r)[o.wall], h = o.hinge === 'end' ? o.at + o.w : o.at, s = o.hinge === 'end' ? -1 : 1, c = { x: w.a.x + w.ux * h, y: w.a.y + w.uy * h }, P = [c]; for (let k = 0; k <= 10; k++) { const t = k / 10 * Math.PI / 2; P.push({ x: c.x + (w.ux * s * Math.cos(t) + w.nx * Math.sin(t)) * o.w, y: c.y + (w.uy * s * Math.cos(t) + w.ny * Math.sin(t)) * o.w }); } return P; };
@@ -199,6 +174,6 @@ const Piano = (() => {
     ell: { name: 'L-shape', p: [{ x: 0, y: 0 }, { x: ft(11), y: 0 }, { x: ft(11), y: ft(7) }, { x: ft(20), y: ft(7) }, { x: ft(20), y: ft(16) }, { x: 0, y: ft(16) }], o: [{ k: 'door', wall: 1, at: 30, w: 32, hinge: 'start' }, { k: 'window', wall: 4, at: 80, w: 72 }] },
     tiny: { name: 'Small room', p: RECT(ft(7), ft(6)), o: [{ k: 'door', wall: 2, at: 8, w: 28, hinge: 'start' }] },
   };
-  return { CM, LIST, TYPES, SOURCES, LIM, SEAT, BENCH, HAND, ROOMS, model, local, outline, axes, place, toLocal, sides, walls, wallName, inPoly, closest, area, box, inside, overlap, push, settle, anyFit, gapTo, allGaps, pair, setGap, maxGap, ends, setEnd, turn, toWall, door, ray, behind, seat, soundPoint, checks, firstPlace, middle, spin, offStraight, SIZES, KINDS, plain, listed, become, make, swap, resize, norm, across, turns };
+  return { CM, LIST, TYPES, SOURCES, LIM, SEAT, BENCH, HAND, ROOMS, model, local, outline, axes, place, toLocal, sides, walls, wallName, inPoly, closest, area, box, inside, overlap, push, settle, anyFit, gapTo, allGaps, turn, toWall, door, ray, behind, seat, soundPoint, checks, firstPlace, middle, spin, offStraight, SIZES, KINDS, plain, listed, become, make, swap, resize, norm, across, turns };
 })();
 if (typeof module !== 'undefined') module.exports = Piano;
