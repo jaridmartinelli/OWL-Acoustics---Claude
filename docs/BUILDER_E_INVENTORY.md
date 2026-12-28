@@ -80,6 +80,12 @@ Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update 
 | drag:corner | pull a corner dot [proved] |
 | drag:opening | slide a door or window along its wall [proved] |
 | pinch | two fingers zoom and move the plan; the only way to zoom (U-47): also from a number, a handle or a wall, with something picked, as a second finger during a drag, and in 3D (journeys, blueprint-match) |
+| efield | a chip in the top-left box picks which size of the picked thing to type: a wall's Length, Cut before/after (slanted), Thickness; a door or window's Width, Left and Right space (plus Height, Above floor, To ceiling in wall view); a raised floor's Raised/Deep, Width, Depth (U-52, test/edit-box.cjs) |
+| ebox | the feet box and the inches box at the top left (one box for angles and metric) open the keys; ft key reads "in ›"/"‹ ft" and switches box; a box you don't touch keeps its exact value, an emptied box counts as 0, 12 in or more carries into feet and the box shows the result (U-52) |
+| showm | Show Measurement in the box: unticked hides that wall's number until it is picked; a split keeps both pieces hidden; undo (U-52) |
+| note, noteshow, noteoff, notesave | the note button opens the wall's note: up to 40 letters with a count, Show on plan on or off, Cancel, Save (one undo step); a shown note stands inside the room beside its wall and goes out with the room's data; a note kept to yourself never does; a split keeps the note on the first piece; deleting the wall takes its note (undo brings it back) (U-52) |
+| give | when typed sizes clash, the box lists the walls that can give; a tap picks one (U-52) |
+| picked-alone | a picked wall shows only its own number on its own line outside it; the area and every other number hide; while a wall slides, the two walls whose lengths change show with it; numbers on the plan can't be tapped, a touch goes to what is under it (U-52) |
 | split-drag | drag the Split tile of a picked wall onto a wall: the split and both lengths show live, the middle catches, let go splits there; let go off a wall says "Let go near a wall."; a tap still splits in the middle (U-51, test/owner-dec28.cjs) |
 | halfway-mark | a 5 px mark at the middle of every wall's inside face, pointing into the room, wall colour; none on a wall under 30 px on screen or where a door or window covers the middle; numbers keep off it (U-51, test/owner-dec28.cjs) |
 | drop-keeps-zoom | a piece or room let go keeps the zoom and slides into view; Fit shows when the view no longer fits (U-50, test/one-finger-zoom.cjs) |

@@ -96,10 +96,11 @@ const shoelace = p => Math.abs(p.reduce((s, q, i) => { const o = p[(i + 1) % p.l
     line(pre.sel === null && Math.abs(v.cam.ox - pre.cam.ox - 60) < 8 && JSON.stringify(v.room.p) === JSON.stringify(pre.room.p), `${tag} H: a drag on empty canvas moves the view by ${(v.cam.ox - pre.cam.ox).toFixed(0)} px and nothing else (picked before: ${pre.sel}, drag ${JSON.stringify(dragK)}, room same: ${JSON.stringify(v.room.p) === JSON.stringify(pre.room.p)})`);
     await h.ev(() => __t.act('fit')); await h.wait(300);
     /* I */
-    const thKey = (await look(h)).lines.find(e => e.side === 'T' && e.field && e.field.k === 'th');
-    if (thKey) { const n = (await look(h)).nums.find(x => x.key === thKey.key); await h.tapAt(b0.x + (n.box[0] + n.box[2]) / 2, b0.y + (n.box[1] + n.box[3]) / 2); await h.wait(150); }
-    let ty = await h.ev(() => __t.typing && __t.typing.f.k); if (ty === 'th') { await keys(h, '6OK'); await h.wait(150); }
-    v = await look(h); line(ty === 'th' && v.th === 6 && v.lines.filter(e => e.field && e.field.k === 'th').length === 8, `${tag} I: the thickness is typed on its chained number (${ty}, ${v.th} in) and all eight thickness numbers follow`);
+    /* U-52: a number on the plan no longer opens typing; a picked wall's box has Thickness */
+    await h.ev(() => { __t.sel = { t: 'w', id: __t.room().w[0].id }; __t.refresh(); }); await h.wait(120); const chip = await h.ev(() => [...document.querySelectorAll('#edit .chip')].findIndex(b => b.textContent === 'Thickness'));
+    if (chip >= 0) { await h.tap(`#edit [data-act="efield:${chip}"]`); await h.wait(60); await h.tap('#edit [data-act="ebox:in"]'); await h.wait(80); }
+    let ty = await h.ev(() => __t.typing && __t.typing.f.k); if (ty === 'th') { await keys(h, '6OK'); await h.wait(150); } await h.ev(() => { __t.sel = null; __t.refresh(); }); await h.wait(120);
+    v = await look(h); line(ty === 'th' && v.th === 6 && v.lines.filter(e => e.field && e.field.k === 'th').length === 8, `${tag} I: the thickness is typed in the picked wall's box (${ty}, ${v.th} in) and all eight thickness numbers follow`);
     /* J */
     await h.ev(() => __t.act('large')); await h.wait(800); const m0 = await h.ev(() => ({ phi: __t.hold3.phi, dx: __t.hold3.dx, dy: __t.hold3.dy, z: __t.hold3.zoom, mode: __t.mode }));
     await h.drag([[b0.x + 200, b0.y + 300], [b0.x + 260, b0.y + 300]], { step: 6 }); await h.wait(200); const m1 = await h.ev(() => ({ phi: __t.hold3.phi }));
@@ -142,8 +143,10 @@ const shoelace = p => Math.abs(p.reduce((s, q, i) => { const o = p[(i + 1) % p.l
       const x = await h.ev(() => { const r = __t.room(), W = __t.P.walls(r), A = r.p.map((p, i) => __t.P.angle(r, i)); return { walls: W.filter(w => w.len > .05).map(w => w.id), odd: r.p.map((p, i) => [p.id, A[i]]).filter(([, d]) => Math.abs(d - 90) > .05 && Math.abs(d - 270) > .05 && Math.abs(d - 180) > .05).map(([id]) => id), dots: __t.fpcInk.dot.length, arcs: __t.fpcInk.arc.length, color: (() => { const d = document.createElement('i'); d.style.color = 'var(--chain)'; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; })() }; });
       const keys = new Set(v.lines.map(e => e.key)), miss = [...x.walls.filter(id => !keys.has('len:' + id)).map(id => 'wall ' + id), ...x.odd.filter(id => !keys.has('ang:' + id)).map(id => 'angle ' + id)];
       if (!v.lines.some(e => e.field && e.field.k === 'th')) miss.push('thickness'); if (!keys.has('area') && !v.drag) miss.push('area');
-      line(!miss.length, `${where}: nothing dropped (${miss.join(', ') || 'all walls, angles, thickness and area shown'})`);
-      line(x.dots >= 8 && x.arcs >= x.odd.length, `${where}: dots at the breaks and arcs on the angles (${x.dots} dots, ${x.arcs} arcs for ${x.odd.length} angles)`);
+      const lone = await h.ev(() => __t.sel && __t.sel.t === 'w' ? __t.sel.id : null);   /* U-52 (owner: "all measurements except the editable number will hide"): a picked wall shows its number alone */
+      if (lone) line(v.lines.filter(e => !/^note:/.test(e.key)).length === 1 && keys.has('len:' + lone) && x.dots === 2 && !x.arcs, `${where}: only the picked wall's number shows, on its own line (${[...keys].join(', ')})`);
+      else line(!miss.length, `${where}: nothing dropped (${miss.join(', ') || 'all walls, angles, thickness and area shown'})`);
+      if (!lone) line(x.dots >= 8 && x.arcs >= x.odd.length, `${where}: dots at the breaks and arcs on the angles (${x.dots} dots, ${x.arcs} arcs for ${x.odd.length} angles)`);
       return x;
     };
     const busy = 'P.make([[55.1, 48], [157.5, 0], [157.5, 143.5], [0, 143.5]])';
