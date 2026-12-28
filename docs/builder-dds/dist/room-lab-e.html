@@ -727,7 +727,7 @@ function tw(t, k = 0) {                                              // how wide
   const id = k + t; let w = widths.get(id); if (w !== undefined) return w; const h = frac(t), f = h.match(/<i>.*?<\/i>/), rest = f ? h.replace(f[0], '') : h, n = (rest.match(/\d/g) || []).length; pen2.font = `${SIZE[k][1]} ${SIZE[k][0]}px ${FONT}`;
   widths.set(id, w = Math.ceil(pen2.measureText(rest.replace(/\d/g, '')).width + n * solid('0000000000', k) / 10 + (f ? solid(f[0], k) : 0))); return w;
 }
-const sizeOf = e => e.live ? 2 : e.part ? 1 : 0, padOf = e => e.live ? 12 : /ask|clash/.test(e.cls) ? 11 : e.part ? 5 : 7, tall = e => TALL[sizeOf(e)], boxW = e => tw(/ask/.test(e.cls) ? e.text + ' ?' : e.text, sizeOf(e)) + 2 * padOf(e), fieldW = e => Math.max(76, tw(e.v === undefined ? e.text : fmt(e.v), 2) + 31);
+const sizeOf = e => e.live ? 2 : e.part ? 1 : 0, padOf = e => e.live ? 12 : /ask|clash/.test(e.cls) ? 11 : e.part ? 5 : 7, tall = e => TALL[sizeOf(e)], boxW = e => tw(/ask/.test(e.cls) ? e.text + ' ?' : e.text, sizeOf(e)) + 2 * padOf(e), fieldW = e => Math.max(76, tw(e.v === undefined ? e.text : fmtPlan(e.v), 2) + 31);
 const ends = e => e.part ? 2 : 14, brief = v => metric() ? fmt(v).replace(/ c?m$/, '') : fmtPlan(v), cover = (e, u) => Math.min(e.lw / (Math.abs(u.x) + 1e-6), e.hh / (Math.abs(u.y) + 1e-6)), fits = (e, w, s) => (e.to - e.from) * s >= Math.min(boxW(e) / (Math.abs(w.ux) + 1e-6), tall(e) / (Math.abs(w.uy) + 1e-6)) + ends(e);
 const hitArea = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])), Tk = c => P.clamp(4.5 * c.s, 7, 12), around = e => [e.x - e.lw / 2, e.y - e.hh / 2, e.x + e.lw / 2, e.y + e.hh / 2];
 function span(e, p, q, n, off) {
@@ -1672,7 +1672,7 @@ function moveCarry(cx, cy) {
 }
 function endCarry(drop) {
   const c = carry, q = live; ghost.hidden = true; carry = drag = live = finger = null; guides = []; if (!drop || !q) { refresh(); if (drop) tell(c.full ? c.kind === 'slant' ? 'No space for a slant at this corner.' : 'No space for it on this wall.' : c.kind === 'slant' ? 'Let go near a corner.' : c.kind === 'level' ? 'Let go on the floor.' : ['square', 'l', 'u', 't'].includes(c.kind) ? 'Let go on the plan.' : 'Let go near a wall.'); return; }
-  if (c.fresh) { fresh(q); return tell('New room. Undo brings the old one back.'); } sel = levelOf(q, c.got) ? { t: 'f', id: c.got } : q.o.some(o => o.id === c.got) ? { t: 'o', id: c.got } : q.p.some(p => p.id === c.got) ? { t: 'c', id: c.got } : { t: 'w', id: c.got }; tick(16); commit(q); tell(ADDED[c.kind]);
+  if (c.fresh) { fresh(q); return tell('New room. Undo brings the old one back.'); } sel = levelOf(q, c.got) ? { t: 'f', id: c.got } : q.o.some(o => o.id === c.got) ? { t: 'o', id: c.got } : q.p.some(p => p.id === c.got) ? { t: 'c', id: c.got } : { t: 'w', id: c.got }; tick(16); commit(q, { still: true }); tell(ADDED[c.kind]);   /* U-49: a piece let go never changes the zoom (one finger never zooms, U-47) */
 }
 const ADDED = { level: 'Raised floor added. Slide your finger to move it, tap its number to type its height.', slant: 'Slant added. Slide your finger to move it, or type its sizes.', nook: 'Nook added. Slide your finger to make it deeper.', corner: 'Corner added. Slide your finger to pull it out.', door: 'Door added. Slide your finger to move it, or tap a number.', window: 'Window added. Slide your finger to move it, or tap a number.' };
 
