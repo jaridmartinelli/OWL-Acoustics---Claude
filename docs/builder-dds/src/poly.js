@@ -225,7 +225,7 @@ const Poly = (() => {
     for (const w of walls(r)) if (w.id !== id && r.w[w.i].set) {
       fuel = Math.max(fuel, 5e3); const q = clone(r); q.w[w.i].set = false; const g = makeWay(q, id, L), out = g.room || makeWay(q, id, L, true).room; if (out) rivals.push({ id: w.id, from: w.len, to: wall(out, w.id).len, room: done(out) });
     }
-    if (!rivals.length) return { bad: { type: got.locked && walls(r).some(w => r.w[w.i].pin) ? 'pin' : 'cross' } };
+    if (!rivals.length) return { bad: { type: 'cross' } };
     if (got.locked && rivals.length === 1 && Math.abs(rivals[0].from - now) < EPS && Math.abs(rivals[0].to - L) < EPS) return { room: rivals[0].room, also: [rivals[0].id] };
     return { ask: rivals };
   }
@@ -233,9 +233,17 @@ const Poly = (() => {
   /* ---------- moving a wall by hand ----------
      The wall moves sideways and its ends run along its neighbours. Pieces of the same wall go with it, and so does whatever a
      locked size ties to it. Beside a corner that was put into a straight wall, a step opens. */
+  /* U-57: nothing is locked. A typed size only says which wall should give first: when typed sizes leave the wall no way to move,
+     the typed sizes in the way give too, one at a time, and stop being typed. Only a wall the shape itself holds stays still. */
   function grip(r, i) {
+    let q = r, g = grip0(r, i); const freed = [];
+    for (let k = 0; g.locked === 'set' && k <= r.w.length; k++) { const j = q.w.findIndex(w => w.id === g.id); if (j < 0 || !q.w[j].set) break; q = clone(q); q.w[j].set = false; freed.push(g.id); g = grip0(q, i); }
+    if (g.locked) return { locked: 'shape', id: r.w[i].id };
+    if (!freed.length) return g; const go = g.go; return { ...g, freed, go: d => d ? go(d) : r };
+  }
+  function grip0(r, i) {
     const W = walls(r), n = W.length, s = new Map(), S = k => s.get(mod(k, n)) || 0, id = r.w[i].id, give = (k, v) => { for (const w of W) if (w.i === k || joined(r, W, k, w.i)) s.set(w.i, v); };
-    if (r.w[i].pin) return { locked: 'pin', id }; give(i, 1);
+    give(i, 1);
     const vel = (k, end) => {                                                         // how corner k moves, as the end of one of its two walls
       const a = W[mod(k - 1, n)], b = W[mod(k, n)], d = a.nx * b.ny - a.ny * b.nx, x = S(a.i), y = S(b.i); if (Math.abs(d) < 1e-4) { const t = mod(end, n) === a.i ? x : y; return { x: a.nx * t, y: a.ny * t }; }
       return { x: (x * b.ny - y * a.ny) / d, y: (y * a.nx - x * b.nx) / d };
@@ -246,10 +254,9 @@ const Poly = (() => {
       const k = [mod(t.i + 1, n), mod(t.i - 1, n)].find(v => !s.has(v)); if (k === undefined) return { locked: 'set', id: t.id };
       const g0 = grow(t.i); give(k, 1); const g1 = grow(t.i); if (Math.abs(g1 - g0) < 1e-7) return { locked: 'set', id: t.id }; give(k, -g0 / (g1 - g0));
     }
-    for (const [k, v] of s) if (Math.abs(v) > 1e-9 && r.w[k].pin) return { locked: 'pin', id: r.w[k].id };
     const p = [], w = [], V = []; let step = 0;
     for (let k = 0; k < n; k++) {
-      const gap = Math.abs(S(k - 1) - S(k)); if (flatAt(W[mod(k - 1, n)], W[k]) && gap > 1e-9) { p.push(r.p[k]); w.push({ id: nid('w'), set: false }); V.push(vel(k, k - 1)); p.push({ id: nid('c') }); w.push(r.w[k]); V.push(vel(k, k)); p[p.length - 1].x = r.p[k].x; p[p.length - 1].y = r.p[k].y; step = Math.max(step, MIN / gap); }
+      const gap = Math.abs(S(k - 1) - S(k)); if (flatAt(W[mod(k - 1, n)], W[k]) && gap > 1e-9) { p.push(r.p[k]); w.push({ id: nid('w'), set: false, st: Math.abs(S(k - 1)) < 1e-9 ? W[mod(k - 1, n)].id : Math.abs(S(k)) < 1e-9 ? W[k].id : 1 });   /* st: the step that opened where a split wall was pulled apart, and the piece that stayed on the old line (U-57) */ V.push(vel(k, k - 1)); p.push({ id: nid('c') }); w.push(r.w[k]); V.push(vel(k, k)); p[p.length - 1].x = r.p[k].x; p[p.length - 1].y = r.p[k].y; step = Math.max(step, MIN / gap); }
       else { p.push(r.p[k]); w.push(r.w[k]); V.push(vel(k, k)); }
     }
     if (!step && W.every(q => Math.abs(grow(q.i)) < 1e-7)) { const t = [W[mod(i + 1, n)], W[mod(i - 1, n)]].find(q => r.w[q.i].set) || W[i]; return { locked: 'set', id: t.id }; }
@@ -264,8 +271,10 @@ const Poly = (() => {
     let lo = lo0, hi = d; for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2; check(g.go(m)) ? hi = m : lo = m; }
     return { room: g.go(lo), d: lo, stop: no };
   }
-  const held = (r, i) => { const n = r.w.length, k = [mod(i - 1, n), i].find(j => r.w[j].set || r.w[j].pin); return k === undefined ? null : r.w[k].id; };     // a locked wall beside this corner
-  function moveCorner(r, i, x, y) { const q = clone(r); q.p[i].x = x; q.p[i].y = y; delete q.w[i].dir; delete q.w[mod(i - 1, q.w.length)].dir; return refit(r, q); }
+  const held = () => null;     // U-57: nothing holds a corner any more; a typed size beside it simply stops being typed when the corner moves
+  function moveCorner(r, i, x, y) { const q = clone(r); q.p[i].x = x; q.p[i].y = y; delete q.w[i].dir; delete q.w[mod(i - 1, q.w.length)].dir; return untype(r, refit(r, q)); }
+  // a typed size that changed is no longer what was measured
+  function untype(r, q) { const A = walls(r), B = walls(q); if (A.length === B.length) B.forEach((w, k) => { if (q.w[k].set && Math.abs(w.len - A[k].len) > EPS) q.w[k].set = false; }); return q; }
 
   /* ---------- changing the shape ---------- */
   // corners that no longer bend and walls that shrank to nothing go away; doors and windows stay where they are
@@ -277,7 +286,7 @@ const Poly = (() => {
       if (again) continue;
       for (const b of W) {
         const a = W[mod(b.i - 1, n)]; if (q.p[b.i].k || !flatAt(a, b)) continue;
-        for (const o of q.o) if (o.wall === b.id) { o.wall = a.id; o.pos += a.len; } const A = q.w[a.i], B = q.w[b.i]; A.set = !!(A.set && B.set); if (A.g !== B.g) A.g = A.g || B.g; if (B.pin) A.pin = true;
+        for (const o of q.o) if (o.wall === b.id) { o.wall = a.id; o.pos += a.len; } const A = q.w[a.i], B = q.w[b.i]; A.set = !!(A.set && B.set); if (A.g !== B.g) A.g = A.g || B.g; if (B.note && B.note.text) A.note = A.note && A.note.text && A.note.text !== B.note.text ? { text: A.note.text + ' · ' + B.note.text, show: !!(A.note.show || B.note.show) } : A.note && A.note.text ? A.note : B.note; if (A.hide && !B.hide) delete A.hide;   /* U-57: both pieces' notes are kept */
         q.p.splice(b.i, 1); q.w.splice(b.i, 1); again = true; break;
       }
     }
@@ -332,9 +341,40 @@ const Poly = (() => {
     const c = [mod(i - 2, n), mod(i + 2, n)].filter(k => sameWay(W[k], w)); if (!c.length) return null; const ref = c.sort((a, b) => Math.abs(off(W[a])) - Math.abs(off(W[b])))[0];
     return { ref, mid: c.length > 1, depth: off(W[ref]) };
   }
-  // take a wall away: a slant becomes a corner again, a step goes flat, any other wall loses its far corner
+  /* ---------- U-57: a split wall becomes one wall again ----------
+     owner, 2026-12-29: "I have no idea how to remove a wall I've split?" A split leaves a marked corner (k) where the wall was cut.
+     splitOf finds the cut that a picked piece or corner belongs to, also after one piece was pulled out into a step:
+     {flat: [corner indexes]} for pieces still in line, {move, onto, step} when piece `move` goes back onto the line of piece `onto`. */
+  function splitOf(r, i, corner) {
+    const W = walls(r), n = W.length, kOn = c => !!r.p[mod(c, n)].k, flat = c => flatAt(W[mod(c - 1, n)], W[mod(c, n)]);
+    const line = (a, b) => Math.abs((W[b].a.x - W[a].a.x) * W[a].nx + (W[b].a.y - W[a].a.y) * W[a].ny);
+    const marked = r.w.some(w => w.st), stepAt = s => { s = mod(s, n); const a = mod(s - 1, n), b = mod(s + 1, n); if (n < 6 || !(kOn(s) || kOn(s + 1)) || flatAt(W[a], W[s]) || !sameWay(W[a], W[b]) || line(a, b) < EPS) return null;
+      if (marked ? !r.w[s].st : W[s].len >= Math.min(W[a].len, W[b].len)) return null;   /* a room pulled apart before U-57 has no mark: its step is the short wall */
+      return { step: s, a, b }; };
+    const run = c => { const out = []; for (let k = c; flat(k) && out.length < n; k = mod(k - 1, n)) out.push(mod(k, n)); for (let k = mod(c + 1, n); flat(k) && out.length < n; k = mod(k + 1, n)) out.push(k); return out; };
+    const pick = (t, picked) => { const st = r.w[t.step].st, stay = [t.a, t.b].find(k => W[k].id === st), on = stay !== undefined ? stay : picked !== undefined ? (picked === t.a ? t.b : t.a) : W[t.a].len >= W[t.b].len ? t.a : t.b;
+      return { move: on === t.a ? t.b : t.a, onto: on, step: t.step }; };   /* the piece that was pulled out goes back; with no record, the picked piece, or else the shorter one */
+    if (corner) { const c = mod(i, n); if (flat(c)) return { flat: run(c) }; for (const s of [mod(c - 1, n), c]) { const t = stepAt(s); if (t) return pick(t); } return null; }
+    for (const c of [mod(i + 1, n), i]) if (flat(c)) return { flat: run(c) };
+    const own = stepAt(i); if (own) return pick(own);
+    for (const s of [mod(i + 1, n), mod(i - 1, n)]) { const t = stepAt(s); if (t && (t.a === i || t.b === i)) return pick(t, i); }
+    return null;
+  }
+  // make it one wall: pieces still in line lose the cut; a piece that was pulled out goes back onto the line of the other piece first
+  function join(r, i, corner) {
+    const f = splitOf(r, i, corner); if (!f) return { bad: { type: 'nosplit' } }; const L0 = r.o.length, q = clone(r), n = r.p.length;
+    if (f.flat) { for (const c of f.flat) delete q.p[c].k; const t = tidy(q); return { room: t, lost: L0 - t.o.length }; }
+    const W = walls(r), w = W[f.move], v = W[f.onto], to = { a: v.a, ux: v.ux, uy: v.uy }, near = mod(f.step, n) === mod(f.move + 1, n) ? mod(f.move + 1, n) : f.move, far = near === f.move ? mod(f.move + 1, n) : f.move;
+    const side = W[near === f.move ? mod(f.move + 1, n) : mod(f.move - 1, n)], x = meet(side, to); if (!x) return { bad: { type: 'cross' } };   /* the wall beyond the far end of the piece stretches or shrinks to the old line */
+    const other = mod(f.step, n) === mod(f.move + 1, n) ? mod(f.move + 2, n) : mod(f.move - 1, n);
+    Object.assign(q.p[far], { x: x.x, y: x.y }); Object.assign(q.p[near], { x: r.p[other].x, y: r.p[other].y }); delete q.p[near].k; delete q.p[other].k; q.w[f.step].set = false;
+    q.o = q.o.filter(o => o.wall !== W[f.step].id); const A = walls(r); walls(q).forEach((u, k) => { if (q.w[k].set && Math.abs(u.len - A[k].len) > EPS) q.w[k].set = false; });
+    const t = tidy(rehold(refit(r, q))), bad = check(t); return bad ? { bad } : { room: t, lost: L0 - t.o.length };
+  }
+  // take a wall away: a piece of a split wall joins its other piece, a slant becomes a corner again, a step goes flat, any other wall loses its far corner
   function dropWall(r, i) {
     const n = r.p.length, W = walls(r), g = legs(r, i), L0 = r.o.length, end = q => { const t = tidy(q), bad = check(t); return bad ? { bad } : { room: t, lost: L0 - t.o.length }; };
+    if (splitOf(r, i)) { const j = join(r, i); if (j.room) return j; }   /* U-57: deleting the second piece of a split bent the room (it took the far corner away) */
     if (r.w[i].sl && g || g && W[i].odd) { const q = bank(r), a = W[mod(i - 1, n)].id, b = W[mod(i + 1, n)].id, j = (i + 1) % n; q.o = q.o.filter(o => o.wall !== W[i].id); for (const o of q.o) if (o.wall === b) o.pos += g.b; for (const w of q.w) if (w.id === a || w.id === b) w.set = false; Object.assign(q.p[j], { x: g.x.x, y: g.x.y }); q.p.splice(i, 1); q.w.splice(i, 1); return end(q); }
     const st = stepOf(r, i); if (st) { const q = bank(r), v = W[i]; for (const k of [i, (i + 1) % n]) { q.p[k].x += v.nx * st.depth; q.p[k].y += v.ny * st.depth; } const A = walls(r), B = walls(q); B.forEach((w, k) => { if (Math.abs(w.len - A[k].len) > EPS) q.w[k].set = false; }); return end(q); }
     return dropCorner(r, (i + 1) % n);
@@ -349,7 +389,7 @@ const Poly = (() => {
   // make a corner square again with the smallest move
   function square(r, i) {
     const n = r.p.length, p = r.p[i], a = r.p[mod(i - 1, n)], b = r.p[(i + 1) % n], c = [[a.x, b.y], [b.x, a.y]].map(([x, y]) => ({ x, y, d: Math.hypot(x - p.x, y - p.y) })).sort((x, y) => x.d - y.d);
-    if (c[0].d < EPS) return { bad: { type: 'same' } }; if (held(r, i)) return { bad: { type: 'set', w: held(r, i) } };
+    if (c[0].d < EPS) return { bad: { type: 'same' } };
     for (const t of c) { const q = moveCorner(r, i, t.x, t.y); if (!check(q)) return { room: q }; } return { bad: { type: 'cross' } };
   }
   // type the angle of a corner: the wall that stands odd turns about it, and its other end runs along the next wall
@@ -358,9 +398,9 @@ const Poly = (() => {
   }
   function turnWall(r, i, deg, back) {
     const W = walls(r), n = W.length, a = W[mod(i - 1, n)], b = W[i], fwd = (b.odd || !a.odd) !== back, w = fwd ? b : a, next = W[fwd ? (i + 1) % n : mod(i - 2, n)], t = (180 - deg) * Math.PI / 180, u = fwd ? a : b, s = fwd ? t : -t;
-    if (!(deg > 9 && deg < 351)) return { bad: { type: 'sharp' } }; if (r.w[w.i].set || r.w[next.i].set) return { bad: { type: 'set', w: r.w[w.i].set ? w.id : next.id } };
+    if (!(deg > 9 && deg < 351)) return { bad: { type: 'sharp' } };
     const ux = u.ux * Math.cos(s) - u.uy * Math.sin(s), uy = u.ux * Math.sin(s) + u.uy * Math.cos(s), x = meet({ a: r.p[i], ux: fwd ? ux : -ux, uy: fwd ? uy : -uy }, next); if (!x || x.t < MIN) return { bad: { type: 'cross' } };
-    const q = clone(r), far = q.p[fwd ? (i + 1) % n : mod(i - 1, n)]; far.x = x.x; far.y = x.y; q.w[w.i].dir = true; refit(r, q); const bad = check(q); return bad ? { bad } : { room: q };
+    const q = clone(r), far = q.p[fwd ? (i + 1) % n : mod(i - 1, n)]; far.x = x.x; far.y = x.y; q.w[w.i].dir = true; refit(r, q); untype(r, q); const bad = check(q); return bad ? { bad } : { room: q };
   }
 
   /* ---------- doors and windows ---------- */
@@ -467,7 +507,7 @@ const Poly = (() => {
   }
   const fmtArea = (v, unit = 'in') => unit === 'cm' || unit === 'm' ? (v * .00064516).toFixed(1) + ' m²' : Math.round(v / 144) + ' ft²';
 
-  return { EPS, MIN, MAX, span, mod, clone, clamp, nid, cleanPts, area2, make, shape, walls, wall, area, along, box, angle, meet, check, known, todo, bank, refit, holdOf, setLength, neat, grip, slide, held, moveCorner, tidy, split, slant, legs, setLegs, nook, stepOf, dropWall, dropCorner, square, setAngle,
+  return { EPS, MIN, MAX, span, mod, clone, clamp, nid, cleanPts, area2, make, shape, walls, wall, area, along, box, angle, meet, check, known, todo, bank, refit, holdOf, setLength, neat, grip, slide, held, moveCorner, tidy, split, slant, legs, setLegs, nook, stepOf, dropWall, dropCorner, splitOf, join, square, setAngle,
     nearest, spans, into, gaps, roomiest, SIZE, addOpening, setOpening, setHeight, openingMags, wallMags, cornerSnap, firm, pull, across, fmt, fmtArea, frac16 };
 })();
 if (typeof module !== 'undefined') module.exports = Poly;

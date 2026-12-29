@@ -12,7 +12,6 @@ Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update 
 | type | tap the number, or the picked thing again (U-29) [proved] |
 | fix | tap the number on the plan [proved] |
 | mag | tile: Snap group |
-| free | tile: the offer that shows when a held wall is pulled |
 | thumb | tile: Settings |
 | relearn | tile: Settings |
 | see | tile: View group in 3D |
@@ -29,8 +28,8 @@ Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update 
 | square | tile: Make square on a picked corner that is not square |
 | alone | tile: Move alone on a picked square corner |
 | flip | tile: Turn on a picked door |
-| lock | a typed size holds by itself (U-29) [proved]; pulling it offers to unlock |
-| pin | a typed place holds by itself (U-29) [proved] |
+| join | tile: Make one wall on either piece of a split wall or on its split corner; Delete on a piece does the same (U-57) |
+| (lock, pin, free) | removed in U-57: nothing locks; a typed size only says which wall gives first, and stops being typed when a pull changes it |
 | face | tap a wall in the large 3D view (U-28) |
 | copy | tile: Copy on a picked door or window |
 | paste | tile: Add > Paste after Copy |

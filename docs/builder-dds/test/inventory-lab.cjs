@@ -16,13 +16,13 @@ const INVENTORY = {
   undo: 'tile: undo row', redo: 'tile: undo row', tab: 'tile: the groups (Shape, Add, View, Snap, More)',
   done: 'tap an empty spot (U-29) [proved]', walk: 'removed by the owner (U-29: "including the other options for editing when I can just tap what I want to edit")',
   type: 'tap the number, or the picked thing again (U-29) [proved]', fix: 'tap the number on the plan [proved]',
-  mag: 'tile: Snap group', free: 'tile: the offer that shows when a held wall is pulled', thumb: 'tile: Settings', relearn: 'tile: Settings',
+  mag: 'tile: Snap group', thumb: 'tile: Settings', relearn: 'tile: Settings',
   see: 'tile: View group in 3D', pen: 'tile: Shape > Draw it', close: 'tile: Close the room, while drawing', penback: 'undo while drawing',
   main: 'removed by the owner (U-29: "[Type the wall left] button is unnecessary")', alt: 'removed with the next-step button (U-29)',
   keep: 'tile: Keep it as it was, after a clash', sink: 'tile: picked raised or sunken floor', del: 'tile: Delete on anything picked',
   split: 'tile: Split on a picked wall (U-42); also drag Shape > Corner onto a wall [proved]', cut: 'tile: Slant on a picked corner (U-42); also drag Shape > Slant [proved]',
   square: 'tile: Make square on a picked corner that is not square', alone: 'tile: Move alone on a picked square corner',
-  flip: 'tile: Turn on a picked door', lock: 'a typed size holds by itself (U-29) [proved]; pulling it offers to unlock', pin: 'a typed place holds by itself (U-29) [proved]',
+  flip: 'tile: Turn on a picked door', join: 'tile: Make one wall on either piece of a split wall or on its split corner; Delete on a piece does the same (U-57, journeys U-57)',
   face: 'tap a wall in the large 3D view (U-28)', copy: 'tile: Copy on a picked door or window', paste: 'tile: Add > Paste after Copy',
   small: 'tile: small 3D above the plan', large: 'tap the small 3D, or View', wall: 'tile: View > a wall', plan: 'tile: Back to the plan', leave: 'tile: Back',
   turn: 'tile: turn buttons while facing a wall', down: 'swipe down on the buttons (U-36)', up: 'swipe up / the handle', fit: 'tile: fit the room',
@@ -40,7 +40,7 @@ const INVENTORY = {
   'fpc:chains': 'always on in the Floor Plan Creator style: chained lines outside every side, thickness | inside length | thickness (U-45, test/fpc-lab.cjs)', 'fpc:handles': 'tap a corner, a wall or the room middle: its handles appear; nothing picked, none (U-45, test/fpc-lab.cjs)', 'fpc:turn': 'pull the round handle below a picked room; catches every 15° (U-45, test/fpc-lab.cjs)', 'fpc:pan': 'drag on empty canvas moves the view (U-45, test/fpc-lab.cjs)', 'fpc:3dpan': 'two fingers move the 3D view (U-45, test/fpc-lab.cjs)', 'fpc:thickness': 'tap a thickness number on a chained line and type it (U-45, test/fpc-lab.cjs)', 'fpc:blueprint': 'the look of the Floor Plan Creator style: navy lines, numbers on the line, short pieces faint, dots at breaks, angle arcs, ring handles, AREA label in a clear spot, thickness in the room when no line carries it (U-46, test/fpc-lab.cjs)', 'fpc:thickness-room': 'tap "walls 4½″" in a room with no thickness piece on its lines and type it (U-46, test/fpc-lab.cjs)'
 };
 /* controls the layout with buttons has that tap to edit replaces with a route above; anything else missing fails */
-const REPLACED = { type: 1, done: 1, walk: 1, main: 1, alt: 1, lock: 1, pin: 1 };
+const REPLACED = { type: 1, done: 1, walk: 1, main: 1, alt: 1 };
 
 const acts = () => { const s = fs.readFileSync(path.join(__dirname, '../src/lab.html'), 'utf8'), i = s.indexOf('function act(name)'), j = s.indexOf('\nfunction ', i + 10); return [...new Set([...s.slice(i, j).matchAll(/case '([a-z]+)'/g)].map(m => m[1]))]; };
 const norm = a => a.split(':')[0];

@@ -62,11 +62,13 @@ test('door and window sizes: typed gaps, width, height; nothing overlaps or leav
   r = P.setOpening(r, d, { left: 12 }).room; close(r.o[0].pos, 12); r = P.setOpening(r, w, { left: 24 }).room; close(r.o[1].pos, 68); r = P.setOpening(r, w, { right: 4 }).room; close(r.o[1].pos, 92); r = P.setOpening(r, d, { width: 36 }).room; close(r.o[0].width, 36);
   assert.equal(P.setOpening(r, d, { width: 100 }).bad.type, 'fit'); assert.equal(P.setOpening(r, d, { left: 60 }).bad.type, 'fit'); assert.equal(P.setOpening(r, w, { up: 60 }).bad.type, 'tall'); assert.equal(P.setHeight(r, 70).bad.type, 'tall'); r = P.setHeight(r, 100).room; assert.ok(r.h.set && r.h.v === 100);
 });
-test('pulling a wall: neighbours grow, a locked size stops it or goes along, a new corner opens a step', () => {
-  let r = rect(); let s = P.slide(r, P.grip(r, 0), -12); assert.deepEqual(lens(s.room), [144, 132, 144, 132]); r = P.setLength(r, r.w[1].id, 120).room; let g = P.grip(r, 0); assert.equal(g.locked, 'set', 'the depth of the room is typed'); assert.ok(!P.grip(r, 1).locked, 'its width is still free');
-  const e = ell(), f = P.setLength(e, e.w[1].id, 72).room; g = P.grip(f, 0); assert.ok(!g.locked); assert.deepEqual(lens(P.slide(f, g, -12).room), [144, 72, 60, 60, 84, 132], 'the wall behind the locked size goes along');
+test('pulling a wall: neighbours grow, a typed size gives way only when it has to, a new corner opens a step (U-57: nothing locks)', () => {
+  let r = rect(); let s = P.slide(r, P.grip(r, 0), -12); assert.deepEqual(lens(s.room), [144, 132, 144, 132]); r = P.setLength(r, r.w[1].id, 120).room; let g = P.grip(r, 0); assert.ok(!g.locked, 'the depth of the room is typed, and the wall still slides');
+  s = P.slide(r, g, -12); assert.deepEqual(lens(s.room), [144, 132, 144, 132]); assert.ok(!s.room.w[1].set && !s.room.w[3].set, 'the typed depth changed, so it is no longer typed'); assert.ok(!P.grip(r, 1).locked, 'its width is still free');
+  const e = ell(), f = P.setLength(e, e.w[1].id, 72).room; g = P.grip(f, 0); assert.ok(!g.locked); assert.deepEqual(lens(P.slide(f, g, -12).room), [144, 72, 60, 60, 84, 132], 'the wall behind the typed size goes along, so the typed size stays');
   let c = P.split(rect(), 0, 60).room; assert.equal(c.w.length, 5); g = P.grip(c, 1); assert.ok(g.step > 0); s = P.slide(c, g, 24); assert.deepEqual(lens(s.room), [60, 24, 84, 96, 144, 120]); assert.equal(P.slide(c, g, .4).d, 0); assert.equal(P.tidy(P.clone(c)).w.length, 5, 'your own corner stays');
-  const p = P.clone(rect()); p.w[0].pin = true; assert.equal(P.grip(p, 0).locked, 'pin'); assert.equal(P.grip(p, 2).locked, undefined);
+  const p = P.clone(rect()); p.w[0].pin = true; assert.equal(P.grip(p, 0).locked, undefined, 'an old place lock is ignored');
+  let t = rect(); for (const i of [0, 1]) t = P.setLength(t, t.w[i].id, [150, 100][i]).room; for (let i = 0; i < 4; i++) assert.ok(!P.grip(t, i).locked, 'every wall slides after typing two sizes, wall ' + i);
 });
 test('pulling a slanted wall keeps its angle; a corner can go anywhere, and be made square again', () => {
   let r = P.slant(rect(), 1, 24).room; const s = P.slide(r, P.grip(r, 1), 12 * Math.SQRT1_2); close(P.legs(s.room, 1).a, 36); close(P.legs(s.room, 1).b, 36);
@@ -156,4 +158,25 @@ test('an angle that cannot turn the wall after the corner turns the wall before 
   const r = P.shape('t'), g = P.setAngle(r, 0, 60); assert.ok(g.room, JSON.stringify(g.bad)); assert.equal(P.check(g.room), null);
   const W = P.walls(g.room), a = W[W.length - 1], b = W[0]; close(180 - Math.acos(a.ux * b.ux + a.uy * b.uy) * 180 / Math.PI, 60, 'corner 0');
   close(W[1].len, 60, 'the wall after the corner keeps its length');
+});
+test('U-57: a split wall becomes one wall again from either piece or its corner, also after a piece was pulled out, keeping doors, notes and sizes', () => {
+  const same = (a, b) => a.p.length === b.p.length && b.p.every(p => a.p.some(q => Math.hypot(q.x - p.x, q.y - p.y) < 1e-6)); let n = 0;
+  for (const make of [rect, ell]) { const r0 = make(); for (let side = 0; side < r0.p.length; side++) { const L = P.walls(r0)[side].len; for (let t = 12; t <= L - 12; t += 6) {
+    const r = P.split(r0, side, t).room, k = r.p.findIndex(p => p.k);
+    for (const i of [k - 1, k].map(v => P.mod(v, r.p.length))) { assert.ok(P.splitOf(r, i), `piece ${i}`); for (const f of [P.join, P.dropWall]) { const d = f(r, i); assert.ok(d.room && same(d.room, r0), `${make.name} side ${side} at ${t}: ${f.name} on piece ${i}`); n++; } }
+    assert.ok(same(P.join(r, k, true).room, r0), 'the split corner'); assert.ok(same(P.dropCorner(r, k).room, r0), 'deleting the split corner');
+    if (make === rect && t % 24 === 0) for (const half of [P.mod(k - 1, r.p.length), k]) for (const pull of [-24, 18]) { const g = P.grip(r, half); const q = P.slide(r, g, pull).room; if (q.p.length === r.p.length) continue;
+      for (let i = 0; i < q.p.length; i++) { if (P.splitOf(q, i)) { assert.ok(same(P.join(q, i).room, r0), `pulled ${pull}, piece ${i}`); n++; } if (P.splitOf(q, i, true)) assert.ok(same(P.join(q, i, true).room, r0), `pulled ${pull}, corner ${i}`); } }
+  } } }
+  assert.ok(n > 100, 'tried ' + n);
+  let r = P.split(rect(), 0, 72).room; const W = P.walls(r);
+  r = P.clone(r); r.o.push({ id: 'd1', kind: 'door', wall: W[1].id, pos: 20, width: 32, up: 0, tall: 80, hold: 'a' }); r.w[0].note = { text: 'window seat', show: true }; r.w[1].note = { text: 'radiator', show: false }; r.w[0].set = r.w[1].set = true;
+  const j = P.join(r, 0).room; assert.equal(j.w.length, 4); const d = j.o.find(o => o.id === 'd1'), w = P.walls(j).find(k => k.id === d.wall); close(P.along(w, d.pos).x, 92, 'the door on the second piece stays where it was'); assert.equal(j.w[0].note.text, 'window seat · radiator', 'both notes stay'); assert.ok(j.w[0].set, 'two typed pieces make a typed wall'); close(P.walls(j)[0].len, 144);
+  assert.equal(P.join(rect(), 0).bad.type, 'nosplit', 'a wall that was never split has nothing to join');
+});
+test('U-57: a second typed size keeps the first where another wall can give; where none can, the first follows and says so', () => {
+  const r0 = rect(); let r = P.setLength(r0, r0.w[0].id, 150).room; let g = P.setLength(r, r.w[1].id, 100); assert.deepEqual(lens(g.room), [150, 100, 150, 100]); assert.ok(g.room.w[0].set && g.room.w[1].set, 'both typed');
+  g = P.setLength(r, r.w[2].id, 160); assert.deepEqual(lens(g.room), [160, 120, 160, 120]); assert.deepEqual(g.also, [r.w[0].id], 'the opposite typed wall follows, and the page names it'); assert.ok(!g.room.w[0].set && g.room.w[2].set, 'the newer size is the typed one');
+  const e0 = ell(); let e = P.setLength(e0, e0.w[0].id, 150).room; e = P.setLength(e, e.w[5].id, 130).room; for (const i of [1, 2, 3, 4]) { const q = P.setLength(e, e.w[i].id, P.walls(e)[i].len + 10).room; close(P.walls(q)[0].len, 150, 'first size kept, wall ' + i); close(P.walls(q)[5].len, 130, 'second size kept, wall ' + i); }
+  for (let i = 0; i < 6; i++) assert.ok(!P.grip(e, i).locked, 'every wall of the L slides with two sizes typed, wall ' + i);
 });
