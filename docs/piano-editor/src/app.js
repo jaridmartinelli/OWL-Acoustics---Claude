@@ -27,8 +27,8 @@ const free = () => size.h < 330 ? { x0: 254, y0: -8, x1: size.w - list.offsetWid
 function refit() { home = D.fit(W(), free(), 50); cam = { ...home }; }
 function draw() {
   if (!size.w || !cam) return; const f = free(), held = g && g.held ? g.held : null, all = g && g.ops ? g.ops : ops();
-  shown = D.draw({ W: W(), ops: all, cam, w: size.w, h: size.h, free: { x0: 2, y0: 2, x1: f.x1 - 2, y1: size.h - 2 }, sel: S.sel, held, layer: layer(), more: keepOff(), noArea: !!ringOf(), floor: pianos().map(p => { const B = P.box(P.outline(p).map(px)); return [[B[0], B[1]], [B[2], B[1]], [B[2], B[3]], [B[0], B[3]]]; }), others: S.others, names: S.names, measure, block: box.hidden ? null : { x0: 0, y0: 0, x1: box.offsetLeft + box.offsetWidth, y1: box.offsetTop + box.offsetHeight } });
-  chart.innerHTML = shown.svg + ringSVG(); $('#fit').hidden = !(Math.abs(cam.s - home.s) > .02 || Math.hypot(cam.ox - home.ox + (home.px - cam.px) * home.s, cam.oy - home.oy + (home.py - cam.py) * home.s) > 6);
+  shown = D.draw({ W: W(), ops: all, cam, w: size.w, h: size.h, free: { x0: 2, y0: 2, x1: f.x1 - 2, y1: size.h - 2 }, sel: S.sel, held, layer: layer(), more: keepOff(), floor: pianos().map(p => { const B = P.box(P.outline(p).map(px)); return [[B[0], B[1]], [B[2], B[1]], [B[2], B[3]], [B[0], B[3]]]; }), others: S.others, names: S.names, measure, block: box.hidden ? null : { x0: 0, y0: 0, x1: box.offsetLeft + box.offsetWidth, y1: box.offsetTop + box.offsetHeight } });
+  chart.innerHTML = shown.svg + seatSVG(); $('#fit').hidden = !(Math.abs(cam.s - home.s) > .02 || Math.hypot(cam.ox - home.ox + (home.px - cam.px) * home.s, cam.oy - home.oy + (home.py - cam.py) * home.s) > 6);
 }
 /* ---------- pianos: how they look ---------- in inches; the picture is scaled to where it is used */
 const n1 = v => +v.toFixed(2), px = q => D.sc(cam, q), pts = Q => 'M' + Q.map(q => n1(q.x) + ' ' + n1(q.y)).join('L') + 'Z', isGrand = p => p.shape === 'grand', kindOf = p => isGrand(p) ? 'grand' : 'upright', sizeText = p => isGrand(p) ? fmt(p.d) + ' long' : p.shape === 'box' ? fmt(p.h) + ' high' : fmt(p.w) + ' wide', plainP = key => ({ ...P.SIZES[key], shape: P.TYPES[P.SIZES[key].type].shape });
@@ -58,18 +58,21 @@ const words = p => { const t = p.name, w = measure(t, 12, 700), k = cam.s, a = p
   const A = P.axes(p), rot = (() => { let d = p.a % 180; if (d > 90.5) d -= 180; if (d < -89.5) d += 180; return d; })(), m0 = px(p), spots = [1, -1].map(v => ({ x: m0.x + A.vx * v * (p.d / 2 * k + 11), y: m0.y + A.vy * v * (p.d / 2 * k + 11) })), inR = q => { const z = D.back(cam, q.x, q.y); return P.inPoly(floor().p, z.x, z.y); }, m = spots.find(inR) || spots[0], B = P.box(floor().p.map(px)), half = Math.abs(Math.cos(rot * Math.PI / 180)) * w / 2 + 5; if (B[2] - B[0] > 2 * half) m.x = D.clamp(m.x, B[0] + half, B[2] - half); return { rows: [t], x: m.x, y: m.y, rot, w, in: 0 }; };
 function layer() {
   const held = g && g.live ? g.live.id : null; return pianos().map(p => {
-    const on = p.id === S.sel && (held !== p.id || /^(rot|slide|twist)$/.test(g.t)), red = bad(p), k = cam.s, f = p.d / 2 - (p.shape === 'slab' ? 1 : 2), deep = 5.9, whites = Math.round((p.keys || 88) * 52 / 88), Wk = Math.min(whites * .925, p.w - 2.5), one = Wk / whites, has = i => [1, 0, 1, 1, 0, 1, 1][i % 7], q = (u0, v0, u1, v1) => pts([[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => px(P.place(p, u, v)))); let black = '';
+    const on = p.id === S.sel && (held !== p.id || TURNING.test(g.t)), red = bad(p), k = cam.s, f = p.d / 2 - (p.shape === 'slab' ? 1 : 2), deep = 5.9, whites = Math.round((p.keys || 88) * 52 / 88), Wk = Math.min(whites * .925, p.w - 2.5), one = Wk / whites, has = i => [1, 0, 1, 1, 0, 1, 1][i % 7], q = (u0, v0, u1, v1) => pts([[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => px(P.place(p, u, v)))); let black = '';
     if (one * k >= 3) { for (let i = 0; i < whites - 1; i++) if (has(i)) black += q(-Wk / 2 + (i + 1) * one - .27, f - deep, -Wk / 2 + (i + 1) * one + .27, f - deep * .38); } else for (let i = 0; i < whites - 1;) { if (!has(i)) { i++; continue; } let j = i; while (j < whites - 1 && has(j)) j++; black += q(-Wk / 2 + (i + 1) * one - .3, f - deep, -Wk / 2 + j * one + .3, f - deep * .45); i = j; }
     const a = px(P.place(p, -p.w / 2, f - deep - 2)), b = px(P.place(p, p.w / 2, f - deep - 2)), t = words(p), c = ' ' + (red ? 'red' : on ? 'on' : held === p.id ? 'held' : '');
     return `<g data-piano="${p.id}"><path class="p-body${c}" d="${pts(P.outline(p).map(px))}"/><path class="p-keys" d="${q(-Wk / 2, f - deep, Wk / 2, f)}"/><path class="p-black" d="${black}"/>${p.shape === 'slab' ? '' : `<path class="p-line" d="M${n1(a.x)} ${n1(a.y)}L${n1(b.x)} ${n1(b.y)}"/>`}${t.rows.map((r, i) => `<text class="p-name${t.in ? on && !red ? ' on' : '' : ' out'}" x="${n1(t.x)}" y="${n1(t.y + (i - (t.rows.length - 1) / 2) * 14 + 4.2)}"${t.rot ? ` transform="rotate(${n1(t.rot)} ${n1(t.x)} ${n1(t.y)})"` : ''}>${esc(r)}</text>`).join('')}</g>`; }).join('');
 }
 // numbers step aside for a piano's own words and body
-const keepOff = () => { const q = ringOf(), sq = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; return [...(q ? [sq(q.x - 19, q.y - 19, q.x + 19, q.y + 19)] : []), ...pianos().flatMap(p => { const t = words(p), B = P.box(P.outline(p).map(px)), T0 = D.quad({ rot: t.rot, w: t.w + 6, h: 14 * t.rows.length + 2 }, t.x, t.y); return picked() ? [T0] : [sq(...B), T0]; })]; };
+const keepOff = () => { const q = seatOf(), sq = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; return [...(q ? [sq(q.x - 9, q.y - 9, q.x + 9, q.y + 9)] : []), ...pianos().flatMap(p => { const t = words(p), B = P.box(P.outline(p).map(px)), T0 = D.quad({ rot: t.rot, w: t.w + 6, h: 14 * t.rows.length + 2 }, t.x, t.y); return picked() ? [T0] : [sq(...B), T0]; })]; };
 
-/* ---------- turning, three ways ---------- all turn the piano on the spot, about the middle of its area */
-const reach = p => { const m = P.middle(p); return Math.max(58, Math.max(...P.outline(p).map(q => Math.hypot(q.x - m.x, q.y - m.y))) * cam.s + 22); };
-function ringOf() { const p = piano(); if (!p || S.way !== 'ring' || g && /moveP|new|two|twist|slide/.test(g.t)) return null; const rot = g && g.t === 'rot' ? g : null, at = rot ? rot.c : P.middle(p), c = px(at), R = rot ? rot.R : reach(p), blocked = (x, y) => x < 20 || y < 20 || x > size.w - list.offsetWidth - 20 || y > size.h - 20 || !box.hidden && x < box.offsetLeft + box.offsetWidth + 18 && y < box.offsetTop + box.offsetHeight + 18; let b = rot ? rot.b : null; if (b === null) { const t = (p.a - 90) * Math.PI / 180; for (const k of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8]) { const a = t + k * Math.PI / 8; if (!blocked(c.x + R * Math.cos(a), c.y + R * Math.sin(a))) { b = a; break; } } if (b === null) b = t; } return { c, R, b, x: c.x + R * Math.cos(b), y: c.y + R * Math.sin(b) }; }
-function ringSVG() { const q = ringOf(); if (!q) return ''; const k = 17, t = q.b * 180 / Math.PI + 90; return `<g class="ringed"><circle class="r-band" cx="${n1(q.c.x)}" cy="${n1(q.c.y)}" r="${n1(q.R)}"/><circle class="r-line" cx="${n1(q.c.x)}" cy="${n1(q.c.y)}" r="${n1(q.R)}"/><circle class="r-knob" cx="${n1(q.x)}" cy="${n1(q.y)}" r="${k}"/><path class="r-ic" d="M-9 1h18M-5-3.500-9 1l4 4.500M5-3.500 9 1 5 5.500" transform="translate(${n1(q.x)} ${n1(q.y)}) rotate(${n1(t)})"/></g>`; }
+/* ---------- turning, five ways ---------- all turn the piano on the spot, about the middle of its area */
+const TURNING = /^(slide|twist|swipe|hold|face)$/;
+/* Point: a stool in front of the keys shows where the player sits; the finger takes it along */
+function seatOf() { const p = piano(); if (!p || S.way !== 'face' || g && !/^(press|face)$/.test(g.t)) return null; const o = px(P.place(p, 0, p.d / 2)), A = P.axes(p), r = isGrand(p) ? 16 : 32; return { x0: o.x, y0: o.y, x: o.x + A.vx * r, y: o.y + A.vy * r, f: g && g.t === 'face' ? g.at : null }; }
+function seatSVG() { const q = seatOf(); if (!q) return ''; const e = q.f || q; return `<g class="seat">${q.f ? `<path class="s-line" d="M${n1(q.x0)} ${n1(q.y0)}L${n1(e.x)} ${n1(e.y)}"/><circle class="s-ring" cx="${n1(e.x)}" cy="${n1(e.y)}" r="30"/>` : ''}<circle class="s-dot" cx="${n1(e.x)}" cy="${n1(e.y)}" r="7"/></g>`; }
+// how far to turn so that the keys look at this spot
+const toward = (p0, c, at) => { const f = D.back(cam, at.x, at.y); return Math.hypot(f.x - c.x, f.y - c.y) * cam.s < 14 ? null : ((Math.atan2(f.y - c.y, f.x - c.x) * 180 / Math.PI - 90 - p0.a) % 360 + 540) % 360 - 180; };
 function turned(p0, deg) {   // where the piano is after turning by deg from where it was when the finger landed
   let d = deg; if (S.catch) { const o = P.offStraight(floor(), p0.a + deg); if (Math.abs(o) < 3) d = deg - o; } return P.spin(floor(), p0, d) || null;
 }
@@ -87,18 +90,19 @@ function hint() {
   let t, warn = false, S0; const o = g && g.held && g.held.id && (g.ops || []).find(q => q.id === g.held.id), p = picked();
   const pp = piano(), hp = pp && pianoHint(pp);
   if (g && g.t === 'newP') { t = g.live ? hp && hp[0] || 'Let go to place it.' : 'Let go here to cancel.'; if (g.live) { S0 = pianoHint(g.live); warn = !!S0[1]; t = S0[0] || 'Let go to place it.'; } }
-  else if (g && /^(rot|slide|twist)$/.test(g.t) && pp) { warn = !!hp[1]; t = hp[0] || lying(pp); }
+  else if (g && TURNING.test(g.t) && pp) { warn = !!hp[1]; t = hp[0] || lying(pp); }
   else if (g && g.t === 'new' && !g.held) t = g.none ? 'No wall has room for it.' : 'Let go here to cancel.';
   else if (o) { const s = g.held.hit; warn = !s && !!tightText(o); t = s ? s.say : warn ? tightText(o) : g.held.mode === 'grip' ? 'Drag across the wall or to the other end to turn it.' : g.held.mode === 'end' ? fmt(o.wd) + ' wide' : g.less ? `Made ${fmt(o.wd)} wide to fit.` : 'Let go to place it.'; }
   else if (note) { t = note.t; warn = note.warn; }
-  else if (pp) { warn = !!hp[1]; t = hp[0] || (S.way === 'ring' ? 'Drag it to move it. Drag the ring to turn it.' : S.way === 'twist' ? 'Drag it to move it. Turn it with two fingers.' : 'Drag it to move it.'); }
+  else if (pp) { warn = !!hp[1]; t = hp[0] || ({ twist: 'Drag it to move it. Twist two fingers to turn it.', swipe: 'Drag it to move it. Slide two fingers left or right to turn it.', hold: 'Drag it to move it. Tap to turn a little, hold to keep turning.', face: 'Drag it to move it. Touch the floor where the player sits.' }[S.way] || 'Drag it to move it.'); }
   else if (p) { const q = tightText(p); warn = !!q; t = q || (p.lockP && p.lockS ? 'Position and size are locked.' : p.lockP ? 'Position is locked.' : p.lockS ? 'Drag it to move it. Size is locked.' : type(p.k).grip ? 'Drag it to move it. Arrows resize. The round one turns it.' : 'Drag it to move it. Arrows resize.'); }
   else t = S.shelf === 'pianos' ? 'Drag a piano left into the room.' : 'Drag a door or window left into the room.';
   hintEl.textContent = t; hintEl.classList.toggle('warn', warn);
 }
 const tile = (act, i, t, more = '') => `<button class="tile" data-act="${act}" ${more}>${ic(i)}${t}</button>`;
+const spinTiles = () => [[-1, 'ccw', 'left'], [1, 'cw', 'right']].map(([d, i, w]) => `<button class="tile" data-spin="${d}" aria-label="Turn ${w}: tap for 5 degrees, hold to keep turning">${ic(i)}Turn ${w}</button>`).join('');
 function dock() {
-  $('[data-act=undo]').setAttribute('aria-disabled', !S.undo.length); $('[data-act=redo]').setAttribute('aria-disabled', !S.redo.length); const o = picked(), p = piano(), row = $('#row2'); row.classList.toggle('turn', !!p && S.way === 'slide'); if (p) { if (p && S.way === 'slide') { if (!$('#strip')) row.innerHTML = stripHTML() + tile('quarter', 'quarter', '¼ turn') + tile('del', 'del', 'Delete').replace('"tile"', '"tile red"'); strip(); } else row.innerHTML = tile('quarter', 'quarter', '¼ turn') + tile('del', 'del', 'Delete').replace('"tile"', '"tile red"'); return; }
+  $('[data-act=undo]').setAttribute('aria-disabled', !S.undo.length); $('[data-act=redo]').setAttribute('aria-disabled', !S.redo.length); const o = picked(), p = piano(), row = $('#row2'); row.classList.toggle('turn', !!p && S.way === 'slide'); if (p) { if (p && S.way === 'slide') { if (!$('#strip')) row.innerHTML = stripHTML() + tile('quarter', 'quarter', '¼ turn') + tile('del', 'del', 'Delete').replace('"tile"', '"tile red"'); strip(); } else if (S.way === 'hold') { if (!$('[data-spin]', row)) row.innerHTML = spinTiles() + tile('quarter', 'quarter', '¼ turn') + tile('del', 'del', 'Delete').replace('"tile"', '"tile red"'); $$('[data-spin]', row).forEach(b => b.classList.toggle('lit', !!(g && g.t === 'hold' && +b.dataset.spin === g.dir))); } else row.innerHTML = tile('quarter', 'quarter', '¼ turn') + tile('del', 'del', 'Delete').replace('"tile"', '"tile red"'); return; }
   row.innerHTML = o ? tile('turn', 'turn', 'Turn', `aria-disabled="${!type(o.k).turns || o.lockP}"`) + tile('copy', 'copy', 'Copy') + tile('lockP', o.lockP ? 'lock' : 'open', 'Position', `aria-pressed="${o.lockP}"`) + tile('lockS', o.lockS ? 'lock' : 'open', 'Size', `aria-pressed="${o.lockS}"`) + tile('del', 'del', 'Delete').replace('"tile"', '"tile red"')
     : tile('room:square', 'sq', 'Square room', `aria-pressed="${S.room === 'square'}"`) + tile('room:odd', 'slant', 'Slanted room', `aria-pressed="${S.room === 'odd'}"`) + tile('clear', 'clear', 'Clear', `aria-disabled="${!ops().length && !saved().length}"`);
 }
@@ -110,7 +114,7 @@ function pair(f, v, src, small) {
 const NAMES = { wd: 'Width', ht: 'Height', top: 'Top', up: 'Bottom', sillD: 'Sill depth', split: 'Leaf split', pd: 'Length', pw: 'Width', ph: 'Height' }, nameOf = f => DIMS[f] && M && M.piano ? DIMS[f](M.o)[0] : NAMES[f];
 const check = (act, on, t) => `<button class="cb" data-act="${act}" role="checkbox" aria-checked="${!!on}"><u>${tick}</u>${t}</button>`;
 function panel() {
-  const pp = piano(); box.classList.toggle('pb', !!pp); if (pp) { box.hidden = !!(g && g.live && !/^(rot|slide|twist)$/.test(g.t)); if (box.hidden || g && g.live) return; box.innerHTML = `<div class="eh"><b>${esc(pp.name)}<small>${sizeText(pp)}</small></b><button class="pill" data-act="menu">${ic('edit')}Edit</button></div>` + (pp.type === 'grand' || pp.type === 'upright' || pp.type === 'small' ? `<div class="seg" role="group" aria-label="Size">${P.KINDS[kindOf(pp)].map(z => `<button data-size="${z}" aria-pressed="${pp.size === z}">${P.SIZES[z].name}<small>${sizeText(plainP(z)).replace(/ (long|high)$/, '')}</small></button>`).join('')}</div>` : ''); return; }
+  const pp = piano(); box.classList.toggle('pb', !!pp); if (pp) { box.hidden = !!(g && g.live && !TURNING.test(g.t)); if (box.hidden || g && g.live) return; box.innerHTML = `<div class="eh"><b>${esc(pp.name)}<small>${sizeText(pp)}</small></b><button class="pill" data-act="menu">${ic('edit')}Edit</button></div>` + (pp.type === 'grand' || pp.type === 'upright' || pp.type === 'small' ? `<div class="seg" role="group" aria-label="Size">${P.KINDS[kindOf(pp)].map(z => `<button data-size="${z}" aria-pressed="${pp.size === z}">${P.SIZES[z].name}<small>${sizeText(plainP(z)).replace(/ (long|high)$/, '')}</small></button>`).join('')}</div>` : ''); return; }
   const o = picked(); box.hidden = !o || !!(g && g.held); if (box.hidden) return;
   if (noting) { if ($('#noteText')) return; box.innerHTML = `<div class="eh"><b>Note on the ${low(o)}</b></div><textarea id="noteText" maxlength="${NOTE}" aria-label="Note, up to ${NOTE} letters" placeholder="Write a note">${esc(noting.text)}</textarea><div class="eo"><span class="count" id="noteCount">${noting.text.length}/${NOTE}</span>${check('noteOn', noting.on, 'Show on chart')}</div><div class="eo"><button class="pill" data-act="noteNo">Cancel</button><button class="pill go" data-act="noteYes">Save</button></div>`; return; }
   box.innerHTML = `<div class="eh"><b>${title(o)}<small>width × height</small></b><button class="pill" data-act="menu">${ic('edit')}Edit</button></div><div class="sizes">${pair('wd', o.wd, 'box')}<span>×</span>${pair('ht', o.ht, 'box')}</div><div class="eo">${check('show', o.show, 'Show Measurement')}<button class="nb" data-act="note" aria-pressed="${!!o.note}" aria-label="${o.note ? 'Note: ' + esc(o.note) : 'Add a note'}">${ic('note')}</button></div>`;
@@ -129,13 +133,15 @@ function under(p) {   // the picked piece's handles first, then the pieces, the 
 }
 stage.addEventListener('pointerdown', e => {
   if (e.target.closest('#box,#list,#mocks,#drop,#kinds') || e.button > 0) return; shutKinds(); if (noting) saveNote(); if (T) { if (!finish()) return; }
+  if (g && (g.t === 'slide' || g.t === 'hold')) return;   // a finger is already turning it from below
   const p = spot(e); fingers.set(e.pointerId, p); try { stage.setPointerCapture(e.pointerId); } catch {}
-  if (fingers.size === 2) { const [a, b] = [...fingers.values()], p0 = saved().find(q => q.id === S.sel); if (g && g.t === 'slide') return; g = p0 && S.way === 'twist' ? { t: 'two', p0, a0: Math.atan2(b.y - a.y, b.x - a.x), sum: 0, last: Math.atan2(b.y - a.y, b.x - a.x), cam: { ...cam }, d: Math.hypot(a.x - b.x, a.y - b.y) || 1, m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } } : { t: 'pinch', cam: { ...cam }, d: Math.hypot(a.x - b.x, a.y - b.y) || 1, m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } }; return render(); }
-  if (fingers.size > 2) return; const q = ringOf(), pp = piano(); if (q && Math.abs(Math.hypot(p.x - q.c.x, p.y - q.c.y) - q.R) < 25) { const b = Math.atan2(p.y - q.c.y, p.x - q.c.x), near = Math.hypot(p.x - q.x, p.y - q.y) < 26; g = { t: 'rot', id: e.pointerId, p, p0: pp, c: P.middle(pp), R: q.R, b: near ? q.b : b, b0: near ? q.b : b, f0: b, last: b, sum: 0 }; return render(); }
+  if (fingers.size === 2) { const [a, b] = [...fingers.values()], p0 = saved().find(q => q.id === S.sel); if (g && g.t === 'slide') return; g = p0 && /^(twist|swipe)$/.test(S.way) ? { t: 'two', p0, a0: Math.atan2(b.y - a.y, b.x - a.x), sum: 0, last: Math.atan2(b.y - a.y, b.x - a.x), cam: { ...cam }, d: Math.hypot(a.x - b.x, a.y - b.y) || 1, m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } } : { t: 'pinch', cam: { ...cam }, d: Math.hypot(a.x - b.x, a.y - b.y) || 1, m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } }; return render(); }
+  if (fingers.size > 2) return; const pp = piano(), at0 = D.back(cam, p.x, p.y), on = pp && S.way === 'face' && P.inPoly(floor().p, at0.x, at0.y) ? underP(p, 3) : 0;
+  if (on === null) { g = { t: 'press', id: e.pointerId, p, face: 1, cam: { ...cam } }; return; }   // the floor beside the picked piano: the keys will look here
   const h = under(p); g = { t: 'press', id: e.pointerId, p, h, cam: { ...cam } };
 });
 function begin() {   // the finger has moved far enough: what is it doing?
-  const { h, p } = g, o = picked();
+  const { h, p } = g, o = picked(); if (g.face) { const p0 = piano(); g = { t: 'face', id: g.id, p0, c: P.middle(p0), at: p }; return; }
   if (h && h.piano && h.piano.id === S.sel) { g = { ...g, t: 'moveP', p0: h.piano, f: h.f }; return; }
   if (h && h.pad && o) { const lock = h.pad.t === 'end' ? o.lockS : o.lockP; if (lock) { tell(h.pad.t === 'end' ? 'Size is locked. Tap Size to unlock it.' : 'Position is locked. Tap Position to unlock it.', 1); g = { ...g, t: 'stuck' }; return render(); } const w = W()[o.w], q = D.back(cam, p.x, p.y), d = (q.x - w.a.x) * w.ux + (q.y - w.a.y) * w.uy; g = { ...g, t: h.pad.t, was: o, ops: ops(), off: h.pad.t === 'end' ? (h.pad.i ? o.pos + o.wd : o.pos) - d : 0, held: { mode: h.pad.t, id: o.id, end: h.pad.i } }; return; }
   if (h && h.o && h.o.id === S.sel) { if (h.o.lockP) { tell('Position is locked. Tap Position to unlock it.', 1); g = { ...g, t: 'stuck' }; return render(); } g = { ...g, t: 'move', was: h.o, ops: ops(), grab: D.clamp((h.d - h.o.pos) / h.o.wd, 0, 1), held: { mode: 'move', id: h.o.id } }; return; }
@@ -143,11 +149,16 @@ function begin() {   // the finger has moved far enough: what is it doing?
 }
 stage.addEventListener('pointermove', e => {
   if (!fingers.has(e.pointerId)) return; const p = spot(e); fingers.set(e.pointerId, p); if (!g) return;
-  if (g.t === 'two') { const [a, b] = [...fingers.values()]; if (!b) return; const n = Math.atan2(b.y - a.y, b.x - a.x), d = wrapA(n - g.last); g.last = n; g.sum += d; if (Math.abs(g.sum) > .1) { g.t = 'twist'; g.from = g.sum; } else if (Math.abs(Math.log(Math.hypot(a.x - b.x, a.y - b.y) / g.d)) > .14) g.t = 'pinch'; else return; if (g.t === 'twist') return render(); }
+  if (g.t === 'two') {   // the first clear move decides, and stays that way until both fingers are up
+    const [a, b] = [...fingers.values()]; if (!b) return; const n = Math.atan2(b.y - a.y, b.x - a.x), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; g.sum += wrapA(n - g.last); g.last = n;
+    if (Math.abs(Math.log(Math.hypot(a.x - b.x, a.y - b.y) / g.d)) > .14) g.t = 'pinch'; else if (S.way === 'twist') { if (Math.abs(g.sum) > .1) { g.t = 'twist'; g.from = g.sum; } } else if (Math.abs(m.x - g.m.x) > 10) { g.t = 'swipe'; g.from = m.x; } else if (Math.abs(m.y - g.m.y) > 16) g.t = 'pinch';
+    if (g.t === 'two') return; if (g.t !== 'pinch') return render();
+  }
+  if (g.t === 'swipe') { const [a, b] = [...fingers.values()]; if (!b) return; spinTo(((a.x + b.x) / 2 - g.from) * RATE); return render(); }
   if (g.t === 'twist') { const [a, b] = [...fingers.values()]; if (!b) return; const n = Math.atan2(b.y - a.y, b.x - a.x); g.sum += wrapA(n - g.last); g.last = n; spinTo((g.sum - g.from) * 180 / Math.PI); return render(); }
   if (g.t === 'pinch') { const [a, b] = [...fingers.values()]; if (!b) return; const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, s = D.clamp(g.cam.s * Math.hypot(a.x - b.x, a.y - b.y) / g.d, .4, 9), q = D.back(g.cam, g.m.x, g.m.y); cam = { s, px: q.x, py: q.y, ox: m.x, oy: m.y }; return draw(); }
   if (e.pointerId !== g.id) return; if (g.t === 'press') { if (Math.hypot(p.x - g.p.x, p.y - g.p.y) < 7) return; begin(); }
-  if (g.t === 'rot') { const n = Math.atan2(p.y - px(g.c).y, p.x - px(g.c).x); g.sum += wrapA(n - g.last); g.last = n; g.b = g.b0 + g.sum; spinTo(g.sum * 180 / Math.PI); return render(); }
+  if (g.t === 'face') { g.at = p; const d = toward(g.p0, g.c, p); if (d !== null) spinTo(d); return render(); }
   if (g.t === 'moveP') { const f = D.back(cam, p.x, p.y), q = { ...g.p0, x: g.p0.x + f.x - g.f.x, y: g.p0.y + f.y - g.f.y }; g.live = P.inside(floor().p, P.outline(g.p0)) ? P.push(floor(), q) || g.live || g.p0 : q; return render(); }
   if (g.t === 'pan') { cam = { ...g.cam, ox: g.cam.ox + p.x - g.p.x, oy: g.cam.oy + p.y - g.p.y }; return draw(); }
   if (g.t === 'move') carry(p, g.was, g.was.wd, g.grab); else if (g.t === 'end' || g.t === 'grip') handle(p); else return; render();
@@ -163,9 +174,10 @@ function handle(p) {
 }
 function lift(e, off) {
   if (!fingers.has(e.pointerId)) return; fingers.delete(e.pointerId); if (!g) return;
-  if (g.t === 'two' || g.t === 'twist') { const k = g; g = fingers.size ? { t: 'stuck' } : null; if (k.live && !off && k.live.a !== k.p0.a) { putP(k.live); tell(''); } return render(); }
+  if (/^(two|twist|swipe)$/.test(g.t)) { const k = g; g = fingers.size ? { t: 'stuck' } : null; if (k.live && !off && k.live.a !== k.p0.a) { putP(k.live); tell(''); } return render(); }
   if (g.t === 'pinch') { g = fingers.size ? { t: 'stuck' } : null; return render(); } if (g.t === 'stuck' && fingers.size) return; if (g.id !== undefined && e.pointerId !== g.id) return;
   const k = g; g = null; if (off) return render();
+  if (k.face) { const p0 = piano(), d = p0 ? toward(p0, P.middle(p0), k.p) : null, q = d !== null && turned(p0, d); if (q && q.a !== p0.a) { putP(q); tell(''); } return render(); }
   if (k.p0) { if (k.live && (k.live.x !== k.p0.x || k.live.y !== k.p0.y || k.live.a !== k.p0.a)) { putP(k.live); tell(''); } return render(); }
   if (k.t === 'press') { const h = k.h; if (h && h.piano) S.sel = h.piano.id; else if (h && h.o && !h.soft) S.sel = h.o.id; else if (!(h && h.pad)) S.sel = null; tell(''); return render(); }
   if (k.o && JSON.stringify(k.o) !== JSON.stringify(k.was)) { change(ops().map(q => q.id === k.o.id ? k.o : q), k.o.id); const t = tightText(k.o); tell(t || (k.less ? `Made ${fmt(k.o.wd)} wide to fit.` : ''), !!t || k.less); }
@@ -176,13 +188,22 @@ stage.addEventListener('wheel', e => { if (e.target.closest('#list,#box')) retur
 stage.addEventListener('contextmenu', e => e.preventDefault());
 
 /* a quick tap on a button that lies on the room, right after a drag there, can miss its click: take it from the finger itself */
-for (const q of ['#mocks', '#box', '#drop', '#kinds', '#row2']) { let at = null; const e0 = $(q); e0.addEventListener('touchstart', e => { const t = e.changedTouches[0]; at = { x: t.clientX, y: t.clientY }; }, { passive: true }); e0.addEventListener('touchend', e => { const t = e.changedTouches[0], b = e.target.closest('button'); if (!b || !at || e.target.closest('#strip') || Math.hypot(t.clientX - at.x, t.clientY - at.y) > 12) return; e.preventDefault(); b.click(); }); }
+for (const q of ['#mocks', '#box', '#drop', '#kinds', '#row2']) { let at = null; const e0 = $(q); e0.addEventListener('touchstart', e => { const t = e.changedTouches[0]; at = { x: t.clientX, y: t.clientY }; }, { passive: true }); e0.addEventListener('touchend', e => { const t = e.changedTouches[0], b = e.target.closest('button'); if (!b || !at || e.target.closest('#strip,[data-spin]') || Math.hypot(t.clientX - at.x, t.clientY - at.y) > 12) return; e.preventDefault(); b.click(); }); }
 
 /* ---------- the slider under the plan ---------- */
 $('#row2').addEventListener('pointerdown', e => { const s = e.target.closest('#strip'), p = piano(); if (!s || !p || e.button > 0) return; e.preventDefault(); try { s.setPointerCapture(e.pointerId); } catch {} g = { t: 'slide', id: e.pointerId, p0: p, x: e.clientX }; render(); });
 $('#row2').addEventListener('pointermove', e => { if (!g || g.t !== 'slide' || e.pointerId !== g.id) return; spinTo((e.clientX - g.x) * RATE); render(); });
 const slid = off => e => { if (!g || g.t !== 'slide' || e.pointerId !== g.id) return; const k = g; g = null; if (!off && k.live && k.live.a !== k.p0.a) { putP(k.live); tell(''); } render(); };
 $('#row2').addEventListener('pointerup', slid(0)); $('#row2').addEventListener('pointercancel', slid(1));
+
+/* ---------- two buttons: a tap is 5 degrees, holding keeps turning, slow first ---------- */
+const STEP = 5, WAIT = 320; let lastTap = null;
+function holding() { if (!g || g.t !== 'hold') return; const s = (performance.now() - g.t0 - WAIT) / 1000; if (s > 0) { g.deg = Math.round(s < 1.5 ? 25 * s + 25 * s * s : 100 * s - 56.25); spinTo(g.dir * g.deg); render(); } requestAnimationFrame(holding); }
+function step(p, dir) { const q = turned(p, dir * STEP); if (!q) return; if (lastTap && lastTap.id === p.id && lastTap.a === p.a && lastTap.n === S.undo.length && performance.now() - lastTap.at < 1200) { S.pianos = { ...S.pianos, [S.room]: saved().map(k => k.id === q.id ? q : k) }; S.redo = []; } else putP(q); lastTap = { id: p.id, a: q.a, n: S.undo.length, at: performance.now() }; tell(''); }   // quick taps in a row are one undo step
+$('#row2').addEventListener('pointerdown', e => { const b = e.target.closest('[data-spin]'), p = piano(); if (!b || !p || g || e.button > 0) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} g = { t: 'hold', id: e.pointerId, p0: p, dir: +b.dataset.spin, deg: 0, t0: performance.now() }; render(); requestAnimationFrame(holding); });
+const held1 = off => e => { if (!g || g.t !== 'hold' || e.pointerId !== g.id) return; const k = g; g = null; if (!off) { if (!k.deg) step(k.p0, k.dir); else if (k.live && k.live.a !== k.p0.a) { putP(k.live); tell(''); } } render(); };
+$('#row2').addEventListener('pointerup', held1(0)); $('#row2').addEventListener('pointercancel', held1(1));
+$('#row2').addEventListener('click', e => { const b = e.target.closest('[data-spin]'), p = piano(); if (b && p && e.detail === 0 && e.isTrusted) { step(p, +b.dataset.spin); render(); } });   // from a keyboard or a screen reader
 
 /* ---------- the drop-down over the list ---------- */
 const SHELF = { doors: 'Doors & windows', pianos: 'Pianos' }, kindsEl = $('#kinds'), dropEl = $('#drop');
@@ -339,8 +360,8 @@ addEventListener('keydown', e => {
 /* ---------- start ---------- */
 $('[data-act=undo]').innerHTML = ic('undo'); $('[data-act=redo]').innerHTML = ic('redo'); $('#fit').innerHTML = ic('fit'); $('#catch').innerHTML = `<u>${tick}</u>Catch when straight`;
 new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h || w === size.w && h === size.h) return; const turn = Math.abs(w - size.w) > 1 || !cam, typing = document.activeElement && document.activeElement.matches('input,textarea'); size = { w, h }; if (turn || !typing && Math.abs(h - (home ? home.h : h)) > 90) { refit(); home.h = h; } render(); }).observe(stage);
-const state = () => ({ room: S.room, sets: S.sets, pianos: S.pianos, shelf: S.shelf, way: S.way, catch: S.catch }), wake = s => { if (!s || !s.sets) return; Object.assign(S, s); D.seen(Math.max(0, ...Object.values(S.sets).flat().map(o => +o.id.slice(1) || 0))); shelf(S.shelf); refit(); render(); };
+const state = () => ({ room: S.room, sets: S.sets, pianos: S.pianos, shelf: S.shelf, way: S.way, catch: S.catch }), wake = s => { if (!s || !s.sets) return; Object.assign(S, s); if (!$(`[data-way="${S.way}"]`)) S.way = 'slide'; D.seen(Math.max(0, ...Object.values(S.sets).flat().map(o => +o.id.slice(1) || 0))); shelf(S.shelf); refit(); render(); };
 try { const hot = window.claude && window.claude.hot; if (hot) { hot.snapshot && hot.snapshot(state); if (typeof hot.ready === 'function') hot.ready(wake); else wake(hot.data); } } catch {}
 document.fonts.ready.then(() => { known.clear(); Promise.all(['500 16px Figtree', '600 11px Figtree', '700 11px Figtree', '700 11px "OWL Signs"'].map(f => document.fonts.load(f, '1′'))).then(() => { known.clear(); render(); }); });
-window.mock = { S, D, P, Find, floor, piano, pianos, bad, inDoor, ringOf, shelf, RATE, get cam() { return cam; }, get shown() { return shown; }, get T() { return T; }, get M() { return M; }, get g() { return g; }, render, refit, reset() { S.sets = start(); S.pianos = none(); S.way = 'slide'; S.catch = false; shelf('pianos'); shutKinds(); g = null; F = null; S.undo = []; S.redo = []; S.sel = null; S.last = {}; S.room = 'square'; T = null; M = null; noting = null; tell(''); menu(); refit(); render(); } };
+window.mock = { S, D, P, Find, floor, piano, pianos, bad, inDoor, seatOf, shelf, RATE, get cam() { return cam; }, get shown() { return shown; }, get T() { return T; }, get M() { return M; }, get g() { return g; }, render, refit, reset() { S.sets = start(); S.pianos = none(); S.way = 'slide'; S.catch = false; shelf('pianos'); shutKinds(); g = null; F = null; S.undo = []; S.redo = []; S.sel = null; S.last = {}; S.room = 'square'; T = null; M = null; noting = null; tell(''); menu(); refit(); render(); } };
 }
