@@ -18,7 +18,7 @@ const arc = (c, n, rad, k = 1) => { const pts = [c]; for (let i = 1; i <= n; i++
   const browser = await chromium.launch(); let bad = 0; const line = (ok, t) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${t}`); };
   /* 1 to 3: a corner pulled around, in two rooms and both directions */
   for (const [name, code, i, k] of [['square room, corner 1', SQ, 1, 1], ['square room, corner 2, leftwards', SQ, 2, -1], ['L room, corner 1', 'P.shape("l")', 1, 1], ['L room, corner 3', 'P.shape("l")', 3, -1]]) {
-    const h = await open('room-lab-e', [414, 810], { browser, calm: true }); await load(h, code, { set: false }); const c = await at(h, i);
+    const h = await open(process.env.PAGE || 'room-lab-e', [414, 810], { browser, calm: true }); await load(h, code, { set: false }); const c = await at(h, i);
     await rec(h); await h.drag(arc(c, 30, 50, k), { step: 4, ms: 16, wobble: 1 }); await h.wait(80);
     const R = (await stop(h)).filter(f => f.drag === 'corner');
     const s = labels(R); line(s.over === 0, `${name}: the angle never covers a handle (${s.over} frames)`); line(s.off === 0, `${name}: no number leaves the drawing (${s.off})`); line(s.jumps <= 4, `${name}: numbers jump ${s.jumps} times against their line or corner (at most 4)${s.jumps > 4 ? ': ' + s.ex.join('; ') : ''}`);
