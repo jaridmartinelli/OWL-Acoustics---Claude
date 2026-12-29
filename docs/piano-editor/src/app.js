@@ -3,11 +3,11 @@ const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [..
 const IC = { undo: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', redo: 'm15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3', edit: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5', copy: 'M9 9h11v11H9zM15 9V4H4v11h5', del: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5.500M13.500 11v5.500', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', open: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 6.700-1.500', turn: 'M4 12a8 8 0 0 1 14-5.300L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.300L4 15M4 20v-5h5', fit: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', note: 'M5 4h14v10.500L13.500 20H5zM13.500 20v-5.500H19M8.500 8.500h7M8.500 12h4', x: 'M6 6l12 12M18 6 6 18', back: 'M8.500 6H20v12H8.500L3 12zM11.500 9.500l5 5M16.500 9.500l-5 5', find: 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 1 0 0-13M15.500 15.500 21 21', down: 'm6 9 6 6 6-6', ccw: 'M4 5v5h5M4.500 10a8 8 0 1 1-.5 4', cw: 'M20 5v5h-5M19.500 10a8 8 0 1 0 .5 4', quarter: 'M5 20a15 15 0 0 1 14-13M14 3l5 4-4 5', left: 'M20 12H5m6-6-6 6 6 6', clear: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', sq: 'M4 5h16v14H4z', slant: 'M4 5h9l7 6v8H4z' };
 const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`, tick = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>';
 const pen = document.createElement('canvas').getContext('2d'), known = new Map(), measure = (t, px, wt) => { const k = px + '|' + wt + '|' + t; if (!known.has(k)) { pen.font = `${wt} ${px}px Figtree,"OWL Signs",sans-serif`; known.set(k, pen.measureText(t).width); } return known.get(k); };
-const NOTE = 40, low = o => title(o).toLowerCase(), stage = $('#stage'), chart = $('#chart'), list = $('#list'), box = $('#box'), keys = $('#keys'), veil = $('#veil'), hintEl = $('#hint');
+const NOTE = 40, low = o => title(o).toLowerCase(), stage = $('#stage'), chart = $('#chart'), list = $('#list'), box = $('#box'), keys = $('#keys'), veil = $('#veil'), hintEl = $('#hint'), bar = $('#bar');
 
 const start = () => ({ square: [D.make('window', { w: 0, pos: 24 }), D.make('door', { w: 1, pos: 62 })], odd: [D.make('window', { w: 2, pos: 30 })] });
 const none = () => ({ square: [], odd: [] });
-const S = { room: 'square', sets: start(), pianos: none(), shelf: 'pianos', way: 'slide', sel: null, others: 'stay', names: true, last: {}, undo: [], redo: [] };
+const S = { room: 'square', sets: start(), pianos: none(), shelf: 'pianos', spot: 'under', sel: null, others: 'stay', names: true, last: {}, undo: [], redo: [] };
 let cam = null, home = null, size = { w: 0, h: 0 }, g = null, T = null, M = null, noting = null, note = null, noteT = 0, shown = null;   // g: the finger's job, T: typing, M: the open menu, note: a message for the hint line
 const W = () => D.walls(S.room), ops = () => S.sets[S.room], picked = () => ops().find(o => o.id === S.sel) || null;
 const saved = () => S.pianos[S.room], pianos = () => g && g.live ? saved().some(p => p.id === g.live.id) ? saved().map(p => p.id === g.live.id ? g.live : p) : [...saved(), g.live] : saved(), piano = () => pianos().find(p => p.id === S.sel) || null;
@@ -23,12 +23,12 @@ function walk(from, to, word) { if (!from.length) return tell('Nothing to ' + wo
 function tell(t, warn) { note = t ? { t, warn } : null; clearTimeout(noteT); if (t) noteT = setTimeout(() => { note = null; hint(); }, warn ? 7000 : 4500); }
 
 /* ---------- the picture ---------- */
-const free = () => size.h < 330 ? { x0: 254, y0: -8, x1: size.w - list.offsetWidth, y1: size.h + 6 } : { x0: 0, y0: 156, x1: size.w - list.offsetWidth, y1: size.h - 54 };   // a phone on its side: the box stands beside the room
+const free = () => size.h < 330 ? { x0: 254, y0: -8, x1: size.w - list.offsetWidth, y1: size.h + 6 } : { x0: 0, y0: 156, x1: size.w - list.offsetWidth, y1: size.h - (S.spot === 'under' ? 76 : 54) };   // a phone on its side: the box stands beside the room
 function refit() { home = D.fit(W(), free(), 50); cam = { ...home }; }
 function draw() {
   if (!size.w || !cam) return; const f = free(), held = g && g.held ? g.held : null, all = g && g.ops ? g.ops : ops();
   shown = D.draw({ W: W(), ops: all, cam, w: size.w, h: size.h, free: { x0: 2, y0: 2, x1: f.x1 - 2, y1: size.h - 2 }, sel: S.sel, held, layer: layer(), more: keepOff(), floor: lineBoxes().concat(pianos().map(p => { const B = P.box(P.outline(p).map(px)); return [[B[0], B[1]], [B[2], B[1]], [B[2], B[3]], [B[0], B[3]]]; })), others: S.others, names: S.names, measure, block: box.hidden ? null : { x0: 0, y0: 0, x1: box.offsetLeft + box.offsetWidth, y1: box.offsetTop + box.offsetHeight } });
-  chart.innerHTML = shown.svg + seatSVG(); $('#fit').hidden = !(Math.abs(cam.s - home.s) > .02 || Math.hypot(cam.ox - home.ox + (home.px - cam.px) * home.s, cam.oy - home.oy + (home.py - cam.py) * home.s) > 6);
+  chart.innerHTML = shown.svg; placeBar(); $('#fit').hidden = !(Math.abs(cam.s - home.s) > .02 || Math.hypot(cam.ox - home.ox + (home.px - cam.px) * home.s, cam.oy - home.oy + (home.py - cam.py) * home.s) > 6);
 }
 /* ---------- pianos: how they look ---------- in inches; the picture is scaled to where it is used */
 const n1 = v => +v.toFixed(2), px = q => D.sc(cam, q), pts = Q => 'M' + Q.map(q => n1(q.x) + ' ' + n1(q.y)).join('L') + 'Z', isGrand = p => p.shape === 'grand', kindOf = p => isGrand(p) ? 'grand' : 'upright', sizeText = p => isGrand(p) ? fmt(p.d) + ' long' : p.shape === 'box' ? fmt(p.h) + ' high' : fmt(p.w) + ' wide', plainP = key => ({ ...P.SIZES[key], shape: P.TYPES[P.SIZES[key].type].shape });
@@ -64,15 +64,10 @@ function layer() {
     return `<g data-piano="${p.id}"><path class="p-body${c}" d="${pts(P.outline(p).map(px))}"/><path class="p-keys" d="${q(-Wk / 2, f - deep, Wk / 2, f)}"/><path class="p-black" d="${black}"/>${p.shape === 'slab' ? '' : `<path class="p-line" d="M${n1(a.x)} ${n1(a.y)}L${n1(b.x)} ${n1(b.y)}"/>`}${t.rows.map((r, i) => `<text class="p-name${t.in ? on && !red ? ' on' : '' : ' out'}" x="${n1(t.x)}" y="${n1(t.y + (i - (t.rows.length - 1) / 2) * 14 + 4.2)}"${t.rot ? ` transform="rotate(${n1(t.rot)} ${n1(t.x)} ${n1(t.y)})"` : ''}>${esc(r)}</text>`).join('')}</g>`; }).join('');
 }
 // numbers step aside for a piano's own words and body
-const keepOff = () => { const q = seatOf(), sq = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; return [...(q ? [sq(q.x - 9, q.y - 9, q.x + 9, q.y + 9)] : []), ...pianos().flatMap(p => { const t = words(p), B = P.box(P.outline(p).map(px)), T0 = D.quad({ rot: t.rot, w: t.w + 6, h: 14 * t.rows.length + 2 }, t.x, t.y); return picked() ? [T0] : [sq(...B), T0]; })]; };
+const keepOff = () => { const sq = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; return pianos().flatMap(p => { const t = words(p), B = P.box(P.outline(p).map(px)), T0 = D.quad({ rot: t.rot, w: t.w + 6, h: 14 * t.rows.length + 2 }, t.x, t.y); return picked() ? [T0] : [sq(...B), T0]; }); };
 
-/* ---------- turning, five ways ---------- all turn the piano on the spot, about the middle of its area */
-const TURNING = /^(slide|twist|swipe|hold|face)$/;
-/* Point: a stool in front of the keys shows where the player sits; the finger takes it along */
-function seatOf() { const p = piano(); if (!p || S.way !== 'face' || g && !/^(press|face)$/.test(g.t)) return null; const o = px(P.place(p, 0, p.d / 2)), A = P.axes(p), r = isGrand(p) ? 16 : 32; return { x0: o.x, y0: o.y, x: o.x + A.vx * r, y: o.y + A.vy * r, f: g && g.t === 'face' ? g.at : null }; }
-function seatSVG() { const q = seatOf(); if (!q) return ''; const e = q.f || q; return `<g class="seat">${q.f ? `<path class="s-line" d="M${n1(q.x0)} ${n1(q.y0)}L${n1(e.x)} ${n1(e.y)}"/><circle class="s-ring" cx="${n1(e.x)}" cy="${n1(e.y)}" r="30"/>` : ''}<circle class="s-dot" cx="${n1(e.x)}" cy="${n1(e.y)}" r="7"/></g>`; }
-// how far to turn so that the keys look at this spot
-const toward = (p0, c, at) => { const f = D.back(cam, at.x, at.y); return Math.hypot(f.x - c.x, f.y - c.y) * cam.s < 14 ? null : ((Math.atan2(f.y - c.y, f.x - c.x) * 180 / Math.PI - 90 - p0.a) % 360 + 540) % 360 - 180; };
+/* ---------- turning: one bar ---------- an arrow at each end, a ruler between. All turn the piano on the spot, about the middle of its area */
+const TURNING = /^(bar|slide|hold)$/;   // bar: a finger is down on it and has not said yet what it wants
 function turned(p0, deg) {   // where the piano is after turning by deg from where it was when the finger landed
   return P.spin(floor(), p0, Guides.angle(floor(), p0, deg, 2.5)) || null;
 }
@@ -82,7 +77,9 @@ const CATCH = 6; let glow = null, glowT = 0;   // px a moving piano reaches for 
 const nearLine = q => P.inside(floor().p, P.outline(q)) ? Guides.snap(floor(), q, CATCH / cam.s) : q;
 const signs = q => { const L = Guides.on(floor(), q).map(k => k.id); if (Math.abs(P.offStraight(floor(), q.a)) < .01) L.push('straight'); return L; };
 function ride(q) { const L = signs(q), was = g.L || (g.p0 ? signs(g.p0) : []); if (L.some(k => !was.includes(k))) buzz(); g.L = L; g.live = q; }   // a tick in the finger on every new line
-function drop(q) { putP(q); glow = { id: q.id, end: performance.now() + 2200 }; clearTimeout(glowT); glowT = setTimeout(() => { glow = null; if (!g) { draw(); hint(); } }, 2250); }
+const fade = id => { glow = { id, end: performance.now() + 2200 }; clearTimeout(glowT); glowT = setTimeout(() => { glow = null; if (!g) { draw(); hint(); } }, 2250); };
+function drop(q) { putP(q); fade(q.id); }
+const ride2 = (p, q) => { const was = signs(p); if (signs(q).some(k => !was.includes(k))) buzz(); };
 const lit = () => g ? g.live || null : glow && performance.now() < glow.end ? saved().find(q => q.id === glow.id) || null : null;
 function lineBoxes() {   // the area's own words keep off the lines
   const p = lit(); if (!p) return []; const L = Guides.on(floor(), p), out = L.flatMap(k => k.lines()).map(l => { const [a, b] = l.map(px), n = Math.hypot(b.x - a.x, b.y - a.y) || 1, x = -(b.y - a.y) / n * 3, y = (b.x - a.x) / n * 3; return [[a.x + x, a.y + y], [b.x + x, b.y + y], [b.x - x, b.y - y], [a.x - x, a.y - y]]; });
@@ -96,11 +93,24 @@ function reading(p) {   // what the lines mean, in one line of words
   const L = Guides.on(floor(), p), s = L.find(k => k.kind !== 'mid' && !(k.kind === 'nook' && !k.needs)), m = L.filter(k => k.kind === 'mid'); if (s) return s.kind === 'ear' ? 'Good spot for the player’s ears: 38% along the room.' : s.kind === 'wall' ? `Good spot for an upright: ${s.say}.` : `Good spot for a grand: ${s.say}.`; if (m.length > 1) { const B = P.box(floor().p), W0 = Math.max(B[2] - B[0], B[3] - B[1]) * .97, H0 = Math.min(B[2] - B[0], B[3] - B[1]) * .97, K = Guides.pairs(floor(), p).map(k => k.len).sort((x, y) => y - x); return K[0] >= W0 && K[1] >= H0 ? 'Center of the room.' : 'Centered both ways.'; } if (m.length) return m[0].say + '.'; return L.length ? 'Square across the corner.' : '';
 }
 const lying = p => { const o = Math.abs(P.offStraight(floor(), p.a)); return o < .5 ? 'Straight with a wall' : `${Math.round(o) || 1}° off straight`; };
-const stripHTML = () => `<div id="strip" role="slider" tabindex="0" aria-label="Turn the piano" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"><span>${ic('ccw').replace('"ic"', '"ic l"')}${ic('cw').replace('"ic"', '"ic r"')}</span><i></i><u></u></div>`;
+/* the ruler: a short mark every 5 degrees, a tall one where the piano lies straight with a wall. An arrow's tap goes to the next mark, so buttons and slider walk the same ruler */
+const talls = () => [...new Set(P.walls(floor()).map(k => ((Math.atan2(k.uy, k.ux) * 180 / Math.PI) % 90 + 90) % 90).map(k => k > 89.99 ? 0 : +k.toFixed(3)))];
+function marks(lo, hi) { const out = []; for (const k of talls()) for (let a = Math.ceil((lo - 5 - k) / 90) * 90 + k; a <= hi + 5; a += 90) out.push({ a, tall: 1 }); const big = out.slice(); for (let a = Math.ceil(lo / 5) * 5; a <= hi; a += 5) if (!big.some(k => Math.abs(k.a - a) < 2.5)) out.push({ a }); return out.filter(k => k.a >= lo - 1e-6 && k.a <= hi + 1e-6).sort((x, y) => x.a - y.a); }
+const nextMark = (a, dir) => { const L = marks(a - 14, a + 14).filter(k => (k.a - a) * dir > 2.55); return (dir > 0 ? L[0] : L[L.length - 1]).a; };   // never a step too small to see
 function strip() {
-  const e = $('#strip'), p = piano(); if (!e || !p) return; const i = $('i', e), w = i.clientWidth, on = !!(g && g.t === 'slide'), GEAR = 1 / RATE; let h = ''; e.classList.toggle('on', on); for (let a = Math.ceil((p.a - w / 2 / GEAR) / 5) * 5; a <= p.a + w / 2 / GEAR; a += 5) h += `<b style="left:${n1(w / 2 + (p.a - a) * GEAR)}px;height:9px"></b>`;   // the marks travel with the thumb; the tall ones are where it lies straight with a wall
-  const S1 = new Set(P.walls(floor()).map(k => ((Math.atan2(k.uy, k.ux) * 180 / Math.PI) % 90 + 90) % 90).map(k => k > 89.99 ? 0 : +k.toFixed(3))); for (const k of S1) for (let a = Math.ceil((p.a - w / 2 / GEAR - k) / 90) * 90 + k; a <= p.a + w / 2 / GEAR; a += 90) h += `<b class="tall" style="left:${n1(w / 2 + (p.a - a) * GEAR)}px;height:20px"></b>`; i.innerHTML = h; $('u', e).textContent = 'Slide to turn'; e.setAttribute('aria-valuenow', Math.round(p.a) % 360); e.setAttribute('aria-valuetext', lying(p));
+  const p = piano(); if (!p || bar.hidden) return; const w = $('i', bar).clientWidth, GEAR = 1 / RATE, far = w / 2 / GEAR + 9, on = !!(g && g.t === 'slide'); $('#strip').classList.toggle('on', on); $$('[data-spin]', bar).forEach(b => b.classList.toggle('lit', !!(g && g.t !== 'slide' && TURNING.test(g.t) && +b.dataset.spin === g.dir)));
+  $('s', bar).innerHTML = marks(p.a - far, p.a + far).map(k => `<b${k.tall ? ' class="tall"' : ''} style="left:${n1(w / 2 + (p.a - k.a) * GEAR)}px"></b>`).join('');   // the marks travel with the thumb
+  const e = $('#strip'); e.setAttribute('aria-valuenow', Math.round(p.a) % 360); e.setAttribute('aria-valuetext', lying(p));
 }
+const calm = matchMedia('(prefers-reduced-motion:reduce)'), glide = d => { if (!calm.matches && $('s', bar).animate) $('s', bar).animate([{ transform: `translateX(${n1(-d / RATE)}px)` }, { transform: 'none' }], { duration: 150, easing: 'ease-out' }); };   // after a tap the ruler rolls one mark on
+/* where it sits */
+function placeBar() {
+  const p = piano(), near = S.spot === 'near', was = bar.hidden; bar.hidden = !p || !!g && (near && g.t === 'moveP' || /^newP?$/.test(g.t)); stage.classList.toggle('under', !bar.hidden && !near); bar.classList.toggle('near', near); if (bar.hidden) return; if (!near) { bar.style.left = bar.style.top = ''; return; } if (g && TURNING.test(g.t) && !was) return;   // it never moves under the finger
+  const c = px(P.middle(p)), R = Math.hypot(p.w, p.d) / 2 * cam.s + 10, w = bar.offsetWidth, h = bar.offsetHeight, X1 = size.w - list.offsetWidth - w - 6, bx = box.hidden ? 0 : box.offsetLeft + box.offsetWidth + 6, by = box.hidden ? 0 : box.offsetTop + box.offsetHeight + 6, fits = y => y >= 4 && y + h <= size.h - 4; let best = null;
+  for (const [y, o] of [[c.y + R, 0], [c.y - R - h, 1], [size.h - h - 8, 2], [8, 3]]) { if (!fits(y)) continue; let x = D.clamp(c.x - w / 2, 6, X1); if (x < bx && y < by) { if (bx > X1) continue; x = bx; } const cost = o * 40 + Math.abs(x + w / 2 - c.x) * .3; if (!best || cost < best.cost) best = { cost, x, y }; }
+  bar.style.left = n1(best ? best.x : 6) + 'px'; bar.style.top = n1(best ? best.y : size.h - h - 8) + 'px';
+}
+const turnText = p => pianoHint(p)[0] || reading(p) || lying(p); let sayEnd = 0, sayT = 0; const speak = () => { sayEnd = performance.now() + 1500; clearTimeout(sayT); sayT = setTimeout(() => { if (!g) render(); }, 1520); };   // the words stay a moment after the finger is up
 const RATE = .6;   // degrees for one pixel of thumb: a quarter turn is 150 px, about an inch
 function tightText(o) { const r = D.room4(W(), g && g.ops ? g.ops : ops(), o); return r ? `${title(o)} needs ${fmt(r.need)} of wall ${r.both ? 'on both sides' : 'to slide along'}. There is ${fmt(r.have)}.` : ''; }
 function pianoHint(p) { const f = floor(); if (!P.inside(f.p, P.outline(p))) return [P.anyFit(f, p) ? 'It doesn’t fit there.' : 'Too big for this room.', 1]; if (bad(p)) return ['Two pianos overlap.', 1]; if (inDoor(p)) return ['In the way of the door.', 1]; return ['', 0]; }
@@ -113,16 +123,17 @@ function hint() {
   else if (g && g.t === 'new' && !g.held) t = g.none ? 'No wall has room for it.' : 'Let go here to cancel.';
   else if (o) { const s = g.held.hit; warn = !s && !!tightText(o); t = s ? s.say : warn ? tightText(o) : g.held.mode === 'grip' ? 'Drag across the wall or to the other end to turn it.' : g.held.mode === 'end' ? fmt(o.wd) + ' wide' : g.less ? `Made ${fmt(o.wd)} wide to fit.` : 'Let go to place it.'; }
   else if (note) { t = note.t; warn = note.warn; }
+  else if (pp && !g && performance.now() < sayEnd) { warn = !!hp[1]; t = turnText(pp); }
   else if (pp && !g && !hp[1] && lit() && reading(pp)) t = reading(pp);
-  else if (pp) { warn = !!hp[1]; t = hp[0] || ({ twist: 'Drag it to move it. Twist two fingers to turn it.', swipe: 'Drag it to move it. Slide two fingers left or right to turn it.', hold: 'Drag it to move it. Tap to turn a little, hold to keep turning.', face: 'Drag it to move it. Touch the floor where the player sits.' }[S.way] || 'Drag it to move it.'); }
+  else if (pp) { warn = !!hp[1]; t = hp[0] || 'Drag it to move it. Tap an arrow or slide to turn it.'; }
   else if (p) { const q = tightText(p); warn = !!q; t = q || (p.lockP && p.lockS ? 'Position and size are locked.' : p.lockP ? 'Position is locked.' : p.lockS ? 'Drag it to move it. Size is locked.' : type(p.k).grip ? 'Drag it to move it. Arrows resize. The round one turns it.' : 'Drag it to move it. Arrows resize.'); }
   else t = S.shelf === 'pianos' ? 'Drag a piano left into the room.' : 'Drag a door or window left into the room.';
   hintEl.textContent = t; hintEl.classList.toggle('warn', warn);
+  const up = pp && S.spot === 'under' && !note && (g ? g.t === 'slide' || g.t === 'hold' : performance.now() < sayEnd), e = $('#say'); e.hidden = !up; hintEl.classList.toggle('hush', !!up); if (up) { e.textContent = t; e.classList.toggle('warn', warn); }   // the hand hides the line below the bar, so the words come up above it
 }
 const tile = (act, i, t, more = '') => `<button class="tile" data-act="${act}" ${more}>${ic(i)}${t}</button>`;
-const spinTiles = () => [[-1, 'ccw', 'left'], [1, 'cw', 'right']].map(([d, i, w]) => `<button class="tile" data-spin="${d}" aria-label="Turn ${w}: tap for 5 degrees, hold to keep turning">${ic(i)}Turn ${w}</button>`).join('');
 function dock() {
-  $('[data-act=undo]').setAttribute('aria-disabled', !S.undo.length); $('[data-act=redo]').setAttribute('aria-disabled', !S.redo.length); const o = picked(), p = piano(), row = $('#row2'); row.classList.toggle('turn', !!p && S.way === 'slide'); if (p) { if (p && S.way === 'slide') { if (!$('#strip')) row.innerHTML = stripHTML() + tile('quarter', 'quarter', '¼ turn') + tile('del', 'del', 'Delete').replace('"tile"', '"tile red"'); strip(); } else if (S.way === 'hold') { if (!$('[data-spin]', row)) row.innerHTML = spinTiles() + tile('quarter', 'quarter', '¼ turn') + tile('del', 'del', 'Delete').replace('"tile"', '"tile red"'); $$('[data-spin]', row).forEach(b => b.classList.toggle('lit', !!(g && g.t === 'hold' && +b.dataset.spin === g.dir))); } else row.innerHTML = tile('quarter', 'quarter', '¼ turn') + tile('del', 'del', 'Delete').replace('"tile"', '"tile red"'); return; }
+  $('[data-act=undo]').setAttribute('aria-disabled', !S.undo.length); $('[data-act=redo]').setAttribute('aria-disabled', !S.redo.length); const o = picked(), p = piano(), row = $('#row2'); if (p) { row.innerHTML = tile('quarter', 'quarter', '¼ turn') + tile('del', 'del', 'Delete').replace('"tile"', '"tile red"'); return; }
   row.innerHTML = o ? tile('turn', 'turn', 'Turn', `aria-disabled="${!type(o.k).turns || o.lockP}"`) + tile('copy', 'copy', 'Copy') + tile('lockP', o.lockP ? 'lock' : 'open', 'Position', `aria-pressed="${o.lockP}"`) + tile('lockS', o.lockS ? 'lock' : 'open', 'Size', `aria-pressed="${o.lockS}"`) + tile('del', 'del', 'Delete').replace('"tile"', '"tile red"')
     : tile('room:square', 'sq', 'Square room', `aria-pressed="${S.room === 'square'}"`) + tile('room:odd', 'slant', 'Slanted room', `aria-pressed="${S.room === 'odd'}"`) + tile('clear', 'clear', 'Clear', `aria-disabled="${!ops().length && !saved().length}"`);
 }
@@ -139,7 +150,7 @@ function panel() {
   if (noting) { if ($('#noteText')) return; box.innerHTML = `<div class="eh"><b>Note on the ${low(o)}</b></div><textarea id="noteText" maxlength="${NOTE}" aria-label="Note, up to ${NOTE} letters" placeholder="Write a note">${esc(noting.text)}</textarea><div class="eo"><span class="count" id="noteCount">${noting.text.length}/${NOTE}</span>${check('noteOn', noting.on, 'Show on chart')}</div><div class="eo"><button class="pill" data-act="noteNo">Cancel</button><button class="pill go" data-act="noteYes">Save</button></div>`; return; }
   box.innerHTML = `<div class="eh"><b>${title(o)}<small>width × height</small></b><button class="pill" data-act="menu">${ic('edit')}Edit</button></div><div class="sizes">${pair('wd', o.wd, 'box')}<span>×</span>${pair('ht', o.ht, 'box')}</div><div class="eo">${check('show', o.show, 'Show Measurement')}<button class="nb" data-act="note" aria-pressed="${!!o.note}" aria-label="${o.note ? 'Note: ' + esc(o.note) : 'Add a note'}">${ic('note')}</button></div>`;
 }
-function render() { panel(); draw(); dock(); hint(); pad(); const on = !!(g && (g.t === 'new' || g.t === 'newP') && g.on); $('#bin').hidden = !on; stage.classList.toggle('held', on); $('#bin').classList.toggle('over', on && !g.held && !g.live && !g.none); $$('[data-way]').forEach(b => b.setAttribute('aria-pressed', b.dataset.way === S.way)); }
+function render() { panel(); draw(); strip(); dock(); hint(); pad(); const on = !!(g && (g.t === 'new' || g.t === 'newP') && g.on); $('#bin').hidden = !on; stage.classList.toggle('held', on); $('#bin').classList.toggle('over', on && !g.held && !g.live && !g.none); $$('[data-spot]').forEach(b => b.setAttribute('aria-pressed', b.dataset.spot === S.spot)); }
 
 /* ---------- fingers on the room ---------- */
 const spot = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }, fingers = new Map(), buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch {} };
@@ -152,16 +163,15 @@ function under(p) {   // the picked piece's handles first, then the pieces, the 
   return hit || underP(p, 12);
 }
 stage.addEventListener('pointerdown', e => {
-  if (e.target.closest('#box,#list,#mocks,#drop,#kinds') || e.button > 0) return; shutKinds(); if (noting) saveNote(); if (T) { if (!finish()) return; }
-  if (g && (g.t === 'slide' || g.t === 'hold')) return;   // a finger is already turning it from below
+  if (e.target.closest('#box,#list,#mocks,#drop,#kinds,#bar') || e.button > 0) return; shutKinds(); if (noting) saveNote(); if (T) { if (!finish()) return; }
+  if (g && TURNING.test(g.t)) return;   // a finger is already turning it on the bar
   const p = spot(e); fingers.set(e.pointerId, p); try { stage.setPointerCapture(e.pointerId); } catch {}
-  if (fingers.size === 2) { const [a, b] = [...fingers.values()], p0 = saved().find(q => q.id === S.sel); if (g && g.t === 'slide') return; g = p0 && /^(twist|swipe)$/.test(S.way) ? { t: 'two', p0, a0: Math.atan2(b.y - a.y, b.x - a.x), sum: 0, last: Math.atan2(b.y - a.y, b.x - a.x), cam: { ...cam }, d: Math.hypot(a.x - b.x, a.y - b.y) || 1, m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } } : { t: 'pinch', cam: { ...cam }, d: Math.hypot(a.x - b.x, a.y - b.y) || 1, m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } }; return render(); }
-  if (fingers.size > 2) return; const pp = piano(), at0 = D.back(cam, p.x, p.y), on = pp && S.way === 'face' && P.inPoly(floor().p, at0.x, at0.y) ? underP(p, 3) : 0;
-  if (on === null) { g = { t: 'press', id: e.pointerId, p, face: 1, cam: { ...cam } }; return; }   // the floor beside the picked piano: the keys will look here
+  if (fingers.size === 2) { const [a, b] = [...fingers.values()]; g = { t: 'pinch', cam: { ...cam }, d: Math.hypot(a.x - b.x, a.y - b.y) || 1, m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } }; return render(); }
+  if (fingers.size > 2) return;
   const h = under(p); g = { t: 'press', id: e.pointerId, p, h, cam: { ...cam } };
 });
 function begin() {   // the finger has moved far enough: what is it doing?
-  const { h, p } = g, o = picked(); if (g.face) { const p0 = piano(); g = { t: 'face', id: g.id, p0, c: P.middle(p0), at: p }; return; }
+  const { h, p } = g, o = picked();
   if (h && h.piano && h.piano.id === S.sel) { g = { ...g, t: 'moveP', p0: h.piano, f: h.f }; return; }
   if (h && h.pad && o) { const lock = h.pad.t === 'end' ? o.lockS : o.lockP; if (lock) { tell(h.pad.t === 'end' ? 'Size is locked. Tap Size to unlock it.' : 'Position is locked. Tap Position to unlock it.', 1); g = { ...g, t: 'stuck' }; return render(); } const w = W()[o.w], q = D.back(cam, p.x, p.y), d = (q.x - w.a.x) * w.ux + (q.y - w.a.y) * w.uy; g = { ...g, t: h.pad.t, was: o, ops: ops(), off: h.pad.t === 'end' ? (h.pad.i ? o.pos + o.wd : o.pos) - d : 0, held: { mode: h.pad.t, id: o.id, end: h.pad.i } }; return; }
   if (h && h.o && h.o.id === S.sel) { if (h.o.lockP) { tell('Position is locked. Tap Position to unlock it.', 1); g = { ...g, t: 'stuck' }; return render(); } g = { ...g, t: 'move', was: h.o, ops: ops(), grab: D.clamp((h.d - h.o.pos) / h.o.wd, 0, 1), held: { mode: 'move', id: h.o.id } }; return; }
@@ -169,21 +179,12 @@ function begin() {   // the finger has moved far enough: what is it doing?
 }
 stage.addEventListener('pointermove', e => {
   if (!fingers.has(e.pointerId)) return; const p = spot(e); fingers.set(e.pointerId, p); if (!g) return;
-  if (g.t === 'two') {   // the first clear move decides, and stays that way until both fingers are up
-    const [a, b] = [...fingers.values()]; if (!b) return; const n = Math.atan2(b.y - a.y, b.x - a.x), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; g.sum += wrapA(n - g.last); g.last = n;
-    if (Math.abs(Math.log(Math.hypot(a.x - b.x, a.y - b.y) / g.d)) > .14) g.t = 'pinch'; else if (S.way === 'twist') { if (Math.abs(g.sum) > .1) { g.t = 'twist'; g.from = g.sum; } } else if (Math.abs(m.x - g.m.x) > 10) { g.t = 'swipe'; g.from = m.x; } else if (Math.abs(m.y - g.m.y) > 16) g.t = 'pinch';
-    if (g.t === 'two') return; if (g.t !== 'pinch') return render();
-  }
-  if (g.t === 'swipe') { const [a, b] = [...fingers.values()]; if (!b) return; spinTo(((a.x + b.x) / 2 - g.from) * RATE); return render(); }
-  if (g.t === 'twist') { const [a, b] = [...fingers.values()]; if (!b) return; const n = Math.atan2(b.y - a.y, b.x - a.x); g.sum += wrapA(n - g.last); g.last = n; spinTo((g.sum - g.from) * 180 / Math.PI); return render(); }
   if (g.t === 'pinch') { const [a, b] = [...fingers.values()]; if (!b) return; const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, s = D.clamp(g.cam.s * Math.hypot(a.x - b.x, a.y - b.y) / g.d, .4, 9), q = D.back(g.cam, g.m.x, g.m.y); cam = { s, px: q.x, py: q.y, ox: m.x, oy: m.y }; return draw(); }
   if (e.pointerId !== g.id) return; if (g.t === 'press') { if (Math.hypot(p.x - g.p.x, p.y - g.p.y) < 7) return; begin(); }
-  if (g.t === 'face') { g.at = p; const d = toward(g.p0, g.c, p); if (d !== null) spinTo(d); return render(); }
   if (g.t === 'moveP') { const f = D.back(cam, p.x, p.y), q = { ...g.p0, x: g.p0.x + f.x - g.f.x, y: g.p0.y + f.y - g.f.y }; ride(P.inside(floor().p, P.outline(g.p0)) ? nearLine(P.push(floor(), q) || g.live || g.p0) : q); return render(); }
   if (g.t === 'pan') { cam = { ...g.cam, ox: g.cam.ox + p.x - g.p.x, oy: g.cam.oy + p.y - g.p.y }; return draw(); }
   if (g.t === 'move') carry(p, g.was, g.was.wd, g.grab); else if (g.t === 'end' || g.t === 'grip') handle(p); else return; render();
 });
-const wrapA = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 function carry(p, o, want, grab) {
   const r = D.slide(W(), ops(), o, D.back(cam, p.x, p.y), want, grab, cam.s, g.held && g.held.hit, o.lockS); g.none = !r; if (!r) { g.held = null; g.ops = null; return; }
   const all = ops(), was = g.held && g.held.hit; g.o = r.o; g.less = r.less; g.ops = all.some(q => q.id === o.id) ? all.map(q => q.id === o.id ? r.o : q) : [...all, r.o]; g.held = { mode: g.t, id: o.id, hit: r.hit }; if (r.hit && (!was || was.key !== r.hit.key)) buzz();
@@ -194,10 +195,8 @@ function handle(p) {
 }
 function lift(e, off) {
   if (!fingers.has(e.pointerId)) return; fingers.delete(e.pointerId); if (!g) return;
-  if (/^(two|twist|swipe)$/.test(g.t)) { const k = g; g = fingers.size ? { t: 'stuck' } : null; if (k.live && !off && k.live.a !== k.p0.a) { drop(k.live); tell(''); } return render(); }
   if (g.t === 'pinch') { g = fingers.size ? { t: 'stuck' } : null; return render(); } if (g.t === 'stuck' && fingers.size) return; if (g.id !== undefined && e.pointerId !== g.id) return;
   const k = g; g = null; if (off) return render();
-  if (k.face) { const p0 = piano(), d = p0 ? toward(p0, P.middle(p0), k.p) : null, q = d !== null && turned(p0, d); if (q && q.a !== p0.a) { drop(q); tell(''); } return render(); }
   if (k.p0) { if (k.live && (k.live.x !== k.p0.x || k.live.y !== k.p0.y || k.live.a !== k.p0.a)) { drop(k.live); tell(''); } return render(); }
   if (k.t === 'press') { const h = k.h; if (h && h.piano) S.sel = h.piano.id; else if (h && h.o && !h.soft) S.sel = h.o.id; else if (!(h && h.pad)) S.sel = null; tell(''); return render(); }
   if (k.o && JSON.stringify(k.o) !== JSON.stringify(k.was)) { change(ops().map(q => q.id === k.o.id ? k.o : q), k.o.id); const t = tightText(k.o); tell(t || (k.less ? `Made ${fmt(k.o.wd)} wide to fit.` : ''), !!t || k.less); }
@@ -208,22 +207,30 @@ stage.addEventListener('wheel', e => { if (e.target.closest('#list,#box')) retur
 stage.addEventListener('contextmenu', e => e.preventDefault());
 
 /* a quick tap on a button that lies on the room, right after a drag there, can miss its click: take it from the finger itself */
-for (const q of ['#mocks', '#box', '#drop', '#kinds', '#row2']) { let at = null; const e0 = $(q); e0.addEventListener('touchstart', e => { const t = e.changedTouches[0]; at = { x: t.clientX, y: t.clientY }; }, { passive: true }); e0.addEventListener('touchend', e => { const t = e.changedTouches[0], b = e.target.closest('button'); if (!b || !at || e.target.closest('#strip,[data-spin]') || Math.hypot(t.clientX - at.x, t.clientY - at.y) > 12) return; e.preventDefault(); b.click(); }); }
+for (const q of ['#mocks', '#box', '#drop', '#kinds', '#row2']) { let at = null; const e0 = $(q); e0.addEventListener('touchstart', e => { const t = e.changedTouches[0]; at = { x: t.clientX, y: t.clientY }; }, { passive: true }); e0.addEventListener('touchend', e => { const t = e.changedTouches[0], b = e.target.closest('button'); if (!b || !at || Math.hypot(t.clientX - at.x, t.clientY - at.y) > 12) return; e.preventDefault(); b.click(); }); }
 
-/* ---------- the slider under the plan ---------- */
-$('#row2').addEventListener('pointerdown', e => { const s = e.target.closest('#strip'), p = piano(); if (!s || !p || e.button > 0) return; e.preventDefault(); try { s.setPointerCapture(e.pointerId); } catch {} g = { t: 'slide', id: e.pointerId, p0: p, x: e.clientX }; render(); });
-$('#row2').addEventListener('pointermove', e => { if (!g || g.t !== 'slide' || e.pointerId !== g.id) return; spinTo((e.clientX - g.x) * RATE); render(); });
-const slid = off => e => { if (!g || g.t !== 'slide' || e.pointerId !== g.id) return; const k = g; g = null; if (!off && k.live && k.live.a !== k.p0.a) { drop(k.live); tell(''); } render(); };
-$('#row2').addEventListener('pointerup', slid(0)); $('#row2').addEventListener('pointercancel', slid(1));
-
-/* ---------- two buttons: a tap is 5 degrees, holding keeps turning, slow first ---------- */
-const STEP = 5, WAIT = 320; let lastTap = null;
-function holding() { if (!g || g.t !== 'hold') return; const s = (performance.now() - g.t0 - WAIT) / 1000; if (s > 0) { g.deg = Math.round(s < 1.5 ? 25 * s + 25 * s * s : 100 * s - 56.25); spinTo(g.dir * g.deg); render(); } requestAnimationFrame(holding); }
-function step(p, dir) { const q = turned(p, dir * STEP); if (!q) return; if (lastTap && lastTap.id === p.id && lastTap.a === p.a && lastTap.n === S.undo.length && performance.now() - lastTap.at < 1200) { S.pianos = { ...S.pianos, [S.room]: saved().map(k => k.id === q.id ? q : k) }; S.redo = []; glow = { id: q.id, end: performance.now() + 2200 }; clearTimeout(glowT); glowT = setTimeout(() => { glow = null; if (!g) { draw(); hint(); } }, 2250); } else drop(q); lastTap = { id: p.id, a: q.a, n: S.undo.length, at: performance.now() }; tell(''); }   // quick taps in a row are one undo step
-$('#row2').addEventListener('pointerdown', e => { const b = e.target.closest('[data-spin]'), p = piano(); if (!b || !p || g || e.button > 0) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} g = { t: 'hold', id: e.pointerId, p0: p, dir: +b.dataset.spin, deg: 0, t0: performance.now() }; render(); requestAnimationFrame(holding); });
-const held1 = off => e => { if (!g || g.t !== 'hold' || e.pointerId !== g.id) return; const k = g; g = null; if (!off) { if (!k.deg) step(k.p0, k.dir); else if (k.live && k.live.a !== k.p0.a) { drop(k.live); tell(''); } } render(); };
-$('#row2').addEventListener('pointerup', held1(0)); $('#row2').addEventListener('pointercancel', held1(1));
-$('#row2').addEventListener('click', e => { const b = e.target.closest('[data-spin]'), p = piano(); if (b && p && e.detail === 0 && e.isTrusted) { step(p, +b.dataset.spin); render(); } });   // from a keyboard or a screen reader
+/* ---------- the bar ---------- one rule for the whole of it, arrows included: a sideways slide turns the piano with the thumb. On an arrow a tap goes one mark on, and holding keeps turning, slow first */
+const WAIT = 320, NUDGE = 8, WANDER = 22; let lastTap = null;
+function holding() { if (!g || !g.dir || g.t !== 'bar' && g.t !== 'hold') return; const s = (performance.now() - g.t0 - WAIT) / 1000; if (s > 0) { g.t = 'hold'; g.deg = Math.round(s < 1.5 ? 25 * s + 25 * s * s : 100 * s - 56.25); spinTo(g.dir * g.deg); render(); } requestAnimationFrame(holding); }
+function step(p, dir) {   // quick taps in a row are one undo step
+  const q = turned(p, nextMark(p.a, dir) - p.a); if (!q) return tell('No room to turn it here.', 1); ride2(p, q); if (lastTap && lastTap.id === p.id && lastTap.a === p.a && lastTap.n === S.undo.length && performance.now() - lastTap.at < 1200) { S.pianos = { ...S.pianos, [S.room]: saved().map(k => k.id === q.id ? q : k) }; S.redo = []; fade(q.id); } else drop(q); lastTap = { id: p.id, a: q.a, n: S.undo.length, at: performance.now() }; tell(''); speak(); const d = ((q.a - p.a) % 360 + 540) % 360 - 180; return d;
+}
+const tapStep = (p, dir) => { const d = step(p, dir); render(); if (d) glide(d); };
+bar.addEventListener('pointerdown', e => { const p = piano(), b = e.target.closest('[data-spin]'); if (!p || g || e.button > 0) return; e.preventDefault(); shutKinds(); try { bar.setPointerCapture(e.pointerId); } catch {} g = { t: 'bar', id: e.pointerId, p0: p, x: e.clientX, dir: b ? +b.dataset.spin : 0, deg: 0, base: 0, t0: performance.now(), trail: [[performance.now(), e.clientX]] }; render(); if (b) requestAnimationFrame(holding); });
+bar.addEventListener('pointermove', e => {
+  if (!g || !TURNING.test(g.t) || e.pointerId !== g.id) return; const d = e.clientX - g.x, slack = g.t === 'hold' ? WANDER : g.dir ? NUDGE : 3;
+  if (g.t !== 'slide') { if (Math.abs(d) <= slack) return; g.base = g.dir * g.deg; if (g.dir) g.x += Math.sign(d) * slack; g.t = 'slide'; }   // from an arrow, held or not, the slide carries on from where the piano is
+  g.trail.push([performance.now(), e.clientX]); if (g.trail.length > 60) g.trail.shift(); spinTo(g.base + (e.clientX - g.x) * RATE); render();
+});
+// a thumb rolls a little as it lifts: when it was resting, the resting place counts, not the roll
+function rested(k) { const now = performance.now(), at = t => { let x = null; for (const [u, v] of k.trail) if (u <= t) x = v; return x; }, a = at(now - 70), b = at(now - 220), z = k.trail[k.trail.length - 1][1]; return a !== null && b !== null && Math.abs(a - b) <= 2 && a !== z && Math.abs(z - a) <= 8 ? a : null; }
+const off = no => e => {
+  if (!g || !TURNING.test(g.t) || e.pointerId !== g.id) return; if (!no && g.t === 'slide') { const x = rested(g); if (x !== null) spinTo(g.base + (x - g.x) * RATE); } const k = g; g = null; if (no) return render();
+  if (k.t === 'bar') { const r = bar.getBoundingClientRect(); if (k.dir) { if (e.clientY > r.top - 24 && e.clientY < r.bottom + 24) return tapStep(k.p0, k.dir); } else tell('Slide this to turn it, or tap an arrow.'); return render(); }
+  if (k.live && k.live.a !== k.p0.a) { drop(k.live); tell(''); speak(); } render();
+};
+bar.addEventListener('pointerup', off(0)); bar.addEventListener('pointercancel', off(1)); bar.addEventListener('contextmenu', e => e.preventDefault());
+bar.addEventListener('click', e => { const b = e.target.closest('[data-spin]'), p = piano(); if (b && p && e.detail === 0 && e.isTrusted) tapStep(p, +b.dataset.spin); });   // from a keyboard or a screen reader
 
 /* ---------- the drop-down over the list ---------- */
 const SHELF = { doors: 'Doors & windows', pianos: 'Pianos' }, kindsEl = $('#kinds'), dropEl = $('#drop');
@@ -354,7 +361,7 @@ veil.addEventListener('focusin', e => { if (T && e.target.matches('input,select'
 function saveNote() { const o = picked(), t = noting.text.replace(/\s+/g, ' ').trim().slice(0, NOTE), on = noting.on; noting = null; if (o && (o.note !== t || o.noteOn !== on)) put({ ...o, note: t, noteOn: !!t && on }); }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || veil.contains(b) || keys.contains(b) || list.contains(b)) return; const d = b.dataset, a = d.act, o = picked(), pp = piano(); if (b === dropEl) { if (noting) saveNote(); if (T && !finish()) return; return openKinds(); } shutKinds(); if (d.shelf) { shelf(d.shelf); return render(); }
-  if (d.way) { S.way = d.way; return render(); } if (d.size) { if (pp && pp.size !== d.size) swapP(P.plain(d.size)); return render(); }
+  if (d.spot) { if (S.spot !== d.spot) { S.spot = d.spot; refit(); } return render(); } if (d.size) { if (pp && pp.size !== d.size) swapP(P.plain(d.size)); return render(); }
   if (d.num && d.src === 'box') { if (noting) saveNote(); return type2(d.num, d.part, 'box'); } if (T && !finish()) return; if (noting && !/^note/.test(a || '')) saveNote();
   if (b.id === 'fit') { refit(); return render(); } if (!a) return;
   if (b.getAttribute('aria-disabled') === 'true') { if (a === 'undo' || a === 'redo') tell('Nothing to ' + a + '.'); else if (a === 'turn' && o) tell(o.lockP ? 'Position is locked. Tap Position to unlock it.' : `A ${low(o)} is the same both ways.`, o.lockP); return render(); }
@@ -378,10 +385,10 @@ addEventListener('keydown', e => {
 });
 
 /* ---------- start ---------- */
-$('[data-act=undo]').innerHTML = ic('undo'); $('[data-act=redo]').innerHTML = ic('redo'); $('#fit').innerHTML = ic('fit');
+$('[data-spin="-1"]').innerHTML = ic('ccw'); $('[data-spin="1"]').innerHTML = ic('cw'); $('[data-act=undo]').innerHTML = ic('undo'); $('[data-act=redo]').innerHTML = ic('redo'); $('#fit').innerHTML = ic('fit');
 new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h || w === size.w && h === size.h) return; const turn = Math.abs(w - size.w) > 1 || !cam, typing = document.activeElement && document.activeElement.matches('input,textarea'); size = { w, h }; if (turn || !typing && Math.abs(h - (home ? home.h : h)) > 90) { refit(); home.h = h; } render(); }).observe(stage);
-const state = () => ({ room: S.room, sets: S.sets, pianos: S.pianos, shelf: S.shelf, way: S.way }), wake = s => { if (!s || !s.sets) return; Object.assign(S, s); if (!$(`[data-way="${S.way}"]`)) S.way = 'slide'; D.seen(Math.max(0, ...Object.values(S.sets).flat().map(o => +o.id.slice(1) || 0))); shelf(S.shelf); refit(); render(); };
+const state = () => ({ room: S.room, sets: S.sets, pianos: S.pianos, shelf: S.shelf, spot: S.spot }), wake = s => { if (!s || !s.sets) return; Object.assign(S, s); if (S.spot !== 'near') S.spot = 'under'; D.seen(Math.max(0, ...Object.values(S.sets).flat().map(o => +o.id.slice(1) || 0))); shelf(S.shelf); refit(); render(); };
 try { const hot = window.claude && window.claude.hot; if (hot) { hot.snapshot && hot.snapshot(state); if (typeof hot.ready === 'function') hot.ready(wake); else wake(hot.data); } } catch {}
 document.fonts.ready.then(() => { known.clear(); Promise.all(['500 16px Figtree', '600 11px Figtree', '700 11px Figtree', '700 11px "OWL Signs"'].map(f => document.fonts.load(f, '1′'))).then(() => { known.clear(); render(); }); });
-window.mock = { S, D, P, Find, Guides, lit, floor, piano, pianos, bad, inDoor, seatOf, shelf, RATE, get cam() { return cam; }, get shown() { return shown; }, get T() { return T; }, get M() { return M; }, get g() { return g; }, render, refit, reset() { S.sets = start(); S.pianos = none(); S.way = 'slide'; shelf('pianos'); shutKinds(); g = null; F = null; S.undo = []; S.redo = []; S.sel = null; S.last = {}; S.room = 'square'; T = null; M = null; noting = null; tell(''); menu(); refit(); render(); } };
+window.mock = { S, D, P, Find, Guides, lit, floor, piano, pianos, bad, inDoor, shelf, RATE, marks, nextMark, get cam() { return cam; }, get shown() { return shown; }, get T() { return T; }, get M() { return M; }, get g() { return g; }, render, refit, reset() { S.sets = start(); S.pianos = none(); S.spot = 'under'; sayEnd = 0; lastTap = null; shelf('pianos'); shutKinds(); g = null; F = null; S.undo = []; S.redo = []; S.sel = null; S.last = {}; S.room = 'square'; T = null; M = null; noting = null; tell(''); menu(); refit(); render(); } };
 }
