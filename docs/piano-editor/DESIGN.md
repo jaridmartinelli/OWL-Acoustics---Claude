@@ -79,14 +79,14 @@ Owner, Dec 29: "extremely light alignment lines when the piano is in locations t
 |---|---|---|
 | Middle | Equal gaps to two facing walls. Both: Center of the room | Plain alignment |
 | Straight | In line with a wall | Plain alignment |
-| Player's ears | 38% along the room's longer way, from either end. Ears are taken 20 in behind the front of the keys | Wes Lachot's rule, on realtraps.com. A seated player's ears are about 32 in from the panel (Univ. of Udine); 20 in from the keys is our estimate from that |
+| Player's ears | 38% along the room's longer way, from either end. Ears are taken 20 in behind the front of the keys | **Our inference, not a piano rule.** Wes Lachot's 38% rule, on realtraps.com, is for someone listening to loudspeakers; that page never mentions a pianist. We carry it over because the reason behind it is the room's own bass, which reaches a player's ears too. No source we read says so for pianos. A seated player's ears are about 32 in from the panel (Univ. of Udine); 20 in from the keys is our estimate from that |
 | Upright | Back within 14 in of a short wall, its middle 1/5 or 1/3 along that wall | Lewis Lipnick, acoustical consultant, pianobuyer.com |
 | Grand | Straight side across a square corner at 45°, moved out 1/5 or 1/3 of the way to the opposite corner. The article does not say which point of the piano to measure from; we use the straight side (default) | The same |
 
 **Does the best spot depend on the room's size?** Yes. Every rule above is a fraction of the walls, because the low notes a room favors depend on the distance between its walls. The usual names are *room modes* (or standing waves).
 We also ran a simple calculation (`test/coupled.py` in the project folder: stiff walls, four rooms, 27 to 185 Hz, player and piano moving together). An upright 1/5 along the short wall was among the best 10% of places in the three rooms where it fits; 1/3 was average or a little worse; the middle of the short wall was among the worst 16%. The exact center of the room was average to poor for a grand. This is our own estimate, not a measurement.
 
-**Experts do not agree on everything:** acousticfields.com puts a studio grand in the center of the room, away from the walls. All of them call their spot a place to start and then listen. The words on screen say "good spot", never "best". Left out: anything about loudspeakers (golden ratio, stereo triangle), because it is not about a piano, and ceiling height, which this plan does not know.
+**Experts do not agree on everything:** acousticfields.com puts a studio grand in the center of the room, away from the walls. All of them call their spot a place to start and then listen. The words on screen say "good spot", never "best". Left out: other loudspeaker rules (golden ratio, stereo triangle), because they are not about a piano. The 38% line is the one loudspeaker rule kept, as our inference (see the table). Also left out: and ceiling height, which this plan does not know.
 
 ## Edit: the settings menu
 
