@@ -90,7 +90,7 @@ Owner: design 3; turning "feels weird"; a picture beside each size; no Exact pla
 
 Results: 24 rules and 112 of 112 touch checks pass at four screen sizes; 96 pictures looked at, light and dark. Not tested: a real phone, a real hand, the buzz, a screen reader.
 
-## 7. Fourth round, 2026-12-29 (current)
+## 7. Fourth round, 2026-12-29
 
 Owner: numbers on what phone users prefer, three more ways to turn, then very light alignment lines, with the best spots for the pianist worked out from the room. What was built, with every number and source, is in `DESIGN.md`.
 
@@ -100,6 +100,14 @@ Owner: numbers on what phone users prefer, three more ways to turn, then very li
 - **Lines and the room's area:** the lines ran through the words. The words now move aside.
 - **Room with a slanted wall:** the middle of the narrow part was called the center of the room. It now says "Centered both ways".
 - **Tap on ¼ turn or a button:** no finger is down, so nothing could show. The lines now stay about two seconds after every turn.
+
+## 7b. Fifth round, 2026-12-29: buttons and slider in one bar (current)
+
+**UF.** Owner, after testing all five: likes the buttons; the slider could work in a different spot; wants one uniform control for both kinds of people. Others: Spoak joins 15° buttons with a slider. Lightroom on Android: two users (Jan 2023, Jun 2024) say the angle jumps when the finger lifts, and one asks for a typed value; both posts have no replies, so this is a weak sign, but it matches how a thumb rolls. Premiere on iPhone: a catch at zero that can't be escaped for small angles. NN/g's two pages on sliders and steppers could not be read (the fetch limit), and Reddit is unread (Chrome not connected).
+
+**FA.** Keep: tap, hold, slide, ¼ turn. Join: one ruler for all three. Move: off the bottom edge and away from Delete. Remove: Twist, Swipe, Point. Add: the resting place counts on lifting; steps go to round numbers; words over the hand. Two places are real alternatives; the top left box was ruled out.
+
+**JM** (simulated touch, 4 screen sizes, not a real phone): 176 of 176 pass. Found and fixed on the way: faint words in the dark search box under the contrast standard; the bottom wall's number cut in half by the words over the bar; the area words cut by the bar beside the piano.
 
 ## 8. Test record (JM), second round (older version)
 Run on the built page with real touch events at 360 x 640, 412 x 760, 820 x 880 and 760 x 360, plus the rules in node.

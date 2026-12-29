@@ -2,7 +2,7 @@
 
 Owner's picks, Dec 28 2026: design 3, **Drag**. "Remove exact place, that unnecessary." "Piano should be in the right drop-down with doors and windows."
 The mockup is the reference: `dist/piano-editor.html`, code in `src/`. Everything below is in it.
-**Still open: which way of turning.** The owner tests five (Dec 29). Build the one they pick, not all five.
+**Turning is one bar** (owner, Dec 29, after testing five ways): "I really like the buttons"; the slider "needs to be in a different spot"; "combines them into one uniform way". **Still open: where the bar sits**, under the room (our pick) or by the piano. Build the one they pick, without the switch at the top.
 "Default" marks a choice of ours; the owner has not confirmed it.
 
 ## The list on the right
@@ -28,7 +28,7 @@ Sizes are ours, from the middle of each class (STUDY.md, section 4).
 - Drawn to scale with its name: inside a grand where it clears the edge and the keys, beside an upright. Never cut by the outline.
 - It follows the finger to a tenth of an inch, with a light catch only on the alignment lines below. A wall stops it. (Until Dec 28 the owner wanted no snapping; on Dec 29 they asked for the lines and for the snapping to be fixed.)
 - A picked piano shows the box at the top left: name, size, Edit, and the sizes of its kind. Changing the size keeps the player's seat in place.
-- Under the plan: the way to turn it, ¼ turn, Delete.
+- The turning bar, over the plan. ¼ turn and Delete under it.
 - One line says what is wrong, only when something is: It doesn't fit there. Too big for this room. Two pianos overlap. In the way of the door. The last one covers the door's swing and 2 ft of floor in front of any door or opening (default). A piano under a window is fine.
 - Wall numbers, door names and the area step aside for a piano. A name whose door or window is behind a piano is left out if it has no clear place.
 
@@ -43,28 +43,44 @@ Sizes are ours, from the middle of each class (STUDY.md, section 4).
 | Near a wall the piano slid away from under the finger | up to 32 px; over 12 px in 11% of tries with the concert grand |
 | The handle jumped to another side after letting go | 3 to 10% of turns |
 
-**What all five ways share:** it turns on the spot, about the middle of its area. It is measured from where the turn began, so a wall pushes it off only as far as needed and turning back puts it back. One undo step. A cancelled touch puts it back. The line under the plan says how far off straight it is.
+### The bar
 
-| Way | The hand | For | Against |
-|---|---|---|---|
-| **1 Slider** (our pick) | Thumb slides on a strip under the plan. 100 px is 60°, for every size | One hand; the piano stays in view; same speed each time | Not on the piano itself |
-| 2 Twist | Two fingers twist on the plan | Nothing extra on screen | Needs both hands; shares two fingers with zoom; the weakest in the test below |
-| 3 Swipe | Two fingers slide left or right, 100 px is 60° | Best in the test below | Shares two fingers with zoom; has to be told once |
-| 4 Buttons | Turn left, Turn right: a tap is 5°, holding keeps turning, slow first, up to 100° a second | Needs no gesture; one hand; works for people who can't drag | Slower for big turns, though ¼ turn helps |
-| 5 Point | Touch the floor where the player sits; the keys look there. Drag to sweep | One touch does the whole turn; direct | While a piano is picked, one finger on the floor turns it instead of moving the view |
+An arrow, a ruler, an arrow, in one frame. One finger does everything.
 
-- Twist and Swipe: the first clear move decides (0.1 radian, or 10 px sideways, or a spread of 14% for zoom). It never does both.
-- Buttons: quick taps within 1.2 seconds are one undo step.
-- ¼ turn stays with every way. Keyboard: arrows on the slider turn 1°, with Shift 15°.
-- The ring of Dec 28 is out; it is kept in `other-designs/round3-with-ring`.
-
-**Numbers behind it.** No builder app publishes what its users prefer, and no study found compares a slider with two fingers.
-
-| Fact | Source |
+| The finger | What happens |
 |---|---|
-| Turning a thing on screen, 80 people, phone and tablet: twist 81% success, 3.19 s, satisfaction 2.32; two fingers sliding 97%, 2.28 s, 1.41 (1 is best of 7). No significance test given | Fiorino, Collotta, Ferrero, 2019, jowua.com |
-| 49% of people seen touching a phone held it in one hand, 36% cradled it, 15% used two (780 people, 2013) | uxmatters.com, Hoober |
-| Phone help pages: IKEA a slider; Planner 5D a handle, on Android and iOS; magicplan a curved arrow; Live Home 3D hold with one finger and turn with a second | their help pages |
+| Taps an arrow | Goes to the next mark on the ruler: about 5°, always a round number, and always lands exactly straight on the way past. The ruler rolls one mark |
+| Holds an arrow | After 0.32 s it keeps turning, slow first, up to 100° a second |
+| Slides sideways, anywhere on the bar, arrows too | The piano turns with the thumb: 100 px is 60°, for every size, and it goes on past the ends of the bar |
+| Holds an arrow, then slides 22 px | The slide carries on from where the piano is, no jump |
+| Taps the ruler | Nothing turns; one line says: Slide this to turn it, or tap an arrow |
+| Slides up off an arrow and lets go | Nothing: a changed mind |
+
+Why it reads as one thing: the right arrow and a slide to the right turn the same way, an arrow's step is one mark of the slider's own ruler, and the ruler rolls for both. A person who only taps and a person who only slides each find what they expect, and neither has to learn the other.
+
+- **Marks:** a short one every 5°, a tall one where the piano is straight with a wall. A short mark closer than 2.5° to a tall one is left out. The next mark is never closer than 2.55°, so no tap is too small to see.
+- **Letting go:** if the thumb rested (2 px) and then rolled up to 8 px as it lifted, the resting place counts. Lightroom's phone users report its slider jumping on release.
+- **Slack:** the ruler starts after 3 px, an arrow turns into a slide after 8 px.
+- It turns on the spot, about the middle of its area, measured from where the turn began, so a wall pushes it off only as far as needed and turning back puts it back. One undo step for a slide or a hold; quick taps within 1.2 s are one step. A cancelled touch puts it back. A second finger changes nothing.
+- Two fingers on the room only ever zoom.
+- Keyboard: arrows on the ruler turn 1°, with Shift 15°. The two arrows are plain buttons for a screen reader.
+
+### Where it sits
+
+| Place | For | Against |
+|---|---|---|
+| **Under the room** (our pick) | Always the same place; close to the room; the thumb covers nothing; clear of the phone's own swipe-up strip at the bottom edge, where the old slider was; no Delete beside it | The room is drawn a little smaller on a small phone |
+| By the piano | Shortest way for the eye | Covers part of the room and its numbers; its place changes with the piano; on a small phone it takes a third of the room |
+
+- Under the room: 60 px high, 8 px over the plan's bottom edge, as wide as the plan without the list, 400 px at most. It lies over the plan, so picking a piano moves nothing. On a phone on its side it stands under the box at the left.
+- By the piano: 236 px wide, under the piano's turning circle, else over it. It never moves under a finger, and it hides while the piano is dragged.
+- The words (25° off straight, or a good spot) come up over the bar while turning and for 1.5 s after, because the hand hides the line below. By the piano, the line below says it.
+- A number that would show only in part behind the bar is left out while it is there.
+- Not in the box at the top left: a thumb can't reach it, and a hand up there covers the room.
+
+**Seen elsewhere** (read Dec 29): Spoak's phone app has 15° left and right buttons and a slider for any angle (help.spoak.com). IKEA Kreativ's phone app has a slider in the piece's panel (ikea.com). Smashing Magazine's slider guide suggests a step button at each end of a slider, and labels over the track, where the finger doesn't cover them. Android keeps the swipe at the bottom edge for itself and apps can't switch that off (developer.android.com). No study found tests a joined bar like this one; that it feels like one thing is our judgment until the owner has tried it.
+
+**Out:** Twist, Swipe, Point and the two separate controls. The page with all five is kept in `other-designs/round4-five-ways`.
 
 ## Alignment lines
 
@@ -108,6 +124,8 @@ Exact place (distances to walls, angle box), lid, bench, sound point, player's s
 
 ## Checks to carry over
 
-`test/core.test.cjs` (24 rules), `test/guides.test.cjs` (9 rules for the lines) and `test/touch.cjs` (touch journeys at 360 × 640, 412 × 760, 820 × 880 and 760 × 360): each size in from the list, cancel, each of the five ways, on the spot, beside walls and back, every alignment line, the catch and letting go, nothing at rest, typed sizes, search, names inside the case, button sizes, no cut words, undo, unfolding, keyboard, and 225 random moves.
+`test/core.test.cjs` (24 rules), `test/guides.test.cjs` (9 rules for the lines) and `test/touch.cjs` (touch journeys at 360 × 640, 412 × 760, 820 × 880 and 760 × 360): each size in from the list, cancel, the bar in both places (tap, hold, slide, hold then slide, roll on lifting, second finger, changed mind), on the spot, beside walls and back, every alignment line, the catch and letting go, nothing at rest, typed sizes, search, names inside the case, button sizes, no cut words, undo, unfolding, keyboard, contrast of every word, light and dark, and 180 random moves.
+
+**Contrast:** the owner's standard since Dec 29 is WCAG 2.1, 1.4.3, level AA: 4.5 to 1 for words, 3 to 1 for large ones. The check measures every word on the page. It found one miss, the faint words in the dark search box (3.68), now fixed. The arrows and ruler marks are held to 3 to 1 as well.
 Update the builder's own inventory of controls with the list switch, the five pianos, the turning control, ¼ turn, Delete and Edit.
-**Not tested:** a real phone, a real hand on the five ways of turning, the lines against a measured room, the buzz, a screen reader.
+**Not tested:** a real phone, a real hand on the bar, the lines against a measured room, the buzz, a screen reader.
