@@ -73,7 +73,7 @@ Added to the owner's list: size, everyday name, digital pianos, and "not listed:
 - **Acoustics:** one source point can be fed from the sound point now, marked as an estimate. The lid, direction of the sound and the piano as an obstacle are not modelled; no claim should be made about them.
 - **Transfer:** Room Lab E saves only in its own browser. There is no route from it to the Android app yet.
 
-## 6. Third round, 2026-12-28 (current)
+## 6. Third round, 2026-12-28
 
 Owner: design 3; turning "feels weird"; a picture beside each size; no Exact place; pianos in the right-hand list. What was built is in `DESIGN.md`. The four designs of round two are in the project folder under `other-designs/`.
 
@@ -90,7 +90,18 @@ Owner: design 3; turning "feels weird"; a picture beside each size; no Exact pla
 
 Results: 24 rules and 112 of 112 touch checks pass at four screen sizes; 96 pictures looked at, light and dark. Not tested: a real phone, a real hand, the buzz, a screen reader.
 
-## 7. Test record (JM), second round (older version)
+## 7. Fourth round, 2026-12-29 (current)
+
+Owner: numbers on what phone users prefer, three more ways to turn, then very light alignment lines, with the best spots for the pianist worked out from the room. What was built, with every number and source, is in `DESIGN.md`.
+
+**Walk-through (JM), with what it changed**
+- **Buttons, holding:** a second finger on the plan used to stop the turn half way. It is now ignored until the button is let go.
+- **Point, tapping another piano:** it picks that piano instead of turning the first one.
+- **Lines and the room's area:** the lines ran through the words. The words now move aside.
+- **Room with a slanted wall:** the middle of the narrow part was called the center of the room. It now says "Centered both ways".
+- **Tap on ¼ turn or a button:** no finger is down, so nothing could show. The lines now stay about two seconds after every turn.
+
+## 8. Test record (JM), second round (older version)
 Run on the built page with real touch events at 360 x 640, 412 x 760, 820 x 880 and 760 x 360, plus the rules in node.
 
 - **Newcomer:** add a piano in each design; first view holds no expert word (tested).

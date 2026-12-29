@@ -718,7 +718,7 @@ const free = () => size.h < 330 ? { x0: 254, y0: -8, x1: size.w - list.offsetWid
 function refit() { home = D.fit(W(), free(), 50); cam = { ...home }; }
 function draw() {
   if (!size.w || !cam) return; const f = free(), held = g && g.held ? g.held : null, all = g && g.ops ? g.ops : ops();
-  shown = D.draw({ W: W(), ops: all, cam, w: size.w, h: size.h, free: { x0: 2, y0: 2, x1: f.x1 - 2, y1: size.h - 2 }, sel: S.sel, held, layer: layer(), more: keepOff(), floor: pianos().map(p => { const B = P.box(P.outline(p).map(px)); return [[B[0], B[1]], [B[2], B[1]], [B[2], B[3]], [B[0], B[3]]]; }), others: S.others, names: S.names, measure, block: box.hidden ? null : { x0: 0, y0: 0, x1: box.offsetLeft + box.offsetWidth, y1: box.offsetTop + box.offsetHeight } });
+  shown = D.draw({ W: W(), ops: all, cam, w: size.w, h: size.h, free: { x0: 2, y0: 2, x1: f.x1 - 2, y1: size.h - 2 }, sel: S.sel, held, layer: layer(), more: keepOff(), floor: lineBoxes().concat(pianos().map(p => { const B = P.box(P.outline(p).map(px)); return [[B[0], B[1]], [B[2], B[1]], [B[2], B[3]], [B[0], B[3]]]; })), others: S.others, names: S.names, measure, block: box.hidden ? null : { x0: 0, y0: 0, x1: box.offsetLeft + box.offsetWidth, y1: box.offsetTop + box.offsetHeight } });
   chart.innerHTML = shown.svg + seatSVG(); $('#fit').hidden = !(Math.abs(cam.s - home.s) > .02 || Math.hypot(cam.ox - home.ox + (home.px - cam.px) * home.s, cam.oy - home.oy + (home.py - cam.py) * home.s) > 6);
 }
 /* ---------- pianos: how they look ---------- in inches; the picture is scaled to where it is used */
@@ -775,12 +775,16 @@ const signs = q => { const L = Guides.on(floor(), q).map(k => k.id); if (Math.ab
 function ride(q) { const L = signs(q), was = g.L || (g.p0 ? signs(g.p0) : []); if (L.some(k => !was.includes(k))) buzz(); g.L = L; g.live = q; }   // a tick in the finger on every new line
 function drop(q) { putP(q); glow = { id: q.id, end: performance.now() + 2200 }; clearTimeout(glowT); glowT = setTimeout(() => { glow = null; if (!g) { draw(); hint(); } }, 2250); }
 const lit = () => g ? g.live || null : glow && performance.now() < glow.end ? saved().find(q => q.id === glow.id) || null : null;
+function lineBoxes() {   // the area's own words keep off the lines
+  const p = lit(); if (!p) return []; const L = Guides.on(floor(), p), out = L.flatMap(k => k.lines()).map(l => { const [a, b] = l.map(px), n = Math.hypot(b.x - a.x, b.y - a.y) || 1, x = -(b.y - a.y) / n * 3, y = (b.x - a.x) / n * 3; return [[a.x + x, a.y + y], [b.x + x, b.y + y], [b.x - x, b.y - y], [a.x - x, a.y - y]]; });
+  if (L.some(k => k.kind === 'ear')) { const e = px(Guides.ears(p)); out.push([[e.x - 7, e.y - 7], [e.x + 7, e.y - 7], [e.x + 7, e.y + 7], [e.x - 7, e.y + 7]]); } return out;
+}
 function linesSVG() {
   const p = lit(); if (!p) return ''; const L = Guides.on(floor(), p), done = new Set(); let h = ''; for (const k of L) for (const l of k.lines()) { const [a, b] = l.map(px), d = `M${n1(a.x)} ${n1(a.y)}L${n1(b.x)} ${n1(b.y)}`; if (done.has(d)) continue; done.add(d); h += `<path class="g-${k.kind === 'mid' ? 'mid' : 'ear'}" d="${d}"/>`; }
   if (L.some(k => k.kind === 'ear')) { const e = px(Guides.ears(p)); h += `<circle class="g-dot" cx="${n1(e.x)}" cy="${n1(e.y)}" r="4"/>`; } return h ? `<g class="lines${g ? '' : ' bye'}">${h}</g>` : '';
 }
 function reading(p) {   // what the lines mean, in one line of words
-  const L = Guides.on(floor(), p), s = L.find(k => k.kind !== 'mid' && !(k.kind === 'nook' && !k.needs)), m = L.filter(k => k.kind === 'mid'); if (s) return s.kind === 'ear' ? 'Good spot for the player’s ears: 38% along the room.' : s.kind === 'wall' ? `Good spot for an upright: ${s.say}.` : `Good spot for a grand: ${s.say}.`; if (m.length > 1) return 'Center of the room.'; if (m.length) return m[0].say + '.'; return L.length ? 'Square across the corner.' : '';
+  const L = Guides.on(floor(), p), s = L.find(k => k.kind !== 'mid' && !(k.kind === 'nook' && !k.needs)), m = L.filter(k => k.kind === 'mid'); if (s) return s.kind === 'ear' ? 'Good spot for the player’s ears: 38% along the room.' : s.kind === 'wall' ? `Good spot for an upright: ${s.say}.` : `Good spot for a grand: ${s.say}.`; if (m.length > 1) { const B = P.box(floor().p), W0 = Math.max(B[2] - B[0], B[3] - B[1]) * .97, H0 = Math.min(B[2] - B[0], B[3] - B[1]) * .97, K = Guides.pairs(floor(), p).map(k => k.len).sort((x, y) => y - x); return K[0] >= W0 && K[1] >= H0 ? 'Center of the room.' : 'Centered both ways.'; } if (m.length) return m[0].say + '.'; return L.length ? 'Square across the corner.' : '';
 }
 const lying = p => { const o = Math.abs(P.offStraight(floor(), p.a)); return o < .5 ? 'Straight with a wall' : `${Math.round(o) || 1}° off straight`; };
 const stripHTML = () => `<div id="strip" role="slider" tabindex="0" aria-label="Turn the piano" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"><span>${ic('ccw').replace('"ic"', '"ic l"')}${ic('cw').replace('"ic"', '"ic r"')}</span><i></i><u></u></div>`;
