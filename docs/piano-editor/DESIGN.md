@@ -86,7 +86,7 @@ Owner, Dec 29: "extremely light alignment lines when the piano is in locations t
 **Does the best spot depend on the room's size?** Yes. Every rule above is a fraction of the walls, because the low notes a room favors depend on the distance between its walls. The usual names are *room modes* (or standing waves).
 We also ran a simple calculation (`test/coupled.py` in the project folder: stiff walls, four rooms, 27 to 185 Hz, player and piano moving together). An upright 1/5 along the short wall was among the best 10% of places in the three rooms where it fits; 1/3 was average or a little worse; the middle of the short wall was among the worst 16%. The exact center of the room was average to poor for a grand. This is our own estimate, not a measurement.
 
-**Experts do not agree on everything:** acousticfields.com puts a studio grand in the center of the room, away from the walls. All of them call their spot a place to start and then listen. The words on screen say "good spot", never "best". Left out: other loudspeaker rules (golden ratio, stereo triangle), because they are not about a piano. The 38% line is the one loudspeaker rule kept, as our inference (see the table). Also left out: and ceiling height, which this plan does not know.
+**Experts do not agree on everything:** acousticfields.com puts a studio grand in the center of the room, away from the walls. All of them call their spot a place to start and then listen. The words on screen say "good spot", never "best". Left out: other loudspeaker rules (golden ratio, stereo triangle), because they are not about a piano. The 38% line is the one loudspeaker rule kept, as our inference (see the table). Also left out: ceiling height, which this plan does not know.
 
 ## Edit: the settings menu
 
