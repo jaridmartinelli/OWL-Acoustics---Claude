@@ -2,7 +2,7 @@
 // One button in the 3D view records a clip that circles the room, looks down from above, then looks across from inside. Checks: the button, progress, Cancel,
 // the finished file (MP4 where the browser records it, else WebM), played back in the browser at three moments, the room and view left as they were, hidden notes never in it.
 // Also: on a small phone with a Garage door picked, the area is on the floor or waits (it sat above the room). PAGE=<older page> passes only if that build fails some.
-const { open, chromium, load, on } = require('./lab-kit.cjs'), fingerFor = (y0, y) => (y + 70 + .3 * y0) / 1.3, PAGE = process.env.PAGE || 'room-lab-e', OLD = PAGE !== 'room-lab-e';
+const { open, chromium, load, on } = require('./lab-kit.cjs'), fingerFor = (y0, y) => y + 70 >= y0 ? y + 70 : (y + 70 + .3 * y0) / 1.3, PAGE = process.env.PAGE || 'room-lab-e', OLD = PAGE !== 'room-lab-e';
 (async () => {
   const browser = await chromium.launch(); let bad = 0, n = 0; const line = (ok, t) => { n++; if (!ok) bad++; if (!ok || !OLD) console.log(`${ok ? 'PASS' : 'FAIL'}  ${t}`); };
   const shot = async (h, name) => { if (!process.env.SHOTS) return; const b = (await h.p.screenshot()).toString('base64'); console.log(`===PNG ${OLD ? 'before' : 'after'}-${name}===`); for (let i = 0; i < b.length; i += 4000) console.log(b.slice(i, i + 4000)); console.log('===END==='); };
