@@ -5,7 +5,7 @@
 // slanted wall, a door that ends at the split and a very short piece:
 //   1. one mark per point in a straight wall, none at a real corner, each on the middle of the wall, and painted (its pixels read back)
 //   2. its colour against the floor and the wall band: at least 3:1 (WCAG 2.1 AA for graphics)
-//   3. no number and no note on it
+//   3. no number and no note on it (the owner's room is also checked with a shown note on each piece)
 //   4. a tap on it, or 10 px from it, picks that point; a tap on the wall 30 px away picks the wall; a tap on a halfway tick picks the wall;
 //      a tap on the door's middle picks the door; then a drag from the point's handle moves it along the wall
 // PAGE=<older page> runs the same on an older build and passes only if that build fails some. SHOTS=1 prints pictures between ===PNG name=== lines.
@@ -13,6 +13,7 @@ const { open, chromium, load } = require('./lab-kit.cjs'), PAGE = process.env.PA
 const BOX = 'P.make([[0,0],[319,0],[319,276],[0,276]])';
 const ROOMS = {
   'owner room (20′ | 6′ 7″ along the bottom)': `P.split(${BOX}, 2, 79).room`,
+  'owner room with notes on both pieces': `(() => { const r = P.split(${BOX}, 2, 79).room; r.w[2].note = { text: 'Hello this is a test to see how long can', show: true }; r.w[3].note = { text: 'radiator', show: true }; return r; })()`,
   'two splits on one wall': 'P.split(P.split(P.make([[0,0],[200,0],[200,150],[0,150]]), 0, 40).room, 1, 70).room',
   'split on a slanted wall': 'P.split(P.make([[55.1,48],[157.5,0],[157.5,143.5],[0,143.5]]), 3, 60).room',
   'door ending at the split': '(() => { let r = P.split(P.make([[0,0],[200,0],[200,150],[0,150]]), 0, 80).room; return P.addOpening(r, "door", r.w[0].id, 46, { width: 32 }).room; })()',
