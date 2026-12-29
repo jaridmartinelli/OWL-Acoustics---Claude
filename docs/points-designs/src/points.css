@@ -1,0 +1,38 @@
+/* ---------- the mockup's own strip above the builder: one row, so the plan keeps the size it has in the builder ---------- */
+#ways{position:fixed;z-index:20;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 54px);padding:calc(env(safe-area-inset-top,0px) + 5px) max(6px,env(safe-area-inset-right,0px)) 5px max(6px,env(safe-area-inset-left,0px));background:light-dark(#e3e9f3,#1d2533);color:var(--ink);border-bottom:1px solid var(--edge);display:flex;justify-content:center;gap:4px}
+#ways .w{flex:1 1 0;max-width:110px;height:44px;border-radius:10px;background:var(--dock);color:var(--ink);font-size:12px;font-weight:600;line-height:1.1;display:grid;place-content:center;justify-items:center;touch-action:manipulation}
+#ways .w b{font-size:15px;font-weight:700;line-height:1.1}#ways .w b.t{font-size:13px}#ways .w svg{width:17px;height:17px}
+#ways .w[aria-pressed=true]{background:light-dark(#1d2f57,#dce6fa);color:light-dark(#fff,#0b1730)}#ways .w.o{border:1.5px solid light-dark(#6f7d95,#7d8ca5);background:none}
+#app{top:calc(env(safe-area-inset-top,0px) + 54px);--topin:0px}#edit,#place{top:8px!important}
+/* ---------- shared by the five ways ---------- */
+.tile small{display:block;margin-top:4px;font-size:12.5px;font-weight:500;line-height:1.1;color:var(--ink2)}
+.tile[data-act^="way:"][aria-disabled=true]{opacity:1;color:var(--ink2);background:none;box-shadow:inset 0 0 0 1.5px var(--edge)}.tile[data-act^="way:"][aria-disabled=true] svg{opacity:.45}.tile[data-piece][aria-disabled=true]{opacity:.38}
+/* 2 Plus */
+.wleg{margin:0;display:grid;gap:10px;align-content:center;justify-content:center;font-size:16px;font-weight:600;grid-column:1/-1}
+.wleg span{display:flex;align-items:center;gap:12px}
+.wleg svg{width:30px;height:30px;flex:none}
+/* 3 Drag */
+#wbin{position:absolute;z-index:3;display:grid;place-items:center;align-content:center;gap:6px;border-radius:16px;border:2.500px dashed var(--red);background:var(--dock);color:var(--red);font-weight:700;font-size:17px;pointer-events:none}
+#wbin svg{width:34px;height:34px}
+#wbin.hot{background:light-dark(#b3271f,#ff9d94);border-color:light-dark(#b3271f,#ff9d94);color:light-dark(#fff,#2b0806)}
+/* 4 Bar */
+#wbar{grid-column:1/-1;position:relative;height:100%;min-height:110px;margin:0 14px}
+#wbar .wt{position:absolute;left:0;right:0;top:20px;height:44px;border-radius:8px;background:var(--bpWall);box-shadow:inset 0 2px 0 var(--chain),inset 0 -2px 0 var(--chain);touch-action:none;cursor:copy;overflow:visible}
+#wbar .wt::before,#wbar .wt::after{content:"";position:absolute;top:-4px;bottom:-4px;width:4px;border-radius:2px;background:var(--chain)}#wbar .wt::before{left:-2px}#wbar .wt::after{right:-2px}
+#wbar .in{position:absolute;top:20px;height:44px;pointer-events:none;border:5px solid var(--chain);border-left-width:0;border-right-width:0}
+#wbar .op{position:absolute;top:27px;height:30px;border-radius:5px;background:var(--floor);color:var(--ink);border:1.5px solid var(--door);pointer-events:none;font-size:12px;font-weight:600;display:grid;place-items:center;overflow:hidden;white-space:nowrap}
+#wbar .ln{position:absolute;top:0;translate:-50% 0;font-size:13px;font-weight:700;line-height:16px;color:var(--chainInk);white-space:nowrap;pointer-events:none}
+#wbar .kn{position:absolute;top:42px;translate:-50% -50%;width:22px;height:22px;border-radius:50%;background:var(--chain);border:3px solid var(--floor);box-shadow:0 0 0 1.5px var(--chain);pointer-events:none}
+#wbar .kn.on{width:30px;height:30px}
+#wbar .kn.new{background:var(--floor);border:3px dashed var(--hot);box-shadow:none}
+#wbar .st{position:absolute;top:54px;height:14px;width:1.5px;background:var(--red);pointer-events:none;transform-origin:top}
+#wbar .wx{position:absolute;top:68px;translate:-50% 0;width:44px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--red);touch-action:manipulation}
+#wbar .wx svg{width:29px;height:29px;stroke-width:2.4}
+#wbar .wx.lit{background:var(--press)}
+/* 5 Tool */
+#wpill{position:absolute;z-index:4;left:max(10px,env(safe-area-inset-left,0px));bottom:10px;display:flex;gap:6px}
+#app[data-hand=l] #wpill{left:auto;right:max(10px,env(safe-area-inset-right,0px))}
+#wpill button{height:44px;padding:0 11px 0 8px;border-radius:14px;background:var(--dock);color:var(--ink);box-shadow:0 2px 12px var(--shade);font-size:14px;font-weight:700;display:flex;align-items:center;gap:5px;white-space:nowrap;touch-action:manipulation}
+#wpill svg{width:24px;height:24px}#wpill .d svg{color:var(--red)}
+#wpill button[aria-pressed=true]{background:var(--hot);color:var(--hotInk)}#wpill .d[aria-pressed=true]{background:light-dark(#b3271f,#ff9d94);color:light-dark(#fff,#2b0806)}#wpill .d[aria-pressed=true] svg{color:inherit}
+@media(max-width:330px){#wpill button{font-size:12.5px;padding:0 8px 0 5px}}
