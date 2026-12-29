@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node docs/piano-editor/build.mjs && git diff --exit-code docs/piano-editor/dist && node --test docs/piano-editor/test/core.test.cjs
+      - run: node docs/piano-editor/build.mjs && git diff --exit-code docs/piano-editor/dist && node --test docs/piano-editor/test/core.test.cjs docs/piano-editor/test/guides.test.cjs
       - run: mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm i playwright@1.63.0 && npx playwright install --with-deps chromium chromium-headless-shell
       - run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node docs/piano-editor/test/touch.cjs run
   pictures:
