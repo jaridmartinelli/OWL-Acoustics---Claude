@@ -930,7 +930,7 @@ function floorSpot(r, W, c, L) {
 const freed = new WeakMap(), SCALE = [1, .84, .68];
 function canMove(r) {                                                // worked out once for every state of the room
   let m = freed.get(r); if (m) return m; const W = P.walls(r), n = W.length; m = { w: new Set(r.w.filter((w, i) => !P.grip(r, i).locked).map(w => w.id)), c: new Set() };
-  r.p.forEach((p, i) => { const a = W[P.mod(i - 1, n)], b = W[i], flat = Math.abs(a.ux * b.uy - a.uy * b.ux) < 1e-4; if (!a.odd && !b.odd && !flat ? m.w.has(a.id) || m.w.has(b.id) : !P.held(r, i)) m.c.add(p.id); }); freed.set(r, m); return m;
+  r.p.forEach((p, i) => { const a = W[P.mod(i - 1, n)], b = W[i], flat = Math.abs(a.ux * b.uy - a.uy * b.ux) < 1e-4; if (!looksHeld(r, W, i)) m.c.add(p.id); }); freed.set(r, m); return m;   /* U-57: c is the corners that get a dot. Every corner drags; a corner that typed sizes used to hold has no dot, so a typed room looks finished */
 }
 // how far an oval reaches in the direction d, and the box around it
 const reach = (l, h, a, d) => Math.hypot(l / 2 * Math.cos(a - d), h / 2 * Math.sin(a - d)), boxAt = (x, y, l, h, a, m = 0) => { const X2 = reach(l, h, a, 0) + m, Y2 = reach(l, h, a, Math.PI / 2) + m; return [x - X2, y - Y2, x + X2, y + Y2]; };
@@ -947,7 +947,7 @@ function padSpots(r, c) {
   if (pen || carry || typing || clash) return []; if (fpcOn()) return fpcPads(r, c); const at = p => ({ x: c.ox + (p.x - c.px) * c.s, y: c.oy + (p.y - c.py) * c.s }), W = P.walls(r), n = W.length, can = canMove(r), R = 14;
   const t = Tk(c) / c.s, spot = (p, i) => { const q = at(outside(W, i, t / 2)), T = P.clamp(Math.min(W[i].len, W[P.mod(i - 1, n)].len) * c.s * .45, 24, 30); return { t: 'c', id: p.id, dot: true, corner: true, x: q.x, y: q.y, l: 2 * R, h: 2 * R, a: 0, m: null, on: !!sel && sel.t === 'c' && sel.id === p.id, box: [q.x - R, q.y - R, q.x + R, q.y + R], touch: [q.x - T, q.y - T, q.x + T, q.y + T] }; };   /* U-44 (owner, 2026-12-27: "When I said handles, I meant this. The dots need to be larger and able to be grabbed"): one dot per corner, 28 px across, on the middle of the wall's corner, with a touch place 48 to 60 px across */
   if (drag) return drag.k === 'corner' ? r.p.map((p, i) => p.id === drag.id ? { ...spot(p, i), on: true } : null).filter(Boolean) : [];
-  return r.p.map((p, i) => can.c.has(p.id) && !looksHeld(r, W, i) || sel && sel.t === 'c' && sel.id === p.id ? spot(p, i) : null).filter(Boolean);   /* U-57: everything moves, but a room with its sizes typed still looks finished: dots show only where no typed size is, and on a picked corner */
+  return r.p.map((p, i) => can.c.has(p.id) || sel && sel.t === 'c' && sel.id === p.id ? spot(p, i) : null).filter(Boolean);   /* U-57: everything moves, but a room with its sizes typed still looks finished: dots show only where no typed size is, and on a picked corner */
 }
 const looksHeld = (r, W, i) => { const n = W.length, a = W[P.mod(i - 1, n)], b = W[i], flat = Math.abs(a.ux * b.uy - a.uy * b.ux) < 1e-4; return !a.odd && !b.odd && !flat ? P.typedHolds(r, a.i) && P.typedHolds(r, b.i) : P.typedHolds(r, i, true); };   /* the corners a typed size used to hold (before U-57): still draggable, just not dotted */
 // after a touch has taught something, the handles turn to their new shape instead of jumping
