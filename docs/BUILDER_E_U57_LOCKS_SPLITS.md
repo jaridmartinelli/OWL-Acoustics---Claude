@@ -75,6 +75,8 @@ none of these apps refuse a drag because a size was typed; a typed size is chang
 | Type 60° at a corner of a fully typed box | PASS: goes in at once, the wall that gave is named, Undo brings the square back |
 | Ready L, T and U shapes, every size typed | PASS: no dots left, as before |
 
+Found in this round's pictures and fixed: after the fit button, a picked wall that starts under the edit box (the top or left wall) had its end, handle and number under the box, because the view only checked the wall's middle. It now slides until the whole wall, its handles and its number are clear; the same runs after Make one wall. Check: test/edit-box.cjs, every wall of 4 rooms on 3 phone sizes (57 checks pass; the build before fails 11).
+
 Gaps: the lines check (test/lines-lab.cjs) can't read Blueprint numbers, so Blueprint layout is checked by pictures, not by that
 check. Not tested: a real finger on a real phone. Open for real users: whether they find Make one wall without being told; the
 split dots still show only when something is picked.
