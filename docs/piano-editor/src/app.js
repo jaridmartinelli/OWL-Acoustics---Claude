@@ -26,9 +26,9 @@ function tell(t, warn) { note = t ? { t, warn } : null; clearTimeout(noteT); if 
 const free = () => size.h < 330 ? { x0: 254, y0: -8, x1: size.w - list.offsetWidth, y1: size.h + 6 } : { x0: 0, y0: 156, x1: size.w - list.offsetWidth, y1: size.h - (S.spot === 'under' ? 76 : 54) };   // a phone on its side: the box stands beside the room
 function refit() { home = D.fit(W(), free(), 50); cam = { ...home }; }
 function draw() {
-  if (!size.w || !cam) return; const f = free(), held = g && g.held ? g.held : null, all = g && g.ops ? g.ops : ops();
+  if (!size.w || !cam) return; placeBar(); const f = free(), held = g && g.held ? g.held : null, all = g && g.ops ? g.ops : ops();
   shown = D.draw({ W: W(), ops: all, cam, w: size.w, h: size.h, free: { x0: 2, y0: 2, x1: f.x1 - 2, y1: size.h - 2 }, sel: S.sel, held, layer: layer(), more: keepOff(), floor: lineBoxes().concat(pianos().map(p => { const B = P.box(P.outline(p).map(px)); return [[B[0], B[1]], [B[2], B[1]], [B[2], B[3]], [B[0], B[3]]]; })), others: S.others, names: S.names, measure, block: box.hidden ? null : { x0: 0, y0: 0, x1: box.offsetLeft + box.offsetWidth, y1: box.offsetTop + box.offsetHeight } });
-  chart.innerHTML = shown.svg; placeBar(); $('#fit').hidden = !(Math.abs(cam.s - home.s) > .02 || Math.hypot(cam.ox - home.ox + (home.px - cam.px) * home.s, cam.oy - home.oy + (home.py - cam.py) * home.s) > 6);
+  chart.innerHTML = shown.svg; tuck(); $('#fit').hidden = !(Math.abs(cam.s - home.s) > .02 || Math.hypot(cam.ox - home.ox + (home.px - cam.px) * home.s, cam.oy - home.oy + (home.py - cam.py) * home.s) > 6);
 }
 /* ---------- pianos: how they look ---------- in inches; the picture is scaled to where it is used */
 const n1 = v => +v.toFixed(2), px = q => D.sc(cam, q), pts = Q => 'M' + Q.map(q => n1(q.x) + ' ' + n1(q.y)).join('L') + 'Z', isGrand = p => p.shape === 'grand', kindOf = p => isGrand(p) ? 'grand' : 'upright', sizeText = p => isGrand(p) ? fmt(p.d) + ' long' : p.shape === 'box' ? fmt(p.h) + ' high' : fmt(p.w) + ' wide', plainP = key => ({ ...P.SIZES[key], shape: P.TYPES[P.SIZES[key].type].shape });
@@ -64,7 +64,9 @@ function layer() {
     return `<g data-piano="${p.id}"><path class="p-body${c}" d="${pts(P.outline(p).map(px))}"/><path class="p-keys" d="${q(-Wk / 2, f - deep, Wk / 2, f)}"/><path class="p-black" d="${black}"/>${p.shape === 'slab' ? '' : `<path class="p-line" d="M${n1(a.x)} ${n1(a.y)}L${n1(b.x)} ${n1(b.y)}"/>`}${t.rows.map((r, i) => `<text class="p-name${t.in ? on && !red ? ' on' : '' : ' out'}" x="${n1(t.x)}" y="${n1(t.y + (i - (t.rows.length - 1) / 2) * 14 + 4.2)}"${t.rot ? ` transform="rotate(${n1(t.rot)} ${n1(t.x)} ${n1(t.y)})"` : ''}>${esc(r)}</text>`).join('')}</g>`; }).join('');
 }
 // numbers step aside for a piano's own words and body
-const keepOff = () => { const sq = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; return pianos().flatMap(p => { const t = words(p), B = P.box(P.outline(p).map(px)), T0 = D.quad({ rot: t.rot, w: t.w + 6, h: 14 * t.rows.length + 2 }, t.x, t.y); return picked() ? [T0] : [sq(...B), T0]; }); };
+const keepOff = () => { const sq = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; return pianos().flatMap(p => { const t = words(p), B = P.box(P.outline(p).map(px)), T0 = D.quad({ rot: t.rot, w: t.w + 6, h: 14 * t.rows.length + 2 }, t.x, t.y); return picked() ? [T0] : [sq(...B), T0]; }).concat(!bar.hidden && S.spot === 'near' ? [sq(bar.offsetLeft - 3, bar.offsetTop - 3, bar.offsetLeft + bar.offsetWidth + 3, bar.offsetTop + bar.offsetHeight + 3)] : []); };
+// a number that would show only in part behind the bar or its words is left out while they are there
+function tuck() { const R = ['#bar', '#say'].map(q => $(q)).filter(e => !e.hidden).map(e => e.getBoundingClientRect()); for (const t of $$('text', chart)) { const r = t.getBoundingClientRect(), hit = R.some(q => r.left < q.right + 2 && r.right > q.left - 2 && r.top < q.bottom + 1 && r.bottom > q.top - 1), g0 = t.parentElement; (g0.querySelector('rect') ? g0 : t).style.visibility = hit ? 'hidden' : ''; } }
 
 /* ---------- turning: one bar ---------- an arrow at each end, a ruler between. All turn the piano on the spot, about the middle of its area */
 const TURNING = /^(bar|slide|hold)$/;   // bar: a finger is down on it and has not said yet what it wants
@@ -130,6 +132,7 @@ function hint() {
   else t = S.shelf === 'pianos' ? 'Drag a piano left into the room.' : 'Drag a door or window left into the room.';
   hintEl.textContent = t; hintEl.classList.toggle('warn', warn);
   const up = pp && S.spot === 'under' && !note && (g ? g.t === 'slide' || g.t === 'hold' : performance.now() < sayEnd), e = $('#say'); e.hidden = !up; hintEl.classList.toggle('hush', !!up); if (up) { e.textContent = t; e.classList.toggle('warn', warn); }   // the hand hides the line below the bar, so the words come up above it
+  tuck();
 }
 const tile = (act, i, t, more = '') => `<button class="tile" data-act="${act}" ${more}>${ic(i)}${t}</button>`;
 function dock() {
