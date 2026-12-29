@@ -241,6 +241,8 @@ const Poly = (() => {
     if (g.locked) return { locked: 'shape', id: r.w[i].id };
     if (!freed.length) return g; const go = g.go; return { ...g, freed, go: d => d ? go(d) : r };
   }
+  // what a typed size would have held before U-57: used only to keep a finished room looking finished (no dots on what typed sizes fix)
+  const typedHolds = (r, i, corner) => corner ? [mod(i - 1, r.w.length), i].some(j => r.w[j].set) : !!grip0(r, i).locked;
   function grip0(r, i) {
     const W = walls(r), n = W.length, s = new Map(), S = k => s.get(mod(k, n)) || 0, id = r.w[i].id, give = (k, v) => { for (const w of W) if (w.i === k || joined(r, W, k, w.i)) s.set(w.i, v); };
     give(i, 1);
@@ -394,7 +396,8 @@ const Poly = (() => {
   }
   // type the angle of a corner: the wall that stands odd turns about it, and its other end runs along the next wall
   function setAngle(r, i, deg) {                                     // turns the wall after the corner; if that cannot work, the wall before it
-    const one = turnWall(r, i, deg, false); if (one.room || one.bad.type === 'sharp') return one; const two = turnWall(r, i, deg, true); return two.room ? two : one;
+    const one = turnWall(r, i, deg, false); if (one.bad && one.bad.type === 'sharp') return one; const two = turnWall(r, i, deg, true), ok = [one, two].filter(g => g.room); if (!ok.length) return one;
+    const lost = g => r.w.filter(w => w.set && !(g.room.w.find(q => q.id === w.id) || {}).set).map(w => w.id); ok.sort((a, b) => lost(a).length - lost(b).length); const g = ok[0], L = lost(g); return L.length ? { ...g, also: L } : g;   /* U-57: the turn that keeps the typed sizes; if one must give, the page names it */
   }
   function turnWall(r, i, deg, back) {
     const W = walls(r), n = W.length, a = W[mod(i - 1, n)], b = W[i], fwd = (b.odd || !a.odd) !== back, w = fwd ? b : a, next = W[fwd ? (i + 1) % n : mod(i - 2, n)], t = (180 - deg) * Math.PI / 180, u = fwd ? a : b, s = fwd ? t : -t;
@@ -507,7 +510,7 @@ const Poly = (() => {
   }
   const fmtArea = (v, unit = 'in') => unit === 'cm' || unit === 'm' ? (v * .00064516).toFixed(1) + ' m²' : Math.round(v / 144) + ' ft²';
 
-  return { EPS, MIN, MAX, span, mod, clone, clamp, nid, cleanPts, area2, make, shape, walls, wall, area, along, box, angle, meet, check, known, todo, bank, refit, holdOf, setLength, neat, grip, slide, held, moveCorner, tidy, split, slant, legs, setLegs, nook, stepOf, dropWall, dropCorner, splitOf, join, square, setAngle,
+  return { EPS, MIN, MAX, span, mod, clone, clamp, nid, cleanPts, area2, make, shape, walls, wall, area, along, box, angle, meet, check, known, todo, bank, refit, holdOf, setLength, neat, grip, slide, held, moveCorner, tidy, split, slant, legs, setLegs, nook, stepOf, dropWall, dropCorner, splitOf, join, square, typedHolds, setAngle,
     nearest, spans, into, gaps, roomiest, SIZE, addOpening, setOpening, setHeight, openingMags, wallMags, cornerSnap, firm, pull, across, fmt, fmtArea, frac16 };
 })();
 if (typeof module !== 'undefined') module.exports = Poly;

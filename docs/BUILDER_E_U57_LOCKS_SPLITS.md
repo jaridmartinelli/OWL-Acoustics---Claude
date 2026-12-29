@@ -43,6 +43,11 @@ none of these apps refuse a drag because a size was typed; a typed size is chang
    - Only one typed size can't hold (the opposite wall of a box): the newer one wins, the older one follows and the hint names
      it ("Top wall follows, because the room is the same width there."). Two or more possible: the existing question stays
      ("Which one is wrong?"), because that choice is theirs.
+   - Typing an angle in a room with every size typed no longer asks which typed wall may change (that question came from the
+     locks): the turn that keeps the most typed sizes wins, and the wall that gave is named ("Left wall changed to fit the
+     angle."). Undo puts it back.
+   - A finished room keeps its clean look in the earlier style: no corner dots where typed sizes are, though every corner and
+     wall still drags. Blueprint shows handles only on what is picked, so it is unchanged.
 4. **Flows:**
    - Split: tap a wall > Split > the new corner is picked and shows Make one wall right away.
    - Take it out: tap either piece or the split corner > Make one wall (or Delete) > one wall, picked; hint "One wall again.
@@ -67,6 +72,8 @@ none of these apps refuse a drag because a size was typed; a typed size is chang
 | Type a door's gap, then slide it | PASS: slides at once |
 | Type the room's sizes, pull a side wall | PASS: moves on the first pull, no lock words |
 | Blueprint style, same split journey | PASS |
+| Type 60° at a corner of a fully typed box | PASS: goes in at once, the wall that gave is named, Undo brings the square back |
+| Ready L, T and U shapes, every size typed | PASS: no dots left, as before |
 
 Gaps: the lines check (test/lines-lab.cjs) can't read Blueprint numbers, so Blueprint layout is checked by pictures, not by that
 check. Not tested: a real finger on a real phone. Open for real users: whether they find Make one wall without being told; the
