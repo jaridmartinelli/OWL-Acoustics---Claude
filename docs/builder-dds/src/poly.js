@@ -7,9 +7,10 @@
 const Poly = (() => {
   const EPS = 1e-3, MIN = 1, OFF = 4e-4;
   /* The largest room, in inches: no room is wider or longer than this, however it is made (pulled, drawn, typed, a corner moved).
-     100 ft (30.48 m) is the assistant's choice for homes, not the owner's (2026-12-25); change this one number to change it everywhere.
+     200 ft (60.96 m): the lowest size another room app publishes is 100 m, a room this large draws as fast as a small one, and gyms and halls pass 100 ft
+     (owner, 2026-12-30: "look around and see what others use. Apply that to not just length"; limits/BUILD_NOTE.md). A ceiling has its own, MAXH, 100 ft.
      A room saved before this rule that is already larger keeps its own size as its limit (r.cap) and can only get smaller than that. */
-  const MAX = 1200;
+  const MAX = 2400, MAXH = 1200;
   const span = r => { const xs = r.p.map(p => p.x), ys = r.p.map(p => p.y); return Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)); };
   const mod = (i, n) => ((i % n) + n) % n;
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -439,7 +440,7 @@ const Poly = (() => {
     for (const k of ['up', 'tall', 'flip', 'set', 'pin']) if (to[k] !== undefined) o[k] = to[k];
     if (Math.min(o.pos - g.from, g.to - o.pos - o.width) < -EPS * 5) return { bad: { type: 'fit' } }; const bad = check(q); if (bad) return { bad }; o.hold = holdOf(w, o); return { room: q };
   }
-  function setHeight(r, v) { const q = clone(r); if (!(v >= 12)) return { bad: { type: 'short' } }; q.h = { v, set: true }; const bad = check(q); return bad ? { bad } : { room: q }; }
+  function setHeight(r, v) { const q = clone(r); if (!(v >= 12)) return { bad: { type: 'short' } }; if (v > MAXH) return { bad: { type: 'high' } }; q.h = { v, set: true }; const bad = check(q); return bad ? { bad } : { room: q }; }
 
   /* ---------- magnets ----------
      Every magnet has a place (v), a name, and what it lines up with. p: strength order, 5 strongest. */
@@ -510,7 +511,7 @@ const Poly = (() => {
   }
   const fmtArea = (v, unit = 'in') => unit === 'cm' || unit === 'm' ? (v * .00064516).toFixed(1) + ' m²' : Math.round(v / 144) + ' ft²';
 
-  return { EPS, MIN, MAX, span, mod, clone, clamp, nid, cleanPts, area2, make, shape, walls, wall, area, along, box, angle, meet, check, known, todo, bank, refit, holdOf, setLength, neat, grip, slide, held, moveCorner, tidy, split, slant, legs, setLegs, nook, stepOf, dropWall, dropCorner, splitOf, join, square, typedHolds, setAngle,
+  return { EPS, MIN, MAX, MAXH, span, mod, clone, clamp, nid, cleanPts, area2, make, shape, walls, wall, area, along, box, angle, meet, check, known, todo, bank, refit, holdOf, setLength, neat, grip, slide, held, moveCorner, tidy, split, slant, legs, setLegs, nook, stepOf, dropWall, dropCorner, splitOf, join, square, typedHolds, setAngle,
     nearest, spans, into, gaps, roomiest, SIZE, addOpening, setOpening, setHeight, openingMags, wallMags, cornerSnap, firm, pull, across, fmt, fmtArea, frac16 };
 })();
 if (typeof module !== 'undefined') module.exports = Poly;

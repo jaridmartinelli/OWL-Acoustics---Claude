@@ -137,17 +137,17 @@ function trueSizes(slanted, times, seed) {
 }
 test('true sizes are never refused, and nothing shown as certain is ever wrong: square rooms', () => { const g = trueSizes(false, 40, 4021); assert.ok(g.rooms === 320 && g.typed > 1300, JSON.stringify(g)); });
 test('the same for rooms with one slant of two different legs', () => { const g = trueSizes(true, 40, 977); assert.ok(g.rooms > 280 && g.typed > 1500 && g.bent > 100, JSON.stringify(g)); });
-test('the largest room: 100 ft across, however it is made, and a room saved larger can only get smaller', () => {
-  assert.equal(P.MAX, 1200);
-  const r = rect(); assert.equal(P.check(P.make([[0, 0], [1200, 0], [1200, 1200], [0, 1200]])), null, '100 x 100 ft is a room');
-  assert.equal(P.check(P.make([[0, 0], [1201, 0], [1201, 120], [0, 120]])).type, 'long', 'one inch more is not');
+test('the largest room: 200 ft across, however it is made, and a room saved larger can only get smaller', () => {
+  assert.equal(P.MAX, 2400);
+  const r = rect(); assert.equal(P.check(P.make([[0, 0], [2400, 0], [2400, 2400], [0, 2400]])), null, '200 x 200 ft is a room');
+  assert.equal(P.check(P.make([[0, 0], [2401, 0], [2401, 120], [0, 120]])).type, 'long', 'one inch more is not');
   // pulling a wall stops at the limit, wherever the finger goes
-  for (const d of [-2000, -48000]) { const g = P.grip(r, 1), s = P.slide(r, g, d); assert.ok(Math.abs(P.span(s.room) - 1200) < .1, 'pulled ' + d + ': ' + P.span(s.room)); assert.equal(s.stop.type, 'long'); }
+  for (const d of [-4000, -48000]) { const g = P.grip(r, 1), s = P.slide(r, g, d); assert.ok(Math.abs(P.span(s.room) - 2400) < .2, 'pulled ' + d + ': ' + P.span(s.room)); assert.equal(s.stop.type, 'long'); }
   // pulling it back in is free
-  const big = P.slide(r, P.grip(r, 1), -5000).room, back = P.slide(big, P.grip(big, 1), 300); assert.ok(!back.stop); assert.ok(Math.abs(P.span(back.room) - 900) < .1);
+  const big = P.slide(r, P.grip(r, 1), -5000).room, back = P.slide(big, P.grip(big, 1), 300); assert.ok(!back.stop); assert.ok(Math.abs(P.span(back.room) - 2100) < .1);
   // typing: a wall longer than the limit is refused, one at the limit is kept
-  assert.equal(P.setLength(r, r.w[0].id, 1300, 12).bad && P.setLength(r, r.w[0].id, 1300, 12).bad.type !== undefined, true);
-  close(len(P.setLength(r, r.w[0].id, 1200, 12).room, r.w[0].id), 1200);
+  assert.equal(P.setLength(r, r.w[0].id, 2500, 12).bad && P.setLength(r, r.w[0].id, 2500, 12).bad.type !== undefined, true);
+  close(len(P.setLength(r, r.w[0].id, 2400, 12).room, r.w[0].id), 2400);
   // a corner dragged far out is not a room
   assert.equal(P.check(P.moveCorner(r, 2, 4000, 3000)).type, 'long');
   // saved before the rule: 4000 ft wide. It keeps its own size as its limit, can shrink, cannot grow

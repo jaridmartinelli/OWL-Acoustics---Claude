@@ -50,7 +50,7 @@ const PT = (() => {
   }
   const quick = () => now() - last < 450;                                                // a double press never adds or deletes twice
   function add(id, raw, o = {}) {
-    if (quick()) return false; const r = F().room, w = wallOf(r, id), t = !w ? null : o.exact ? raw : land(r, w, raw, o.px); if (t === null) { tell('No space for a point on this wall.', true); return false; }
+    if (quick()) return false; { const no = full('corner'); if (no) { tell(no, true); return false; } } const r = F().room, w = wallOf(r, id), t = !w ? null : o.exact ? raw : land(r, w, raw, o.px); if (t === null) { tell('No space for a point on this wall.', true); return false; }
     const g = split(r, w.i, t); if (!g.room) { tell(WHY.cut, true); return false; } last = now(); mark = null; tick(14); sel = { t: 'c', id: g.corner }; commit(g.room, { still: true }); clearPoint(); tell('Point added. Pull it to bend the wall.'); return true;
   }
   function del(id) {

@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old, zoom, zoom-old, dec28, dec28-old, editbox, editbox-old, dw, dw-old, video, video-old, mark, mark-old, lighter, lighter-old, piano, piano-old, points, points-old, box, box-old, finger-old, words, words-old, notes, notes-more, notes-old, items, items-old, words2, words2-old, speed, speed-old]
+        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old, zoom, zoom-old, dec28, dec28-old, editbox, editbox-old, dw, dw-old, video, video-old, mark, mark-old, lighter, lighter-old, piano, piano-old, points, points-old, box, box-old, finger-old, words, words-old, notes, notes-more, notes-old, items, items-old, words2, words2-old, speed, speed-old, limits, limits-old]
     defaults:
       run:
         working-directory: docs/builder-dds
@@ -254,6 +254,15 @@ jobs:
           git fetch --no-tags --depth=1 origin 0d0640ee4e2e5d0def0a0ef31c7f66c29ceaf0fc
           git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-0d0.html
           PAGE=room-lab-e-0d0 node test/drag-speed.cjs
+      - name: The limits (size, saving, speed; the three caps wait for the owner's yes)
+        if: matrix.part == 'limits'
+        run: for p in size save speed; do node test/limits.cjs $p || exit 1; done
+      - name: The same checks fail the build before (proof they bite)
+        if: matrix.part == 'limits-old'
+        run: |
+          git fetch --no-tags --depth=1 origin 0d0640ee4e2e5d0def0a0ef31c7f66c29ceaf0fc
+          git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-0d0.html
+          for p in size save speed; do PAGE=room-lab-e-0d0 node test/limits.cjs $p || exit 1; done
       - name: A real thumb's feel (owner, 2026-12-26)
         if: matrix.part == 'feel'
         run: node test/feel-lab.cjs

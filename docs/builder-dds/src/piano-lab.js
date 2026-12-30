@@ -178,8 +178,8 @@ function pfound() {
   else h = (r.own ? `<button class="phit w" data-act="pgot:own:${r.own}|${r.v}"><span><b>${r.own === 'grand' ? 'Grand' : 'Upright'}, exactly ${esc(fmt(r.v))}${r.own === 'grand' ? ' long' : ' high'}</b><small>Your own size</small></span></button>` : '') + r.sizes.map(prow).join('') + r.models.slice(0, max).map(pmodel).join('') + (r.models.length > max ? `<p class="fine">${r.models.length - max} more. Type a little more to narrow it down.</p>` : '');
   const box = veil.querySelector('#pfound'); if (box) box.innerHTML = h;
 }
-function pfindSheet(top) { if (!pfind) pfind = { q: '', maker: null, year: null }; return top('Find my exact piano') + `<input type="search" id="pq" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Maker, model or serial number" aria-label="Maker, model, serial number or size" value="${esc(pfind.q)}"><div id="pfound"></div>` + bigB('pback', 'back', 'Back to the sizes'); }
-veil.addEventListener('input', e => { if (e.target.id === 'pq' && pfind) { pfind.q = e.target.value; pfind.maker = null; pfound(); } });
+function pfindSheet(top) { if (!pfind) pfind = { q: '', maker: null, year: null }; return top('Find my exact piano') + `<input type="search" id="pq" maxlength="60" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Maker, model or serial number" aria-label="Maker, model, serial number or size" value="${esc(pfind.q)}"><div id="pfound"></div>` + bigB('pback', 'back', 'Back to the sizes'); }
+veil.addEventListener('input', e => { if (e.target.id === 'pq' && pfind) { pfind.q = e.target.value.slice(0, 60); pfind.maker = null; pfound(); } });
 function pianoGot(how, x) {
   const r = F().room, p = pickedPiano(); if (!p) return closeSheet(); let n;
   if (how === 'size') n = PI.plain(x); else if (how === 'model') n = PI.listed(x); else { const [t, v] = x.split('|'), V = +v; n = { ...PI.plain(t === 'grand' ? V < 68 ? 'baby' : V < 90 ? 'parlor' : 'concert' : V < 45 ? 'console' : 'full'), size: null, name: t === 'grand' ? 'Grand piano' : 'Upright piano', src: 'own', [t === 'grand' ? 'd' : 'h']: V }; }
