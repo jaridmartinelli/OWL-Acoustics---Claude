@@ -1,1 +1,3 @@
-audit.cjs
+shots.cjs
+check.cjs
+place.cjs
