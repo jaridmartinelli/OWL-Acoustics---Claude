@@ -1,9 +1,11 @@
 // U-58 (owner, 2026-12-29): "There is no way to tell that there is a point on the wall on the bottom. It shows the halfway mark, but it's missing the end
 // point when not tapped. This makes it had to find the points to tap to adjust."
-// In Blueprint, with nothing picked, a point put into a straight wall has a mark on the wall: a small ring, unlike the halfway ticks.
+// In Blueprint, with nothing picked, a point put into a straight wall has a mark on the wall. U-60 (owner, 2026-12-30: "the point should not be so prominent
+// when it's not selected ... A little line would be done, just make sure the halfway mark stays looking the same and the new mark is different"): a short
+// line across the wall's thickness, from its inside face outward; the halfway tick points into the room.
 // Checked on 360 x 640 and 414 x 810, light and dark, zoomed out, fitted and zoomed in, in rooms with one split, two splits on one wall, a split on a
 // slanted wall, a door that ends at the split and a very short piece:
-//   1. one mark per point in a straight wall, none at a real corner, each on the middle of the wall, and painted (its pixels read back)
+//   1. one mark per point in a straight wall, none at a real corner, each on the middle of the wall, a short line pointing out of the room, painted (its pixels read back)
 //   2. its colour against the floor and the wall band: at least 3:1 (WCAG 2.1 AA for graphics)
 //   3. no number and no note on it (the owner's room is also checked with a shown note on each piece)
 //   4. a tap on it, or 10 px from it, picks that point; a tap on the wall 30 px away picks the wall; a tap on a halfway tick picks the wall;
@@ -36,7 +38,7 @@ const ROOMS = {
       const out = { known: Array.isArray(marks), want: flat.map((f, i) => f ? r.p[i].id : null).filter(Boolean), marks: [], chain: css('--chain'), floor: css('--floor'), band: css('--bpWall') };
       for (const m of marks || []) { const i = r.p.findIndex(p => p.id === m.id), w = W[i], q = { x: __t.X(w.a.x), y: __t.Y(w.a.y) }, o = { x: __t.X(w.a.x - w.nx * (r.th > 0 ? r.th : 4.5) / 2), y: __t.Y(w.a.y - w.ny * (r.th > 0 ? r.th : 4.5) / 2) }, ang = [0, 1, 2, 3, 4, 5, 6, 7].map(a => a * Math.PI / 4);
         const ring = ang.map(a => [-1.5, -1, -.5, 0, .5, 1, 1.5].map(d => px(m.x + Math.cos(a) * (m.R + d), m.y + Math.sin(a) * (m.R + d)))), mid = px(m.x, m.y), hit = boxes.filter(e => e.b[0] < m.x + m.R && e.b[2] > m.x - m.R && e.b[1] < m.y + m.R && e.b[3] > m.y - m.R).map(e => e.key + ' ' + e.text);
-        out.marks.push({ id: m.id, x: m.x, y: m.y, R: m.R, off: Math.hypot(m.x - o.x, m.y - o.y), ring, mid, hit, inView: m.x > 0 && m.y > 0 && m.x < cv.getBoundingClientRect().width && m.y < document.querySelector('#stage').clientHeight }); }
+        out.marks.push({ seam: m.a ? [.25, .5, .75].map(t => [-1, 0, 1].map(d => { const dx = m.b.x - m.a.x, dy = m.b.y - m.a.y, L = Math.hypot(dx, dy) || 1; return px(m.a.x + dx * t - dy / L * d, m.a.y + dy * t + dx / L * d); })) : [], out: m.a ? (m.b.x - m.a.x) * w.nx + (m.b.y - m.a.y) * w.ny : 1, len: m.a ? Math.hypot(m.b.x - m.a.x, m.b.y - m.a.y) : 0, bandPx: (r.th > 0 ? r.th : 4.5) * __t.cam.s, id: m.id, x: m.x, y: m.y, R: m.R, off: Math.hypot(m.x - o.x, m.y - o.y), ring, mid, hit, inView: m.x > 0 && m.y > 0 && m.x < cv.getBoundingClientRect().width && m.y < document.querySelector('#stage').clientHeight }); }
       return out; });
     line(v.known && v.marks.length === v.want.length && v.want.every(id => v.marks.some(m => m.id === id)), `${where}: one mark for each point in a straight wall, none at a real corner (${v.known ? v.marks.length : 'no marks'} of ${v.want.length})`);
     if (!v.known) { await h.p.close(); continue; }
@@ -44,7 +46,8 @@ const ROOMS = {
     line(shown.every(m => m.off < 1.5), `${where}: each mark sits on the middle of its wall${shown.some(m => m.off >= 1.5) ? ' (off by ' + Math.max(...shown.map(m => m.off)).toFixed(1) + ' px)' : ''}`);
     const near = (a, b) => { const p = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), q = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16)); return p.every((x, i) => Math.abs(x - q[i]) < 60); };
     const rgb = a => [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), dist = (a, b) => Math.hypot(...rgb(a).map((x, i) => x - rgb(b)[i])), inked = cs => { const c = cs.reduce((p, q) => dist(q, v.floor) > dist(p, v.floor) ? q : p); return dist(c, v.chain) < dist(c, v.floor); };   /* at each of 8 places round the ring, the pixel least like the floor is nearer the line colour than the floor colour */
-    line(shown.every(m => m.ring.filter(inked).length >= 7 && near(m.mid, v.floor)), `${where}: each mark is painted, a ring in the line colour around the floor colour${shown.length ? ' (ring ' + shown[0].ring.map(cs => cs[2]).slice(0, 3).join(' ') + ', middle ' + shown[0].mid + ')' : ''}`);
+    const inked2 = cs => { const c = cs.reduce((p, q) => Math.min(dist(q, v.floor), dist(q, v.band)) > Math.min(dist(p, v.floor), dist(p, v.band)) ? q : p); return dist(c, v.chain) < Math.min(dist(c, v.floor), dist(c, v.band)); };   /* U-60: along the line, the pixel least like the floor and the wall band is nearer the line colour */
+    line(shown.every(m => m.seam.length === 3 && m.seam.every(inked2) && m.out < 0 && m.len <= Math.max(m.bandPx, 7) + .6), `${where}: each mark is a short line across the wall, from its inside face outward (the halfway mark points into the room), no longer than the wall is thick or 7 px${shown.length ? ' (' + shown[0].len.toFixed(1) + ' px, band ' + shown[0].bandPx.toFixed(1) + ' px)' : ''}`);
     if (zoom === 'fit' && size[0] === 414) line(ratio(v.chain, v.floor) >= 3 && ratio(v.chain, v.band) >= 3, `${theme}: the mark's colour against the floor ${ratio(v.chain, v.floor).toFixed(1)}:1 and the wall band ${ratio(v.chain, v.band).toFixed(1)}:1 (at least 3:1, WCAG 2.1 AA for graphics)`);
     line(shown.every(m => !m.hit.length), `${where}: no number or note on a mark${shown.some(m => m.hit.length) ? ': ' + shown.flatMap(m => m.hit).join(', ') : ''}`);
     if (zoom === 'fit') await shot(h, `${name.split(' ')[0]}-${size[0]}-${theme}`);

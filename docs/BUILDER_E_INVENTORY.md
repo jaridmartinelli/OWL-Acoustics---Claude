@@ -106,7 +106,7 @@ Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update 
 | fpc:handles | tap a corner, a wall or the room middle: its handles appear; nothing picked, none (U-45, test/fpc-lab.cjs) |
 | fpc:turn | pull the round handle below a picked room; catches every 15° (U-45, test/fpc-lab.cjs) |
 | fpc:pan | drag on empty canvas moves the view (U-45, test/fpc-lab.cjs) |
-| fpc:splitmark | a point in a straight wall shows as a ring on the wall with nothing picked; tap it to pick it, or press and drag it (U-58, test/split-mark.cjs) |
+| fpc:splitmark | a point in a straight wall shows as a short line across the wall (U-60; a ring in U-58) with nothing picked; tap it to pick it, or press and drag it (U-58, test/split-mark.cjs) |
 | fpc:3dpan | two fingers move the 3D view (U-45, test/fpc-lab.cjs) |
 | fpc:thickness | tap a thickness number on a chained line and type it (U-45, test/fpc-lab.cjs) |
 | fpc:blueprint | the look of the Floor Plan Creator style: navy lines, numbers on the line, short pieces faint, dots at breaks, angle arcs, ring handles, AREA label in a clear spot, thickness in the room when no line carries it (U-46, test/fpc-lab.cjs) |
