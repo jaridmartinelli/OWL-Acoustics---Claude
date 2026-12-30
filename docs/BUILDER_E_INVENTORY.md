@@ -23,12 +23,12 @@ Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update 
 | keep | tile: Keep it as it was, after a clash |
 | sink | tile: picked raised or sunken floor |
 | del | tile: Delete on anything picked |
-| split | tile: Split on a picked wall (U-42); also drag Shape > Corner onto a wall [proved] |
+| ptadd | tile: Add point on a picked wall; the point goes where the wall was tapped (a ring shows it); the tile can be dragged onto a wall; also drag Shape > Point (U-62) [proved] |
 | cut | tile: Slant on a picked corner (U-42); also drag Shape > Slant [proved] |
 | square | tile: Make square on a picked corner that is not square |
 | alone | tile: Move alone on a picked square corner |
 | flip | tile: Turn on a picked door |
-| join | tile: Make one wall on either piece of a split wall or on its split corner; Delete on a piece does the same (U-57) |
+| ptdel | tile: Delete point, alone, on a picked point; the Delete key does the same; the room comes back exactly as before Add point, typed sizes included (U-62, test/points.cjs) [proved] |
 | (lock, pin, free) | removed in U-57: nothing locks; a typed size only says which wall gives first, and stops being typed when a pull changes it |
 | face | tap a wall in the large 3D view (U-28) |
 | copy | tile: Copy on a picked door or window |
@@ -70,7 +70,7 @@ Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update 
 | piece:level | drag or tap Add > Raised floor [proved] |
 | piece:slant | drag Shape > Slant onto a corner [proved] |
 | piece:nook | drag or tap Shape > Nook [proved] |
-| piece:corner | drag Shape > Corner onto a wall [proved] |
+| piece:corner | drag or tap Shape > Point (U-62; was Corner) [proved] |
 | piece:square | tile: Shape > Square |
 | piece:l | tile: Shape > L shape |
 | piece:u | tile: Shape > U shape |
@@ -91,7 +91,7 @@ Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update 
 | kinds list | Blueprint, Add group: the 12 doors and windows in a list down the right side under the heading Doors & windows (a drop-down once a second category comes); pull one left onto a wall, or tap it; up and down slides the list; letting go back on it cancels; the plan keeps its column free; Raised floor and Paste stay in the tools under the plan, one slim row (48 px) with the hint between undo and redo, so the plan gets the height; a tapped piece is picked with its handles clear of the box; with a door or window picked an outside number looks only along its own line and hides only when no room is left there; Earlier style unchanged (owner: "the right drop-down with doors and windows") |
 | give | when typed sizes clash, the box lists the walls that can give; a tap picks one (U-52) |
 | picked-alone | a picked wall shows only its own number on its own line outside it; the area and every other number hide; while a wall slides, the two walls whose lengths change show with it; numbers on the plan can't be tapped, a touch goes to what is under it (U-52) |
-| split-drag | drag the Split tile of a picked wall onto a wall: the split and both lengths show live, the middle catches, let go splits there; let go off a wall says "Let go near a wall."; a tap still splits in the middle (U-51, test/owner-dec28.cjs) |
+| point-drag | drag the Add point tile of a picked wall onto a wall: the point and both lengths show live, the middle catches, let go adds it there; let go off a wall says "Let go near a wall."; a tap adds it at the ring (U-51, U-62, test/owner-dec28.cjs, test/points.cjs) |
 | halfway-mark | a 5 px mark at the middle of every wall's inside face, pointing into the room, wall colour; none on a wall under 30 px on screen or where a door or window covers the middle; numbers keep off it (U-51, test/owner-dec28.cjs) |
 | drop-keeps-zoom | a piece or room let go keeps the zoom and slides into view; Fit shows when the view no longer fits (U-50, test/one-finger-zoom.cjs) |
 | fmt:inches | every size of a foot or more says its inches, 15′ 0″, in the default style, 3D, wall view, typing, Share and Export (U-49, test/inches.cjs) |

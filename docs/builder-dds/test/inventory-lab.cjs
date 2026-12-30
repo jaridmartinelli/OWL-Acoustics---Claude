@@ -1,5 +1,5 @@
 // Every action of Room Lab E, and how a phone user reaches it in the default layout (tap to edit, U-29).
-// Owner, 2026-12-26: "why can't I split the wall anymore?" and "What happened to the full test I asked for". Split had gone from a
+// Owner, 2026-12-26: "why can't I split the wall anymore?" (U-62, 2026-12-30: Split and Make one wall gave way to Add point and Delete point) and "What happened to the full test I asked for". Split had gone from a
 // picked wall in tap to edit (U-29, Dec 25) and nothing failed, because the journeys ran in the older layout with buttons.
 // This check fails when:
 //  1. an action of act() is not in INVENTORY below (a new action has to be listed, with its route on a phone);
@@ -20,9 +20,9 @@ const INVENTORY = {
   see: 'tile: View group in 3D', pen: 'tile: Shape > Draw it', close: 'tile: Close the room, while drawing', penback: 'undo while drawing',
   main: 'removed by the owner (U-29: "[Type the wall left] button is unnecessary")', alt: 'removed with the next-step button (U-29)',
   keep: 'tile: Keep it as it was, after a clash', sink: 'tile: picked raised or sunken floor', del: 'tile: Delete on anything picked',
-  split: 'tile: Split on a picked wall (U-42); also drag Shape > Corner onto a wall [proved]', cut: 'tile: Slant on a picked corner (U-42); also drag Shape > Slant [proved]',
+  ptadd: 'tile: Add point on a picked wall; the point goes where the wall was tapped (a ring shows it); the tile can be dragged onto a wall; also drag Shape > Point (U-62) [proved]', cut: 'tile: Slant on a picked corner (U-42); also drag Shape > Slant [proved]',
   square: 'tile: Make square on a picked corner that is not square', alone: 'tile: Move alone on a picked square corner',
-  flip: 'tile: Turn on a picked door', join: 'tile: Make one wall on either piece of a split wall or on its split corner; Delete on a piece does the same (U-57, journeys U-57)',
+  flip: 'tile: Turn on a picked door', ptdel: 'tile: Delete point, alone, on a picked point; Delete key does the same (U-62, test/points.cjs) [proved]',
   face: 'tap a wall in the large 3D view (U-28)', copy: 'tile: Copy on a picked door or window', paste: 'tile: Add > Paste after Copy',
   small: 'tile: small 3D above the plan', large: 'tap the small 3D, or View', wall: 'tile: View > a wall', plan: 'tile: Back to the plan', leave: 'tile: Back',
   turn: 'tile: turn buttons while facing a wall', down: 'swipe down on the buttons (U-36)', up: 'swipe up / the handle', fit: 'tile: fit the room',
@@ -31,7 +31,7 @@ const INVENTORY = {
   ukey: 'tile: Settings', panel: 'tile: Settings', pieces: 'tile: the pieces panel handle', away: 'tile: Settings', side: 'tile: Settings', again: 'tile: Settings > Start over',
   floor: 'tile: Floors sheet', newfloor: 'tile: Floors sheet', dropfloor: 'tile: Floors sheet', same: 'tile: Floors sheet', copytext: 'tile: Share sheet',
   'piece:door': 'drag or tap Add > Door [proved]', 'piece:window': 'drag or tap Add > Window [proved]', 'piece:level': 'drag or tap Add > Raised floor [proved]',
-  'piece:slant': 'drag Shape > Slant onto a corner [proved]', 'piece:nook': 'drag or tap Shape > Nook [proved]', 'piece:corner': 'drag Shape > Corner onto a wall [proved]',
+  'piece:slant': 'drag Shape > Slant onto a corner [proved]', 'piece:nook': 'drag or tap Shape > Nook [proved]', 'piece:corner': 'drag or tap Shape > Point (U-62; was Corner) [proved]',
   'piece:square': 'tile: Shape > Square', 'piece:l': 'tile: Shape > L shape', 'piece:u': 'tile: Shape > U shape', 'piece:t': 'tile: Shape > T shape',
   'drag:wall': 'pull a wall by the wall itself [proved]', 'drag:corner': 'pull a corner dot [proved]', 'drag:opening': 'slide a door or window along its wall [proved]',
   pquarter: 'tile: ¼ turn on a picked piano (U-59)', psize: 'tile: a size in the box at the top left of a picked grand or upright (U-59)', pdel: 'Delete on a picked piano (U-59; the tile is del)', pedit: 'tile: Edit in the box at the top left of a picked piano (U-59)', pfind: 'tile: Find my exact piano, in Edit (U-59)', pback: 'tile: Back to the sizes, in Find (U-59)', pok: 'tile: OK in a piano\'s Edit (U-59)', pgot: 'tile: a result in Find (U-59)', pmaker: 'tile: a maker in Find, after a serial number (U-59)',
@@ -59,7 +59,7 @@ const STATES = [
   ['a wall picked (L room)', L, async h => h.ev(() => { __t.sel = { t: 'w', id: __t.P.walls(__t.room())[0].id }; __t.refresh(); })],
   ['a square corner picked', L, async h => h.ev(() => { __t.sel = { t: 'c', id: __t.room().p[0].id }; __t.refresh(); })],
   ['a slanted corner picked', SQ, async h => h.ev(() => { __t.sel = { t: 'c', id: __t.room().p[0].id }; __t.act('cut'); const r = __t.room(), p = r.p.find((p, i) => Math.abs(__t.P.angle(r, i) % 180 - 90) > 1 && Math.abs(__t.P.angle(r, i) - 180) > 1); __t.sel = { t: 'c', id: p.id }; __t.refresh(); })],
-  ['a flat corner picked (after Split)', SQ, async h => h.ev(() => { __t.sel = { t: 'w', id: __t.P.walls(__t.room())[0].id }; __t.act('split'); })],
+  ['a point picked (after Add point)', SQ, async h => h.ev(() => { __t.sel = { t: 'w', id: __t.P.walls(__t.room())[0].id }; __t.refresh(); __t.act('ptadd'); })],
   ['a door picked', SQ, async h => h.ev(() => { const r = __t.room(), g = __t.P.addOpening(r, 'door', __t.P.walls(r)[0].id, 60, {}); __t.F().room = g.room; __t.sel = { t: 'o', id: g.room.o[g.room.o.length - 1].id }; __t.refresh(); })],
   ['a window picked', SQ, async h => h.ev(() => { const r = __t.room(), g = __t.P.addOpening(r, 'window', __t.P.walls(r)[1].id, 50, {}); __t.F().room = g.room; __t.sel = { t: 'o', id: g.room.o[g.room.o.length - 1].id }; __t.refresh(); })],
   ['a wall being typed', SQ, async h => h.ev(() => { __t.sel = { t: 'w', id: __t.P.walls(__t.room())[0].id }; __t.act('type'); })],
@@ -85,7 +85,8 @@ const PROOFS = [
   ['tap a wall number types it', async h => { await load(h, SQ, { set: false }); await tapNum(h, await lenOf(h, 0)); const s = await st(h); return s.typing === 'len' || 'typing: ' + s.typing; }],
   ['tap an empty spot ends a pick', async h => { await load(h, SQ, { set: false }); await h.tapAt(...await on(h, 0, 40)); await h.wait(60); const m = await on(h, 0, 90, 72); await h.tapAt(...m); await h.wait(80); const s = await st(h); return !s.sel || 'still picked: ' + s.sel; }],
   ['a typed size holds the wall by itself', async h => { await load(h, SQ, { set: false }); await tapNum(h, await lenOf(h, 0)); await h.ev(() => { for (const k of ['1', '6', 'ft', 'OK']) document.querySelector(`[data-key="${k}"]`).click(); }); await h.wait(120); const s = await h.ev(() => !!__t.room().w[0].set); return s || 'the typed wall is not held'; }],
-  ['Split on a picked wall', async h => { await load(h, SQ, { set: false }); const n = (await st(h)).len.length; await h.tapAt(...await on(h, 0, 40)); await h.wait(60); await h.tap('[data-act="split"]'); const s = await st(h); return s.len.length === n + 1 || 'walls: ' + s.len.length; }],
+  ['Add point on a picked wall', async h => { await load(h, SQ, { set: false }); const n = (await st(h)).len.length; await h.tapAt(...await on(h, 0, 40)); await h.wait(60); await h.tap('[data-act="ptadd"]'); const s = await st(h); return s.len.length === n + 1 || 'walls: ' + s.len.length; }],
+  ['Delete point on a picked point', async h => { await load(h, SQ, { set: false }); const n = (await st(h)).len.length; await h.tapAt(...await on(h, 0, 40)); await h.wait(60); await h.tap('[data-act="ptadd"]'); await h.wait(500); await h.tap('[data-act="ptdel"]'); const s = await st(h); return s.len.length === n || 'walls: ' + s.len.length; }],
   ['Slant on a picked corner', async h => { await load(h, SQ, { set: false }); const n = (await st(h)).len.length; await h.tapAt(...await at(h, 1)); await h.wait(60); await h.tap('[data-act="cut"]'); const s = await st(h); return s.len.length === n + 1 || 'walls: ' + s.len.length; }],
   ['pull a wall by the wall itself', async h => { await load(h, SQ, { set: false }); const a = (await st(h)).len[0], p = await on(h, 1, 40), q = await on(h, 1, 40, -40); await h.drag([p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], q], { wobble: 0 }); await h.wait(100); const b = (await st(h)).len[0]; return a !== b || 'the wall beside it is still ' + a; }],   /* pulled outward, so the walls at its ends grow */
   ['pull a corner dot', async h => { await load(h, SQ, { set: false }); const a = JSON.stringify((await st(h)).room.p[1]), p = await at(h, 1); await h.drag([p, [p[0] + 30, p[1] - 30]], { wobble: 0 }); const b = JSON.stringify((await st(h)).room.p[1]); return a !== b || 'the corner did not move'; }],
