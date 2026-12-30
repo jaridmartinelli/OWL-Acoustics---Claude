@@ -8,5 +8,6 @@ PASS inner add-ons: tapped on the plan, and on every type
 PASS inner note, Show Measurement, the view switches, start over
 PASS inner typing on every size: the keys never hide the box or the number
 PASS inner a size that pushes into the door says so; Fix shows the two ways out; the drawing does not jump
+PASS inner More: opens, goes back, shows what is picked, and is open again on the way back to a type in it
 PASS inner big enough to hit
-inner: 11 pass, 0 fail
+inner: 12 pass, 0 fail

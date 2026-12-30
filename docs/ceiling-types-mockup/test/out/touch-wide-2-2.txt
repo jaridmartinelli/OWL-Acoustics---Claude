@@ -8,4 +8,5 @@ PASS wide steps: one, two, three; round and oval; B like A
 PASS wide the small picture opens its view; a call in the middle of a drag changes nothing; kept after a reload
 PASS wide a guess stays a guess until OK; feet, inches and eighths can be typed one after the other
 PASS wide a long note stays readable
-wide: 10 pass, 0 fail
+PASS wide coffered: panels counted across and along, one undo each, refused at one
+wide: 11 pass, 0 fail

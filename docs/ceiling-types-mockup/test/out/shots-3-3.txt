@@ -1,6 +1,11 @@
-sheet solid.phone.light
-sheet sizes.small.light
-sheet picked.phone.dark
-sheet top.phone.dark
-sheet parts.wide.dark
+sheet nsolid.phone.light
+sheet nsizes.small.dark
+sheet nrooms.phone.light
+sheet nside.wide.light
+sheet top.phone.light
+sheet side.phone.dark
+sheet parts.phone.light
+sheet states.small.dark
+sheet top.wide.light
+sheet parts.inner.light
 ALL CLEAR

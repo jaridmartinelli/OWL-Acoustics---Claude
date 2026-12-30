@@ -8,5 +8,6 @@ PASS wide add-ons: tapped on the plan, and on every type
 PASS wide note, Show Measurement, the view switches, start over
 PASS wide typing on every size: the keys never hide the box or the number
 PASS wide a size that pushes into the door says so; Fix shows the two ways out; the drawing does not jump
+PASS wide More: opens, goes back, shows what is picked, and is open again on the way back to a type in it
 PASS wide big enough to hit
-wide: 11 pass, 0 fail
+wide: 12 pass, 0 fail

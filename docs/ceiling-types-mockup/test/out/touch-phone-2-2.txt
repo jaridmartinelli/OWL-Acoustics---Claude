@@ -8,4 +8,5 @@ PASS phone steps: one, two, three; round and oval; B like A
 PASS phone the small picture opens its view; a call in the middle of a drag changes nothing; kept after a reload
 PASS phone a guess stays a guess until OK; feet, inches and eighths can be typed one after the other
 PASS phone a long note stays readable
-phone: 10 pass, 0 fail
+PASS phone coffered: panels counted across and along, one undo each, refused at one
+phone: 11 pass, 0 fail

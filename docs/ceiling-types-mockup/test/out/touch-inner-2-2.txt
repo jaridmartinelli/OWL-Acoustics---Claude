@@ -8,4 +8,5 @@ PASS inner steps: one, two, three; round and oval; B like A
 PASS inner the small picture opens its view; a call in the middle of a drag changes nothing; kept after a reload
 PASS inner a guess stays a guess until OK; feet, inches and eighths can be typed one after the other
 PASS inner a long note stays readable
-inner: 10 pass, 0 fail
+PASS inner coffered: panels counted across and along, one undo each, refused at one
+inner: 11 pass, 0 fail
