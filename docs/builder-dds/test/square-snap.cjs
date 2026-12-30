@@ -1,7 +1,7 @@
 // U-48 (owner, 2026-12-27: "90° doesn't snap at all. I don't think 180° does either."): square and straight corners catch wherever a pulled corner makes one.
 // Each case pulls a real finger path: it starts on the corner's handle, swings away from the target, comes back slowing down, stops a few px short, pauses (long enough for fine moving to start), nudges and lets go.
 // Cases: 90° at the corner (square, turned and slanted rooms), 270° at an inside corner, 90° and 180° at a neighbour, 180° at the corner, a corner on a rail, the owner's folded room pulled straight.
-// Each runs in the Floor Plan Creator style and the earlier style, ending 9 px (with a pause), 12 px (slow) and 10 px (fast) short; a control ending 40 px short must not catch.
+// Each runs in the Floor Plan Creator style and the earlier style, ending 3 px short (with a pause, slow and fast; 9, 12 and 10 px before U-61); controls ending 12 and 40 px short must not catch.
 // PAGE=<older page> runs the same on an older build and passes only if that build misses (proof the checks bite).
 const { open, chromium, load } = require('./lab-kit.cjs'), PAGE = process.env.PAGE || 'room-lab-e', OLD = PAGE !== 'room-lab-e';
 const rot = (pts, deg) => { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return pts.map(([x, y]) => [+(x * c - y * s).toFixed(4), +(x * s + y * c).toFixed(4)]); };
@@ -19,7 +19,7 @@ const C = [   /* name, room, corner pulled, target (world), what must hold after
 ];
 (async () => {
   const browser = await chromium.launch(); let bad = 0, n = 0; const line = (ok, t) => { n++; if (!ok) bad++; if (!ok || !OLD) console.log(`${ok ? 'PASS' : 'FAIL'}  ${t}`); };
-  for (const style of ['fpc', 'paper']) for (const [name, pts, ci, tgt, want] of C) for (const [how, short, pause, fast] of [['paused', 9, 1000, false], ['slow', 12, 0, false], ['fast', 10, 0, true], ['control: 40 px short', 40, 0, false]]) {
+  for (const style of ['fpc', 'paper']) for (const [name, pts, ci, tgt, want] of C) for (const [how, short, pause, fast] of [['paused', 3, 1000, false], ['slow', 3, 0, false], ['fast', 3, 0, true], ['control: 12 px short', 12, 0, false], ['control: 40 px short', 40, 0, false]]) {   /* U-61 (owner, 2026-12-30: "The snapping is way to strong"): the catch is 4 px, so the finger stops 3 px short, and 12 px short (which used to catch) no longer does */
     const h = await open(PAGE, [414, 810], { calm: true, browser, style });
     await h.ev(s => { if (__t.S.style !== s) __t.S.style = s; __t.S.mag = 'smart'; }, style); await load(h, 'P.make(' + JSON.stringify(pts) + ')', { set: false }); await h.ev(() => __t.act('fit')); await h.wait(250);
     const T = await h.ev(([ci, tgt]) => { const r = __t.room(), P = __t.P, n = r.p.length, Q = k => r.p[P.mod(k, n)];
@@ -41,14 +41,14 @@ const C = [   /* name, room, corner pulled, target (world), what must hold after
     const during = await h.ev(() => __t.drag ? (__t.drag.marks || []).map(m => m.deg).join(',') || (__t.drag.rightAt ? '90' : '') : 'no drag'), dbg = await h.ev(() => __t.drag ? __t.drag.k + ' ' + JSON.stringify(__t.drag.dbg || null) : 'no drag');
     await h.T('touchEnd', []); await h.wait(250);
     const after = await h.ev(([watch, n0]) => { const r = __t.room(), P = __t.P; if (!watch) return { n: r.p.length, n0 }; const j = r.p.findIndex(p => p.id === watch); return { n: r.p.length, n0, deg: j < 0 ? -1 : P.angle(r, j), all: r.p.map((p, i) => +P.angle(r, i).toFixed(2)).join(' ') }; }, [watch, pts.length]);
-    const ok = want.merged !== undefined ? after.n < pts.length : after.n === pts.length && Math.abs(after.deg - want.deg) < .01, ctl = short >= 40;
+    const ok = want.merged !== undefined ? after.n < pts.length : after.n === pts.length && Math.abs(after.deg - want.deg) < .01, ctl = short >= 12;
     const tag = `${style === 'fpc' ? 'Floor Plan Creator style' : 'earlier style'}, ${name}, ${how}`;
     if (ctl) line(!ok, `${tag}: does not catch (${after.deg !== undefined ? after.deg.toFixed(2) + '°' : after.n + ' corners'})`);
     else { line(ok, `${tag}: catches (${after.deg !== undefined ? after.deg.toFixed(3) + '°' : after.n + ' corners, was ' + pts.length})${ok ? '' : ' drag ' + dbg + ' angles ' + (after.all || '') + ' T ' + JSON.stringify(T) + ' stage ' + G.b.map(Math.round) + ' handle ' + G.h.map(Math.round) + ' target ' + G.t.map(Math.round) + ' away ' + away.map(Math.round) + ' end ' + end.map(Math.round)}`); if (!OLD) line(!!during && during !== 'no drag' && during.length > 0, `${tag}: shows the mark while held (${during || 'none'})`); }
     if (h.errors.length) line(false, `${tag}: script error ${h.errors[0]}`); await h.ctx.close();
   }
-  /* the room's turning handle: a room turned 25° is turned back to 2° short of square and lets go; a wall must end up square to the screen */
-  for (const short of [2, 3.5]) {
+  /* the room's turning handle: a room turned 25° is turned back to 1° or 1.8° short of square and lets go; a wall must end up square to the screen */
+  for (const short of [1, 1.8]) {   /* U-61: the turn catches within 2° (was 4°) */
     const h = await open(PAGE, [414, 810], { calm: true, browser, style: 'fpc' }); await h.ev(() => { if (__t.S.style !== 'fpc') __t.S.style = 'fpc'; __t.S.mag = 'smart'; }); await load(h, 'P.make(' + JSON.stringify(ROT) + ')', { set: false }); await h.ev(() => { __t.act('fit'); __t.sel = { t: 'r', id: 'room' }; __t.refresh(); }); await h.wait(250);
     const g = await h.ev(() => { const b = document.querySelector('#stage').getBoundingClientRect(), r = __t.room(), cx = r.p.reduce((s, p) => s + p.x, 0) / r.p.length, cy = r.p.reduce((s, p) => s + p.y, 0) / r.p.length; for (const k of __t.pads) { const v = __t.hit(k.x, k.y); if (v && v.t === 'rot') return { h: [k.x + b.x, k.y + b.y], c: [__t.X(cx) + b.x, __t.Y(cy) + b.y] }; } return null; });
     if (!g) { line(false, 'turning handle found on a picked room'); await h.ctx.close(); continue; }
