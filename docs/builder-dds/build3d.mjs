@@ -1,0 +1,7 @@
+// node docs/builder-dds/build3d.mjs <out folder> <pictures folder>: the private 3D try-out pages, each one file. Other companies' pictures stay outside this repository.
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
+const here = new URL('./', import.meta.url), read = p => readFileSync(new URL(p, here), 'utf8'), plain = p => read(p).replace(/\nif \(typeof module.*\n?$/, '\n'), [out, pics] = process.argv.slice(2);
+if (!out) throw Error('Say where the pages go: node build3d.mjs <out> <pictures>');
+const core = ['poly.js', 'piano/core.js', 'ceiling/core.js'].map(f => plain('src/' + f)).join('\n'), view = ['mesh.js', 'gl.js', 'stage.js'].map(f => plain('src/view3d/' + f)).join('\n'), pic = {};
+if (pics && existsSync(pics)) for (const f of readdirSync(pics)) if (/^q\w+\.jpg$/.test(f)) pic[f.slice(0, -4)] = 'data:image/jpeg;base64,' + readFileSync(`${pics}/${f}`).toString('base64');
+for (const name of ['compare', 'looks']) { if (!existsSync(new URL(`src/view3d/${name}.html`, here))) continue; const page = read(`src/view3d/${name}.html`).replace('/*CORE*/', () => core).replace('/*VIEW3D*/', () => view).replace('/*PICS*/{}', () => JSON.stringify(pic)).replace('/*PAGE*/', () => read(`src/view3d/${name}.js`)); mkdirSync(`${out}/${name}`, { recursive: true }); writeFileSync(`${out}/${name}/index.html`, page); console.log(name, Math.round(page.length / 1024) + ' KB'); }
