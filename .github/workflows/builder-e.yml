@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old, zoom, zoom-old, dec28, dec28-old, editbox, editbox-old, dw, dw-old, video, video-old, mark, mark-old, lighter, lighter-old]
+        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old, zoom, zoom-old, dec28, dec28-old, editbox, editbox-old, dw, dw-old, video, video-old, mark, mark-old, lighter, lighter-old, piano, piano-old]
     defaults:
       run:
         working-directory: docs/builder-dds
@@ -160,6 +160,17 @@ jobs:
           git fetch --no-tags --depth=1 origin f6ac45c50a45732f3bf7d74353cea8d751dab65f
           git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-f6a.html
           TABLE=1 PAGE=room-lab-e-f6a node test/snap-feel.cjs
+      - name: The piano, the turning bar under the room, and Doors, Windows and Pianos in the list (U-59)
+        if: matrix.part == 'piano'
+        run: |
+          node --test test/piano/core.test.cjs test/piano/guides.test.cjs
+          SHOTS=1 node test/piano.cjs
+      - name: The same checks fail the build before U-59 (proof they bite)
+        if: matrix.part == 'piano-old'
+        run: |
+          git fetch --no-tags --depth=1 origin 3949ae18b8d23db58ed13a09d6acbe43118cfa0d
+          git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-394.html
+          PAGE=room-lab-e-394 node test/piano.cjs
       - name: A real thumb's feel (owner, 2026-12-26)
         if: matrix.part == 'feel'
         run: node test/feel-lab.cjs

@@ -106,6 +106,12 @@ Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update 
 | fpc:handles | tap a corner, a wall or the room middle: its handles appear; nothing picked, none (U-45, test/fpc-lab.cjs) |
 | fpc:turn | pull the round handle below a picked room; catches every 15° (U-45, test/fpc-lab.cjs) |
 | fpc:pan | drag on empty canvas moves the view (U-45, test/fpc-lab.cjs) |
+| piano:list | Add > Pianos (the right-hand list's drop-down, beside Doors & windows): Grand (Baby, Parlor, Concert) and Upright (Console, Full size); drag one left into the room, or tap it (U-59, test/piano.cjs) |
+| piano:move | slide a piano; a wall stops it; very light alignment lines with a gentle 6 px catch while it moves and 2 s after (U-59, test/piano.cjs) |
+| piano:bar | the turning bar under the room: tap an arrow (next 5° mark), hold an arrow (keeps turning), slide anywhere on it (100 px = 60°); the words above it say what the lines mean (U-59, test/piano.cjs) |
+| piano:box | a picked piano's box at the top left: name, size, Edit, its sizes (U-59, test/piano.cjs) |
+| piano:edit | Edit: Find my exact piano (maker, model, serial number, size, everyday name), or type length, width and height in feet and inches, each with a picture of what it measures (U-59, test/piano.cjs) |
+| piano:tiles | ¼ turn and Delete on a picked piano (U-59, test/piano.cjs) |
 | fpc:splitmark | a point in a straight wall shows as a short line across the wall (U-60; a ring in U-58) with nothing picked; tap it to pick it, or press and drag it (U-58, test/split-mark.cjs) |
 | fpc:3dpan | two fingers move the 3D view (U-45, test/fpc-lab.cjs) |
 | fpc:thickness | tap a thickness number on a chained line and type it (U-45, test/fpc-lab.cjs) |
