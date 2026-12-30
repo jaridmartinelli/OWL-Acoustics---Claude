@@ -2,7 +2,7 @@
    each with the thing it belongs to (ref), so drawing, picking and, later, placing acoustic pieces all read the same shapes. Lengths are inches,
    x right, y down the plan, z up from the floor. Walls run so that inside is on their (nx, ny) side.
    build(room, more) -> { groups, W, ceil, topMost, P }
-   group = { key, kind: floor | wall | ceil | thing | item, wall?, ref, faces, edges }
+   group = { key, kind: floor | wall | low | ceil | thing | item, wall?, ref, faces, edges }
    face  = { k, ref, p: [[x,y,z]...], n: [nx,ny,nz], t: triangles as point numbers }     edge = { k, a, b } */
 const Mesh3 = (() => {
   const mod = (i, n) => ((i % n) + n) % n;
@@ -32,7 +32,8 @@ const Mesh3 = (() => {
 
   // the ceiling as the ceiling core gives it, or one flat piece at the room's height
   function ceilingOf(room, W, B) {
-    if (B && B.P && B.P.length) return { P: B.P.map((q, i) => ({ id: q.id || 'c' + i, p: q.p, a: q.a, b: q.b, c: q.c, part: q.part, panel: q.panel })), steps: B.steps.map(s => s.q), tops: B.tops, topMost: B.topMost };
+    if (B && B.P && B.P.length) { const seen = []; const face = q => { let i = seen.findIndex(e => Math.abs(e.a - q.a) < 1e-4 && Math.abs(e.b - q.b) < 1e-4 && Math.abs(e.c - q.c) < .01); if (i < 0) i = seen.push(q) - 1; return 'c' + i; };   // one slope can come in several pieces: they share one id, so it is one surface to tap and to hang things on
+      return { P: B.P.map(q => ({ id: face(q), p: q.p, a: q.a, b: q.b, c: q.c, part: q.part, panel: q.panel })), steps: B.steps.map(s => s.q), tops: B.tops, topMost: B.topMost }; }
     const h = room.h.v; return { P: [{ id: 'flat', p: room.p.map(q => [q.x, q.y]), a: 0, b: 0, c: h, flat: 1 }], steps: [], tops: W.map(w => ({ w: w.i, d0: 0, d1: w.len, z0: h, z1: h })), topMost: h };
   }
   const zAt = (t, d) => t.d1 - t.d0 > .01 ? t.z0 + (t.z1 - t.z0) * (d - t.d0) / (t.d1 - t.d0) : t.z0;
@@ -87,9 +88,11 @@ const Mesh3 = (() => {
      its place when the wall moves, because it is stored on the wall and not in the room. at(u, v, out) gives the point in the room. */
   function surface(M, on) {
     if (on.t === 'w') { const w = M.W.find(w => w.id === on.id); return w && { n: [w.nx, w.ny, 0], u: [w.ux, w.uy, 0], v: [0, 0, 1], o: [w.a.x, w.a.y, 0], w: w.len }; }
-    if (on.t === 'c') { const q = M.ceil.P.find(q => q.id === on.id) || M.ceil.P[0], n = unit([q.a, q.b, -1]), l = Math.hypot(q.a, q.b), up = l < 1e-6 ? [0, -1] : [q.a / l, q.b / l], v = unit([up[0], up[1], q.a * up[0] + q.b * up[1]]), u = unit(cross(v, n)), mx = q.p.reduce((s, e) => s + e[0], 0) / q.p.length, my = q.p.reduce((s, e) => s + e[1], 0) / q.p.length; return { n, u, v, o: [mx, my, q.a * mx + q.b * my + q.c] }; }
+    if (on.t === 'c') { const q = M.ceil.P.find(q => q.id === on.id) || M.ceil.P[0], all = M.ceil.P.filter(e => e.id === q.id), n = unit([q.a, q.b, -1]), l = Math.hypot(q.a, q.b), up = l < 1e-6 ? [0, -1] : [q.a / l, q.b / l], v = unit([up[0], up[1], q.a * up[0] + q.b * up[1]]), u = unit(cross(v, n)), [mx, my] = middle(all.map(e => e.p)); return { n, u, v, o: [mx, my, q.a * mx + q.b * my + q.c] }; }
     const c = M.W.reduce((s, w) => [s[0] + w.a.x / M.W.length, s[1] + w.a.y / M.W.length], [0, 0]); return { n: [0, 0, 1], u: [1, 0, 0], v: [0, 1, 0], o: [c[0], c[1], 0] };
   }
+  // the middle of a flat surface by its area, over all its pieces
+  function middle(L) { let A = 0, x = 0, y = 0; for (const p of L) { let a2 = 0, X = 0, Y = 0; p.forEach((a, i) => { const b = p[(i + 1) % p.length], k = a[0] * b[1] - b[0] * a[1]; a2 += k; X += (a[0] + b[0]) * k; Y += (a[1] + b[1]) * k; }); if (Math.abs(a2) < 1e-6) continue; const w = Math.abs(a2); A += w; x += X / (3 * a2) * w; y += Y / (3 * a2) * w; } return A ? [x / A, y / A] : L[0][0]; }
   const onto = (s, u, v, out) => [0, 1, 2].map(i => s.o[i] + s.u[i] * u + s.v[i] * v + s.n[i] * out);
   // a piece on a surface, only as a sample of what comes later: { id, kind, on, u, v, w, h, d, gap }
   function itemGroup(M, it) {
@@ -103,7 +106,7 @@ const Mesh3 = (() => {
     return { key: 'it:' + it.id, kind: 'item', wall: it.on.t === 'w' ? M.W.find(w => w.id === it.on.id).i : undefined, ceil: it.on.t === 'c', ref, faces, edges };
   }
 
-  function build(room, { walls, built = null, thick = 4.5, PI = null, items = [] }) {
+  function build(room, { walls, built = null, thick = 4.5, PI = null, items = [], low = false }) {
     const W = walls(room).map((w, i) => ({ ...w, i })), C = ceilingOf(room, W, built), n = W.length, T = thick, groups = [];
     const O = room.p.map(q => [q.x, q.y]), R = W.map((w, i) => outer(W, i, T)), floor = { t: 'floor' };
     const slab = { key: 'floor', kind: 'floor', ref: floor, faces: [F('floor', floor, O.map(q => [...q, 0]), [0, 0, 1], ears(O))], edges: [] };
@@ -116,8 +119,29 @@ const Mesh3 = (() => {
     if (built && built.lines) for (const l of built.lines) top.edges.push({ k: 'ceil', a: l.a, b: l.b });
     const M = { groups, W, ceil: C, topMost: C.topMost, T, room };
     if (PI) for (const p of room.pi || []) groups.push(pianoGroup(p, PI.outline(p), PI));
+    if (low) for (const w of W) groups.push(lowGroup(M, w.i));
     for (const it of items) groups.push(itemGroup(M, it));
     return M;
+  }
+
+  // a wall cut down to a low edge, open where a door is: today's look for the walls in front
+  function lowGroup(M, i, z = 5) {
+    const w = M.W[i], ref = { t: 'w', id: w.id, i }, faces = [], edges = [], at = (d, o, h) => [w.a.x + w.ux * d - w.nx * o, w.a.y + w.uy * d - w.ny * o, h], os = M.room.o.filter(o => o.wall === w.id && o.kind !== 'window' && (o.up || 0) < 1).sort((a, b) => a.pos - b.pos); let from = 0;
+    for (const [a, b] of [...os.map(o => [o.pos, o.pos + o.width]), [w.len, w.len]]) { if (a - from > .1) { const q = (h, o) => [at(from, o, h), at(a, o, h)], [A, B] = q(0, M.T), [C, D] = q(z, M.T), [E, G] = q(z, 0), [H, I] = q(0, 0); faces.push(F('lowOut', ref, [A, B, D, C], [-w.nx, -w.ny, 0]), F('lowTop', ref, [C, D, G, E], [0, 0, 1]), F('lowIn', ref, [H, I, G, E], [w.nx, w.ny, 0]), F('lowOut', ref, [A, C, E, H], [-w.ux, -w.uy, 0]), F('lowOut', ref, [B, D, G, I], [w.ux, w.uy, 0])); } from = b; }
+    for (const o of M.room.o) if (o.wall === w.id && o.kind === 'window') faces.push(F('lowWin', { t: 'o', id: o.id, wall: w.id, i }, [at(o.pos, 0, z + .05), at(o.pos + o.width, 0, z + .05), at(o.pos + o.width, M.T, z + .05), at(o.pos, M.T, z + .05)], [0, 0, 1]));
+    return { key: 'low:' + w.id, kind: 'low', wall: i, ref, faces, edges };
+  }
+
+  /* The room laid open like a cardboard box: k 0 is the room as it stands, 1 has every wall flat on the floor with its inside up, and the ceiling folded
+     out past the wall `hinge`. What hangs on a wall goes with the wall, because it is measured along, up and off that wall. */
+  function unfolder(M, k, hinge) {
+    const c = Math.cos(k * Math.PI / 2), s = Math.sin(k * Math.PI / 2), H = M.W.map(w => { const t = M.ceil.tops.filter(t => t.w === w.i); return t.length ? Math.min(...t.map(t => Math.min(t.z0, t.z1))) : M.topMost; });
+    const local = (w, p) => { const x = p[0] - w.a.x, y = p[1] - w.a.y; return [x * w.ux + y * w.uy, x * w.nx + y * w.ny, p[2]]; }, back = (w, d, o, z) => [w.a.x + w.ux * d + w.nx * o, w.a.y + w.uy * d + w.ny * o, z];
+    const wall = (i, p) => { const w = M.W[i], [d, o, z] = local(w, p); return back(w, d, o * c - z * s, z * c + o * s); }, ceil = p => { const w = M.W[hinge], [d, o, z] = local(w, p), dz = z - H[hinge]; return wall(hinge, back(w, d, o * c - dz * s, H[hinge] + o * s + dz * c)); };
+    return { wall, ceil, of: g => g.kind === 'ceil' || g.ceil ? ceil : g.kind === 'wall' || g.wall !== undefined ? p => wall(g.wall, p) : null };
+  }
+  function unfold(M, k, hinge) {
+    const U = unfolder(M, k, hinge); return { ...M, U, groups: M.groups.map(g => { const m = U.of(g); if (!m) return g; const o = m([0, 0, 0]), turn = n => sub(m(n), o); return { ...g, faces: g.faces.map(f => ({ ...f, p: f.p.map(m), n: turn(f.n) })), edges: g.edges.map(e => ({ ...e, a: m(e.a), b: m(e.b) })) }; }) };
   }
 
   // the first face a line of sight meets. ok(group, face) says what may be hit. { g, f, ref, at: [x,y,z], d }
@@ -128,6 +152,6 @@ const Mesh3 = (() => {
       for (const [a, b, c] of f.t) { const s = (u, v) => (v[i] - u[i]) * (q[j] - u[j]) - (v[j] - u[j]) * (q[i] - u[i]), x = s(f.p[a], f.p[b]), y = s(f.p[b], f.p[c]), z = s(f.p[c], f.p[a]); if (x >= -1e-6 && y >= -1e-6 && z >= -1e-6 || x <= 1e-6 && y <= 1e-6 && z <= 1e-6) { best = { g, f, ref: f.ref, at: q, d: t }; break; } } }
     return best;
   }
-  return { build, pick, surface, onto, ears, outer, unit, cross, sub, dot, rect };
+  return { build, pick, lowGroup, unfold, surface, onto, ears, outer, unit, cross, sub, dot, rect };
 })();
 if (typeof module !== 'undefined') module.exports = Mesh3;

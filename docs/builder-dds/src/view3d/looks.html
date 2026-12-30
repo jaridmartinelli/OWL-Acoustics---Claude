@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How 3D could look</title>
+<meta name="claude:search" content="A phone page with five looks for the 3D room in Room Lab E, next to labeled pictures of Floor Plan Creator and Home Design 3D. The same room in each, to turn with a finger, with sample acoustic pieces to switch on.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5f7,#0c0f13);--ink:light-dark(#14181d,#f2f5f8);--ink2:light-dark(#56606e,#a7b1be);--dock:light-dark(#ffffff,#13171c);--tile:light-dark(#e6eaef,#222830);--edge:light-dark(#c3ccd6,#38424e);
+--hot:light-dark(#0b5fe0,#64a1ff);--hotInk:light-dark(#ffffff,#061327);--win:light-dark(#bcd6f7,#2f5583);--winEdge:light-dark(#2d5f9e,#9dc4f5);--chainInk:light-dark(#1d2f57,#dce6fa);--dim:light-dark(#8d97a4,#66717f);
+--cFloor:light-dark(#e6dccb,#4b4437);--cWall:light-dark(#cdd6e0,#5d6977);--cCeil:light-dark(#b4cdf0,#35527d);--cDoor:light-dark(#9b7f5f,#8a7053);--pickBg:light-dark(#dfeafd,#1a2e4d);--pickInk:light-dark(#0b3f97,#b5d2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:32px;line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:800;text-wrap:balance}
+h2{font-size:24px;line-height:1.12;letter-spacing:-.01em;margin:0 0 14px;font-weight:800;text-wrap:balance}
+p{margin:0}
+section{margin-top:44px}
+.lead{color:var(--ink2);font-size:17px}
+.apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+figure{margin:0;background:var(--dock);border-radius:14px;overflow:hidden;border:1px solid var(--edge)}
+figure h3{margin:0;padding:10px 12px 9px;font-size:15px;line-height:1.2;font-weight:700}
+.shot{position:relative;display:block;width:100%;padding:0;border:0;background:#0b0d10;cursor:zoom-in;aspect-ratio:1;overflow:hidden}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.shot span{position:absolute;left:8px;bottom:8px;background:rgb(0 0 0/.78);color:#fff;font:600 13px/1 Figtree,system-ui,sans-serif;padding:6px 8px;border-radius:7px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--edge)}
+figcaption{padding:10px 12px 12px;font-size:14.5px;line-height:1.38}
+figcaption b{font-weight:700}
+figcaption small{display:block;margin-top:8px;color:var(--ink2);font-size:13px;line-height:1.32}
+.none{font-weight:700}
+.ours{margin-top:10px;background:var(--dock);border:2px solid var(--hot);border-radius:16px;overflow:hidden}
+.ours>h3{margin:0;padding:12px 14px 10px;font-size:17px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.pickrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:0 10px 10px}
+.pickrow button{min-height:52px;border:1px solid var(--edge);border-radius:11px;background:var(--bg);color:var(--ink);font:600 14.5px/1.15 Figtree,system-ui,sans-serif;padding:6px 7px;cursor:pointer}
+.pickrow button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--hotInk)}
+.pickrow em{display:block;font-style:normal;font-weight:600;font-size:13px;margin-top:3px;opacity:1}
+#s-walk{height:min(112vw,480px)!important}.stage{position:relative;height:min(94vw,440px);background:var(--bg);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .over{touch-action:none;cursor:grab}
+.box{position:absolute;left:10px;top:10px;background:var(--dock);border:1px solid var(--edge);border-radius:12px;padding:8px 12px;display:flex;gap:12px;align-items:baseline;font-size:15px;pointer-events:none;box-shadow:0 2px 10px rgb(0 0 0/.12);max-width:calc(100% - 20px);flex-wrap:wrap}
+.box b{font-weight:800}.box span{font-weight:600}.box i{font-style:normal;font-weight:400;color:var(--ink2);margin-right:5px;font-size:14px}
+.say{padding:12px 14px 14px;font-size:15.5px;line-height:1.4}
+.say .do{font-weight:700;display:block;margin-bottom:4px}
+.say .cost{color:var(--ink2)}
+.float{position:absolute;min-height:46px;padding:0 16px;border-radius:23px;border:1px solid var(--edge);background:var(--dock);color:var(--ink);font:700 15px Figtree,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 10px rgb(0 0 0/.14)}
+.float[aria-pressed=true]{background:var(--hot);color:var(--hotInk);border-color:var(--hot)}
+.again{border:0;background:none;color:var(--hot);font:700 15px Figtree,system-ui,sans-serif;min-height:44px;padding:0 6px;cursor:pointer;margin:-8px -6px}
+.pad{position:absolute;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:5px}
+.pad button{border:1px solid var(--edge);border-radius:14px;background:var(--dock);color:var(--ink);display:grid;place-items:center;touch-action:none;box-shadow:0 2px 8px rgb(0 0 0/.14);cursor:pointer;-webkit-touch-callout:none}
+.pad button.on{background:var(--hot);color:var(--hotInk)}
+.pad svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.answer{margin-top:44px;background:var(--dock);border-radius:16px;border:1px solid var(--edge);padding:16px}
+.answer output{display:block;font-weight:700;font-size:18px;line-height:1.5;margin:4px 0 14px}
+.big{min-height:50px;border-radius:13px;border:0;background:var(--hot);color:var(--hotInk);font:700 16px Figtree,system-ui,sans-serif;padding:0 20px;cursor:pointer}
+.big.two{background:var(--tile);color:var(--ink)}.btns{display:flex;gap:10px;flex-wrap:wrap}
+.answer p{color:var(--ink2);font-size:15px;margin-top:10px}
+dialog{border:0;padding:0;background:#0b0d10;color:#fff;width:100vw;height:100dvh;max-width:none;max-height:none}
+dialog::backdrop{background:#000}
+.zoom{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.zoom img{width:100%;height:100%;object-fit:contain}
+.zoom p{padding:12px 16px 20px;font-size:15px}
+.zoom button{position:absolute;right:12px;top:12px;min-width:48px;min-height:48px;border-radius:24px;border:0;background:#fff;color:#111;font:700 15px Figtree,system-ui,sans-serif;padding:0 16px;cursor:pointer}
+.wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+.look{display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--edge);border-radius:14px;overflow:hidden;background:var(--dock);color:var(--ink);font:inherit;cursor:pointer}
+.look[aria-pressed=true]{outline:3px solid var(--hot);outline-offset:-1px}
+.look .nm{padding:10px 12px 10px;font-size:14.5px;line-height:1.25;flex:1}.look b{display:block;font-size:15px;font-weight:700;margin-bottom:2px}.pv{position:relative;display:block}.pv i{position:absolute;left:8px;bottom:8px;background:var(--ink);color:var(--bg);font:600 13px/1 Figtree,system-ui,sans-serif;padding:6px 8px;border-radius:7px}#title em{font-style:normal;font-weight:600;font-size:13.5px;color:var(--hot);display:block;margin-top:2px;min-height:1.2em}
+.look canvas{width:100%;aspect-ratio:1/.92;background:var(--bg);display:block}
+.look:last-child{grid-column:1/-1}.look:last-child canvas{aspect-ratio:1/.66}
+.off{position:fixed!important;left:-3000px;top:0;visibility:hidden}
+#try{scroll-margin-top:8px}#title{font-size:19px;line-height:1.2;margin:0;padding:14px 14px 10px;font-weight:800}
+#stage{height:min(100vw,460px)}
+#chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:10px 10px 0}
+#chips button{min-height:56px;border:1px solid var(--edge);border-radius:11px;background:var(--bg);color:var(--ink);font:600 13px/1.12 Figtree,system-ui,sans-serif;padding:5px 3px;cursor:pointer}#chips b{display:block;font-size:16px;margin-bottom:2px}
+#chips button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--hotInk)}
+.tog{display:grid;grid-template-columns:1.35fr 1fr;gap:6px;padding:8px 10px 0}.tog button{min-height:48px;border:1px solid var(--edge);border-radius:11px;background:var(--bg);color:var(--ink);font:600 14.5px/1.15 Figtree,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;padding:4px 8px}
+.tog i{flex:none;width:36px;height:22px;border-radius:11px;background:var(--dim);position:relative}.tog i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}.tog [aria-pressed=true] i{background:var(--hot)}.tog [aria-pressed=true] i::after{left:17px}
+#say{margin:0;padding:12px 14px 16px;display:grid;gap:2px;font-size:15.5px;line-height:1.38}#say dt{color:var(--ink2);font-size:14px;margin-top:8px}#say dd{margin:0;font-weight:600}
+.fine{color:var(--ink2);font-size:14px;padding:8px 14px 0}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (max-width:360px){#chips{gap:4px;padding:10px 6px 0}#chips button{padding:5px 1px;letter-spacing:-.02em}.pickrow button{font-size:13.5px;padding:6px 4px}.box{gap:8px;font-size:14px;padding:7px 10px}}
+</style>
+</head>
+<body>
+<main>
+<h1>How 3D could look</h1>
+<p class="lead">Both apps, then five looks for ours. It’s the same room in each. I suggest the first.</p>
+<section style="margin-top:24px"><div class="wall" id="wall"></div></section>
+<section id="try"><h2>Try them</h2><div class="ours" style="margin-top:0"><h3 style="padding:0;display:block"><div style="display:flex;justify-content:space-between;align-items:flex-start"><span id="title" aria-live="polite"></span><button class="again" id="again" style="margin:4px 8px 0 0">Reset</button></div></h3><div class="stage" id="stage"></div><div id="chips" role="group" aria-label="Look"></div><div class="tog"><button id="pieces"><i></i>Sample acoustic pieces</button><button id="ceil"><i></i>Ceiling</button></div><p class="fine">The pieces only show how each look would treat them. Nothing can be placed yet.</p><dl id="say"></dl></div></section>
+<div class="answer"><h2 style="margin-bottom:6px">Your pick</h2><output id="out"></output><div class="btns"><button class="big" id="send" hidden>Send to Claude</button><button class="big two" id="copy">Copy</button></div><p id="note" role="status">Paste it in the chat, or say it in your own words.</p></div>
+</main>
+<dialog id="dlg" aria-label="Picture"><div class="zoom"><img alt=""><p></p><button>Close</button></div></dialog>
+<script>
+{
+/*CORE*/
+/*VIEW3D*/
+const PIC = /*PICS*/{};
+const FPC = 'Floor Plan Creator', HD = 'Home Design 3D', playF = 'Google Play picture, page updated Dec 20, 2026.', playH = 'Google Play picture, page updated Sep 17, 2026.';
+/*PAGE*/
+}
+</script>
+</body>
+</html>
