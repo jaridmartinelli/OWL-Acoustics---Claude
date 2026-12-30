@@ -1,4 +1,3 @@
-shots.cjs
 check.cjs
 pack.cjs
 jm.cjs
