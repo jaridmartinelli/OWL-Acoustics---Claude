@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Room Lab E guide mockup</title>
-<meta name="claude:search" content="A phone mockup of a help guide for a floor plan app. A question mark button opens narrated step-by-step lessons with real pictures of the app and a moving finger, plus a searchable quick reference with the app's own symbols. Also called a tutorial, help center or user manual.">
+<meta name="claude:search" content="A phone mockup of a help guide for a floor plan app. A question mark button opens step-by-step lessons with real pictures of the app and a moving finger, plus a searchable quick reference with the app's own symbols. Also called a tutorial, help center or user manual.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
 <style>
@@ -43,7 +43,7 @@ h2{font-size:1rem;font-weight:700;color:var(--ink2);margin:1.375rem 0 .25rem}
 #steps{display:grid;gap:.375rem;margin-top:.375rem}#steps button{display:flex;gap:.75rem;width:100%;text-align:left;padding:.625rem .75rem;border-radius:1rem;font-size:1.0625rem;min-height:3rem}#steps button>span:first-child{flex:none;width:1.75rem;height:1.75rem;border-radius:50%;display:grid;place-items:center;background:var(--tile);font-weight:700;font-size:.9375rem}#steps [aria-current]{background:var(--hotSoft)}#steps [aria-current]>span:first-child{background:var(--hot);color:var(--hotInk)}
 .go{display:flex;align-items:center;justify-content:center;gap:.625rem;width:100%;min-height:3.25rem;border-radius:1rem;font-weight:700;background:var(--tile);margin-top:.75rem;padding:.25rem .75rem}.go.pri{background:var(--hot);color:var(--hotInk)}
 #more li{padding:.375rem 0 .375rem 1.125rem;position:relative}#more li::before{content:"";position:absolute;left:.125rem;top:1rem;width:.375rem;height:.375rem;border-radius:50%;background:var(--ink2)}
-.voice{margin-top:1.5rem;border-top:1px solid var(--soft);padding-top:.875rem;font-size:.9375rem;color:var(--ink2)}.voice .seg{margin-top:.5rem}
+
 #said{min-height:0;font-size:.9375rem;color:var(--ink2);text-align:center}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(min-width:700px){body{grid-template:"room guide" minmax(0,1fr)/minmax(0,1fr) minmax(330px,46vw)}#guide{grid-area:guide;border-left:1px solid var(--soft)}body.shut{grid-template:"room" minmax(0,1fr)/minmax(0,1fr)}}
@@ -63,15 +63,13 @@ h2{font-size:1rem;font-weight:700;color:var(--ink2);margin:1.375rem 0 .25rem}
 </aside>
 <script src="icons.js"></script>
 <script src="topics.js"></script>
-<script src="say.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s), esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), md = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'), ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n] || ICONS.ask}"/></svg>`;
 const W = 414, H = 740, byId = Object.fromEntries(TOPICS.map(t => [t.id, t])), calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const dark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; };
-const HERE = { none: ['', []], wall: ['You picked a wall', ['size', 'pull', 'split', 'thick', 'note', 'held']], door: ['You picked a door', ['slide', 'flip', 'copy', 'del']] };
-const key = t => { let h = 2166136261; for (const c of say(t)) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return h.toString(36); };   // the same fingerprint as voice.cjs
-let picked = 'none', open = false, topic = null, step = 0, frame = 0, playing = false, sound = true, rate = 1, voice = '', trying = false, tick = 0, turn = 0, from = null;
+const HERE = { none: ['', []], ...PICKED }, say = t => t.replace(/\*\*/g, '').replace(/“\?”/g, 'question mark').replace(/[“”]/g, '').replace(/’/g, "'").replace(/(\d+)°/g, '$1 degrees');   // plain words, for the search and for screen readers
+let picked = 'none', open = false, topic = null, step = 0, frame = 0, playing = false, seen = false, trying = false, tick = 0;
 
 /* ---------- a picture strip: all frames of one step side by side; view = the part of the screen to show ---------- */
 function show(box, name, i, view, room) {
@@ -82,7 +80,7 @@ function show(box, name, i, view, room) {
 }
 const roomBox = () => { const b = $('#screen').getBoundingClientRect(); return { w: b.width, h: b.height }; };
 function paintRoom() {
-  const a = $('#app'); $('#help').hidden = trying || open; if (!trying) { a.querySelectorAll('.ring').forEach(r => r.remove()); a.querySelector('img').alt = { none: 'The builder with a finished room. Nothing is picked.', wall: 'The builder with the right wall picked.', door: 'The builder with the door picked.' }[picked]; show(a, 'app-' + picked, 0, null, roomBox()); return; }
+  const a = $('#app'); $('#help').hidden = trying || open; if (!trying) { a.querySelectorAll('.ring').forEach(r => r.remove()); a.querySelector('img').alt = { none: 'The builder with a finished room. Nothing is picked.', wall: 'The builder with the right wall picked.', door: 'The builder with the door picked.', piano: 'The builder with the piano picked.' }[picked]; show(a, 'app-' + picked, 0, null, roomBox()); return; }
   const s = topic.s[step]; if (!a.querySelector('.ring')) { const r = document.createElement('button'); r.className = 'ring'; r.onclick = tryNext; a.append(r); }
   a.querySelector('img').alt = ''; const f = show(a, s[1], frame, null, roomBox()), r = a.querySelector('.ring'); r.setAttribute('aria-label', 'Do it: ' + say(s[0])); $('#tryN').textContent = `${topic.t}, step ${step + 1} of ${topic.s.length}. In the app, this ring sits on the real button.`; if ($('#tryT').dataset.t !== s[0]) { $('#tryT').innerHTML = md(s[0]); $('#tryT').dataset.t = s[0]; }
   if (!f.at) { r.hidden = true; clearTimeout(tick); tick = setTimeout(tryNext, 1500); }
@@ -91,66 +89,49 @@ function tryNext() { clearTimeout(tick); const n = (SHOTS[topic.s[step][1]] || [
 function startTry() { stop(); trying = true; frame = 0; $('#pickbar').hidden = true; $('#try').hidden = false; if (innerWidth < 700) $('#guide').hidden = true; paintRoom(); const r = $('#app .ring'); if (r && !r.hidden) r.focus(); }
 function endTry(done) { clearTimeout(tick); trying = false; frame = 0; $('#pickbar').hidden = false; $('#try').hidden = true; $('#guide').hidden = !open; paintRoom(); draw(); if (done) $('#said').textContent = 'Done. You did every step.'; $('#tryB') && $('#tryB').focus(); }
 
-/* ---------- the voice: the phone's own, or the stand-in recording; the words are always the ones on the screen ---------- */
-let au = null; const synth = window.speechSynthesis, phoneVoice = () => { try { const v = synth ? synth.getVoices() : [], l = v.filter(q => /^en/i.test(q.lang)); return l.find(q => q.default && q.localService) || l.find(q => q.localService) || l[0] || null; } catch { return null; } };
-const pickVoice = () => voice || (phoneVoice() ? 'phone' : 'rec');
-const quiet = () => { turn++; clearTimeout(tick); if (au) { au.onended = au.onerror = null; au.pause(); au = null; } try { synth && synth.cancel(); } catch { } };
-// speaks one line and says how long it takes, as far as that is known; then() runs when it is over
-function speak(text, then) {
-  const my = turn, words = say(text), guess = Math.max(1800, words.length * 68) / rate, over = () => { if (my === turn) then(); }, silent = () => setTimeout(over, guess); if (!sound) { silent(); return guess; }
-  if (pickVoice() === 'phone') { try { const u = new SpeechSynthesisUtterance(words); u.voice = phoneVoice(); u.rate = rate; u.lang = 'en-US'; let began = false; u.onstart = () => { began = true; }; u.onend = over; u.onerror = () => { if (my === turn) { noSound(); silent(); } }; synth.speak(u); setTimeout(() => { if (my === turn && !began) { synth.cancel(); voice = 'rec'; const q = $('#voices'); if (q) voices(); turn++; const t2 = turn; record(words, text, () => { if (t2 === turn) then(); }, guess); } }, 1500); return guess; } catch { } }
-  record(words, text, over, guess); return guess;
-}
-function record(words, text, over, guess) { const my = turn; au = new Audio(`voice/${key(text)}.mp3`); au.playbackRate = rate; au.preservesPitch = true; au.onended = over; const bad = () => { if (my !== turn) return; noSound(); setTimeout(() => my === turn && over(), guess); }; au.onerror = bad; const p = au.play(); if (p) p.catch(bad); }
-const noSound = () => { const q = $('#said'); if (q) q.textContent = 'No sound here. The text below is the same.'; };
-function run() {   // plays the step: its frames spread over the spoken line, then the next step
-  quiet(); const my = turn, s = topic.s[step], n = (SHOTS[s[1]] || [1]).length; frame = 0; mark(); const each = () => { if (my !== turn && turn !== my + 1 || !playing) return; if (frame < n - 1) { frame++; paintPic(); tick = setTimeout(each, gap); } }; let gap = 900;
-  const ms = speak(s[0], () => { const last = () => { if (!playing) return; if (step < topic.s.length - 1) { step++; run(); } else { playing = false; mark(); } }; const left = n - 1 - frame; clearTimeout(tick); if (left > 0) { const go = () => { if (!playing) return; if (frame < n - 1) { frame++; paintPic(); tick = setTimeout(go, 650); } else tick = setTimeout(last, 700); }; go(); } else tick = setTimeout(last, 900); }); gap = Math.max(620, Math.min(1500, ms / n)); tick = setTimeout(each, gap);
-}
-function stop() { playing = false; quiet(); }
+/* ---------- one step plays its pictures once; the reader decides when to go on. With "reduce motion" on, nothing moves until Play ---------- */
+function run() { clearTimeout(tick); const n = (SHOTS[topic.s[step][1]] || [1]).length; playing = n > 1; seen = n < 2; mark(true); const go = () => { if (!playing) return; if (frame < n - 1) { frame++; paintPic(); tick = setTimeout(go, 1100); } else { playing = false; seen = true; mark(); } }; if (playing) tick = setTimeout(go, 1100); }
+function stop() { playing = false; clearTimeout(tick); }
+const goStep = n => { stop(); step = n; frame = 0; seen = false; if (calm()) mark(true); else run(); };
 
 /* ---------- the guide ---------- */
 const list = ids => ids.map(id => byId[id]).map(t => `<li><button class="row" data-t="${t.id}"><span>${ic(t.icon)}</span><span><b>${esc(t.t)}</b><small>${md(t.one)}</small></span></button></li>`).join('');
 function home(q = '') {
   const n = say(q).toLowerCase().trim().split(/\s+/).filter(Boolean); let h;
   if (n.length) { const hits = TOPICS.map(t => { const a = t.t.toLowerCase(), b = (t.one + ' ' + (t.find || '')).toLowerCase().replace(/\*\*/g, ''), c = (t.more.join(' ') + ' ' + t.s.map(s => s[0]).join(' ')).toLowerCase(); let v = 0; for (const w of n) { const at = (s, w) => new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(s), k = at(a, w) ? 9 : at(b, w) ? 4 : at(c, w) ? 1 : 0; if (!k) return [t, 0]; v += k; } return [t, v]; }).filter(k => k[1]).sort((a, b) => b[1] - a[1]); h = hits.length ? `<ul>${list(hits.map(k => k[0].id))}</ul>` : `<p class="none">Nothing for “${esc(q)}”. Try wall, door, size or 3D.</p>`; $('#count').textContent = hits.length ? hits.length + ' found' : 'Nothing found'; }
-  else { const c = HERE[picked]; $('#count').textContent = ''; const f = byId.first; h = (c[0] ? `<h2>${c[0]}</h2><ul>${list(c[1])}</ul>` : '') + `<button class="start" data-t="first" data-play="1"${c[0] ? ' style="margin-top:1.25rem"' : ''}>${ic('play')}<span><b>${f.t}</b><i>${f.s.length} short steps, read aloud</i></span></button>` + Object.entries(GROUPS).slice(1).map(([k, t]) => `<h2>${t}</h2><ul>${list(TOPICS.filter(q => q.g === k).map(q => q.id))}</ul>`).join(''); }
+  else { const c = HERE[picked]; $('#count').textContent = ''; const f = byId.first; h = (c[0] ? `<h2>${c[0]}</h2><ul>${list(c[1])}</ul>` : '') + `<button class="start" data-t="first"${c[0] ? ' style="margin-top:1.25rem"' : ''}>${ic('play')}<span><b>${f.t}</b><i>${f.s.length} short steps with pictures</i></span></button>` + Object.entries(GROUPS).slice(1).map(([k, t]) => `<h2>${t}</h2><ul>${list(TOPICS.filter(q => q.g === k).map(q => q.id))}</ul>`).join(''); }
   $('#list').innerHTML = h;
 }
 function draw() {
   const b = $('#body'); if (!open) return; $('#back').hidden = !topic; $('#h').textContent = topic ? topic.t : 'Guide';
   if (!topic) { b.innerHTML = `<div id="find">${ic('find')}<input id="q" type="search" placeholder="Find: door, slant, 3D…" aria-label="Find in the guide" autocomplete="off" enterkeyhint="search"></div><p class="sr" role="status" id="count"></p><div id="list"></div>`; $('#q').value = lastQ; home(lastQ); $('#q').oninput = e => { lastQ = e.target.value; home(lastQ); }; return; }
-  b.innerHTML = `<div id="stick"><div class="pic" id="stage" role="img"><img alt=""><span class="ring" hidden></span><span class="ring" hidden></span></div><div id="ctl">${topic.s.length > 1 ? `<button id="prev" aria-label="Step before">${ic('prev')}</button>` : ''}<button id="play"></button>${topic.s.length > 1 ? `<button id="next" aria-label="Next step">${ic('post')}</button>` : ''}<button id="snd" aria-label="Voice"></button><button id="rate"></button></div><p id="said" role="status"></p></div>
+  b.innerHTML = `<div id="stick"><div class="pic" id="stage" role="img"><img alt=""><span class="ring" hidden></span><span class="ring" hidden></span></div><div id="ctl">${topic.s.length > 1 ? `<button id="prev" aria-label="Step before">${ic('prev')}</button>` : ''}<button id="play"></button>${topic.s.length > 1 ? `<button id="next" aria-label="Next step">${ic('post')}</button>` : ''}</div><p id="said" role="status"></p></div>
     <ol id="steps">${topic.s.map((s, i) => `<li><button data-s="${i}"><span aria-hidden="true">${i + 1}</span><span>${md(s[0])}</span></button></li>`).join('')}</ol>
     <button class="go pri" id="tryB">${ic('hand')}Try it yourself</button>
-    ${topic.more.length ? `<h2>Good to know</h2><ul id="more">${topic.more.map(m => `<li>${md(m)}</li>`).join('')}</ul><button class="go" id="readM">${ic('sound')}Read this aloud</button>` : ''}
-    <div class="voice"><span id="vl">Mockup only: which voice should read it?</span><div class="seg" id="voices" role="group" aria-labelledby="vl"></div></div>`;
-  $('#play').onclick = () => { if (playing) { stop(); mark(); } else { if (step === topic.s.length - 1 && frame > 0) step = 0; playing = true; $('#said').textContent = ''; run(); } };
-  const to = d => { const n = step + d; if (n < 0 || n >= topic.s.length) return; step = n; frame = 0; if (playing) run(); else { quiet(); mark(); } }; if ($('#prev')) { $('#prev').onclick = () => to(-1); $('#next').onclick = () => to(1); }
-  $('#snd').onclick = () => { sound = !sound; if (playing) run(); else mark(); }; $('#rate').onclick = () => { rate = { 1: 1.25, 1.25: 1.5, 1.5: .75, .75: 1 }[rate]; if (playing) run(); else mark(); };
-  $('#steps').onclick = e => { const q = e.target.closest('[data-s]'); if (!q) return; step = +q.dataset.s; frame = 0; playing = true; run(); }; $('#tryB').onclick = startTry;
-  if ($('#readM')) $('#readM').onclick = () => { stop(); mark(); const was = sound; sound = true; speak(topic.more.join(' '), () => { }); sound = was; }; voices(); mark();
+    ${topic.more.length ? `<h2>Good to know</h2><ul id="more">${topic.more.map(m => `<li>${md(m)}</li>`).join('')}</ul>` : ''}`;
+  $('#play').onclick = () => { if (playing) { stop(); mark(); } else { if (frame >= (SHOTS[topic.s[step][1]] || [1]).length - 1) frame = 0; run(); } };
+  if ($('#prev')) { $('#prev').onclick = () => step && goStep(step - 1); $('#next').onclick = () => step < topic.s.length - 1 && goStep(step + 1); }
+  $('#steps').onclick = e => { const q = e.target.closest('[data-s]'); if (q) goStep(+q.dataset.s); }; $('#tryB').onclick = startTry; mark();
 }
-function voices() { const has = !!phoneVoice(); $('#voices').innerHTML = [['phone', has ? 'Your phone’s voice' : 'Phone’s voice: none here'], ['rec', 'Stand-in recording']].map(([k, t]) => `<button data-v="${k}" aria-pressed="${pickVoice() === k}"${k === 'phone' && !has ? ' disabled' : ''}>${t}</button>`).join(''); $('#voices').onclick = e => { const q = e.target.closest('[data-v]'); if (!q || q.disabled) return; voice = q.dataset.v; voices(); if (playing) run(); $(`[data-v=${voice}]`).focus(); }; }
-function mark() {
-  if (!topic || !$('#steps')) return; const n = topic.s.length; $('#play').innerHTML = ic(playing ? 'pause' : 'play') + (playing ? 'Pause' : 'Play'); $('#snd').innerHTML = ic(sound ? 'sound' : 'mute'); $('#snd').setAttribute('aria-pressed', sound); $('#rate').textContent = rate + '×'; $('#rate').setAttribute('aria-label', `Speed ${rate}. Tap for another`); if ($('#prev')) { $('#prev').disabled = step === 0; $('#next').disabled = step === n - 1; $('#prev').style.opacity = step ? 1 : .4; $('#next').style.opacity = step < n - 1 ? 1 : .4; }
-  $('#steps').querySelectorAll('button').forEach((b, i) => { if (i === step) { b.setAttribute('aria-current', 'step'); if (n > 3 && playing) { const B = $('#body'), r = b.getBoundingClientRect(), hi = $('#stick').getBoundingClientRect(), up = r.top - (hi.top < 0 || getComputedStyle($('#stick')).position === 'static' ? B.getBoundingClientRect().top : hi.bottom) - 6; if (up < 0 || r.bottom > B.getBoundingClientRect().bottom - 6) B.scrollTo({ top: Math.max(0, B.scrollTop + up), behavior: calm() ? 'auto' : 'smooth' }); } } else b.removeAttribute('aria-current'); }); paintPic();
+function mark(moved) {
+  if (!topic || !$('#steps')) return; const n = topic.s.length; $('#play').innerHTML = ic(playing ? 'pause' : seen ? 'again' : 'play') + (playing ? 'Pause' : seen ? 'Show again' : 'Play'); $('#play').hidden = (SHOTS[topic.s[step][1]] || [1]).length < 2; if ($('#prev')) { $('#prev').disabled = step === 0; $('#next').disabled = step === n - 1; $('#prev').style.opacity = step ? 1 : .4; $('#next').style.opacity = step < n - 1 ? 1 : .4; }
+  $('#steps').querySelectorAll('button').forEach((b, i) => { if (i === step) { b.setAttribute('aria-current', 'step'); if (n > 2 && moved) { const B = $('#body'), r = b.getBoundingClientRect(), hi = $('#stick').getBoundingClientRect(), up = r.top - (hi.top < 0 || getComputedStyle($('#stick')).position === 'static' ? B.getBoundingClientRect().top : hi.bottom) - 6; if (up < 0 || r.bottom > B.getBoundingClientRect().bottom - 6) B.scrollTo({ top: Math.max(0, B.scrollTop + up), behavior: calm() ? 'auto' : 'smooth' }); } } else b.removeAttribute('aria-current'); }); paintPic();
 }
 function paintPic() { const p = $('#stage'); if (!p) return; const s = topic.s[step], b = $('#body').getBoundingClientRect(), room = { w: Math.min(b.width - 34, 480), h: Math.max(190, b.height * (topic.s.length > 3 ? .46 : .5)) }; show(p, s[1], frame, s[2], room); p.setAttribute('aria-label', 'Picture of step ' + (step + 1)); }
 let lastQ = '', depth = 0;
-function openGuide(id, play) { const was = topic; stop(); open = true; topic = id ? byId[id] : null; step = frame = 0; document.body.classList.remove('shut'); $('#guide').hidden = false; draw(); $('#body').scrollTop = 0; paintRoom(); if (!topic && was) { const r = $(`#list [data-t="${was.id}"]`); if (r) { r.scrollIntoView({ block: 'center' }); r.focus({ preventScroll: true }); return; } } $('#h').focus({ preventScroll: true }); if (play && topic) { playing = true; run(); } }
+function openGuide(id) { const was = topic; stop(); open = true; topic = id ? byId[id] : null; step = frame = 0; seen = false; document.body.classList.remove('shut'); $('#guide').hidden = false; draw(); $('#body').scrollTop = 0; paintRoom(); if (!topic && was) { const r = $(`#list [data-t="${was.id}"]`); if (r) { r.scrollIntoView({ block: 'center' }); r.focus({ preventScroll: true }); return; } } $('#h').focus({ preventScroll: true }); if (topic && !calm()) run(); }
 function shutGuide() { stop(); open = false; topic = null; lastQ = ''; document.body.classList.add('shut'); $('#guide').hidden = true; paintRoom(); $('#help').focus(); }
 /* the phone's Back button walks back through the guide */
-let wantPlay = false; const go = id => { const h = id === null ? '' : id ? '#how-' + id : '#guide'; if (location.hash === h || !h && !location.hash) return route(); location.hash = h; };
-function route() { const h = location.hash; if (trying) endTry(); const p = wantPlay; wantPlay = false; if (h.startsWith('#how-') && byId[h.slice(5)]) openGuide(h.slice(5), p); else if (h === '#guide') openGuide(null); else if (open) shutGuide(); else paintRoom(); }
+const go = id => { const h = id === null ? '' : id ? '#how-' + id : '#guide'; if (location.hash === h || !h && !location.hash) return route(); location.hash = h; };
+function route() { const h = location.hash; if (trying) endTry(); if (h.startsWith('#how-') && byId[h.slice(5)]) openGuide(h.slice(5)); else if (h === '#guide') openGuide(null); else if (open) shutGuide(); else paintRoom(); }
 addEventListener('hashchange', route);
-$('#body').addEventListener('click', e => { const q = e.target.closest('[data-t]'); if (!q) return; wantPlay = !!q.dataset.play; go(q.dataset.t); });
+$('#body').addEventListener('click', e => { const q = e.target.closest('[data-t]'); if (!q) return; go(q.dataset.t); });
 $('#help').onclick = () => go(''); $('#back').onclick = () => go(''); $('#shut').onclick = () => go(null); $('#back').innerHTML = ic('prev'); $('#shut').innerHTML = ic('close'); $('#tryX').onclick = () => endTry(); $('#tryS').onclick = () => { clearTimeout(tick); frame = 1e3; tryNext(); };
 addEventListener('keydown', e => { if (e.key === 'Escape') { if (trying) endTry(); else if (topic) go(''); else if (open) go(null); } });
-const picks = () => { $('#picks').innerHTML = [['none', 'Nothing'], ['wall', 'A wall'], ['door', 'A door']].map(([k, t]) => `<button data-p="${k}" aria-pressed="${picked === k}">${t}</button>`).join(''); }; $('#picks').onclick = e => { const q = e.target.closest('[data-p]'); if (!q) return; picked = q.dataset.p; picks(); $(`[data-p=${picked}]`).focus(); paintRoom(); if (open && !topic) home(lastQ); };
+const picks = () => { $('#picks').innerHTML = [['none', 'Nothing'], ['wall', 'A wall'], ['door', 'A door'], ['piano', 'A piano']].map(([k, t]) => `<button data-p="${k}" aria-pressed="${picked === k}">${t}</button>`).join(''); }; $('#picks').onclick = e => { const q = e.target.closest('[data-p]'); if (!q) return; picked = q.dataset.p; picks(); $(`[data-p=${picked}]`).focus(); paintRoom(); if (open && !topic) home(lastQ); };
 const again = () => { paintRoom(); if (topic) paintPic(); }; const ro = new ResizeObserver(again); ro.observe($('#screen')); ro.observe($('#body')); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', again); new MutationObserver(again).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-if (synth) synth.onvoiceschanged = () => { if ($('#voices')) voices(); }; addEventListener('pagehide', quiet); document.addEventListener('visibilitychange', () => { if (document.hidden && playing) { stop(); mark(); } });
-picks(); route(); window.__g = { get s() { return { open, topic: topic && topic.id, step, frame, playing, trying, picked, sound, rate, voice: pickVoice() }; }, key };
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing) { stop(); mark(); } });
+picks(); route(); window.__g = { get s() { return { open, topic: topic && topic.id, step, frame, playing, seen, trying, picked }; } };
 }
 </script>
 </body>
