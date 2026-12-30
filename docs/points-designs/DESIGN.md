@@ -3,6 +3,23 @@
 Owner, 2026-12-29: "I don't like the make one wall, it's not intuitive. Show me 5 ways how to add and delete points and let's choose one".
 Mockup only. Room Lab E (docs/builder-dds) is unchanged. The page is Room Lab E's own code at commit 5c671f8 with hooks (build.mjs) plus src/ways.js and src/points.css, so everything around the points is the real builder. "Today" is the control: test/today.cjs finds 0 different pixels against the builder in 9 states, light and dark.
 
+## Picked: 1 Button, with a small line instead of the dot (2026-12-30)
+
+Owner: "I like just a delete button but the point should not be so prominent when it's not selected. The dot doesn't need to be huge, it just needs something to show that part is seperate. A little line would be done, just make sure the halfway mark stays looking the same and the new mark is different and not confused it."
+
+What that settles for the builder:
+
+- Way 1, Button, as described below: Add point, Delete point.
+- A point that is not picked shows as a small line, not a dot. It still shows all the time, and it still shows only on points someone added, never on corners of the room.
+- The halfway mark keeps its look exactly. The new line must not be mistaken for it, also where the two stand close together.
+- The exact look of the line is settled in the builder, not here.
+
+Open reading: "just a delete button" can also mean that a picked point shows Delete point alone, without the dimmed Add point beside it, as this mockup has it.
+
+What changes with the line: the words. "Tap a dot first" and the help text say dot; they need the new mark's name. Numbers must keep off the line as they keep off the dot (dots in src/ways.js), and the line needs 3:1 against the floor, the wall and the paper (WCAG 2.1, 1.4.11).
+
+This mockup still shows the dot. It is the record of what was tried and is not updated.
+
 ## The five
 
 | | Add | Delete | Taps to add / delete | Weak spot |
