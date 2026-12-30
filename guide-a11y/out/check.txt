@@ -1,5 +1,5 @@
-140 actions of the builder, 37 entries, 77 button names, 198 texts seen in the builder
-FAIL the guide says "Next" (first, size), no button of the builder does
+140 actions of the builder, 37 entries, 78 button names, 198 texts seen in the builder
+PASS nothing missing, nothing out of date
 PASS caught when a button is renamed: the guide says "Add point" (point), no button of the builder does
 PASS caught when the builder gets a new action: the builder can do "solarpanels", the guide does not say how
 PASS caught when a step names a picture nobody made: no picture "nothing" (light) for: Tap **Shape** now.
