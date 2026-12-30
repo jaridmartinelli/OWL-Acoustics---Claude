@@ -465,7 +465,7 @@ const Poly = (() => {
      across and down separately, its own neighbours a little sooner; otherwise onto a 45° line; otherwise to the next step. */
   function cornerSnap(r, i, raw, px, step, range = 12) {
     const n = r.p.length, prev = r.p[mod(i - 1, n)], next = r.p[(i + 1) % n], tol = range / px, to = v => step ? Math.round(v / step) * step : v, hits = [];
-    const pick = ax => { let best = null, bd = tol; r.p.forEach((c, k) => { if (k === i) return; const d = Math.abs(raw[ax] - c[ax]) * (c === prev || c === next ? .6 : 1); if (d < bd) { bd = d; best = c; } }); return best; }, cx = range ? pick('x') : null, cy = range ? pick('y') : null;
+    const pick = ax => { let best = null, bd = tol; r.p.forEach((c, k) => { if (k === i) return; const d = Math.abs(raw[ax] - c[ax]) * (c === prev || c === next ? .8 : 1);   /* U-61: a neighbour reaches 1.25 times as far (was 1.67) */ if (d < bd) { bd = d; best = c; } }); return best; }, cx = range ? pick('x') : null, cy = range ? pick('y') : null;
     if (cx) hits.push({ at: cx, ax: 'x' }); if (cy) hits.push({ at: cy, ax: 'y' }); if (hits.length) return { x: cx ? cx.x : to(raw.x), y: cy ? cy.y : to(raw.y), hits, label: cx && cy && [cx, cy].every(c => c === prev || c === next) && cx !== cy ? 'Square' : 'In line' };
     if (range) for (const c of [prev, next]) for (const [ux, uy] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) { const h = Math.SQRT1_2, t = ((raw.x - c.x) * ux + (raw.y - c.y) * uy) * h; if (t > 0 && Math.abs((raw.x - c.x) * uy - (raw.y - c.y) * ux) * h < tol) { const l = to(t); return { x: c.x + ux * h * l, y: c.y + uy * h * l, hits: [{ at: c, ax: 'd' }], label: '45°' }; } }
     return { x: to(raw.x), y: to(raw.y), hits: [], label: '' };

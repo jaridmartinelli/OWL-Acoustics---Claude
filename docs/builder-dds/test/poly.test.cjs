@@ -76,7 +76,7 @@ test('pulling a slanted wall keeps its angle; a corner can go anywhere, and be m
   const a = P.setAngle(P.slant(rect(), 1, 24).room, 1, 150).room; close(P.angle(a, 1), 150); assert.equal(P.todo(a).length, 3, 'a typed angle saves one size');
 });
 test('corner magnets follow design 2: 12 points, across and down on their own, then 45 degrees, then half inches', () => {
-  const r = ell(), px = 2; let s = P.cornerSnap(r, 1, { x: 147, y: 3 }, px, .5); assert.deepEqual([s.x, s.y, s.label], [144, 0, 'Square']); s = P.cornerSnap(r, 1, { x: 153, y: 20.2 }, px, .5); assert.deepEqual([s.x, s.y], [144, 20], 'own neighbours reach 20 points'); s = P.cornerSnap(r, 1, { x: 158, y: 20.2 }, px, .5); assert.deepEqual([s.x, s.y], [158, 20]);
+  const r = ell(), px = 2; let s = P.cornerSnap(r, 1, { x: 147, y: 3 }, px, .5); assert.deepEqual([s.x, s.y, s.label], [144, 0, 'Square']); s = P.cornerSnap(r, 1, { x: 151, y: 20.2 }, px, .5); assert.deepEqual([s.x, s.y], [144, 20], 'own neighbours reach 15 points (U-61; was 20)'); s = P.cornerSnap(r, 1, { x: 153, y: 20.2 }, px, .5); assert.deepEqual([s.x, s.y], [153, 20], 'and no farther'); s = P.cornerSnap(r, 1, { x: 158, y: 20.2 }, px, .5); assert.deepEqual([s.x, s.y], [158, 20]);
   s = P.cornerSnap(rect(), 1, { x: 100, y: -98 }, px, .5); assert.equal(s.label, '45°'); close(s.x, -s.y); s = P.cornerSnap(r, 1, { x: 200.3, y: 40.2 }, px, .5); assert.deepEqual([s.x, s.y, s.label], [200.5, 40, '']); s = P.cornerSnap(r, 1, { x: 147, y: 3 }, px, 0, 0); assert.deepEqual([s.x, s.y], [147, 3], 'off is off');
 });
 test('firm jumps within 12 points; soft never jumps and reaches every spot; off does nothing', () => {
