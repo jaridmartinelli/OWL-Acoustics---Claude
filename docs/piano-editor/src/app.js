@@ -7,7 +7,7 @@ const NOTE = 40, low = o => title(o).toLowerCase(), stage = $('#stage'), chart =
 
 const start = () => ({ square: [D.make('window', { w: 0, pos: 24 }), D.make('door', { w: 1, pos: 62 })], odd: [D.make('window', { w: 2, pos: 30 })] });
 const none = () => ({ square: [], odd: [] });
-const S = { room: 'square', sets: start(), pianos: none(), shelf: 'pianos', spot: 'under', sel: null, others: 'stay', names: true, last: {}, undo: [], redo: [] };
+const S = { room: 'square', sets: start(), pianos: none(), shelf: 'pianos', sel: null, others: 'stay', names: true, last: {}, undo: [], redo: [] };
 let cam = null, home = null, size = { w: 0, h: 0 }, g = null, T = null, M = null, noting = null, note = null, noteT = 0, shown = null;   // g: the finger's job, T: typing, M: the open menu, note: a message for the hint line
 const W = () => D.walls(S.room), ops = () => S.sets[S.room], picked = () => ops().find(o => o.id === S.sel) || null;
 const saved = () => S.pianos[S.room], pianos = () => g && g.live ? saved().some(p => p.id === g.live.id) ? saved().map(p => p.id === g.live.id ? g.live : p) : [...saved(), g.live] : saved(), piano = () => pianos().find(p => p.id === S.sel) || null;
@@ -23,7 +23,7 @@ function walk(from, to, word) { if (!from.length) return tell('Nothing to ' + wo
 function tell(t, warn) { note = t ? { t, warn } : null; clearTimeout(noteT); if (t) noteT = setTimeout(() => { note = null; hint(); }, warn ? 7000 : 4500); }
 
 /* ---------- the picture ---------- */
-const free = () => size.h < 330 ? { x0: 254, y0: -8, x1: size.w - list.offsetWidth, y1: size.h + 6 } : { x0: 0, y0: 156, x1: size.w - list.offsetWidth, y1: size.h - (S.spot === 'under' ? 76 : 54) };   // a phone on its side: the box stands beside the room
+const free = () => size.h < 330 ? { x0: 254, y0: -8, x1: size.w - list.offsetWidth, y1: size.h + 6 } : { x0: 0, y0: 156, x1: size.w - list.offsetWidth, y1: size.h - 76 };   // a phone on its side: the box stands beside the room
 function refit() { home = D.fit(W(), free(), 50); cam = { ...home }; }
 function draw() {
   if (!size.w || !cam) return; placeBar(); const f = free(), held = g && g.held ? g.held : null, all = g && g.ops ? g.ops : ops();
@@ -64,7 +64,7 @@ function layer() {
     return `<g data-piano="${p.id}"><path class="p-body${c}" d="${pts(P.outline(p).map(px))}"/><path class="p-keys" d="${q(-Wk / 2, f - deep, Wk / 2, f)}"/><path class="p-black" d="${black}"/>${p.shape === 'slab' ? '' : `<path class="p-line" d="M${n1(a.x)} ${n1(a.y)}L${n1(b.x)} ${n1(b.y)}"/>`}${t.rows.map((r, i) => `<text class="p-name${t.in ? on && !red ? ' on' : '' : ' out'}" x="${n1(t.x)}" y="${n1(t.y + (i - (t.rows.length - 1) / 2) * 14 + 4.2)}"${t.rot ? ` transform="rotate(${n1(t.rot)} ${n1(t.x)} ${n1(t.y)})"` : ''}>${esc(r)}</text>`).join('')}</g>`; }).join('');
 }
 // numbers step aside for a piano's own words and body
-const keepOff = () => { const sq = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; return pianos().flatMap(p => { const t = words(p), B = P.box(P.outline(p).map(px)), T0 = D.quad({ rot: t.rot, w: t.w + 6, h: 14 * t.rows.length + 2 }, t.x, t.y); return picked() ? [T0] : [sq(...B), T0]; }).concat(!bar.hidden && S.spot === 'near' ? [sq(bar.offsetLeft - 3, bar.offsetTop - 3, bar.offsetLeft + bar.offsetWidth + 3, bar.offsetTop + bar.offsetHeight + 3)] : []); };
+const keepOff = () => { const sq = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; return pianos().flatMap(p => { const t = words(p), B = P.box(P.outline(p).map(px)), T0 = D.quad({ rot: t.rot, w: t.w + 6, h: 14 * t.rows.length + 2 }, t.x, t.y); return picked() ? [T0] : [sq(...B), T0]; }); };
 // a number that would show only in part behind the bar or its words is left out while they are there
 function tuck() { const R = ['#bar', '#say'].map(q => $(q)).filter(e => !e.hidden).map(e => e.getBoundingClientRect()); for (const t of $$('text', chart)) { const r = t.getBoundingClientRect(), hit = R.some(q => r.left < q.right + 2 && r.right > q.left - 2 && r.top < q.bottom + 1 && r.bottom > q.top - 1), g0 = t.parentElement; (g0.querySelector('rect') ? g0 : t).style.visibility = hit ? 'hidden' : ''; } }
 
@@ -105,13 +105,7 @@ function strip() {
   const e = $('#strip'); e.setAttribute('aria-valuenow', Math.round(p.a) % 360); e.setAttribute('aria-valuetext', lying(p));
 }
 const calm = matchMedia('(prefers-reduced-motion:reduce)'), glide = d => { if (!calm.matches && $('s', bar).animate) $('s', bar).animate([{ transform: `translateX(${n1(-d / RATE)}px)` }, { transform: 'none' }], { duration: 150, easing: 'ease-out' }); };   // after a tap the ruler rolls one mark on
-/* where it sits */
-function placeBar() {
-  const p = piano(), near = S.spot === 'near', was = bar.hidden; bar.hidden = !p || !!g && (near && g.t === 'moveP' || /^newP?$/.test(g.t)); stage.classList.toggle('under', !bar.hidden && !near); bar.classList.toggle('near', near); if (bar.hidden) return; if (!near) { bar.style.left = bar.style.top = ''; return; } if (g && TURNING.test(g.t) && !was) return;   // it never moves under the finger
-  const c = px(P.middle(p)), R = Math.hypot(p.w, p.d) / 2 * cam.s + 10, w = bar.offsetWidth, h = bar.offsetHeight, X1 = size.w - list.offsetWidth - w - 6, bx = box.hidden ? 0 : box.offsetLeft + box.offsetWidth + 6, by = box.hidden ? 0 : box.offsetTop + box.offsetHeight + 6, fits = y => y >= 4 && y + h <= size.h - 4; let best = null;
-  for (const [y, o] of [[c.y + R, 0], [c.y - R - h, 1], [size.h - h - 8, 2], [8, 3]]) { if (!fits(y)) continue; let x = D.clamp(c.x - w / 2, 6, X1); if (x < bx && y < by) { if (bx > X1) continue; x = bx; } const cost = o * 40 + Math.abs(x + w / 2 - c.x) * .3; if (!best || cost < best.cost) best = { cost, x, y }; }
-  bar.style.left = n1(best ? best.x : 6) + 'px'; bar.style.top = n1(best ? best.y : size.h - h - 8) + 'px';
-}
+const placeBar = () => { bar.hidden = !piano() || !!g && /^newP?$/.test(g.t); stage.classList.toggle('under', !bar.hidden); };
 const turnText = p => pianoHint(p)[0] || reading(p) || lying(p); let sayEnd = 0, sayT = 0; const speak = () => { sayEnd = performance.now() + 1500; clearTimeout(sayT); sayT = setTimeout(() => { if (!g) render(); }, 1520); };   // the words stay a moment after the finger is up
 const RATE = .6;   // degrees for one pixel of thumb: a quarter turn is 150 px, about an inch
 function tightText(o) { const r = D.room4(W(), g && g.ops ? g.ops : ops(), o); return r ? `${title(o)} needs ${fmt(r.need)} of wall ${r.both ? 'on both sides' : 'to slide along'}. There is ${fmt(r.have)}.` : ''; }
@@ -131,7 +125,7 @@ function hint() {
   else if (p) { const q = tightText(p); warn = !!q; t = q || (p.lockP && p.lockS ? 'Position and size are locked.' : p.lockP ? 'Position is locked.' : p.lockS ? 'Drag it to move it. Size is locked.' : type(p.k).grip ? 'Drag it to move it. Arrows resize. The round one turns it.' : 'Drag it to move it. Arrows resize.'); }
   else t = S.shelf === 'pianos' ? 'Drag a piano left into the room.' : 'Drag a door or window left into the room.';
   hintEl.textContent = t; hintEl.classList.toggle('warn', warn);
-  const up = pp && S.spot === 'under' && !note && (g ? g.t === 'slide' || g.t === 'hold' : performance.now() < sayEnd), e = $('#say'); e.hidden = !up; hintEl.classList.toggle('hush', !!up); if (up) { e.textContent = t; e.classList.toggle('warn', warn); }   // the hand hides the line below the bar, so the words come up above it
+  const up = pp && !note && (g ? g.t === 'slide' || g.t === 'hold' : performance.now() < sayEnd), e = $('#say'); e.hidden = !up; hintEl.classList.toggle('hush', !!up); if (up) { e.textContent = t; e.classList.toggle('warn', warn); }   // the hand hides the line below the bar, so the words come up above it
   tuck();
 }
 const tile = (act, i, t, more = '') => `<button class="tile" data-act="${act}" ${more}>${ic(i)}${t}</button>`;
@@ -153,7 +147,7 @@ function panel() {
   if (noting) { if ($('#noteText')) return; box.innerHTML = `<div class="eh"><b>Note on the ${low(o)}</b></div><textarea id="noteText" maxlength="${NOTE}" aria-label="Note, up to ${NOTE} letters" placeholder="Write a note">${esc(noting.text)}</textarea><div class="eo"><span class="count" id="noteCount">${noting.text.length}/${NOTE}</span>${check('noteOn', noting.on, 'Show on chart')}</div><div class="eo"><button class="pill" data-act="noteNo">Cancel</button><button class="pill go" data-act="noteYes">Save</button></div>`; return; }
   box.innerHTML = `<div class="eh"><b>${title(o)}<small>width × height</small></b><button class="pill" data-act="menu">${ic('edit')}Edit</button></div><div class="sizes">${pair('wd', o.wd, 'box')}<span>×</span>${pair('ht', o.ht, 'box')}</div><div class="eo">${check('show', o.show, 'Show Measurement')}<button class="nb" data-act="note" aria-pressed="${!!o.note}" aria-label="${o.note ? 'Note: ' + esc(o.note) : 'Add a note'}">${ic('note')}</button></div>`;
 }
-function render() { panel(); draw(); strip(); dock(); hint(); pad(); const on = !!(g && (g.t === 'new' || g.t === 'newP') && g.on); $('#bin').hidden = !on; stage.classList.toggle('held', on); $('#bin').classList.toggle('over', on && !g.held && !g.live && !g.none); $$('[data-spot]').forEach(b => b.setAttribute('aria-pressed', b.dataset.spot === S.spot)); }
+function render() { panel(); draw(); strip(); dock(); hint(); pad(); const on = !!(g && (g.t === 'new' || g.t === 'newP') && g.on); $('#bin').hidden = !on; stage.classList.toggle('held', on); $('#bin').classList.toggle('over', on && !g.held && !g.live && !g.none); }
 
 /* ---------- fingers on the room ---------- */
 const spot = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }, fingers = new Map(), buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch {} };
@@ -364,7 +358,7 @@ veil.addEventListener('focusin', e => { if (T && e.target.matches('input,select'
 function saveNote() { const o = picked(), t = noting.text.replace(/\s+/g, ' ').trim().slice(0, NOTE), on = noting.on; noting = null; if (o && (o.note !== t || o.noteOn !== on)) put({ ...o, note: t, noteOn: !!t && on }); }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || veil.contains(b) || keys.contains(b) || list.contains(b)) return; const d = b.dataset, a = d.act, o = picked(), pp = piano(); if (b === dropEl) { if (noting) saveNote(); if (T && !finish()) return; return openKinds(); } shutKinds(); if (d.shelf) { shelf(d.shelf); return render(); }
-  if (d.spot) { if (S.spot !== d.spot) { S.spot = d.spot; refit(); } return render(); } if (d.size) { if (pp && pp.size !== d.size) swapP(P.plain(d.size)); return render(); }
+  if (d.size) { if (pp && pp.size !== d.size) swapP(P.plain(d.size)); return render(); }
   if (d.num && d.src === 'box') { if (noting) saveNote(); return type2(d.num, d.part, 'box'); } if (T && !finish()) return; if (noting && !/^note/.test(a || '')) saveNote();
   if (b.id === 'fit') { refit(); return render(); } if (!a) return;
   if (b.getAttribute('aria-disabled') === 'true') { if (a === 'undo' || a === 'redo') tell('Nothing to ' + a + '.'); else if (a === 'turn' && o) tell(o.lockP ? 'Position is locked. Tap Position to unlock it.' : `A ${low(o)} is the same both ways.`, o.lockP); return render(); }
@@ -390,8 +384,8 @@ addEventListener('keydown', e => {
 /* ---------- start ---------- */
 $('[data-spin="-1"]').innerHTML = ic('ccw'); $('[data-spin="1"]').innerHTML = ic('cw'); $('[data-act=undo]').innerHTML = ic('undo'); $('[data-act=redo]').innerHTML = ic('redo'); $('#fit').innerHTML = ic('fit');
 new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h || w === size.w && h === size.h) return; const turn = Math.abs(w - size.w) > 1 || !cam, typing = document.activeElement && document.activeElement.matches('input,textarea'); size = { w, h }; if (turn || !typing && Math.abs(h - (home ? home.h : h)) > 90) { refit(); home.h = h; } render(); }).observe(stage);
-const state = () => ({ room: S.room, sets: S.sets, pianos: S.pianos, shelf: S.shelf, spot: S.spot }), wake = s => { if (!s || !s.sets) return; Object.assign(S, s); if (S.spot !== 'near') S.spot = 'under'; D.seen(Math.max(0, ...Object.values(S.sets).flat().map(o => +o.id.slice(1) || 0))); shelf(S.shelf); refit(); render(); };
+const state = () => ({ room: S.room, sets: S.sets, pianos: S.pianos, shelf: S.shelf }), wake = s => { if (!s || !s.sets) return; Object.assign(S, s); D.seen(Math.max(0, ...Object.values(S.sets).flat().map(o => +o.id.slice(1) || 0))); shelf(S.shelf); refit(); render(); };
 try { const hot = window.claude && window.claude.hot; if (hot) { hot.snapshot && hot.snapshot(state); if (typeof hot.ready === 'function') hot.ready(wake); else wake(hot.data); } } catch {}
 document.fonts.ready.then(() => { known.clear(); Promise.all(['500 16px Figtree', '600 11px Figtree', '700 11px Figtree', '700 11px "OWL Signs"'].map(f => document.fonts.load(f, '1′'))).then(() => { known.clear(); render(); }); });
-window.mock = { S, D, P, Find, Guides, lit, floor, piano, pianos, bad, inDoor, shelf, RATE, marks, nextMark, get cam() { return cam; }, get shown() { return shown; }, get T() { return T; }, get M() { return M; }, get g() { return g; }, render, refit, reset() { S.sets = start(); S.pianos = none(); S.spot = 'under'; sayEnd = 0; lastTap = null; shelf('pianos'); shutKinds(); g = null; F = null; S.undo = []; S.redo = []; S.sel = null; S.last = {}; S.room = 'square'; T = null; M = null; noting = null; tell(''); menu(); refit(); render(); } };
+window.mock = { S, D, P, Find, Guides, lit, floor, piano, pianos, bad, inDoor, shelf, RATE, marks, nextMark, get cam() { return cam; }, get shown() { return shown; }, get T() { return T; }, get M() { return M; }, get g() { return g; }, render, refit, reset() { S.sets = start(); S.pianos = none(); sayEnd = 0; lastTap = null; shelf('pianos'); shutKinds(); g = null; F = null; S.undo = []; S.redo = []; S.sel = null; S.last = {}; S.room = 'square'; T = null; M = null; noting = null; tell(''); menu(); refit(); render(); } };
 }
