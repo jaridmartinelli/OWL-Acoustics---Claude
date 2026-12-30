@@ -1,4 +1,1 @@
-slide light: the door moved
-slide dark: the door moved
-doormenu light: the settings are open
-doormenu dark: the settings are open
+every step did what the guide says
