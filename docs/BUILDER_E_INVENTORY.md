@@ -119,6 +119,11 @@ Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update 
 | marks:none | no number carries a ? and no hint talks about one (U-66, test/no-marks.cjs) |
 | hint:slide | Blueprint hints say drag it, never slide anywhere (U-66, test/slide-words.cjs) |
 | kinds:search | a search box under the list's drop-down looks through Doors, Windows and Pianos at once; No match when nothing fits; Escape clears it (U-65, test/item12.cjs) |
+| piece:aw | Add > Walls > Slant in the right list; drag it onto a corner, or tap it, to cut a corner (U-70, audit row 43, test/f-rows.cjs) |
+| down:pick | with the buttons hidden, a tap picks a piece and shows its handles; they drag; the buttons stay hidden until Show buttons (U-70, audit row 33, test/f-rows.cjs) |
+| look:bp | the Blueprint look holds while drawing a room, in the which-size question (sizes in the warning colour) and facing a wall (thin ring handles, no ovals) (U-70, audit rows 58 and 31, test/f-rows.cjs) |
+| level:one | a picked raised or sunken floor shows only the size the box is on (U-70, audit row 41, test/f-rows.cjs) |
+| contrast:all | every text on 21 screens, light and dark, 360 and 414 wide, meets WCAG 2.1 AA (audit row 97, test/contrast-all.cjs) |
 | box:clear | no number on the plan sits under the size box at the top left, whatever is picked; a picked piano moves the room clear of it, above the turning bar (Dec 30, test/box-clear.cjs) |
 | thumb:clear | while something moves, the numbers that change keep out from under the thumb, in Blueprint too (audit row 23, test/finger-lab.cjs) |
 | fpc:splitmark | a point in a straight wall shows as a short line across the wall (U-60; a ring in U-58) with nothing picked; tap it to pick it, or press and drag it (U-58, test/split-mark.cjs) |

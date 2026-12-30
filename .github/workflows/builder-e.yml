@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old, zoom, zoom-old, dec28, dec28-old, editbox, editbox-old, dw, dw-old, video, video-old, mark, mark-old, lighter, lighter-old, piano, piano-old, points, points-old, box, box-old, finger-old, words, words-old, notes, notes-more, notes-old, items, items-old, words2, words2-old, speed, speed-old, limits, limits-old, ceiling, ceiling-old, ceiling-touch-1, ceiling-touch-2, ceiling-touch-3, ceiling-touch-4]
+        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old, zoom, zoom-old, dec28, dec28-old, editbox, editbox-old, dw, dw-old, video, video-old, mark, mark-old, lighter, lighter-old, piano, piano-old, points, points-old, box, box-old, finger-old, words, words-old, notes, notes-more, notes-old, items, items-old, words2, words2-old, speed, speed-old, limits, limits-old, ceiling, ceiling-old, ceiling-touch-1, ceiling-touch-2, ceiling-touch-3, ceiling-touch-4, rowsf, rowsf-old, contrast, contrast-old]
     defaults:
       run:
         working-directory: docs/builder-dds
@@ -279,6 +279,25 @@ jobs:
         run: node test/ceiling/touch.cjs $(echo small phone inner wide | cut -d' ' -f${MATRIX_PART#ceiling-touch-})
         env:
           MATRIX_PART: ${{ matrix.part }}
+      - name: Audit rows 41, 33, 43, 58 and 31 (round F, Dec 30)
+        if: matrix.part == 'rowsf'
+        run: node test/f-rows.cjs
+      - name: The same checks fail the build before (proof they bite)
+        if: matrix.part == 'rowsf-old'
+        run: |
+          git fetch --no-tags --depth=1 origin dd93fcc1ae5c9d2fc449bfeabf10e91941caa23d
+          git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-dd9.html
+          PAGE=room-lab-e-dd9 node test/f-rows.cjs
+      - name: Contrast of every text on 21 screens, light and dark (audit row 97; WCAG 2.1 AA)
+        if: matrix.part == 'contrast'
+        run: node test/contrast-all.cjs
+      - name: The same check fails the build before and a planted pale text (proof it bites)
+        if: matrix.part == 'contrast-old'
+        run: |
+          git fetch --no-tags --depth=1 origin dd93fcc1ae5c9d2fc449bfeabf10e91941caa23d
+          git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-dd9.html
+          PAGE=room-lab-e-dd9 node test/contrast-all.cjs
+          FAULT=1 node test/contrast-all.cjs
       - name: A real thumb's feel (owner, 2026-12-26)
         if: matrix.part == 'feel'
         run: node test/feel-lab.cjs
