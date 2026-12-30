@@ -2,7 +2,7 @@
 
 Owner's picks, Dec 28 2026: design 3, **Drag**. "Remove exact place, that unnecessary." "Piano should be in the right drop-down with doors and windows."
 The mockup is the reference: `dist/piano-editor.html`, code in `src/`. Everything below is in it.
-**Turning is one bar** (owner, Dec 29, after testing five ways): "I really like the buttons"; the slider "needs to be in a different spot"; "combines them into one uniform way". **Still open: where the bar sits**, under the room (our pick) or by the piano. Build the one they pick, without the switch at the top.
+**Turning is one bar under the room** (owner, Dec 29): after testing five ways, "I really like the buttons"; the slider "needs to be in a different spot"; "combines them into one uniform way"; then, shown two places for it, "Under the room". Nothing is left open; the mockup shows exactly this and no switch.
 "Default" marks a choice of ours; the owner has not confirmed it.
 
 ## The list on the right
@@ -67,20 +67,16 @@ Why it reads as one thing: the right arrow and a slide to the right turn the sam
 
 ### Where it sits
 
-| Place | For | Against |
-|---|---|---|
-| **Under the room** (our pick) | Always the same place; close to the room; the thumb covers nothing; clear of the phone's own swipe-up strip at the bottom edge, where the old slider was; no Delete beside it | The room is drawn a little smaller on a small phone |
-| By the piano | Shortest way for the eye | Covers part of the room and its numbers; its place changes with the piano; on a small phone it takes a third of the room |
+Under the room, the owner's pick. Always the same place, close to the room, clear of the phone's own swipe-up strip at the bottom edge, and with no Delete beside it. The cost: the room is drawn a little smaller on a small phone.
 
-- Under the room: 60 px high, 8 px over the plan's bottom edge, as wide as the plan without the list, 400 px at most. It lies over the plan, so picking a piano moves nothing. On a phone on its side it stands under the box at the left.
-- By the piano: 236 px wide, under the piano's turning circle, else over it. It never moves under a finger, and it hides while the piano is dragged.
-- The words (25° off straight, or a good spot) come up over the bar while turning and for 1.5 s after, because the hand hides the line below. By the piano, the line below says it.
+- 60 px high, 8 px over the plan's bottom edge, as wide as the plan without the list, 400 px at most. It lies over the plan, whose bottom 76 px are always kept free for it, so picking a piano moves nothing. It shows only while a piano is picked, stays while the piano is dragged, and is away while a new one is carried in. On a phone on its side it stands under the box at the left.
+- **The message bubble over the bar is settled, look and place** (owner, Dec 29, with a picture from their phone of "Good spot for the player's ears" over the bar: "I like the note thing and placement"). We take "the note thing" to mean this bubble. Keep it exactly: as wide as its words need, up to the bar's width, 6 px over the bar, 15 px semi-bold, two lines at most, amber words for a warning. It shows while turning and for 1.5 s after, because the hand hides the line below, and that line is empty meanwhile.
 - A number that would show only in part behind the bar is left out while it is there.
 - Not in the box at the top left: a thumb can't reach it, and a hand up there covers the room.
 
 **Seen elsewhere** (read Dec 29): Spoak's phone app has 15° left and right buttons and a slider for any angle (help.spoak.com). IKEA Kreativ's phone app has a slider in the piece's panel (ikea.com). Smashing Magazine's slider guide suggests a step button at each end of a slider, and labels over the track, where the finger doesn't cover them. Android keeps the swipe at the bottom edge for itself and apps can't switch that off (developer.android.com). No study found tests a joined bar like this one; that it feels like one thing is our judgment until the owner has tried it.
 
-**Out:** Twist, Swipe, Point and the two separate controls. The page with all five is kept in `other-designs/round4-five-ways`.
+**Out:** Twist, Swipe, Point and the two separate controls. The page with all five is kept in `other-designs/round4-five-ways`, the one with both places for the bar in `other-designs/round5-two-spots`.
 
 ## Alignment lines
 
@@ -118,14 +114,34 @@ We also ran a simple calculation (`test/coupled.py` in the project folder: stiff
 
 Limits: width 2′ 6″ to 8′ 4″, length or depth 6″ to 10′ 10″, height 3″ to 7′ 6″.
 
+## Fitting it into Room Lab E
+
+Read from the builder's own list of actions (U-58, Dec 30). The mockup has none of these, so each needs its own check there. All are defaults of ours, for the builder to weigh.
+
+| In the builder | What a piano needs |
+|---|---|
+| The list on the right has one heading today | It becomes the drop-down: Doors & windows, Pianos |
+| Saved room, Start over, undo | Pianos are saved with their floor, cleared with it, and every change is one undo step. A room saved before pianos existed still opens |
+| Sizes in ft + in, cm or m | List, box, settings and the search follow the unit |
+| 3D view and Save video | The piano stands in both, at its size and angle, lid closed |
+| Export drawing, Share as words | Both name the piano, its size and where it stands. (Notes were found missing from both on Dec 29, so check these first) |
+| Pulling a wall, a typed size, a new shape | The piano stays where it is. If the room no longer holds it, it turns red with "It doesn't fit there"; it is never moved or deleted unasked |
+| Raised and sunken floors | The piano stands on the floor under its middle; across an edge it says it doesn't fit |
+| Door swing | "In the way of the door" uses the door's own side and swing |
+| Pinch as a second finger during a drag | Still zooms from a dragged piano; not while a finger is on the bar |
+| No locks anywhere (U-57) | None on pianos |
+| Buttons under the plan can be swiped away | The bar stays, since it belongs to the piano, not to the buttons |
+| Inventory check | List switch, five pianos, bar (tap, hold, slide), ¼ turn, Delete, Edit |
+
+The bar and the size box must both stay clear of the picked piano and the wall numbers with the builder's own font and spacing: compare with `pictures-round6`.
+
 ## Left out on purpose
 
 Exact place (distances to walls, angle box), lid, bench, sound point, player's space, checks list, lock, notes on pianos. An open grand lid stands well above the case and would block more sound; the size used is with the lid closed.
 
 ## Checks to carry over
 
-`test/core.test.cjs` (24 rules), `test/guides.test.cjs` (9 rules for the lines) and `test/touch.cjs` (touch journeys at 360 × 640, 412 × 760, 820 × 880 and 760 × 360): each size in from the list, cancel, the bar in both places (tap, hold, slide, hold then slide, roll on lifting, second finger, changed mind), on the spot, beside walls and back, every alignment line, the catch and letting go, nothing at rest, typed sizes, search, names inside the case, button sizes, no cut words, undo, unfolding, keyboard, contrast of every word, light and dark, and 180 random moves.
+`test/core.test.cjs` (24 rules), `test/guides.test.cjs` (9 rules for the lines) and `test/touch.cjs` (touch journeys at 360 × 640, 412 × 760, 820 × 880 and 760 × 360): each size in from the list, cancel, the bar (tap, hold, slide, hold then slide, roll on lifting, second finger, changed mind), on the spot, beside walls and back, every alignment line, the catch and letting go, nothing at rest, typed sizes, search, names inside the case, button sizes, no cut words, undo, unfolding, keyboard, contrast of every word, light and dark, and 180 random moves.
 
 **Contrast:** the owner's standard since Dec 29 is WCAG 2.1, 1.4.3, level AA: 4.5 to 1 for words, 3 to 1 for large ones. The check measures every word on the page. It found one miss, the faint words in the dark search box (3.68), now fixed. The arrows and ruler marks are held to 3 to 1 as well.
-Update the builder's own inventory of controls with the list switch, the five pianos, the turning control, ¼ turn, Delete and Edit.
-**Not tested:** a real phone, a real hand on the bar, the lines against a measured room, the buzz, a screen reader.
+**Not tested:** a full run on a real phone (the owner has used the mockup on theirs, and their picture matches ours), the lines against a measured room, the buzz, a screen reader.

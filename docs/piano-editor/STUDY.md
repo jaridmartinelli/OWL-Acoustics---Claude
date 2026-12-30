@@ -109,6 +109,8 @@ Owner: numbers on what phone users prefer, three more ways to turn, then very li
 
 **JM** (simulated touch, 4 screen sizes, not a real phone): 176 of 176 pass. Found and fixed on the way: faint words in the dark search box under the contrast standard; the bottom wall's number cut in half by the words over the bar; the area words cut by the bar beside the piano.
 
+**The place.** The owner picked Under the room (Dec 30 UTC). The other place and the switch are out of the page, which gives the plan 57 px more height.
+
 ## 8. Test record (JM), second round (older version)
 Run on the built page with real touch events at 360 x 640, 412 x 760, 820 x 880 and 760 x 360, plus the rules in node.
 
