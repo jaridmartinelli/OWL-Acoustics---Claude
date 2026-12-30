@@ -1,3 +1,5 @@
+shots.cjs
 check.cjs
+place.cjs
 pack.cjs
 jm.cjs

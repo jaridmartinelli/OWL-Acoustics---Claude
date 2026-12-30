@@ -65,7 +65,7 @@ h2{font-size:1rem;font-weight:700;color:var(--ink2);margin:1.375rem 0 .25rem}
 <script src="topics.js"></script>
 <script>
 {
-const $ = s => document.querySelector(s), esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), md = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'), ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n] || ICONS.ask}"/></svg>`;
+const $ = s => document.querySelector(s), esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), md = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'), ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n] || ICONS.find}"/></svg>`;
 const W = 414, H = 740, byId = Object.fromEntries(TOPICS.map(t => [t.id, t])), calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const dark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; };
 const HERE = { none: ['', []], ...PICKED }, say = t => t.replace(/\*\*/g, '').replace(/“\?”/g, 'question mark').replace(/[“”]/g, '').replace(/’/g, "'").replace(/(\d+)°/g, '$1 degrees');   // plain words, for the search and for screen readers
