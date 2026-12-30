@@ -33,8 +33,8 @@ const view = h => h.ev(() => {
     line(!stray.length && !far.length, `${where}: every number at its rule spot, touching its piece, or tied to it by a leader${stray.length + far.length ? ' (' + [...stray, ...far].map(e => e.text).join(', ') + ')' : ''}`);
     const fine = v.lines.filter(e => /^(len|ch):/.test(e.key) && /\d+\/(4|8|16)/.test(e.text) && !(e.field && e.field.k === 'len' && v.set[v.walls.indexOf(e.field.id)]));
     line(!fine.length, `${where}: halves, not quarters or sixteenths, on sizes nobody typed${fine.length ? ' (' + fine.map(e => e.text).join(', ') + ')' : ''}`);
-    const asks = v.nums.filter(e => /chain/.test(e.cls) && /ask/.test(e.cls)), loud = asks.filter(e => e.bgc !== (/(^| )in( |$)/.test(e.cls) ? v.floor : v.bg) || !e.q);   /* U-51: inside the room a number sits on the floor's colour */
-    line(!loud.length, `${where}: sizes still to measure carry a quiet ? mark, no filled box (${asks.length} marked${loud.length ? ', ' + loud.length + ' loud' : ''})`);
+    const asks = v.nums.filter(e => /chain/.test(e.cls) && /ask/.test(e.cls)), loud = asks.filter(e => e.bgc !== (/(^| )in( |$)/.test(e.cls) ? v.floor : v.bg) || e.q);   /* U-66: the owner had the ? marks removed (Dec 30, "5. Remove") */   /* U-51: inside the room a number sits on the floor's colour */
+    line(!loud.length, `${where}: sizes still to measure carry no ? mark and no filled box (${asks.length} marked${loud.length ? ', ' + loud.length + ' loud' : ''})`);
     line(v.grid === false, `${where}: plain canvas, no grid (${v.grid})`);
     line(!v.nums.some(e => /\b1\/2\b/.test(e.t)), `${where}: halves drawn as one ½ glyph`);
     const size = e => /wlen/.test(e.cls) ? 13 : /angle/.test(e.cls) ? 10 : /area/.test(e.cls) ? 11 : /still|th/.test(e.cls) ? 9 : /chain/.test(e.cls) ? 11 : null, wrong = v.nums.filter(e => size(e) && Math.abs(e.fs - size(e)) > .1 && !/ on/.test(' ' + e.cls));

@@ -64,7 +64,7 @@ Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update 
 | newfloor | tile: Floors sheet |
 | dropfloor | tile: Floors sheet |
 | same | tile: Floors sheet |
-| copytext | tile: Share sheet |
+| copytext | tile: Share sheet; Copy the address in the consulting popup (U-66) |
 | piece:door | drag or tap Add > Door [proved] |
 | piece:window | drag or tap Add > Window [proved] |
 | piece:level | drag or tap Add > Raised floor [proved] |
@@ -113,6 +113,9 @@ Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update 
 | piano:box | a picked piano's box at the top left: name, size, Edit, its sizes (U-59, test/piano.cjs) |
 | piano:edit | Edit: Find my exact piano (maker, model, serial number, size, everyday name), or type length, width and height in feet and inches, each with a picture of what it measures (U-59, test/piano.cjs) |
 | piano:tiles | ¼ turn and Delete on a picked piano (U-59, test/piano.cjs) |
+| consult:mail | consulting popup: Email us to owlacoustics@gmail.com, the address as text you can select, Copy the address, no call button (U-66, test/consult.cjs) |
+| marks:none | no number carries a ? and no hint talks about one (U-66, test/no-marks.cjs) |
+| hint:slide | Blueprint hints say drag it, never slide anywhere (U-66, test/slide-words.cjs) |
 | kinds:search | a search box under the list's drop-down looks through Doors, Windows and Pianos at once; No match when nothing fits; Escape clears it (U-65, test/item12.cjs) |
 | box:clear | no number on the plan sits under the size box at the top left, whatever is picked; a picked piano moves the room clear of it, above the turning bar (Dec 30, test/box-clear.cjs) |
 | thumb:clear | while something moves, the numbers that change keep out from under the thumb, in Blueprint too (audit row 23, test/finger-lab.cjs) |

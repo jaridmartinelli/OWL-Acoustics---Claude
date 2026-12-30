@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old, zoom, zoom-old, dec28, dec28-old, editbox, editbox-old, dw, dw-old, video, video-old, mark, mark-old, lighter, lighter-old, piano, piano-old, points, points-old, box, box-old, finger-old, words, words-old, notes, notes-more, notes-old, items, items-old]
+        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old, zoom, zoom-old, dec28, dec28-old, editbox, editbox-old, dw, dw-old, video, video-old, mark, mark-old, lighter, lighter-old, piano, piano-old, points, points-old, box, box-old, finger-old, words, words-old, notes, notes-more, notes-old, items, items-old, words2, words2-old]
     defaults:
       run:
         working-directory: docs/builder-dds
@@ -231,6 +231,20 @@ jobs:
           git fetch --no-tags --depth=1 origin 9ae1b39d217f183fa33030b26e434066183144a0
           git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-9ae.html
           PAGE=room-lab-e-9ae node test/item12.cjs
+      - name: The ? marks gone, the consulting email, hints that say drag it (U-66)
+        if: matrix.part == 'words2'
+        run: |
+          node test/no-marks.cjs
+          node test/consult.cjs
+          node test/slide-words.cjs
+      - name: The same checks fail the build before (proof they bite)
+        if: matrix.part == 'words2-old'
+        run: |
+          git fetch --no-tags --depth=1 origin 9ae1b39d217f183fa33030b26e434066183144a0
+          git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-9ae.html
+          PAGE=room-lab-e-9ae node test/no-marks.cjs
+          PAGE=room-lab-e-9ae node test/consult.cjs
+          PAGE=room-lab-e-9ae node test/slide-words.cjs
       - name: A real thumb's feel (owner, 2026-12-26)
         if: matrix.part == 'feel'
         run: node test/feel-lab.cjs

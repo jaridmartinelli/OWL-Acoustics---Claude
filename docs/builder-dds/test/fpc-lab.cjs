@@ -127,7 +127,7 @@ const shoelace = p => Math.abs(p.reduce((s, q, i) => { const o = p[(i + 1) % p.l
   }
   /* first visit in the Floor Plan Creator style: the sizes still to type carry their ? on the chained lines */
   { const h = await open('room-lab-e', [414, 810], { browser, calm: true, style: 'fpc' }); await h.ev(() => localStorage.clear()); await h.p.reload(); await h.wait(500); const v = await look(h);
-    line(v.style === 'fpc' && v.nums.some(n => /ask/.test(n.cls) && /\?/.test(n.t)), `first visit: Floor Plan Creator style, sizes still to type marked with ? (${v.nums.filter(n => /ask/.test(n.cls)).length})`); tidy(v, 'first visit'); line(!h.errors.length, `first visit: no script errors${h.errors.length ? ' (' + h.errors[0] + ')' : ''}`); await h.ctx.close(); }
+    line(v.style === 'fpc' && v.nums.some(n => /ask/.test(n.cls)) && !v.nums.some(n => /\?/.test(n.t)), `first visit: Floor Plan Creator style, sizes still to type carry no ? (U-66, owner: "5. Remove") (${v.nums.filter(n => /ask/.test(n.cls)).length})`); tidy(v, 'first visit'); line(!h.errors.length, `first visit: no script errors${h.errors.length ? ' (' + h.errors[0] + ')' : ''}`); await h.ctx.close(); }
   /* A and E on other rooms: L, U, T and a slanted one */
   for (const [name, code] of [['L', 'P.shape("l")'], ['U', 'P.shape("u")'], ['T', 'P.shape("t")']]) {
     const h = await open('room-lab-e', [414, 810], { browser, calm: true, style: 'fpc' }); await load(h, code, { set: false }); await h.wait(120); const v = await look(h);
