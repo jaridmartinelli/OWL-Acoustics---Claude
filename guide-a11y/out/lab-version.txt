@@ -1,1 +1,1 @@
-9ae1b39d217f183fa33030b26e434066183144a0 U-62: keep the handle hint beside the ring's words
+55dc7a43aa58c5ad212b852fd9713a772bd2e966 U-70: audit rows 97, 41, 33, 43, 58, 31

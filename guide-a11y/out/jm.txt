@@ -1,219 +1,221 @@
-PASS 414x810 dark, start: nothing off the side
-PASS 414x810 dark, start: every button 48 px or more
-PASS 360x740 light, start: nothing off the side
-PASS 852x860 dark, start: nothing off the side
-PASS 360x640 light, start: nothing off the side
 PASS no voice, no voice button, no sound file
-PASS 810x414 light, start: nothing off the side
-PASS 360x740 light, start: every button 48 px or more
-PASS 360x640 light, start: every button 48 px or more
-PASS 810x414 light, start: every button 48 px or more
-PASS 852x860 dark, start: every button 48 px or more
-PASS accessibility rules, 414x810 dark, start
-PASS 360x740 dark, start: nothing off the side
-PASS 852x860 light, start: nothing off the side
-PASS 414x810 light, start: nothing off the side
-PASS 360x640 dark, start: nothing off the side
-PASS 810x414 dark, start: nothing off the side
+PASS 360x640 light, start: nothing off the side
 PASS light: 13 colour pairs at WCAG 2.1 AA, lowest words 4.65:1, lowest shapes 3.64:1
-PASS 360x640 dark, start: every button 48 px or more
-PASS 810x414 dark, start: every button 48 px or more
-PASS 414x810 light, start: every button 48 px or more
+PASS 852x860 light, start: nothing off the side
+PASS 852x860 dark, start: nothing off the side
+PASS 360x640 light, start: every button 48 px or more
+PASS 360x640 dark, start: nothing off the side
 PASS 852x860 light, start: every button 48 px or more
+PASS 360x740 dark, start: nothing off the side
+PASS 810x414 light, start: nothing off the side
+PASS 414x810 light, start: nothing off the side
+PASS 360x740 light, start: nothing off the side
+PASS 414x810 dark, start: nothing off the side
+PASS 810x414 dark, start: nothing off the side
+PASS 852x860 dark, start: every button 48 px or more
+PASS 360x640 dark, start: every button 48 px or more
+PASS 360x740 light, start: every button 48 px or more
+PASS 810x414 dark, start: every button 48 px or more
 PASS 360x740 dark, start: every button 48 px or more
-PASS accessibility rules, 360x740 light, start
-PASS accessibility rules, 810x414 light, start
+PASS 414x810 light, start: every button 48 px or more
+PASS 810x414 light, start: every button 48 px or more
+PASS 414x810 dark, start: every button 48 px or more
 PASS accessibility rules, 852x860 dark, start
-PASS accessibility rules, 360x640 light, start
-PASS accessibility rules, 810x414 dark, start
-PASS 414x810 light: the ? opens the guide
-PASS letters twice as large, start: nothing off the side 
-PASS accessibility rules, 360x640 dark, start
 PASS accessibility rules, 852x860 light, start
-PASS accessibility rules, 414x810 light, start
-PASS accessibility rules, 360x740 dark, start
-PASS find "closet": nook
-PASS find "swing": flip
-PASS 414x810 dark, guide: nothing off the side
-PASS find "hinge": flip
-PASS 414x810 dark, guide: every button 48 px or more
-PASS 360x640 light, guide: nothing off the side
-PASS 360x640 light, guide: every button 48 px or more
-PASS find "ceiling": ceiling
-PASS 810x414 light, guide: nothing off the side
-PASS 360x740 light, guide: nothing off the side
-PASS 810x414 light, guide: every button 48 px or more
-PASS 360x740 light, guide: every button 48 px or more
-PASS 810x414 dark, guide: nothing off the side
-PASS 852x860 dark, guide: nothing off the side
-PASS find "basement": floors
-PASS 810x414 dark, guide: every button 48 px or more
-PASS 852x860 dark, guide: every button 48 px or more
-PASS 360x640 dark, guide: nothing off the side
-PASS 360x640 dark, guide: every button 48 px or more
-PASS 414x810 light, guide: nothing off the side
-PASS 852x860 light, guide: nothing off the side
-PASS 360x740 dark, guide: nothing off the side
-PASS reduce motion: nothing moves by itself
-PASS 414x810 light, guide: every button 48 px or more
-PASS 414x810 light: one tap opens the first lesson and its picture moves
-PASS 360x740 dark, guide: every button 48 px or more
-PASS 852x860 light, guide: every button 48 px or more
-PASS accessibility rules, 360x640 light, guide
-PASS accessibility rules, 414x810 dark, guide
-PASS 360x740 light: the ? opens the guide
-PASS dark: 13 colour pairs at WCAG 2.1 AA, lowest words 5.24:1, lowest shapes 5.19:1
-PASS wall picked: the guide opens with "You picked a wall", 6 entries
-PASS accessibility rules, 810x414 light, guide
-PASS accessibility rules, 360x740 light, guide
-PASS find "?": ask
-PASS keyboard: focus moves into the guide
+PASS accessibility rules, 360x640 light, start
+PASS accessibility rules, 360x740 light, start
+PASS accessibility rules, 360x640 dark, start
+PASS 414x810 light: the ? opens the guide
 PASS 414x810 dark: the ? opens the guide
 PASS 360x740 dark: the ? opens the guide
-PASS letters twice as large, guide: nothing off the side 
-PASS accessibility rules, 810x414 dark, guide
-PASS find "locked": pull
-PASS 414x810 dark, entry: nothing off the side
-PASS 360x640 light, entry: nothing off the side
-PASS 360x740 light, entry: nothing off the side
-PASS 810x414 light, entry: nothing off the side
-PASS 414x810 dark, entry: every button 48 px or more
-PASS find "piano": piano
-PASS 360x640 light, entry: every button 48 px or more
-PASS accessibility rules, 360x640 dark, guide
-PASS 360x740 light, entry: every button 48 px or more
-PASS 810x414 light, entry: every button 48 px or more
-PASS accessibility rules, 852x860 light, guide
+PASS letters twice as large, start: nothing off the side 
+PASS accessibility rules, 414x810 light, start
+PASS accessibility rules, 810x414 dark, start
+PASS accessibility rules, 360x740 dark, start
+PASS accessibility rules, 414x810 dark, start
+PASS find "closet": nook
+PASS accessibility rules, 810x414 light, start
+PASS keyboard: focus moves into the guide
+PASS find "swing": flip
+PASS wall picked: the guide opens with "You picked a wall", 6 entries
+PASS find "hinge": flip
+PASS dark: 13 colour pairs at WCAG 2.1 AA, lowest words 5.24:1, lowest shapes 5.19:1
+PASS 852x860 light, guide: nothing off the side
+PASS 360x640 light, guide: nothing off the side
+PASS 852x860 dark, guide: nothing off the side
+PASS 852x860 light, guide: every button 48 px or more
+PASS 360x640 light, guide: every button 48 px or more
+PASS 852x860 dark, guide: every button 48 px or more
+PASS reduce motion: nothing moves by itself
+PASS 360x740 light: the ? opens the guide
+PASS 414x810 light, guide: nothing off the side
+PASS 360x640 dark, guide: nothing off the side
+PASS 360x740 light, guide: nothing off the side
+PASS 414x810 light, guide: every button 48 px or more
+PASS find "ceiling": ceiling
+PASS 414x810 light: one tap opens the first lesson and its picture moves
+PASS 810x414 light, guide: nothing off the side
+PASS 360x640 dark, guide: every button 48 px or more
+PASS 360x740 light, guide: every button 48 px or more
+PASS 810x414 light, guide: every button 48 px or more
+PASS 810x414 dark, guide: nothing off the side
+PASS 360x740 dark, guide: nothing off the side
+PASS 414x810 dark, guide: nothing off the side
+PASS 810x414 dark, guide: every button 48 px or more
+PASS 360x740 dark: one tap opens the first lesson and its picture moves
+PASS 414x810 dark: one tap opens the first lesson and its picture moves
+PASS 414x810 dark, guide: every button 48 px or more
+PASS 360x740 dark, guide: every button 48 px or more
+PASS find "basement": floors
 PASS accessibility rules, 852x860 dark, guide
+PASS accessibility rules, 852x860 light, guide
+PASS accessibility rules, 360x640 light, guide
+PASS accessibility rules, 360x640 dark, guide
+PASS accessibility rules, 414x810 light, guide
+PASS letters twice as large, guide: nothing off the side 
+PASS find "sloped ceiling": ceilshape
+PASS seven quick taps on Play: still the same step
+PASS keyboard: Escape goes back to the same line of the list
+PASS find "skylight": ceilshape
+PASS 852x860 dark, entry: nothing off the side
+PASS accessibility rules, 810x414 light, guide
+PASS 852x860 dark, entry: every button 48 px or more
+PASS accessibility rules, 810x414 dark, guide
+PASS 360x640 light, entry: nothing off the side
+PASS 852x860 light, entry: nothing off the side
+PASS 360x640 dark, entry: nothing off the side
+PASS 360x640 light, entry: every button 48 px or more
+PASS 360x640 dark, entry: every button 48 px or more
+PASS 852x860 light, entry: every button 48 px or more
+PASS accessibility rules, 360x740 light, guide
+PASS accessibility rules, 414x810 dark, guide
+PASS keyboard: closing puts the focus back on the ?
+PASS find "notepad": note
+PASS 414x810 light, entry: nothing off the side
+PASS 360x740 light: one tap opens the first lesson and its picture moves
+PASS 414x810 light, entry: every button 48 px or more
+PASS accessibility rules, 360x740 dark, guide
+PASS 810x414 light, entry: nothing off the side
+PASS accessibility rules, 852x860 dark, entry
+PASS 810x414 light, entry: every button 48 px or more
+PASS accessibility rules, 360x640 light, entry
 PASS 810x414 dark, entry: nothing off the side
 PASS 810x414 dark, entry: every button 48 px or more
-PASS accessibility rules, 360x740 dark, guide
-PASS accessibility rules, 414x810 light, guide
-PASS 360x740 light: one tap opens the first lesson and its picture moves
-PASS find "steinway": pianosize
-PASS accessibility rules, 810x414 light, entry
-PASS accessibility rules, 414x810 dark, entry
-PASS 414x810 dark: one tap opens the first lesson and its picture moves
-PASS letters twice as large, entry: nothing off the side 
-PASS accessibility rules, 360x640 light, entry
-PASS accessibility rules, 360x740 light, entry
-PASS 360x640 dark, entry: nothing off the side
-PASS 852x860 dark, entry: nothing off the side
-PASS 360x740 dark: one tap opens the first lesson and its picture moves
-PASS find "rotate piano": pianoturn
-PASS 852x860 light, entry: nothing off the side
-PASS 360x640 dark, entry: every button 48 px or more
-PASS 852x860 dark, entry: every button 48 px or more
-PASS 852x860 light, entry: every button 48 px or more
-PASS accessibility rules, 810x414 dark, entry
-PASS 360x740 dark, entry: nothing off the side
-PASS 414x810 light, entry: nothing off the side
-PASS seven quick taps on Play: still the same step
-PASS 360x740 dark, entry: every button 48 px or more
-PASS 414x810 light, entry: every button 48 px or more
-PASS keyboard: Escape goes back to the same line of the list
-PASS accessibility rules, 360x640 dark, entry
-PASS accessibility rules, 852x860 dark, entry
+PASS find "locked": pull
 PASS accessibility rules, 852x860 light, entry
-PASS find "garage": door
-PASS find "video": video
-PASS keyboard: closing puts the focus back on the ?
-PASS accessibility rules, 360x740 dark, entry
+PASS accessibility rules, 360x640 dark, entry
+PASS letters twice as large, entry: nothing off the side 
 PASS accessibility rules, 414x810 light, entry
-PASS find "join wall": point
-PASS find "snapping": snap
-PASS reduce motion: Play still shows it
-PASS find "metric": settings
-PASS find "menu gone": hide
-PASS find "delete door": point first, del in the first three
-PASS find "split": point
-PASS find "WINDOW": door
-PASS find "pdf": export
-PASS 360x640 light, try it: nothing off the side
-PASS 810x414 light, try it: nothing off the side
-PASS 810x414 light, try it: every button 48 px or more
-PASS 360x640 light, try it: every button 48 px or more
-PASS 360x740 light, try it: nothing off the side
-PASS 414x810 dark, try it: nothing off the side
-PASS 360x740 light, try it: every button 48 px or more
-PASS 414x810 dark, try it: every button 48 px or more
-PASS 810x414 dark, try it: nothing off the side
-PASS 810x414 dark, try it: every button 48 px or more
-PASS 852x860 light, try it: nothing off the side
-PASS 360x640 dark, try it: nothing off the side
-PASS 852x860 light, try it: every button 48 px or more
-PASS 360x640 dark, try it: every button 48 px or more
-PASS accessibility rules, 810x414 light, try it
-PASS find nonsense: says so and suggests words
-PASS accessibility rules, 360x640 light, try it
-PASS 852x860 dark, try it: nothing off the side
-PASS accessibility rules, 360x740 light, try it
-PASS 852x860 dark, try it: every button 48 px or more
-PASS accessibility rules, 414x810 dark, try it
-PASS 414x810 light, try it: nothing off the side
+PASS 360x740 light, entry: nothing off the side
+PASS 414x810 dark, entry: nothing off the side
+PASS find "piano": piano
+PASS 414x810 dark, entry: every button 48 px or more
+PASS 360x740 light, entry: every button 48 px or more
+PASS 360x740 dark, entry: nothing off the side
+PASS accessibility rules, 810x414 dark, entry
+PASS accessibility rules, 810x414 light, entry
+PASS 360x740 dark, entry: every button 48 px or more
+PASS find "steinway": pianosize
+PASS accessibility rules, 414x810 dark, entry
+PASS accessibility rules, 360x740 light, entry
+PASS find "rotate piano": pianoturn
+PASS accessibility rules, 360x740 dark, entry
 PASS next, back, next at once: step 2
-PASS 360x740 dark, try it: nothing off the side
-PASS accessibility rules, 810x414 dark, try it
-PASS accessibility rules, 852x860 light, try it
-PASS 360x740 dark, try it: every button 48 px or more
+PASS find "garage": door
+PASS reduce motion: Play still shows it
+PASS find "video": video
+PASS find "join wall": point
+PASS 360x640 light, try it: nothing off the side
+PASS 360x640 light, try it: every button 48 px or more
+PASS find "snapping": snap
+PASS find "metric": settings
+PASS 360x640 dark, try it: nothing off the side
+PASS 360x640 dark, try it: every button 48 px or more
+PASS 852x860 dark, try it: nothing off the side
+PASS accessibility rules, 360x640 light, try it
+PASS 852x860 dark, try it: every button 48 px or more
+PASS find "menu gone": hide
+PASS door picked: the guide opens with "You picked a door", 5 entries
+PASS 414x810 light, try it: nothing off the side
+PASS 852x860 light, try it: nothing off the side
+PASS 852x860 light, try it: every button 48 px or more
 PASS 414x810 light, try it: every button 48 px or more
 PASS accessibility rules, 360x640 dark, try it
-PASS accessibility rules, 852x860 dark, try it
-PASS accessibility rules, 360x740 dark, try it
-PASS accessibility rules, 414x810 light, try it
-PASS 414x810 light: lesson step 1 of 8: plays once, stops, words and picture in view
+PASS find "delete door": point first, del in the first three
+PASS 810x414 light, try it: nothing off the side
+PASS 810x414 dark, try it: nothing off the side
+PASS 414x810 dark, try it: nothing off the side
 PASS unfolding while it plays: same place, still playing
-PASS door picked: the guide opens with "You picked a door", 5 entries
+PASS 810x414 light, try it: every button 48 px or more
+PASS 810x414 dark, try it: every button 48 px or more
+PASS 414x810 dark, try it: every button 48 px or more
+PASS accessibility rules, 852x860 dark, try it
+PASS accessibility rules, 414x810 light, try it
+PASS accessibility rules, 852x860 light, try it
+PASS 360x740 light, try it: nothing off the side
+PASS find "split": point
+PASS 360x740 dark, try it: nothing off the side
+PASS 360x740 light, try it: every button 48 px or more
+PASS 360x740 dark, try it: every button 48 px or more
+PASS 414x810 light: lesson step 1 of 8: plays once, stops, words and picture in view
+PASS accessibility rules, 810x414 dark, try it
+PASS accessibility rules, 810x414 light, try it
+PASS accessibility rules, 414x810 dark, try it
+PASS accessibility rules, 360x740 light, try it
+PASS 414x810 dark: lesson step 1 of 8: plays once, stops, words and picture in view
+PASS 360x740 dark: lesson step 1 of 8: plays once, stops, words and picture in view
+PASS find "WINDOW": door
+PASS accessibility rules, 360x740 dark, try it
+PASS find "pdf": export
 PASS 414x810 light: the button says Show again when the picture is over
+PASS 360x740 dark: the button says Show again when the picture is over
+PASS 414x810 dark: the button says Show again when the picture is over
+PASS find nonsense: says so and suggests words
 PASS every picture is there, light and dark 
-PASS 414x810 light: Show again plays it again
-PASS phone Back: from the entry to the list, the search still there
 PASS leaving an entry stops its picture
+PASS 360x740 dark: Show again plays it again
+PASS 414x810 dark: Show again plays it again
+PASS 414x810 light: Show again plays it again
 PASS 360x740 light: lesson step 1 of 8: plays once, stops, words and picture in view
 PASS 360x740 light: the button says Show again when the picture is over
-PASS phone Back again: the guide closes
-PASS 414x810 dark: lesson step 1 of 8: plays once, stops, words and picture in view
-PASS 414x810 dark: the button says Show again when the picture is over
-PASS 360x740 dark: lesson step 1 of 8: plays once, stops, words and picture in view
+PASS phone Back: from the entry to the list, the search still there
 PASS 360x740 light: Show again plays it again
-PASS 360x740 dark: the button says Show again when the picture is over
-PASS 414x810 dark: Show again plays it again
-PASS 360x740 dark: Show again plays it again
+PASS phone Back again: the guide closes
 PASS piano picked: the guide opens with "You picked a piano", 4 entries
 PASS 414x810 light: lesson step 2 of 8: plays once, stops, words and picture in view
-PASS 360x740 light: lesson step 2 of 8: plays once, stops, words and picture in view
 PASS 414x810 dark: lesson step 2 of 8: plays once, stops, words and picture in view
 PASS 360x740 dark: lesson step 2 of 8: plays once, stops, words and picture in view
+PASS 360x740 light: lesson step 2 of 8: plays once, stops, words and picture in view
 PASS 414x810 light: lesson step 3 of 8: plays once, stops, words and picture in view
-PASS 360x740 light: lesson step 3 of 8: plays once, stops, words and picture in view
 PASS 360x740 dark: lesson step 3 of 8: plays once, stops, words and picture in view
 PASS 414x810 dark: lesson step 3 of 8: plays once, stops, words and picture in view
-PASS 414x810 light: lesson step 4 of 8: plays once, stops, words and picture in view
-PASS 360x740 light: lesson step 4 of 8: plays once, stops, words and picture in view
+PASS 360x740 light: lesson step 3 of 8: plays once, stops, words and picture in view
 PASS 360x740 dark: lesson step 4 of 8: plays once, stops, words and picture in view
+PASS 414x810 light: lesson step 4 of 8: plays once, stops, words and picture in view
 PASS 414x810 dark: lesson step 4 of 8: plays once, stops, words and picture in view
-PASS 414x810 light: lesson step 5 of 8: plays once, stops, words and picture in view
-PASS 360x740 light: lesson step 5 of 8: plays once, stops, words and picture in view
+PASS 360x740 light: lesson step 4 of 8: plays once, stops, words and picture in view
 PASS 360x740 dark: lesson step 5 of 8: plays once, stops, words and picture in view
-PASS 414x810: all 37 entries opened, every step tapped, back to the list
+PASS 414x810 light: lesson step 5 of 8: plays once, stops, words and picture in view
 PASS 414x810 dark: lesson step 5 of 8: plays once, stops, words and picture in view
+PASS 360x740 light: lesson step 5 of 8: plays once, stops, words and picture in view
 PASS 360x740: all 37 entries opened, every step tapped, back to the list
+PASS 414x810: all 37 entries opened, every step tapped, back to the list
 PASS try it: the whole first room by tapping the ring, 27 taps
 PASS try it: ends with a clear Done, back in the guide
-PASS 414x810 light: lesson step 6 of 8: plays once, stops, words and picture in view
-PASS 360x740 light: lesson step 6 of 8: plays once, stops, words and picture in view
 PASS 360x740 dark: lesson step 6 of 8: plays once, stops, words and picture in view
+PASS 414x810 light: lesson step 6 of 8: plays once, stops, words and picture in view
 PASS 414x810 dark: lesson step 6 of 8: plays once, stops, words and picture in view
-PASS 414x810 light: lesson step 7 of 8: plays once, stops, words and picture in view
-PASS 360x740 light: lesson step 7 of 8: plays once, stops, words and picture in view
-PASS 360x740 dark: lesson step 7 of 8: plays once, stops, words and picture in view
+PASS 360x740 light: lesson step 6 of 8: plays once, stops, words and picture in view
 PASS 414x810 dark: lesson step 7 of 8: plays once, stops, words and picture in view
+PASS 414x810 light: lesson step 7 of 8: plays once, stops, words and picture in view
+PASS 360x740 dark: lesson step 7 of 8: plays once, stops, words and picture in view
+PASS 360x740 light: lesson step 7 of 8: plays once, stops, words and picture in view
+PASS 414x810 dark: lesson step 8 of 8: plays once, stops, words and picture in view
+PASS 414x810 dark: Next stops at the last step
 PASS 414x810 light: lesson step 8 of 8: plays once, stops, words and picture in view
+PASS 360x740 dark: lesson step 8 of 8: plays once, stops, words and picture in view
+PASS 360x740 dark: Next stops at the last step
 PASS 414x810 light: Next stops at the last step
 PASS 360x740 light: lesson step 8 of 8: plays once, stops, words and picture in view
 PASS 360x740 light: Next stops at the last step
-PASS 414x810 dark: lesson step 8 of 8: plays once, stops, words and picture in view
-PASS 360x740 dark: lesson step 8 of 8: plays once, stops, words and picture in view
-PASS 414x810 dark: Next stops at the last step
-PASS 360x740 dark: Next stops at the last step
-0 failed of 218
+0 failed of 220
