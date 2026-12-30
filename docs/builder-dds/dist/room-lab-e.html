@@ -2794,7 +2794,7 @@ const PT = (() => {
   function put() { const r = F().room, W = P.walls(r), w = sel && sel.t === 'w' ? wallOf(r, sel.id) : W.filter(w => open1(r, w).length).sort((a, b) => b.len - a.len)[0]; if (!w) { tell('No space for a point on this wall.', true); return true; } const t = sel && sel.t === 'w' ? ringAt(r, w) : land(r, w, w.len / 2); if (t === null) tell('No space for a point on this wall.', true); else add(w.id, t, { exact: true }); return true; }
   function hint1() {
     if (mode !== 'plan' || pen || clash) return ''; if (typing) { const c = chip(typing.f); return c ? c + ' of this wall' : ''; } if (carry) return carry.kind === 'corner' ? 'Let go at a wall.' : ''; if (!sel || !/^[wc]$/.test(sel.t)) return '';
-    const r = F().room, w = sel.t === 'w' && wallOf(r, sel.id); if (w) return S.style === 'fpc' && !buttons() ? 'Slide anywhere to move it. Add point puts a point at the ring.' : ''; return picked() >= 0 ? 'Slide anywhere to move it. Delete point takes it out.' : '';
+    const r = F().room, w = sel.t === 'w' && wallOf(r, sel.id); if (w) return S.style === 'fpc' && !buttons() ? 'Pull a handle, or press Add point to put a point at the ring.' : ''; return picked() >= 0 ? 'Pull it to move this point. Delete point takes it out.' : '';
   }
   function act1(a) {
     if (a === 'ptadd') { if (!sel || sel.t !== 'w') return tell('Tap a wall first. Then press Add point.', true); const r = F().room, w = wallOf(r, sel.id), t = S.style === 'fpc' && !buttons() ? ringAt(r, w) : land(r, w, w.len / 2); return t === null ? tell('No space for a point on this wall.', true) : add(w.id, t, { exact: true }); }
