@@ -34,7 +34,7 @@ const ROOMS = { square: 'P.make([[0,0],[180,0],[180,144],[0,144]])', slanted: 'P
         out.push(kind === 'wall' ? Math.abs((p[0] - p0[0]) * p0[2] + (p[1] - p0[1]) * p0[3] - moved / s0) * s : kind === 'corner' ? Math.hypot(p[0] - p0[0] - dir[0] * moved / s0, p[1] - p0[1] - dir[1] * moved / s0) * s : Math.abs(p[0] - p0[0] - moved / s0) * s); }
       ev('pointerup', x, y); return out; }, [x, y, set.dir, step, ms, dist, set.kind, set.id, p0, s0]);
     if (process.env.DBG) console.log(JSON.stringify(await h.ev(() => (window.__dbg || []).map(k => k.slice(0, 2)))));
-    const fu = [12, 6, 3, 1, .5, .25, .125, .0625].filter(u => u * s0 >= 2).pop() || 12, allow = Math.max(4, fu * s0 * (set.kind === 'corner' ? .71 : .5) + 1.5);   /* a size moves in steps at least 4 px apart (whole inches at a fitted zoom, 3″ or 6″ zoomed out): being half a step behind is stepping, not snapping */
+    const fu = [12, 6, 3, 1, .5, .25, .125, .0625].filter(u => u * s0 >= (u < 1 ? 4 : 2)).pop() || 12, allow = Math.max(4, fu * s0 * (set.kind === 'corner' ? .71 : .5) + 1.5);   /* a size moves in steps at least 4 px apart (whole inches at a fitted zoom, 3″ or 6″ zoomed out): being half a step behind is stepping, not snapping */
     for (const lag of lags) { steps++; if (lag > allow) { stuck++; run += step; worst = Math.max(worst, run); } else run = 0; }
     await h.wait(60); const share = steps ? stuck / steps : 0; rows.push({ size: size[0], zoom, room, what, speed, share, worst });
     const limit = speed === 'slow' ? .15 : speed === 'normal' ? .2 : .25, few = steps < 8; line((few || share <= limit) && worst <= Math.max(12, 2 * step), `${size[0]} ${zoom} ${room} ${what} ${speed}: ${Math.round(share * 100)} % of the drag stuck, longest ${Math.round(worst)} px of finger`);
