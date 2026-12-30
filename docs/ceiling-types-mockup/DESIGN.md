@@ -1,6 +1,6 @@
 # Ceiling types for Room Lab E: design (mockup only, Dec 28 2026)
 
-Status: proposal. Nothing here is built into the builder. The owner decides after trying the page.
+Status: approved by the owner Dec 30 2026, with about 7 more types added (below). Not in the builder yet; see BUILD_NOTE.md.
 
 ## What was asked
 Owner, Dec 28: "User is asking for different ceiling types. We need to find a way to do that. They were specifically asking about sloped ceilings for attics and viking shafts? Whatever that is."
@@ -23,9 +23,50 @@ The review: Google Play, Floor Plan Creator, Matias Andreatta, 5 stars, Oct 12 2
 | Skylight shaft | **add** | asked for in the review (guess) and in magicplan's 300-vote request |
 | Dormer | **add** | attics need it for windows; same magicplan request |
 | Lower part, Beams | keep | in the Android app as details |
-| Coffer | left out for now | nobody asked; it stays in the Android app |
+| Coffer | left out on Dec 28, **added Dec 30** as Coffered | see below |
 
 Asked for elsewhere: magicplan's request "sloped, vaulted, tray, dormers, skylights" has 300 votes and is only planned. RoomSketcher lets you type a height per wall end, shows no slope on the 2D plan, and has no dormers.
+
+## Dec 30: seven more
+Owner: "Need more ceiling types, add maybe 7 more starting with most common that we don't already have in usa homes. You can approve that and move forward once you find the 7 additional."
+
+**No public source counts US ceilings by shape.** What can be counted:
+
+| Count | Number | Source |
+|---|---|---|
+| US homes with any ceiling over 8 ft | 55.18 of 123.53 million (45%) | EIA home energy survey 2020, table HC2.1 |
+| Homes with a finished basement / finished attic | 21.71 / 7.68 million | same |
+| New homes with a two-story foyer, 2025 | 25.6% | Census Survey of Construction, tabulated by NAHB |
+| US living room photos on Houzz by ceiling label | vaulted 10,421; exposed beam 7,772; coffered 3,518; tray 2,479 | Houzz filter, a photo count and not a home count |
+| Bedrooms, same labels | vaulted 6,017; tray 3,147; exposed beam 2,387; coffered 1,106 | same |
+
+The rest is opinion: which types US home guides list (Bob Vila, Angi, Bankrate, MasterClass, NewHomeSource) and which apps draw them. Reddit was not read: the owner's Chrome is not connected.
+
+| # | Added | Why it made the list | How sure |
+|---|---|---|---|
+| 1 | Coffered | 3,518 labelled living rooms on Houzz, more than tray; in all five guides | count of photos |
+| 2 | Two-story | 25.6% of new homes have a two-story foyer; this draws a room where only part is open above. A foyer that is high all over is Flat | count, but of foyers |
+| 3 | Four slopes (hip) | the vault under a hip roof; drawn by RoomSketch3D ("Pyramid") and IMSI ("Hip") | opinion |
+| 4 | Cove | in four of the five guides; common in plastered homes before the mid-1930s (JLC) | opinion |
+| 5 | Barn (gambrel) | upstairs in Dutch Colonials, popular in the 1920s and 30s, and barn-style homes | opinion |
+| 6 | Split slope | 1970s and 80s shed-style homes; also draws a butterfly roof | opinion |
+| 7 | Dome | in three of the guides, mostly for foyers; likely the rarest of the seven | opinion |
+
+**Not counted as new, because we have the shape.** The common name now stands on the tile: tray = Steps, vaulted, cathedral and A-frame = Peak, shed = One slope, barrel = Arch, drop tile = Flat, soffit or bulkhead = Lower part, beamed = Beams. A room with one sloped side = Attic with the flat part dragged to the wall.
+
+**Left out:** groin vault (MasterClass: "aren't common in home design"); tongue and groove, tin, popcorn (finishes, not shapes).
+
+**Simple first view:** Flat, One slope, Peak, Attic, Steps, Coffered, then More with the other eight.
+
+| New type | Measure |
+|---|---|
+| Coffered | floor to the beams, beam to panel, width of a beam, how many panels each way |
+| Two-story | height of each part, wall to the step |
+| Four slopes | wall height, floor to the top, how far a slope comes in, or its length |
+| Cove | floor to the flat part, how far the curve comes in |
+| Barn | wall height, floor to the bend, wall to the bend, floor to the peak |
+| Split slope | both wall heights, where each slope ends, wall to the split |
+| Dome | ceiling height, width across, depth |
 
 ## What to measure with a tape
 
@@ -60,6 +101,8 @@ A size that was not typed is marked "guess" until it is typed. The two sides are
 | Flat, 4 square walls, no add-ons | yes | yes |
 | Slope, Peak, Attic, straight Steps | yes | no |
 | Slanted steps | flat parts only | no |
+| Coffered | the beams, not the panels | no |
+| Two-story, Four slopes, Cove, Barn, Split slope, Dome | no: the Android app has no such shapes | no |
 | Arch, Other | no | no |
 | Any add-on | the add-on itself is skipped | no |
 
@@ -79,3 +122,7 @@ Left as is: the side view does not cut through an add-on unless that add-on is p
 
 ## Acceptance checks
 `test/core.test.cjs` checks the shapes and sizes. `test/touch.cjs` does the journeys with real touch events in Chromium at four screen sizes. `test/shots.cjs` draws every type in every view and looks for overlapping, cut-off and off-screen text. None of this is a real phone.
+
+Dec 30: 20 rule tests, 23 touch journeys at 360, 414, 650 and 840 wide, and a WCAG 2.1 AA contrast check (words 4.5 to 1, drawing lines 3 to 1) on every screen the tests look at, light and dark.
+
+Sources: https://www.eia.gov/consumption/residential/data/2020/hc/pdf/HC%202.1.pdf · https://eyeonhousing.org/2026/10/two-story-foyer-share-edges-up-in-2025/ · https://www.houzz.com/photos/coffered-ceiling-living-room-ideas-phbr1-bp~t_718~a_3405-20861 · https://www.bobvila.com/articles/types-of-ceilings/ · https://angi.com/articles/6-ceiling-designs-dress-any-room.htm · https://bankrate.com/homeownership/ceiling-types-styles-and-costs · https://www.masterclass.com/articles/types-of-ceilings-explained · https://www.newhomesource.com/learn/choosing-bedroom-ceiling/ · https://www.jlconline.com/how-to/interiors/easier-coved-ceilings_o · https://roomsketch3d.com/help/building-your-floor-plan/vaulted-ceilings · https://en.wikipedia.org/wiki/Shed_style · https://landscape.uvm.edu/landscape_new/dating/residential_architecture/dutch.php
