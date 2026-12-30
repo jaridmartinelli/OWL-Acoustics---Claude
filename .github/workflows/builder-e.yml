@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old, zoom, zoom-old, dec28, dec28-old, editbox, editbox-old, dw, dw-old, video, video-old, mark, mark-old, lighter, lighter-old, piano, piano-old, points, points-old]
+        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old, zoom, zoom-old, dec28, dec28-old, editbox, editbox-old, dw, dw-old, video, video-old, mark, mark-old, lighter, lighter-old, piano, piano-old, points, points-old, box, box-old, finger-old]
     defaults:
       run:
         working-directory: docs/builder-dds
@@ -180,6 +180,21 @@ jobs:
           git fetch --no-tags --depth=1 origin cb6627dca92d64ae3506be668880c42c7e89d9db
           git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-cb6.html
           PAGE=room-lab-e-cb6 node test/points.cjs
+      - name: No number under the size box at the top left, for every kind of pick (Dec 30)
+        if: matrix.part == 'box'
+        run: node test/box-clear.cjs
+      - name: The same checks fail the build before (proof they bite)
+        if: matrix.part == 'box-old'
+        run: |
+          git fetch --no-tags --depth=1 origin 9ae1b39d217f183fa33030b26e434066183144a0
+          git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-9ae.html
+          PAGE=room-lab-e-9ae node test/box-clear.cjs
+      - name: The thumb check fails the build before, in Blueprint (audit row 23)
+        if: matrix.part == 'finger-old'
+        run: |
+          git fetch --no-tags --depth=1 origin 9ae1b39d217f183fa33030b26e434066183144a0
+          git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-9ae.html
+          PAGE=room-lab-e-9ae STYLES=fpc node test/finger-lab.cjs x "fpc 414x810 r"
       - name: A real thumb's feel (owner, 2026-12-26)
         if: matrix.part == 'feel'
         run: node test/feel-lab.cjs

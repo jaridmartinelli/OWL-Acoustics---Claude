@@ -112,6 +112,8 @@ Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update 
 | piano:box | a picked piano's box at the top left: name, size, Edit, its sizes (U-59, test/piano.cjs) |
 | piano:edit | Edit: Find my exact piano (maker, model, serial number, size, everyday name), or type length, width and height in feet and inches, each with a picture of what it measures (U-59, test/piano.cjs) |
 | piano:tiles | ¼ turn and Delete on a picked piano (U-59, test/piano.cjs) |
+| box:clear | no number on the plan sits under the size box at the top left, whatever is picked; a picked piano moves the room clear of it, above the turning bar (Dec 30, test/box-clear.cjs) |
+| thumb:clear | while something moves, the numbers that change keep out from under the thumb, in Blueprint too (audit row 23, test/finger-lab.cjs) |
 | fpc:splitmark | a point in a straight wall shows as a short line across the wall (U-60; a ring in U-58) with nothing picked; tap it to pick it, or press and drag it (U-58, test/split-mark.cjs) |
 | fpc:3dpan | two fingers move the 3D view (U-45, test/fpc-lab.cjs) |
 | fpc:thickness | tap a thickness number on a chained line and type it (U-45, test/fpc-lab.cjs) |
