@@ -1,5 +1,11 @@
-103 actions of the builder, 33 entries, 54 button names, 123 texts seen in the builder
+waits for "limits": size
+waits for "marks": ask
+waits for "notes": note
+waits for "search": door
+waits for "ceilings": ceiling
+waits for "theme": settings
+127 actions of the builder, 37 entries, 70 button names, 159 texts seen in the builder
 PASS nothing missing, nothing out of date
-PASS caught when a button is renamed: the guide says "Split" (split), no button of the builder does
-PASS caught when the builder gets a new action: the builder can do "piano", the guide does not say how
-PASS caught when a line is reworded: no recording of these words: Tap **Shape** now.
+PASS caught when a button is renamed: the guide says "Add point" (point), no button of the builder does
+PASS caught when the builder gets a new action: the builder can do "ceilingtypes", the guide does not say how
+PASS caught when a step names a picture nobody made: no picture "nothing" (light) for: Tap **Shape** now.

@@ -1,0 +1,393 @@
+top right: covers something in 108 of 228 {"kinds":108,"mini":9}
+top right, beside the list: covers something in 39 of 228 {"edit":30,"mini":9}
+bottom left: covers something in 60 of 228 {"number":36,"pbar":24}
+bottom right: covers something in 171 of 228 {"fit":116,"kinds":96,"number":1}
+over the fit button, list shortened: covers something in 0 of 228 {}
+
+== top right
+360x640 box add: kinds
+360x740 box add: kinds
+414x810 box add: kinds
+852x860 box add: kinds
+360x640 box add zoomed: kinds
+360x740 box add zoomed: kinds
+852x860 box add zoomed: kinds
+414x810 box add zoomed: kinds
+360x740 box wall, list open: kinds
+360x640 box wall, list open: kinds
+414x810 box wall, list open: kinds
+852x860 box wall, list open: kinds
+360x740 box wall, list open zoomed: kinds
+360x640 box wall, list open zoomed: kinds
+414x810 box wall, list open zoomed: kinds
+852x860 box wall, list open zoomed: kinds
+360x740 box door, list open: kinds
+360x640 box door, list open: kinds
+414x810 box door, list open: kinds
+852x860 box door, list open: kinds
+360x740 box door, list open zoomed: kinds
+360x640 box door, list open zoomed: kinds
+414x810 box door, list open zoomed: kinds
+852x860 box door, list open zoomed: kinds
+360x740 box small 3D: kinds, mini
+360x640 box small 3D: kinds, mini
+414x810 box small 3D: kinds, mini
+852x860 box small 3D: kinds
+360x740 box piano: kinds
+360x640 box piano: kinds
+414x810 box piano: kinds
+852x860 box piano: kinds
+360x740 box piano zoomed: kinds
+360x640 box piano zoomed: kinds
+414x810 box piano zoomed: kinds
+852x860 box piano zoomed: kinds
+360x740 long add: kinds
+360x640 long add: kinds
+414x810 long add: kinds
+852x860 long add: kinds
+360x740 long add zoomed: kinds
+360x640 long add zoomed: kinds
+414x810 long add zoomed: kinds
+852x860 long add zoomed: kinds
+360x740 long wall, list open: kinds
+360x640 long wall, list open: kinds
+414x810 long wall, list open: kinds
+852x860 long wall, list open: kinds
+360x740 long wall, list open zoomed: kinds
+360x640 long wall, list open zoomed: kinds
+414x810 long wall, list open zoomed: kinds
+852x860 long wall, list open zoomed: kinds
+360x740 long door, list open: kinds
+360x640 long door, list open: kinds
+414x810 long door, list open: kinds
+852x860 long door, list open: kinds
+360x740 long door, list open zoomed: kinds
+360x640 long door, list open zoomed: kinds
+414x810 long door, list open zoomed: kinds
+852x860 long door, list open zoomed: kinds
+360x740 long small 3D: kinds, mini
+360x640 long small 3D: kinds, mini
+414x810 long small 3D: kinds, mini
+852x860 long small 3D: kinds
+360x740 long piano: kinds
+360x640 long piano: kinds
+414x810 long piano: kinds
+852x860 long piano: kinds
+360x740 long piano zoomed: kinds
+360x640 long piano zoomed: kinds
+414x810 long piano zoomed: kinds
+852x860 long piano zoomed: kinds
+360x740 L add: kinds
+360x640 L add: kinds
+414x810 L add: kinds
+852x860 L add: kinds
+360x740 L add zoomed: kinds
+360x640 L add zoomed: kinds
+414x810 L add zoomed: kinds
+852x860 L add zoomed: kinds
+360x740 L wall, list open: kinds
+360x640 L wall, list open: kinds
+414x810 L wall, list open: kinds
+852x860 L wall, list open: kinds
+360x740 L wall, list open zoomed: kinds
+360x640 L wall, list open zoomed: kinds
+414x810 L wall, list open zoomed: kinds
+852x860 L wall, list open zoomed: kinds
+360x740 L door, list open: kinds
+360x640 L door, list open: kinds
+414x810 L door, list open: kinds
+852x860 L door, list open: kinds
+360x740 L door, list open zoomed: kinds
+360x640 L door, list open zoomed: kinds
+414x810 L door, list open zoomed: kinds
+852x860 L door, list open zoomed: kinds
+360x740 L small 3D: kinds, mini
+360x640 L small 3D: kinds, mini
+414x810 L small 3D: kinds, mini
+852x860 L small 3D: kinds
+360x740 L piano: kinds
+360x640 L piano: kinds
+414x810 L piano: kinds
+852x860 L piano: kinds
+360x740 L piano zoomed: kinds
+360x640 L piano zoomed: kinds
+414x810 L piano zoomed: kinds
+852x860 L piano zoomed: kinds
+
+== top right, beside the list
+360x740 box door, list open: edit
+360x640 box door, list open: edit
+414x810 box door, list open: edit
+360x740 box door, list open zoomed: edit
+360x640 box door, list open zoomed: edit
+414x810 box door, list open zoomed: edit
+360x740 box small 3D: mini
+360x640 box small 3D: mini
+414x810 box small 3D: mini
+360x740 box piano: edit
+360x640 box piano: edit
+360x740 box piano zoomed: edit
+360x640 box piano zoomed: edit
+360x740 long door, list open: edit
+360x640 long door, list open: edit
+414x810 long door, list open: edit
+360x740 long door, list open zoomed: edit
+360x640 long door, list open zoomed: edit
+414x810 long door, list open zoomed: edit
+360x740 long small 3D: mini
+360x640 long small 3D: mini
+414x810 long small 3D: mini
+360x740 long piano: edit
+360x640 long piano: edit
+360x740 long piano zoomed: edit
+360x640 long piano zoomed: edit
+360x740 L door, list open: edit
+360x640 L door, list open: edit
+414x810 L door, list open: edit
+360x740 L door, list open zoomed: edit
+360x640 L door, list open zoomed: edit
+414x810 L door, list open zoomed: edit
+360x740 L small 3D: mini
+360x640 L small 3D: mini
+414x810 L small 3D: mini
+360x740 L piano: edit
+360x640 L piano: edit
+360x740 L piano zoomed: edit
+360x640 L piano zoomed: edit
+
+== bottom left
+360x640 box nothing: number
+360x640 box nothing zoomed: number
+360x640 box corner: number
+360x640 box corner zoomed: number
+360x640 box room: number
+360x640 box room zoomed: number
+360x640 box large 3D: number
+360x740 box piano: pbar
+360x640 box piano: pbar
+414x810 box piano: pbar
+852x860 box piano: pbar
+360x740 box piano zoomed: pbar
+360x640 box piano zoomed: pbar
+414x810 box piano zoomed: pbar
+852x860 box piano zoomed: pbar
+360x740 long nothing: number
+360x640 long nothing: number
+414x810 long nothing: number
+360x740 long nothing zoomed: number
+360x640 long nothing zoomed: number
+414x810 long nothing zoomed: number
+360x740 long corner: number
+360x640 long corner: number
+414x810 long corner: number
+360x740 long corner zoomed: number
+360x640 long corner zoomed: number
+414x810 long corner zoomed: number
+360x740 long door, list open: number
+414x810 long door, list open: number
+360x740 long door, list open zoomed: number
+414x810 long door, list open zoomed: number
+360x740 long room: number
+360x640 long room: number
+414x810 long room: number
+360x740 long room zoomed: number
+360x640 long room zoomed: number
+414x810 long room zoomed: number
+360x740 long piano: pbar
+360x640 long piano: pbar
+414x810 long piano: pbar
+852x860 long piano: pbar
+360x740 long piano zoomed: pbar
+360x640 long piano zoomed: pbar
+414x810 long piano zoomed: pbar
+852x860 long piano zoomed: pbar
+360x640 L nothing: number
+360x640 L nothing zoomed: number
+360x640 L corner: number
+360x640 L corner zoomed: number
+360x640 L room: number
+360x640 L room zoomed: number
+360x640 L large 3D: number
+360x740 L piano: pbar
+360x640 L piano: pbar
+414x810 L piano: pbar
+852x860 L piano: pbar
+360x740 L piano zoomed: pbar
+360x640 L piano zoomed: pbar
+414x810 L piano zoomed: pbar
+852x860 L piano zoomed: pbar
+
+== bottom right
+360x640 box nothing zoomed: fit
+360x740 box nothing zoomed: fit
+852x860 box nothing zoomed: fit
+414x810 box nothing zoomed: fit
+360x640 box add: kinds
+360x740 box add: kinds
+414x810 box add: kinds
+852x860 box add: kinds
+360x640 box add zoomed: kinds, fit
+360x740 box add zoomed: kinds, fit
+852x860 box add zoomed: kinds, fit
+414x810 box add zoomed: kinds, fit
+360x740 box wall: fit
+360x640 box wall: fit
+414x810 box wall: fit
+360x740 box wall zoomed: fit
+360x640 box wall zoomed: fit
+852x860 box wall zoomed: fit
+414x810 box wall zoomed: fit
+360x740 box wall, list open: kinds
+360x640 box wall, list open: kinds
+414x810 box wall, list open: kinds
+852x860 box wall, list open: kinds
+360x740 box wall, list open zoomed: kinds, fit
+360x640 box wall, list open zoomed: kinds, fit
+414x810 box wall, list open zoomed: kinds, fit
+852x860 box wall, list open zoomed: kinds, fit
+360x740 box corner zoomed: fit
+360x640 box corner zoomed: fit
+414x810 box corner zoomed: fit
+852x860 box corner zoomed: fit
+360x740 box door, list open: kinds
+360x640 box door, list open: fit
+414x810 box door, list open: kinds
+852x860 box door, list open: kinds
+360x740 box door, list open zoomed: kinds, fit
+360x640 box door, list open zoomed: fit
+414x810 box door, list open zoomed: kinds, fit
+852x860 box door, list open zoomed: kinds, fit
+360x740 box room zoomed: fit
+360x640 box room zoomed: fit
+414x810 box room zoomed: fit
+852x860 box room zoomed: fit
+360x740 box small 3D: kinds
+360x640 box small 3D: kinds
+414x810 box small 3D: kinds
+852x860 box small 3D: kinds
+360x640 box typing: fit
+360x740 box piano: kinds
+360x640 box piano: kinds
+414x810 box piano: kinds
+852x860 box piano: kinds
+360x740 box piano zoomed: kinds, fit
+360x640 box piano zoomed: kinds, fit
+414x810 box piano zoomed: kinds, fit
+852x860 box piano zoomed: kinds, fit
+360x740 long nothing zoomed: fit
+360x640 long nothing zoomed: fit
+414x810 long nothing zoomed: fit
+852x860 long nothing zoomed: fit
+360x740 long add: kinds
+360x640 long add: kinds
+414x810 long add: kinds
+852x860 long add: kinds
+360x740 long add zoomed: kinds, fit
+360x640 long add zoomed: kinds, fit
+414x810 long add zoomed: kinds, fit
+852x860 long add zoomed: kinds, fit
+360x740 long wall: fit
+360x640 long wall: fit
+414x810 long wall: fit
+852x860 long wall: fit
+360x740 long wall zoomed: fit
+360x640 long wall zoomed: fit
+414x810 long wall zoomed: fit
+852x860 long wall zoomed: fit
+360x740 long wall, list open: kinds
+360x640 long wall, list open: kinds
+414x810 long wall, list open: kinds
+852x860 long wall, list open: kinds
+360x740 long wall, list open zoomed: kinds, fit
+360x640 long wall, list open zoomed: kinds, fit
+414x810 long wall, list open zoomed: kinds, fit
+852x860 long wall, list open zoomed: kinds, fit
+360x740 long corner zoomed: fit
+360x640 long corner zoomed: fit
+414x810 long corner zoomed: fit
+852x860 long corner zoomed: fit
+360x740 long door, list open: fit
+360x640 long door, list open: fit
+414x810 long door, list open: fit
+852x860 long door, list open: fit
+360x740 long door, list open zoomed: fit
+360x640 long door, list open zoomed: fit
+414x810 long door, list open zoomed: fit
+852x860 long door, list open zoomed: fit
+360x740 long room zoomed: fit
+360x640 long room zoomed: fit
+414x810 long room zoomed: fit
+852x860 long room zoomed: fit
+360x740 long small 3D: kinds
+360x640 long small 3D: kinds
+414x810 long small 3D: kinds
+852x860 long small 3D: kinds
+360x640 long large 3D: number
+360x740 long typing: fit
+360x640 long typing: fit
+360x740 long piano: kinds
+360x640 long piano: kinds
+414x810 long piano: kinds
+852x860 long piano: kinds
+360x740 long piano zoomed: kinds, fit
+360x640 long piano zoomed: kinds, fit
+414x810 long piano zoomed: kinds, fit
+852x860 long piano zoomed: kinds, fit
+360x740 L nothing zoomed: fit
+360x640 L nothing zoomed: fit
+414x810 L nothing zoomed: fit
+852x860 L nothing zoomed: fit
+360x740 L add: kinds
+360x640 L add: kinds
+414x810 L add: kinds
+852x860 L add: kinds
+360x740 L add zoomed: kinds, fit
+360x640 L add zoomed: kinds, fit
+414x810 L add zoomed: kinds, fit
+852x860 L add zoomed: kinds, fit
+360x740 L wall: fit
+360x640 L wall: fit
+414x810 L wall: fit
+360x740 L wall zoomed: fit
+360x640 L wall zoomed: fit
+414x810 L wall zoomed: fit
+852x860 L wall zoomed: fit
+360x740 L wall, list open: kinds
+360x640 L wall, list open: kinds
+414x810 L wall, list open: kinds
+852x860 L wall, list open: kinds
+360x740 L wall, list open zoomed: kinds, fit
+360x640 L wall, list open zoomed: kinds, fit
+414x810 L wall, list open zoomed: kinds, fit
+852x860 L wall, list open zoomed: kinds, fit
+360x740 L corner zoomed: fit
+360x640 L corner zoomed: fit
+414x810 L corner zoomed: fit
+852x860 L corner zoomed: fit
+360x740 L door, list open: kinds
+360x640 L door, list open: fit
+414x810 L door, list open: kinds
+852x860 L door, list open: kinds
+360x740 L door, list open zoomed: kinds, fit
+360x640 L door, list open zoomed: fit
+414x810 L door, list open zoomed: kinds, fit
+852x860 L door, list open zoomed: kinds, fit
+360x740 L room zoomed: fit
+360x640 L room zoomed: fit
+414x810 L room zoomed: fit
+852x860 L room zoomed: fit
+360x740 L small 3D: kinds
+360x640 L small 3D: kinds
+414x810 L small 3D: kinds
+852x860 L small 3D: kinds
+360x640 L typing: fit
+360x740 L piano: kinds
+360x640 L piano: kinds
+414x810 L piano: kinds
+852x860 L piano: kinds
+360x740 L piano zoomed: kinds, fit
+360x640 L piano zoomed: kinds, fit
+414x810 L piano zoomed: kinds, fit
+852x860 L piano zoomed: kinds, fit
+
+== over the fit button, list shortened

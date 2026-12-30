@@ -1,1 +1,1 @@
-783e02d85d7315631858c8c76ccab430c672ef5b U-52: numbers closer to their walls (16/14/34 px), the picked wall's number kept out from under the box, note focus, walkthrough check
+9ae1b39d217f183fa33030b26e434066183144a0 U-62: keep the handle hint beside the ring's words
