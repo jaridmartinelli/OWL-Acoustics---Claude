@@ -49,7 +49,7 @@ Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update 
 | help | tile: ? |
 | x | tile: close a sheet |
 | unit | tile: Settings > units |
-| look | tile: Settings |
+| look | tile: Settings > Canvas: Like the phone, Light, Dark (U-65: Like the phone back) |
 | hand | tile: Settings |
 | ui | tile: Settings > Layout (test) |
 | gest | tile: Settings |
@@ -113,6 +113,7 @@ Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update 
 | piano:box | a picked piano's box at the top left: name, size, Edit, its sizes (U-59, test/piano.cjs) |
 | piano:edit | Edit: Find my exact piano (maker, model, serial number, size, everyday name), or type length, width and height in feet and inches, each with a picture of what it measures (U-59, test/piano.cjs) |
 | piano:tiles | ¼ turn and Delete on a picked piano (U-59, test/piano.cjs) |
+| kinds:search | a search box under the list's drop-down looks through Doors, Windows and Pianos at once; No match when nothing fits; Escape clears it (U-65, test/item12.cjs) |
 | box:clear | no number on the plan sits under the size box at the top left, whatever is picked; a picked piano moves the room clear of it, above the turning bar (Dec 30, test/box-clear.cjs) |
 | thumb:clear | while something moves, the numbers that change keep out from under the thumb, in Blueprint too (audit row 23, test/finger-lab.cjs) |
 | fpc:splitmark | a point in a straight wall shows as a short line across the wall (U-60; a ring in U-58) with nothing picked; tap it to pick it, or press and drag it (U-58, test/split-mark.cjs) |
