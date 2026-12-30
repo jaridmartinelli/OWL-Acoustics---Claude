@@ -114,6 +114,7 @@ Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update 
 | piano:edit | Edit: Find my exact piano (maker, model, serial number, size, everyday name), or type length, width and height in feet and inches, each with a picture of what it measures (U-59, test/piano.cjs) |
 | piano:tiles | ¼ turn and Delete on a picked piano (U-59, test/piano.cjs) |
 | limits | 200 ft across, 100 ft high, typed and dragged; past them the reason and the consulting popup; a pinch always gets back to the whole room; a full store is said once in a popup with two Copy buttons, never silent; piano search takes 60 letters. Corners 40, doors and windows 60, pianos 20 are measured but off until the owner says yes (Dec 30, test/limits.cjs size save speed) |
+| ceiling | tile: View > Ceiling shape opens the ceiling editor over the plan: 14 types, 4 add-ons, Plan goes back (U-67, test/ceiling-lab.cjs, test/ceiling/touch.cjs) |
 | consult:mail | consulting popup: Email us to owlacoustics@gmail.com, the address as text you can select, Copy the address, no call button (U-66, test/consult.cjs) |
 | marks:none | no number carries a ? and no hint talks about one (U-66, test/no-marks.cjs) |
 | hint:slide | Blueprint hints say drag it, never slide anywhere (U-66, test/slide-words.cjs) |

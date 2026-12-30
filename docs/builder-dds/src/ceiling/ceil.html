@@ -1,0 +1,15 @@
+<div id="app">
+  <h1>Ceiling</h1>
+  <section id="stage" aria-label="The room">
+    <div id="main" class="pane"><svg id="flat" class="chart" role="img" aria-label="The ceiling"></svg><canvas id="solid" role="img" aria-label="The room in 3D" hidden></canvas><svg id="marks" class="chart" aria-hidden="true" hidden></svg></div>
+    <div id="second" class="pane" hidden><svg id="beside" class="chart" role="img" aria-label="Side view"></svg><p class="view-name">Side</p></div>
+    <div id="card"></div>
+    <button id="mini" aria-label="Open in 3D"><canvas></canvas><svg class="chart" hidden></svg><span></span><svg class="ic grow" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>
+    <div id="box" class="box" hidden></div>
+    <div id="warn" class="box" role="alert" hidden></div>
+    <p id="said" hidden></p>
+    <div id="bar"></div>
+  </section>
+  <section id="dock" aria-label="Buttons"><div id="row1"><button data-act="undo" aria-label="Undo"></button><p id="hint" role="status"></p><button id="fix" data-act="fix" hidden>Fix</button><button data-act="redo" aria-label="Redo"></button></div><div id="tray"></div><nav id="tabs" role="tablist" aria-label="Ceiling"></nav></section>
+</div>
+<div id="keys" hidden></div>

@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old, zoom, zoom-old, dec28, dec28-old, editbox, editbox-old, dw, dw-old, video, video-old, mark, mark-old, lighter, lighter-old, piano, piano-old, points, points-old, box, box-old, finger-old, words, words-old, notes, notes-more, notes-old, items, items-old, words2, words2-old, speed, speed-old, limits, limits-old]
+        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old, zoom, zoom-old, dec28, dec28-old, editbox, editbox-old, dw, dw-old, video, video-old, mark, mark-old, lighter, lighter-old, piano, piano-old, points, points-old, box, box-old, finger-old, words, words-old, notes, notes-more, notes-old, items, items-old, words2, words2-old, speed, speed-old, limits, limits-old, ceiling, ceiling-old, ceiling-touch-1, ceiling-touch-2, ceiling-touch-3, ceiling-touch-4]
     defaults:
       run:
         working-directory: docs/builder-dds
@@ -37,7 +37,9 @@ jobs:
           node -e "for (const f of require('fs').readdirSync('dist').filter(f => f.endsWith('.html'))) { const s = require('fs').readFileSync('dist/' + f, 'utf8'); for (const m of s.matchAll(/<script>([\s\S]*?)<\/script>/g)) try { new Function(m[1]); } catch (e) { console.log('::error::' + f + ': ' + e.message); process.exitCode = 1; } }"
       - name: Room rules
         if: matrix.part == 'rules'
-        run: for t in poly fit core judge; do node --test test/$t.test.cjs; done
+        run: |
+          for t in poly fit core judge; do node --test test/$t.test.cjs; done
+          node --test test/ceiling/core.test.cjs
       - name: Journeys
         if: startsWith(matrix.part, 'journeys')
         run: PART=${MATRIX_PART#journeys-}/3 node test/journeys-lab.cjs
@@ -263,6 +265,20 @@ jobs:
           git fetch --no-tags --depth=1 origin 0d0640ee4e2e5d0def0a0ef31c7f66c29ceaf0fc
           git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-0d0.html
           for p in size save speed; do PAGE=room-lab-e-0d0 node test/limits.cjs $p || exit 1; done
+      - name: Ceiling types in the builder (U-67)
+        if: matrix.part == 'ceiling'
+        run: node test/ceiling-lab.cjs
+      - name: The same checks fail the build before (proof they bite)
+        if: matrix.part == 'ceiling-old'
+        run: |
+          git fetch --no-tags --depth=1 origin 9ae1b39d217f183fa33030b26e434066183144a0
+          git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-9ae.html
+          PAGE=room-lab-e-9ae node test/ceiling-lab.cjs
+      - name: The ceiling mockup's touch checks, on the editor in the builder (U-67)
+        if: startsWith(matrix.part, 'ceiling-touch')
+        run: node test/ceiling/touch.cjs $(echo small phone inner wide | cut -d' ' -f${MATRIX_PART#ceiling-touch-})
+        env:
+          MATRIX_PART: ${{ matrix.part }}
       - name: A real thumb's feel (owner, 2026-12-26)
         if: matrix.part == 'feel'
         run: node test/feel-lab.cjs
