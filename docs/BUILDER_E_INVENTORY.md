@@ -124,6 +124,7 @@ Source of truth: INVENTORY in test/inventory-lab.cjs (CI job inventory). Update 
 | look:bp | the Blueprint look holds while drawing a room, in the which-size question (sizes in the warning colour) and facing a wall (thin ring handles, no ovals) (U-70, audit rows 58 and 31, test/f-rows.cjs) |
 | level:one | a picked raised or sunken floor shows only the size the box is on (U-70, audit row 41, test/f-rows.cjs) |
 | contrast:all | every text on 21 screens, light and dark, 360 and 414 wide, meets WCAG 2.1 AA (audit row 97, test/contrast-all.cjs) |
+| grid | View > Grid: 1 ft squares (20 cm in cm and m), a darker line every 5, behind the plan and across the floor, on the floor and raised floors in 3D; on by default; only a picture, nothing snaps to it; not in the drawing export; Save video shows it when it is on (U-71, test/grid.cjs) |
 | box:clear | no number on the plan sits under the size box at the top left, whatever is picked; a picked piano moves the room clear of it, above the turning bar (Dec 30, test/box-clear.cjs) |
 | thumb:clear | while something moves, the numbers that change keep out from under the thumb, in Blueprint too (audit row 23, test/finger-lab.cjs) |
 | fpc:splitmark | a point in a straight wall shows as a short line across the wall (U-60; a ring in U-58) with nothing picked; tap it to pick it, or press and drag it (U-58, test/split-mark.cjs) |

@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old, zoom, zoom-old, dec28, dec28-old, editbox, editbox-old, dw, dw-old, video, video-old, mark, mark-old, lighter, lighter-old, piano, piano-old, points, points-old, box, box-old, finger-old, words, words-old, notes, notes-more, notes-old, items, items-old, words2, words2-old, speed, speed-old, limits, limits-old, ceiling, ceiling-old, ceiling-touch-1, ceiling-touch-2, ceiling-touch-3, ceiling-touch-4, rowsf, rowsf-old, contrast, contrast-old]
+        part: [rules, journeys-1, journeys-2, journeys-3, handles, finger, personas-1, personas-2, personas-3, personas-4, snap40-1, snap40-2, snap40-3, snap40-4, feel, inventory, edits, fpc, owner, match, match-old, square, square-old, inches, inches-old, zoom, zoom-old, dec28, dec28-old, editbox, editbox-old, dw, dw-old, video, video-old, mark, mark-old, lighter, lighter-old, piano, piano-old, points, points-old, box, box-old, finger-old, words, words-old, notes, notes-more, notes-old, items, items-old, words2, words2-old, speed, speed-old, limits, limits-old, ceiling, ceiling-old, ceiling-touch-1, ceiling-touch-2, ceiling-touch-3, ceiling-touch-4, rowsf, rowsf-old, contrast, contrast-old, grid, grid-old]
     defaults:
       run:
         working-directory: docs/builder-dds
@@ -298,6 +298,15 @@ jobs:
           git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-dd9.html
           PAGE=room-lab-e-dd9 node test/contrast-all.cjs
           FAULT=1 node test/contrast-all.cjs
+      - name: The grid in 2D and 3D (owner, Dec 30)
+        if: matrix.part == 'grid'
+        run: node test/grid.cjs
+      - name: The same checks fail the build before (proof they bite)
+        if: matrix.part == 'grid-old'
+        run: |
+          git fetch --no-tags --depth=1 origin 55dc7a43aa58c5ad212b852fd9713a772bd2e966
+          git show FETCH_HEAD:docs/builder-dds/dist/room-lab-e.html > test/pages/room-lab-e-55d.html
+          PAGE=room-lab-e-55d node test/grid.cjs
       - name: A real thumb's feel (owner, 2026-12-26)
         if: matrix.part == 'feel'
         run: node test/feel-lab.cjs
