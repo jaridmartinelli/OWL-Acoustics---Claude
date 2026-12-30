@@ -38,6 +38,7 @@ const C = [   /* name, room, corner pulled, target (world), what must hold after
     for (let s = 1; s <= 10; s++) { const f = s / 10; await h.T('touchMove', [[G.h[0] + (away[0] - G.h[0]) * f, G.h[1] + (away[1] - G.h[1]) * f]]); await h.wait(16); }
     const N = fast ? 5 : 16; for (let s = 1; s <= N; s++) { const f = 1 - (1 - s / N) ** 2; await h.T('touchMove', [[away[0] + (end[0] - away[0]) * f, away[1] + (end[1] - away[1]) * f]]); await h.wait(fast ? 16 : 24 + s * 4); }
     if (pause) { await h.wait(pause); await h.T('touchMove', [[end[0] + .6, end[1]]]); await h.wait(80); }
+    if (fast) await h.wait(48);   /* the finger stays down; a busy CI machine may not have drawn the last fast move yet (failed twice in CI, Dec 30, never here) */
     const during = await h.ev(() => __t.drag ? (__t.drag.marks || []).map(m => m.deg).join(',') || (__t.drag.rightAt ? '90' : '') : 'no drag'), dbg = await h.ev(() => __t.drag ? __t.drag.k + ' ' + JSON.stringify(__t.drag.dbg || null) : 'no drag');
     await h.T('touchEnd', []); await h.wait(250);
     const after = await h.ev(([watch, n0]) => { const r = __t.room(), P = __t.P; if (!watch) return { n: r.p.length, n0 }; const j = r.p.findIndex(p => p.id === watch); return { n: r.p.length, n0, deg: j < 0 ? -1 : P.angle(r, j), all: r.p.map((p, i) => +P.angle(r, i).toFixed(2)).join(' ') }; }, [watch, pts.length]);
